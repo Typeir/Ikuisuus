@@ -14,7 +14,6 @@ import Attributes from './item/Attributes';
 import Bloodline from './bloodline/Bloodline';
 import Boons from './bloodline/Boons';
 import Choice from './utils/Choice';
-import Fold from './sheet/Fold';
 import Sheet from './sheet/Sheet';
 import Feat from './feat/Feat';
 import Feature, { Action, Attack, Curse, Pool, Trait } from './feature/Feature';
@@ -51,7 +50,6 @@ export const slotComponents: Record<string, unknown> = {
   Bloodline,
   Boons,
   Choice,
-  Fold,
   Sheet,
   Lore,
   Progression,
