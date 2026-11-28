@@ -166,8 +166,6 @@ const Sheet: React.FC<SheetProps> = ({
   }, []);
 
 
-  if (pages.length === 0) return <>{children}</>;
-
   /* A footer carries the sheets a page holds rather than the sections one
      sheet holds, so it rests at the bottom and is grounded from the start:
      there is nothing above it for it to rise out of. */
@@ -176,8 +174,8 @@ const Sheet: React.FC<SheetProps> = ({
      what renders again stops at the wrapper around them. */
   const bodies = React.useMemo(
     () =>
-      pages.map((entry) => (
-        <CardFoldProvider value={true}>
+      pages.map((entry, index) => (
+        <CardFoldProvider key={index} value={true}>
           {rebuild(
             entry,
             multi ? entry.body : foldHolders(entry.body, nest, closed),
@@ -186,6 +184,8 @@ const Sheet: React.FC<SheetProps> = ({
       )),
     [pages, multi, nest, closed],
   );
+
+  if (pages.length === 0) return <>{children}</>;
 
   const printed = multi ? unprefixed(pages) : pages.map((page) => page.name);
   const bar = (

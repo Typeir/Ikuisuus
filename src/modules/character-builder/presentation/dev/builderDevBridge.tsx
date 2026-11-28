@@ -10,6 +10,7 @@
 'use client';
 
 import { registerIkModule, unregisterIkModule, type IkBuilderDebug } from '@/lib/debug/ik';
+import { FetchError, fetcher } from '@/lib/fetch/fetcher';
 import { useCharacterSheetDispatch } from '@/lib/context/CharacterSheetContext';
 import type { CharacterSheet } from '@/lib/types/character';
 import { CHARACTER_SHEET_ACTION_TYPES } from '@/lib/types/characterSheet';
@@ -93,16 +94,19 @@ async function postDevApi(
   path: string,
   body: Record<string, unknown>,
 ): Promise<Record<string, unknown>> {
-  const res = await fetch(`/api/dev/builder/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const json = (await res.json()) as Record<string, unknown>;
-  if (!res.ok) {
-    throw new Error(`POST /api/dev/builder/${path} ${res.status}: ${String(json.error)}`);
+  try {
+    return await fetcher<Record<string, unknown>>(`/api/dev/builder/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    if (!(error instanceof FetchError)) throw error;
+    const reason = (error.body as { error?: unknown } | null)?.error;
+    throw new Error(
+      `POST /api/dev/builder/${path} ${error.status}: ${String(reason)}`,
+    );
   }
-  return json;
 }
 
 /**

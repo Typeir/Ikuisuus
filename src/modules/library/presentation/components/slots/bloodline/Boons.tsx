@@ -40,10 +40,10 @@ const Boons: React.FC<BoonsProps> = ({ points, children }) => {
   const budget =
     Number.isFinite(declared) && declared > 0 ? declared : DEFAULT_BOON_POINTS;
 
-  let tagged = false;
-  const nodes = React.Children.toArray(children).map((node) => {
-    if (tagged || !isHeadingNode(node)) return node;
-    tagged = true;
+  const parts = React.Children.toArray(children);
+  const headingAt = parts.findIndex((node) => isHeadingNode(node));
+  const nodes = parts.map((node, index) => {
+    if (index !== headingAt) return node;
     const element = node as React.ReactElement<{ children?: ReactNode }>;
     return React.cloneElement(
       element,
