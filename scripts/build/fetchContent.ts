@@ -7,6 +7,7 @@
  * @since 2026-01-01
  */
 
+import { deployRef, isDeployBuild } from '@/lib/deploy/deployEnv';
 import { createLogger } from '@/lib/logging/logger';
 import { execSync } from 'child_process';
 import { existsSync, readdirSync, rmSync } from 'fs';
@@ -28,7 +29,7 @@ const CONTENT_REPO_URL = GITHUB_PAT
  * Branch to clone
  */
 const REQUESTED_BRANCH =
-  process.env['CONTENT_REPO_BRANCH'] ?? process.env['VERCEL_GIT_COMMIT_REF'];
+  process.env['CONTENT_REPO_BRANCH'] ?? deployRef();
 
 /** Absolute path to the content directory. */
 const CONTENT_DIR = join(process.cwd(), 'src', 'content');
@@ -92,26 +93,19 @@ function isContentPopulated(): boolean {
 }
 
 /**
- * Returns `true` when `process.env.VERCEL` equals `'1'`.
- */
-function isVercelEnvironment(): boolean {
-  return process.env['VERCEL'] === '1';
-}
-
-/**
  * Entry point.
  */
 function main(): void {
-  if (isContentPopulated() && !isVercelEnvironment()) {
+  if (isContentPopulated() && !isDeployBuild()) {
     log.message('✅ Content already present — skipping clone', {
       path: CONTENT_EN_DIR,
     });
     process.exit(0);
   }
 
-  if (isVercelEnvironment() && isContentPopulated()) {
+  if (isDeployBuild() && isContentPopulated()) {
     log.message(
-      '♻️  Vercel detected — removing cached content to fetch latest',
+      '♻️  Deploy build detected — removing cached content to fetch latest',
       { path: CONTENT_DIR },
     );
   } else {

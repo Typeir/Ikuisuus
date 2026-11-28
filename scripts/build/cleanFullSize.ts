@@ -11,6 +11,7 @@
  * @requires path Node.js path utilities
  */
 
+import { isDeployBuild } from '@/lib/deploy/deployEnv';
 import { createLogger } from '@/lib/logging/logger';
 import fs from 'fs';
 import path from 'path';
@@ -21,15 +22,15 @@ const log = createLogger({ script: 'cleanFullSize' });
 /** Absolute path to the full-size source image folder */
 const fullSizePath = path.join(getPublicFolder(), 'full-size');
 
-if (process.env.VERCEL !== '1') {
-  log.message('🚫 Skipping cleanup: not running in Vercel');
+if (!isDeployBuild()) {
+  log.message('🚫 Skipping cleanup: not a deploy build');
   process.exit(0);
 }
 
 try {
   if (fs.existsSync(fullSizePath)) {
     fs.rmSync(fullSizePath, { recursive: true, force: true });
-    log.message('🧹 Removed public/full-size (Vercel post-build cleanup)');
+    log.message('🧹 Removed public/full-size (deploy post-build cleanup)');
   } else {
     log.message('✅ No full-size folder to remove');
   }

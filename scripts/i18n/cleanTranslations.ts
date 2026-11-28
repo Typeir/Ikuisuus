@@ -12,6 +12,7 @@
  * @requires glob File pattern matching
  */
 
+import { isDeployBuild } from '@/lib/deploy/deployEnv';
 import { createLogger } from '@/lib/logging/logger';
 import fs from 'fs';
 import glob from 'glob';
@@ -25,8 +26,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 /** Absolute path to translation messages directory */
 const MESSAGES_DIR = path.join(__dirname, '..', '..', 'messages');
 
-if (process.env.VERCEL !== '1') {
-  log.message('🚫 Skipping cleanup: not running in Vercel');
+if (!isDeployBuild()) {
+  log.message('🚫 Skipping cleanup: not a deploy build');
   process.exit(0);
 }
 
