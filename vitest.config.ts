@@ -206,6 +206,8 @@ export default defineConfig({
           name: 'unit:app:pages',
           include: [
             'tests/unit/src/app/[locale]/ClientProviders.test.{ts,tsx}',
+            'tests/unit/src/app/[locale]/SwrProvider.test.{ts,tsx}',
+            'tests/unit/src/app/[locale]/*rest*/**/*.test.{ts,tsx}',
             'tests/unit/src/app/[locale]/layout.test.{ts,tsx}',
             'tests/unit/src/app/[locale]/page.test.{ts,tsx}',
             'tests/unit/src/app/[locale]/not-found.test.{ts,tsx}',
@@ -317,6 +319,9 @@ export default defineConfig({
             'tests/unit/src/lib/raster/**/*.test.{ts,tsx}',
             'tests/unit/src/lib/embed/**/*.test.{ts,tsx}',
             'tests/unit/src/lib/deploy/**/*.test.{ts,tsx}',
+            'tests/unit/src/lib/cache/**/*.test.{ts,tsx}',
+            'tests/unit/src/lib/data/**/*.test.{ts,tsx}',
+            'tests/unit/src/lib/db/content/filters/**/*.test.{ts,tsx}',
             'tests/unit/src/lib/images/**/*.test.{ts,tsx}',
             'tests/unit/src/app/library/**/*.test.{ts,tsx}',
             'tests/unit/src/middleware*.test.{ts,tsx}',
