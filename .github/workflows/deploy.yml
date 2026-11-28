@@ -1,6 +1,8 @@
 name: Deploy
 
 on:
+  push:
+    tags: ["deploy-*"]
   workflow_dispatch:
   workflow_call:
 
@@ -14,7 +16,7 @@ concurrency:
 jobs:
   deploy:
     name: Build and ship
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/deploy-')
     runs-on: ubuntu-latest
     environment: hetzner
     timeout-minutes: 45

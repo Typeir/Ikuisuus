@@ -15,7 +15,17 @@ Build in GitHub Actions. Ship the build output over SSH. The host only runs `nex
 | `scripts/deploy/ikuisuus.service` | host | systemd user unit: `next start -H 127.0.0.1` from `current` |
 | `scripts/deploy/release.rsync-filter` | runner | What a release holds |
 
-Trigger: manual (`workflow_dispatch`), on `main` or a `v*` tag only. `workflow_call` is declared so `ci.yml` can call it after the tag gate once a manual run has worked.
+## Triggers
+
+The tag chooses whether tests run first. One commit can carry several tags; each pushed tag starts its own run.
+
+| Trigger | Tests | Path |
+| ------- | ----- | ---- |
+| Tag `v*` | Yes | `ci.yml` runs the test matrix, lint and the health gate, then calls `deploy.yml` when all three pass |
+| Tag `deploy-*` | No | `deploy.yml` runs directly |
+| Manual run on `main` | No | `workflow_dispatch` |
+
+Pushing a `v*` and a `deploy-*` tag for the same commit deploys it twice, one after the other. Use one.
 
 ## Why Actions And Not The Host
 
@@ -89,7 +99,8 @@ systemd reads this file literally: `PORT=3000 # main` gives a port of `3000 # ma
 | Failure | Result |
 | ------- | ------ |
 | A required secret or `SITE_URL` is empty | Job stops at its first step |
-| Ref is not `main` or a `v*` tag | Job is skipped |
+| Ref is not `main`, a `v*` tag or a `deploy-*` tag | Job is skipped |
+| Tests, lint or the health gate fail on a `v*` tag | Deploy job is skipped |
 | Build has no cards, or card count differs from library page count | `ship.sh` stops before copying |
 | A page has neither picture nor placeholder | Build fails |
 | A suffixed file of a card type has no record | Build fails |
