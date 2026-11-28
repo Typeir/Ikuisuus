@@ -4,3 +4,4 @@
 *.webp filter=lfs diff=lfs merge=lfs -text
 *.stl filter=lfs diff=lfs merge=lfs -text
 messages/**/index.json linguist-generated
+scripts/deploy/* text eol=lf

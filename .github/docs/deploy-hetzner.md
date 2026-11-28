@@ -1,0 +1,117 @@
+# Deploy: Hetzner
+
+Status: **proposal, Claude, pending David.** Nothing here has run on a GitHub runner or against the live service. The scripts pass a 36-check sandbox run on the host with stubbed `ssh`, `systemctl` and `loginctl` and a Python server standing in for Next.
+
+## Shape
+
+Build in GitHub Actions. Ship the build output over SSH. The host only runs `next start`.
+
+| Step | Where | Does |
+| ---- | ----- | ---- |
+| `.github/workflows/deploy.yml` | runner | Settings check, checkout, LFS, `npm ci`, card cache, `npm run build:deploy`, SSH setup, `ship.sh` |
+| `npm run build:deploy` | runner | `fetch-content`, `db:migrate`, `pre-init`, `next build` |
+| `scripts/deploy/ship.sh` | runner | Checks card count, makes links relative, copies dependencies once per lockfile, copies the release, calls `activate.sh` |
+| `scripts/deploy/activate.sh` | host | Checks the host, installs Node if missing, switches `current`, restarts, probes, restores on any failure, prunes |
+| `scripts/deploy/ikuisuus.service` | host | systemd user unit: `next start -H 127.0.0.1` from `current` |
+| `scripts/deploy/release.rsync-filter` | runner | What a release holds |
+
+Trigger: manual (`workflow_dispatch`), on `main` or a `v*` tag only. `workflow_call` is declared so `ci.yml` can call it after the tag gate once a manual run has worked.
+
+## Why Actions And Not The Host
+
+Measured 2026-11-28. PC is a Ryzen 7 5800X; the host is 2 shared Skylake vCPU, 3.7 GB.
+
+| Fact | Value |
+| ---- | ----- |
+| Host speed per core against the PC | About 3x slower (card render 1,111 ms against 343 ms) |
+| `next build`, PC, 2 cores and 1 worker, cards cold | 346 s |
+| Same, cards from cache | 214 s |
+| `next build`, PC, 4 cores and 3 workers, cards cold | 215 s |
+| Same, cards from cache | 113 s |
+| `next start` memory | 116 MB at start, about 230 MB after 200 concurrent requests |
+| Page from the running server | 10-16 ms; a prerendered card 3-4 ms |
+
+Scaled by 3, a build on the host is roughly 10 to 17 minutes with both cores busy. No build has been timed on a runner or on the host. `pre-init`, `npm ci`, LFS and a clean compile are not in these figures.
+
+## Layout On The Host
+
+All under the app user's home. No root, no sudo.
+
+```
+~/apps/ikuisuus/
+  releases/<sha>-<run>-<attempt>/   .next, public, src/content, .meta, package.json, next.config.ts, scripts/deploy
+    node_modules -> ../../shared/deps/<id>/node_modules
+  current -> releases/<sha>-<run>-<attempt>
+  shared/env                        secrets and settings, mode 600, written by David
+  shared/og-cards/                  card cache for cards rendered at runtime
+  shared/deps/<id>/node_modules/    one copy per lockfile and Node version
+  node/v<version>/                  Node, downloaded and checksum-checked by activate.sh
+  node/current -> v<version>
+~/.config/systemd/user/ikuisuus.service
+```
+
+A release holds no application source, no `.env*`, no `public/full-size`, no `.next/cache`. It does hold `src/content` and `.meta`: the raw-content API and reusable regions read them at runtime, as they did from Vercel's traced files.
+
+## Size And Transfer
+
+| Part | Size | Sent |
+| ---- | ---- | ---- |
+| `.next/server` | 902 MB (1,968 html, 9,838 rsc) | Every deploy; 235 MB as gzip level 1 |
+| `.next/static` | 14 MB | Every deploy |
+| `public` without `full-size` | 18 MB | Every deploy |
+| `node_modules` | 1,131 MB | Once per lockfile or Node version |
+
+`node_modules` cannot be pruned with `--omit=dev`: `next.config.ts` imports `@next/bundle-analyzer`, and `sharp` is listed as a dev dependency.
+
+## Needed Before A First Run
+
+| Item | Who | Note |
+| ---- | --- | ---- |
+| Commit and push the working tree | David | `origin/main` is 2 commits behind and has no `package-lock.json`. The renamed art, `_placeholders/`, and `public/fonts/InterOG-Regular.ttf` are untracked; without them the build fails on the first card |
+| Merge the content repo changes | David | The mirror image paths sit uncommitted on `feat/content2` |
+| `loginctl enable-linger <app user>` | David, via `black-cradle` | Root. Without it the user service stops when the last session ends. `activate.sh` refuses to run while it is off |
+| `~/apps/ikuisuus/shared/env` on the host | David | See the list below. Plain values, no `kc://`, no inline comments |
+| Deploy key pair | David | Public half in the app user's `authorized_keys`, prefixed with `restrict` |
+| GitHub environment `hetzner` | David | Secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DATABASE_URL`; variable `SITE_URL`. Suggested: branch policy `main` and `v*`, David as required reviewer |
+| `DEPLOY_KNOWN_HOSTS` | David | `ssh-keyscan -t ed25519` of the exact string stored in `DEPLOY_HOST` |
+| Port 22 reachable from GitHub runners | David | The Hetzner Cloud Firewall rule is his; unknown whether it limits source addresses |
+| Database reachable from runners and from the host | David | Build and `db:migrate` connect from the runner |
+| Vercel git integration | David | While it stays connected, Vercel also builds and migrates on every push |
+
+### `shared/env`
+
+Names the running app reads: `PORT`, `SITE_URL`, `METADATA_BACKEND`, `DATABASE_URL`, `DATABASE_SSL`, `CONTENT_REPO_OWNER`, `CONTENT_REPO_NAME`, `GITHUB_PAT`, `CORRECTIONS_SECRET`, `REVALIDATION_SECRET`, `CONTENT_WEBHOOK_SECRET`, `METADATA_SYNC_SECRET`. Without the two content-repo names, runtime content fetches go to a URL containing `undefined`.
+
+systemd reads this file literally: `PORT=3000 # main` gives a port of `3000 # main`.
+
+## Failure Behaviour
+
+| Failure | Result |
+| ------- | ------ |
+| A required secret or `SITE_URL` is empty | Job stops at its first step |
+| Ref is not `main` or a `v*` tag | Job is skipped |
+| Build has no cards, or card count differs from library page count | `ship.sh` stops before copying |
+| A page has neither picture nor placeholder | Build fails |
+| A suffixed file of a card type has no record | Build fails |
+| `shared/env` missing, lingering off, no dependencies, dangling link | `activate.sh` stops before switching |
+| Node download checksum mismatch | `activate.sh` stops before switching |
+| New release fails the probe within 30 tries | Previous release, Node link and unit are restored, the failed release is deleted, job fails |
+| Any other error after the switch, including a cancelled job reaching the script's exit | Same restore |
+| Same commit deployed twice | Second run gets its own release folder; the first stays as the fallback |
+
+The probe needs `/robots.txt` to answer and `/api/vocations` to return a non-empty list. The second matters: with an unreachable database that route still answers 200 with `[]`.
+
+## Known Gaps
+
+- **Migrations run before the build.** A failed build or ship leaves the database migrated with the old code live. Migrations must stay backward compatible.
+- **Any pushed workflow can name the environment.** Until the environment has a branch policy and a reviewer, a branch with its own workflow file can read its secrets. The `if:` in `deploy.yml` guards only this file.
+- **The deploy key is code execution as the app user.** It uploads code and runs it. That user reads `shared/env`.
+- **LFS.** HEAD holds about 56 MB of LFS objects; the job pulls only `public/full-size/**` and caches `.git/lfs`.
+- **Card cache hits depend on identical webp bytes.** `compress-assets` re-encodes on every run; whether sharp is byte-stable across runners is not verified. A miss re-renders that card.
+- **Card cache entries accumulate.** One entry of about 30 MB per run; GitHub evicts the oldest at the repository cap.
+- **No Node signature check.** The tarball is checked against `SHASUMS256.txt` from the same host over TLS.
+- **Restart drops in-flight requests.** One process, no socket handover.
+- **Memory limits are a guess.** `MemoryHigh=1G`, `MemoryMax=1500M`; whether the user manager applies them on this host is not verified.
+- **Pages regenerated on the host block its single process.** One shard correction invalidates every consumer page.
+- **Links in `.next/node_modules`.** Absolute on a Windows build; their form on a Linux build is not verified. `ship.sh` rewrites both forms as relative and `activate.sh` refuses dangling ones.
+- **Vercel paths remain** (`isVercel`, the HTTP image fallback, `vercel.json`, `build:vercel`) until switch-over.

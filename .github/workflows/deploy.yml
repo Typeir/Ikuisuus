@@ -1,0 +1,111 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-hetzner
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and ship
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: hetzner
+    timeout-minutes: 45
+    env:
+      NODE_VERSION: 22.21.1
+      DEPLOY_ENV: production
+      METADATA_BACKEND: pg
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      NEXT_TELEMETRY_DISABLED: 1
+
+    steps:
+      - name: Check required settings
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          missing=0
+          for name in SITE_URL DATABASE_URL DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST DEPLOY_USER; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is empty"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: List LFS objects
+        run: git lfs ls-files -l --include="public/full-size/**" | cut -d' ' -f1 | sort > .lfs-objects
+
+      - name: Restore LFS objects
+        id: lfs-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-
+
+      - name: Pull LFS objects
+        run: git lfs pull --include="public/full-size/**"
+
+      - name: Save LFS objects
+        if: steps.lfs-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-objects') }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Restore OG card cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/og-cards
+          key: og-cards-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: og-cards-
+
+      - name: Migrate, generate and build
+        run: npm run build:deploy
+
+      - name: Save OG card cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/og-cards
+          key: og-cards-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+
+      - name: Ship and activate
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          RELEASE_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+        run: bash scripts/deploy/ship.sh

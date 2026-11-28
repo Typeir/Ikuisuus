@@ -1,0 +1,17 @@
+[Unit]
+Description=Ikuisuus Next.js server
+
+[Service]
+WorkingDirectory=%h/apps/ikuisuus/current
+EnvironmentFile=%h/apps/ikuisuus/shared/env
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=OG_CARD_CACHE_DIR=%h/apps/ikuisuus/shared/og-cards
+ExecStart=%h/apps/ikuisuus/node/current/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1
+Restart=on-failure
+RestartSec=2
+MemoryHigh=1G
+MemoryMax=1500M
+
+[Install]
+WantedBy=default.target
