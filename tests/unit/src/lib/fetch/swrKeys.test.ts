@@ -18,10 +18,8 @@ import {
     featsKey,
     heirloomsKey,
     monstersIndexKey,
-    monstersKey,
     nearestRouteKey,
     specializationsKey,
-    spellKey,
     spellSourcesKey,
     spellsIndexKey,
     trinketsKey,
@@ -71,12 +69,6 @@ describe('swrKeys', () => {
     });
   });
 
-  describe('monstersKey', () => {
-    it('always returns a tuple', () => {
-      expect(monstersKey('en')).toEqual(['monsters', 'en']);
-    });
-  });
-
   describe('heirloomsKey', () => {
     it('always returns a tuple', () => {
       expect(heirloomsKey('fi')).toEqual(['heirlooms', 'fi']);
@@ -104,12 +96,6 @@ describe('swrKeys', () => {
   describe('affixesIndexKey', () => {
     it('always returns a tuple', () => {
       expect(affixesIndexKey('en')).toEqual(['affixes-index', 'en']);
-    });
-  });
-
-  describe('spellKey', () => {
-    it('returns tuple with slug and locale', () => {
-      expect(spellKey('fireball', 'en')).toEqual(['spell', 'fireball', 'en']);
     });
   });
 

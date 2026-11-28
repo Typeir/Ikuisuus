@@ -32,7 +32,7 @@ describe('fetcher', () => {
 
     const result = await fetcher<{ slug: string }>('/api/monsters/goblin');
     expect(result).toEqual({ slug: 'goblin' });
-    expect(mockFetch).toHaveBeenCalledWith('/api/monsters/goblin', undefined);
+    expect(mockFetch).toHaveBeenCalledWith('/api/monsters/goblin');
   });
 
   it('throws FetchError with JSON body on a non-OK response', async () => {
