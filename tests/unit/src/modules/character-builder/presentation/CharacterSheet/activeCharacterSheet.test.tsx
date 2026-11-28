@@ -11,7 +11,7 @@
 import { ActiveCharacterSheet } from '@/modules/character-builder/presentation/CharacterSheet/activeCharacterSheet';
 import { createEmptyCharacter } from '@/modules/character-builder/lib/utils/characterStorage';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/context/CharacterSheetContext', () => ({
   useActiveCharacter: vi.fn(() => null),
@@ -26,6 +26,12 @@ vi.stubGlobal(
 );
 
 describe('ActiveCharacterSheet', () => {
+  beforeEach(async () => {
+    const { useActiveCharacter } =
+      await import('@/lib/context/CharacterSheetContext');
+    vi.mocked(useActiveCharacter).mockReturnValue(null);
+  });
+
   it('renders null when no active character', () => {
     const { container } = render(<ActiveCharacterSheet />);
     expect(container.firstChild).toBeNull();
