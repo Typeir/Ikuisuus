@@ -67,12 +67,14 @@
   },
   {
     "name": "unit:scripts",
+    "environment": "node",
     "include": [
       "tests/unit/scripts/**/*.test.{ts,tsx}"
     ]
   },
   {
     "name": "unit:api",
+    "environment": "node",
     "include": [
       "tests/unit/src/app/api/**/*.test.{ts,tsx}"
     ]
@@ -85,12 +87,14 @@
   },
   {
     "name": "unit:db:orm",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/db/orm/**/*.test.{ts,tsx}"
     ]
   },
   {
     "name": "unit:db:content:pg",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/db/content/adapters/pg/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/content/repositories/**/*.test.{ts,tsx}"
@@ -98,6 +102,7 @@
   },
   {
     "name": "unit:db:content:fs",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/db/content/adapters/fs/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/content/adapters/github/**/*.test.{ts,tsx}",
@@ -107,6 +112,7 @@
   },
   {
     "name": "unit:md",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/md/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/mdx/**/*.test.{ts,tsx}",
@@ -143,6 +149,7 @@
   },
   {
     "name": "unit:metadata",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/metadata/**/*.test.{ts,tsx}"
     ]
@@ -164,6 +171,7 @@
   },
   {
     "name": "unit:db:auth",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/db/auth/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/adapters/**/*.test.{ts,tsx}",
@@ -185,6 +193,7 @@
   },
   {
     "name": "unit:utils:node",
+    "environment": "node",
     "include": [
       "tests/unit/src/lib/utils/repositoryWalk.test.ts"
     ]

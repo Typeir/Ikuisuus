@@ -63,8 +63,11 @@ vi.mock('next-intl', async (importOriginal) => {
   };
 });
 
+/** True in the jsdom projects; the node projects have no browser globals to patch. */
+const hasDom = typeof window !== 'undefined' && typeof Element !== 'undefined';
+
 /** jsdom implements no layout, so scrollIntoView is absent and a sheet's paging calls it */
-Element.prototype.scrollIntoView = vi.fn();
+if (hasDom) Element.prototype.scrollIntoView = vi.fn();
 
 import React from 'react';
 
@@ -126,7 +129,7 @@ function evaluateMediaQuery(query: string): boolean {
 /**
  * jsdom does not ship matchMedia.
  */
-Object.defineProperty(window, 'matchMedia', {
+if (hasDom) Object.defineProperty(window, 'matchMedia', {
   writable: true,
   configurable: true,
   value: (query: string) => {
@@ -179,11 +182,13 @@ class MockResizeObserver {
   disconnect = vi.fn();
 }
 
-Object.defineProperty(window, 'ResizeObserver', {
-  writable: true,
-  configurable: true,
-  value: MockResizeObserver,
-});
+if (hasDom) {
+  Object.defineProperty(window, 'ResizeObserver', {
+    writable: true,
+    configurable: true,
+    value: MockResizeObserver,
+  });
+}
 
 /**
  * Determine if a stderr chunk is a known deprecation warning to suppress.

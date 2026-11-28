@@ -21,8 +21,14 @@ import { defineConfig } from 'vitest/config';
  * @property {string} name - Project name
  * @property {string[]} include - Globs of the test files it runs
  * @property {string[]} [exclude] - Globs left out of `include`
+ * @property {'node' | 'jsdom'} [environment] - Test environment, jsdom when absent
  */
-type TestProject = { name: string; include: string[]; exclude?: string[] };
+type TestProject = {
+  name: string;
+  include: string[];
+  exclude?: string[];
+  environment?: 'node' | 'jsdom';
+};
 
 /** Project definitions, shared with the runner and the CI matrix. */
 const TEST_PROJECTS = JSON.parse(
@@ -116,9 +122,14 @@ export default defineConfig({
         lines: 70,
       },
     } as any,
-    projects: TEST_PROJECTS.map(({ name, include, exclude }) => ({
+    projects: TEST_PROJECTS.map(({ name, include, exclude, environment }) => ({
       extends: true as const,
-      test: { name, include, ...(exclude ? { exclude } : {}) },
+      test: {
+        name,
+        include,
+        ...(exclude ? { exclude } : {}),
+        ...(environment ? { environment } : {}),
+      },
     })),
   },
   resolve: {
