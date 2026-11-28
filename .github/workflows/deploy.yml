@@ -85,6 +85,17 @@ jobs:
           key: og-cards-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: og-cards-
 
+      - name: Wake the database and migrate
+        run: |
+          for attempt in 1 2 3; do
+            if npm run db:migrate; then
+              exit 0
+            fi
+            echo "::warning::db:migrate attempt $attempt failed; retrying"
+            sleep 10
+          done
+          exit 1
+
       - name: Migrate, generate and build
         run: npm run build:deploy
 
