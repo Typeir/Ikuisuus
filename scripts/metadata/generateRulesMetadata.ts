@@ -43,22 +43,26 @@ function isSectionHub(filePath: string): boolean {
 }
 
 /**
- * Derives a page-level `library/rules/…` link from a file path.
+ * Derives the page-level library link from a file path.
  *
  * @param {string} filePath - Absolute path to the rules file
  * @param {string} slug - URL-friendly identifier
- * @returns {string} Page-level link
+ * @returns {string} `/library/<content path>` of the page; `/library/rules/<slug>` when the path has no content root
+ *
+ * @example
+ * deriveRulesLink('/repo/src/content/en/items/tools/alchemy.tool.mdx', 'alchemy');
+ * // '/library/items/tools/alchemy'
  */
 function deriveRulesLink(filePath: string, slug: string): string {
   const segments = filePath.replace(/\\/g, '/').split('/').filter(Boolean);
+  const contentIdx = segments.lastIndexOf('content');
   const rulesIdx = segments.lastIndexOf('rules');
-  let relativeSegments: string[];
-
-  if (rulesIdx !== -1) {
-    relativeSegments = segments.slice(rulesIdx + 1);
-  } else {
-    relativeSegments = [slug];
-  }
+  const relativeSegments =
+    contentIdx !== -1 && contentIdx + 2 < segments.length
+      ? segments.slice(contentIdx + 2)
+      : rulesIdx !== -1
+        ? segments.slice(rulesIdx)
+        : ['rules', slug];
 
   const kebabSegments = relativeSegments
     .map((s) =>
@@ -69,7 +73,7 @@ function deriveRulesLink(filePath: string, slug: string): string {
     )
     .filter((s) => s !== 'main');
 
-  return `/library/rules${kebabSegments.length ? '/' : ''}${kebabSegments.join('/')}`;
+  return `/library/${kebabSegments.join('/')}`;
 }
 
 /**
@@ -249,4 +253,4 @@ if (
   });
 }
 
-export { main, parseRulesFile };
+export { deriveRulesLink, main, parseRulesFile };

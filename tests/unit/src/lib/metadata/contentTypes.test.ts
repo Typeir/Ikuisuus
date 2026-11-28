@@ -20,9 +20,22 @@ import {
   contentTypeFromFrontmatter,
   isContentType,
   resolveContentType,
+  storageContentType,
   suffixOf,
 } from '@/lib/metadata/contentTypes';
 import { describe, expect, it } from 'vitest';
+
+describe('storageContentType', () => {
+  it.each([
+    [ContentType.Tools, ContentType.Rules],
+    [ContentType.Boons, ContentType.Rules],
+    [ContentType.Rules, ContentType.Rules],
+    [ContentType.Spells, ContentType.Spells],
+    [ContentType.Lists, ContentType.Lists],
+  ])('stores %s in the %s table', (contentType, expected) => {
+    expect(storageContentType(contentType)).toBe(expected);
+  });
+});
 
 describe('suffixOf', () => {
   it.each([

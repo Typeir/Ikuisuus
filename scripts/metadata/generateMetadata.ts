@@ -124,6 +124,13 @@ const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     contentType: 'rules',
     subType: 'rule',
   },
+  tools: {
+    dir: 'src/content/en/items/tools',
+    pattern: /\.tool\.mdx$/,
+    generator: 'generateRulesMetadata.ts',
+    contentType: 'rules',
+    subType: 'tool',
+  },
 };
 
 /**
@@ -169,6 +176,7 @@ class MetadataOrchestrator {
       if (arg === '--rules' || arg === '--rule') types.push('rules');
       if (arg === '--boons' || arg === '--boon') types.push('boons');
       if (arg === '--vocation-rules') types.push('vocation-rules');
+      if (arg === '--tools' || arg === '--tool') types.push('tools');
     }
 
     return types.length > 0 ? types : null;

@@ -75,6 +75,26 @@ export const SUFFIX_CONTENT_TYPES: Readonly<Record<string, ContentType>> = {
 };
 
 /**
+ * Content types whose metadata is stored in another type's table.
+ *
+ * @constant
+ */
+const STORED_AS: Readonly<Partial<Record<ContentType, ContentType>>> = {
+  [ContentType.Tools]: ContentType.Rules,
+  [ContentType.Boons]: ContentType.Rules,
+};
+
+/**
+ * Resolves the content type whose table holds a type's metadata.
+ *
+ * @param {ContentType} contentType - Content type of a page
+ * @returns {ContentType} `rules` for tools and boons, else the type itself
+ */
+export function storageContentType(contentType: ContentType): ContentType {
+  return STORED_AS[contentType] ?? contentType;
+}
+
+/**
  * Suffixes shared by several types, resolved by `contentType` frontmatter.
  *
  * @constant
