@@ -77,7 +77,11 @@ export function useScopedSearch(
     const query = debounced.trim().normalize('NFC');
 
     if (query.length < MIN_QUERY_LENGTH) {
-      setState({ ranks: null, loading: false });
+      setState((prev) =>
+        prev.ranks === null && !prev.loading
+          ? prev
+          : { ranks: null, loading: false },
+      );
       return;
     }
 

@@ -60,6 +60,14 @@ import type {
 export type { ColumnConfig, MetadataRow } from './metadataTable.types';
 
 /**
+ * Reads a row's slug, held at module level so the default stays the same function on every render.
+ *
+ * @param {MetadataRow} row - Table row
+ * @returns {string} The row's slug
+ */
+const defaultRowSlug = (row: MetadataRow): string => row.slug;
+
+/**
  * Filterable, sortable, paginated table for metadata display.
  *
  * @description Client component providing text search, per-column filtering
@@ -114,7 +122,7 @@ export default function MetadataTable({
   defaultSort,
   locale = 'en',
   pageSize = 50,
-  getRowSlug = (row) => row.slug,
+  getRowSlug = defaultRowSlug,
   searchKeys = ['title'],
   searchScope,
   onRowSelect,

@@ -27,12 +27,6 @@ vi.mock('next-intl', async (importOriginal) => {
   );
 });
 
-const searchState = vi.hoisted(() => ({ ranks: null, loading: false }));
-
-vi.mock('@/modules/search/application/useScopedSearch', () => ({
-  useScopedSearch: () => searchState,
-}));
-
 vi.mock('@/lib/hooks/data/useSpellsForImport', () => ({
   useSpellsForImport: vi.fn(),
 }));

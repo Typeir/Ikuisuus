@@ -50,6 +50,26 @@ describe('useScopedSearch', () => {
     expect(searchPagefindMock).not.toHaveBeenCalled();
   });
 
+  it('settles when a short term is rendered with a new slug set every time', () => {
+    let renders = 0;
+
+    const { result, rerender } = renderHook(() => {
+      renders += 1;
+      if (renders > 50) throw new Error('render loop');
+      return useScopedSearch('a', {
+        locale: 'en',
+        debounceMs: 0,
+        slugs: new Set(['fireball']),
+      });
+    });
+    const first = result.current;
+    rerender();
+    rerender();
+
+    expect(result.current).toBe(first);
+    expect(renders).toBeLessThan(10);
+  });
+
   it('falls back with null ranks when the index cannot answer', async () => {
     searchPagefindMock.mockResolvedValue(null);
     const { result } = renderHook(() =>

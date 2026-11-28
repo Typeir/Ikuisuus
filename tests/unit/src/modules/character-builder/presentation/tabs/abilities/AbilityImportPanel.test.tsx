@@ -35,12 +35,6 @@ vi.mock('next-intl', async (importOriginal) => {
   );
 });
 
-const searchState = vi.hoisted(() => ({ ranks: null, loading: false }));
-
-vi.mock('@/modules/search/application/useScopedSearch', () => ({
-  useScopedSearch: () => searchState,
-}));
-
 vi.mock('@/lib/hooks/data/useSpellsForImport', () => ({
   useSpellsForImport: vi.fn(),
 }));
@@ -259,10 +253,6 @@ beforeEach(() => {
 });
 
 describe('AbilityImportPanel', () => {
-  it.todo(
-    'settles with the real useScopedSearch instead of re-rendering without end',
-  );
-
   describe('source tabs', () => {
     it('opens on the spells tab with a link to the spells library page', () => {
       renderPanel();
