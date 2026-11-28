@@ -449,9 +449,17 @@ describe('SidebarItem', () => {
       );
     });
 
-    it.todo(
-      'does not call onNavigate when the arrow collapses an open folder',
-    );
+    it('does not call onNavigate when the arrow collapses an open folder', async () => {
+      const user = userEvent.setup();
+      const onNavigate = vi.fn();
+      renderItem(indexedFolder, { onNavigate });
+      await user.click(screen.getByTestId('arrow-icon'));
+
+      await user.click(screen.getByTestId('arrow-icon'));
+
+      expect(getFolderRow('Paladin')).not.toHaveClass(styles.open);
+      expect(onNavigate).not.toHaveBeenCalled();
+    });
   });
 
   describe('stub folder', () => {

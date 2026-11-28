@@ -169,7 +169,9 @@ export const SidebarItem = ({
         {hasIndex ? (
           <LazyPrefetchLink
             href={`/${locale}/library/${folderChildren.mainPath}`}
-            onClick={() => open && onNavigate?.()}
+            onClick={(event: React.MouseEvent) => {
+              if (open && !event.defaultPrevented) onNavigate?.();
+            }}
             title={item.name}
             className={cn(
               'text-accent hover:underline block',
