@@ -75,6 +75,8 @@ A release holds no application source, no `.env*`, no `public/full-size`, no `.n
 
 ## Needed Before A First Run
 
+Done on 2026-11-28, on David's instruction: the working tree and content are pushed; lingering is on (through `black-cradle`'s `provision.sh`); the deploy key is in the app user's `authorized_keys` with `restrict` (through `APP_DEPLOY_KEYS` in `host.env`), refused for root; the `hetzner` environment holds the five secrets, `SITE_URL`, and a policy of `main`, `v*` and `deploy-*`; `shared/env` is on the host, mode 600, with the ten names `.env.local` has. From the host the database, GitHub and nodejs.org are reachable, and the public address answers 502 through the tunnel because nothing listens yet. Still open: no required reviewer on the environment, `METADATA_SYNC_SECRET` and `DATABASE_SSL` are not set anywhere, Vercel is still connected, and no deploy has run.
+
 | Item | Who | Note |
 | ---- | --- | ---- |
 | Commit and push the working tree | David | `origin/main` is 2 commits behind and has no `package-lock.json`. The renamed art, `_placeholders/`, and `public/fonts/InterOG-Regular.ttf` are untracked; without them the build fails on the first card |
