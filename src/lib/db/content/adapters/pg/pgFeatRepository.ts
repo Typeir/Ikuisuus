@@ -70,6 +70,7 @@ const rowToFeat = (row: FeatEntity): FeatMetadata => {
   const tags = nonEmpty(row.tags) ?? [];
   return {
     slug: row.slug,
+    versionHash: orUndef(row.versionHash),
     title: row.title,
     file: row.file,
     link: row.link,

@@ -158,6 +158,7 @@ const mapFeatures = (
  */
 const rowToMonster = (row: MonsterEntity): MonsterMetadata => ({
   slug: row.slug,
+  versionHash: orUndef(row.versionHash),
   subSlug: orUndef(row.subSlug),
   kind: row.kind === 'object' ? 'object' : undefined,
   damageThreshold: orUndef(row.damageThreshold),
@@ -217,7 +218,8 @@ class PgMonsterRepository
    * Returns a lightweight index of all monsters.
    *
    * @param {string} locale - Locale code
-   * @returns {Promise<MonsterIndexEntry[]>} Index entries, or `[]` on error
+   * @returns {Promise<MonsterIndexEntry[]>} Index entries.
+   * @throws {Error} When the database query fails.
    */
   async listIndex(locale: string): Promise<MonsterIndexEntry[]> {
     try {
@@ -242,7 +244,7 @@ class PgMonsterRepository
         error: error instanceof Error ? error.message : String(error),
         locale,
       });
-      return [];
+      throw error;
     }
   }
 
@@ -251,7 +253,8 @@ class PgMonsterRepository
    *
    * @param {string} locale - Locale code
    * @param {string} slug - File-level monster slug
-   * @returns {Promise<MonsterMetadata[]>} Matched records, or `[]` on error
+   * @returns {Promise<MonsterMetadata[]>} Matched records.
+   * @throws {Error} When the database query fails.
    */
   async getAllBySlug(locale: string, slug: string): Promise<MonsterMetadata[]> {
     try {
@@ -268,7 +271,7 @@ class PgMonsterRepository
         locale,
         slug,
       });
-      return [];
+      throw error;
     }
   }
 
@@ -278,6 +281,7 @@ class PgMonsterRepository
    * @param {string} locale - Locale code
    * @param {string} slug - Slug or subSlug to look up
    * @returns {Promise<MonsterMetadata | null>} Matched monster or `null`
+   * @throws {Error} When the database query fails.
    */
   override async getBySlug(
     locale: string,
@@ -300,7 +304,7 @@ class PgMonsterRepository
         locale,
         slug,
       });
-      return null;
+      throw error;
     }
   }
 }

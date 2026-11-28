@@ -158,14 +158,21 @@ describe('pgVocationRepository', () => {
       );
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgVocationRepository.list('en');
-      expect(result).toEqual([]);
+      await expect(pgVocationRepository.list('en')).rejects.toThrow('fail');
     });
   });
 
   describe('getBySlug', () => {
+    it('should carry the version hash of the row', async () => {
+      mockEM.findOne.mockResolvedValue({ ...entityRow, versionHash: 'aaaa1111' });
+
+      const result = await pgVocationRepository.getBySlug('en', 'any');
+
+      expect(result?.versionHash).toBe('aaaa1111');
+    });
+
     it('should return mapped VocationMetadata when found', async () => {
       mockEM.findOne.mockResolvedValue(entityRow);
 
@@ -190,10 +197,9 @@ describe('pgVocationRepository', () => {
       expect(result).toBeNull();
     });
 
-    it('should return null on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.findOne.mockRejectedValue(new Error('fail'));
-      const result = await pgVocationRepository.getBySlug('en', 'Berserker');
-      expect(result).toBeNull();
+      await expect(pgVocationRepository.getBySlug('en', 'Berserker')).rejects.toThrow('fail');
     });
   });
 });

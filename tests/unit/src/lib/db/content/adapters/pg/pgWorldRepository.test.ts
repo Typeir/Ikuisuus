@@ -83,10 +83,9 @@ describe('pgWorldRepository', () => {
       expect(entry.consumes).toBeUndefined();
     });
 
-    it('should return an empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('down'));
-
-      expect(await pgWorldRepository.list('en')).toEqual([]);
+      await expect(pgWorldRepository.list('en')).rejects.toThrow('down');
     });
   });
 

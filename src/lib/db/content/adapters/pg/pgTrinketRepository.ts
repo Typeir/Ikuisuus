@@ -27,6 +27,7 @@ import { PgMetadataRepository } from './PgMetadataRepository';
  */
 const rowToTrinket = (row: TrinketEntity): TrinketMetadata => ({
   slug: row.slug,
+  versionHash: orUndef(row.versionHash),
   title: row.title,
   file: row.file,
   link: row.link,

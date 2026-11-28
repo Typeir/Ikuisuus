@@ -58,6 +58,7 @@ const buildSpellLists = (
  */
 const rowToSpell = (row: SpellEntity): SpellMetadata => ({
   slug: row.slug,
+  versionHash: orUndef(row.versionHash),
   title: row.title,
   file: row.file,
   link: row.link,
@@ -113,7 +114,8 @@ class PgSpellRepository
    * Returns a sorted index of all spells (slug, title, level, school).
    *
    * @param {string} locale - Locale code
-   * @returns {Promise<SpellIndexEntry[]>} Sorted index entries, or `[]` on error
+   * @returns {Promise<SpellIndexEntry[]>} Sorted index entries.
+   * @throws {Error} When the database query fails.
    */
   async listIndex(locale: string): Promise<SpellIndexEntry[]> {
     try {
@@ -137,7 +139,7 @@ class PgSpellRepository
         error: error instanceof Error ? error.message : String(error),
         locale,
       });
-      return [];
+      throw error;
     }
   }
 
@@ -146,7 +148,8 @@ class PgSpellRepository
    *
    * @param {string} locale - Locale code
    * @param {string[]} slugs - Slug allowlist; empty means all
-   * @returns {Promise<SpellMetadata[]>} Matching spell records, or `[]` on error
+   * @returns {Promise<SpellMetadata[]>} Matching spell records.
+   * @throws {Error} When the database query fails.
    */
   async listBySlugs(locale: string, slugs: string[]): Promise<SpellMetadata[]> {
     if (slugs.length === 0) {
@@ -166,7 +169,7 @@ class PgSpellRepository
         locale,
         slugCount: slugs.length,
       });
-      return [];
+      throw error;
     }
   }
 
@@ -175,7 +178,8 @@ class PgSpellRepository
    *
    * @param {string} locale - Locale code
    * @param {string} source - Spell list name to filter by
-   * @returns {Promise<SpellMetadata[]>} Matching spell records, or `[]` on error
+   * @returns {Promise<SpellMetadata[]>} Matching spell records.
+   * @throws {Error} When the database query fails.
    */
   async listBySource(locale: string, source: string): Promise<SpellMetadata[]> {
     try {
@@ -195,7 +199,7 @@ class PgSpellRepository
         locale,
         source,
       });
-      return [];
+      throw error;
     }
   }
 }

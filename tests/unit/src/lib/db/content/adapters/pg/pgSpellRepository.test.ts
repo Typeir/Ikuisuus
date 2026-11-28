@@ -126,10 +126,9 @@ describe('pgSpellRepository', () => {
       );
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgSpellRepository.list('en');
-      expect(result).toEqual([]);
+      await expect(pgSpellRepository.list('en')).rejects.toThrow('fail');
     });
   });
 
@@ -146,32 +145,45 @@ describe('pgSpellRepository', () => {
       ]);
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgSpellRepository.listIndex('en');
-      expect(result).toEqual([]);
+      await expect(pgSpellRepository.listIndex('en')).rejects.toThrow('fail');
     });
   });
 
   describe('listBySlugs', () => {
-    it('should return empty array (stub implementation)', async () => {
+    it('should list every spell for an empty slug list', async () => {
+      mockEM.find.mockResolvedValue([]);
       const result = await pgSpellRepository.listBySlugs('en', []);
       expect(result).toEqual([]);
+      expect(mockEM.find.mock.calls[0]![1]).toEqual({ locale: 'en' });
     });
 
-    it('should return empty array regardless of slugs (stub implementation)', async () => {
+    it('should return empty array when no spell matches the slugs', async () => {
+      mockEM.find.mockResolvedValue([]);
       const result = await pgSpellRepository.listBySlugs('en', ['fireball']);
       expect(result).toEqual([]);
+      expect(mockEM.find.mock.calls[0]![1]).toEqual({
+        locale: 'en',
+        slug: { $in: ['fireball'] },
+      });
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgSpellRepository.listBySlugs('en', ['fireball']);
-      expect(result).toEqual([]);
+      await expect(pgSpellRepository.listBySlugs('en', ['fireball'])).rejects.toThrow('fail');
     });
   });
 
   describe('getBySlug', () => {
+    it('should carry the version hash of the row', async () => {
+      mockEM.findOne.mockResolvedValue({ ...entityRow, versionHash: 'aaaa1111' });
+
+      const result = await pgSpellRepository.getBySlug('en', 'any');
+
+      expect(result?.versionHash).toBe('aaaa1111');
+    });
+
     it('should return mapped SpellMetadata when found', async () => {
       mockEM.findOne.mockResolvedValue(entityRow);
 
@@ -198,10 +210,9 @@ describe('pgSpellRepository', () => {
       expect(result).toBeNull();
     });
 
-    it('should return null on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.findOne.mockRejectedValue(new Error('fail'));
-      const result = await pgSpellRepository.getBySlug('en', 'fireball');
-      expect(result).toBeNull();
+      await expect(pgSpellRepository.getBySlug('en', 'fireball')).rejects.toThrow('fail');
     });
   });
 });

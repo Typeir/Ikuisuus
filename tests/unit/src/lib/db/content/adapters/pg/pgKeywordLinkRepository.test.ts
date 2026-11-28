@@ -111,9 +111,8 @@ describe('pgKeywordLinkRepository', () => {
 
   /* Invalidation is best effort: a page write must not fail because the graph
      was unreachable. */
-  it('should return an empty array when the database is down', async () => {
+  it('should throw when the query fails', async () => {
     mockEM.find.mockRejectedValue(new Error('down'));
-
-    expect(await pgKeywordLinkRepository.listLinks('en')).toEqual([]);
+    await expect(pgKeywordLinkRepository.listLinks('en')).rejects.toThrow('down');
   });
 });

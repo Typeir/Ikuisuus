@@ -73,6 +73,7 @@ class PgKeywordLinkRepository implements KeywordLinkRepository {
    *
    * @param {string} locale - Locale code
    * @returns {Promise<KeywordLink[]>} Participating records
+   * @throws {Error} When the database query fails.
    */
   async listLinks(locale: string): Promise<KeywordLink[]> {
     try {
@@ -102,7 +103,7 @@ class PgKeywordLinkRepository implements KeywordLinkRepository {
         locale,
         error: error instanceof Error ? error.message : String(error),
       });
-      return [];
+      throw error;
     }
   }
 }

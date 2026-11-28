@@ -74,6 +74,7 @@ const rowToSpecialization = (
 
   return {
     slug: row.slug,
+    versionHash: orUndef(row.versionHash),
     title: row.title,
     file: row.file,
     link: row.link,
@@ -126,7 +127,8 @@ class PgSpecializationRepository
    *
    * @param {string} locale - Locale code
    * @param {string} vocation - Vocation slug to filter by
-   * @returns {Promise<SpecializationMetadata[]>} Matching specializations, or `[]` on error
+   * @returns {Promise<SpecializationMetadata[]>} Matching specializations.
+   * @throws {Error} When the database query fails.
    */
   async listByVocation(
     locale: string,
@@ -146,7 +148,7 @@ class PgSpecializationRepository
         locale,
         vocation,
       });
-      return [];
+      throw error;
     }
   }
 }

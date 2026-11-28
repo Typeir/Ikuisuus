@@ -89,14 +89,21 @@ describe('pgTrinketRepository', () => {
       );
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgTrinketRepository.list('en');
-      expect(result).toEqual([]);
+      await expect(pgTrinketRepository.list('en')).rejects.toThrow('fail');
     });
   });
 
   describe('getBySlug', () => {
+    it('should carry the version hash of the row', async () => {
+      mockEM.findOne.mockResolvedValue({ ...entityRow, versionHash: 'aaaa1111' });
+
+      const result = await pgTrinketRepository.getBySlug('en', 'any');
+
+      expect(result?.versionHash).toBe('aaaa1111');
+    });
+
     it('should return mapped TrinketMetadata when found', async () => {
       mockEM.findOne.mockResolvedValue(entityRow);
 
@@ -126,10 +133,9 @@ describe('pgTrinketRepository', () => {
       expect(result).toBeNull();
     });
 
-    it('should return null on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.findOne.mockRejectedValue(new Error('fail'));
-      const result = await pgTrinketRepository.getBySlug('en', 'lucky-coin');
-      expect(result).toBeNull();
+      await expect(pgTrinketRepository.getBySlug('en', 'lucky-coin')).rejects.toThrow('fail');
     });
   });
 });

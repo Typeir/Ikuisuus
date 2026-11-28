@@ -85,7 +85,8 @@ export abstract class PgMetadataRepository<
    *
    * @param {string} locale - Locale code (e.g. `'en'`, `'es'`).
    * @param {FilterExpression[]} [filters] - JSON-serializable filter list.
-   * @returns {Promise<TMetadata[]>} All records, or `[]` on error.
+   * @returns {Promise<TMetadata[]>} All records.
+   * @throws {Error} When the database query fails.
    */
   async list(
     locale: string,
@@ -110,7 +111,7 @@ export abstract class PgMetadataRepository<
         locale,
         filterCount: filters?.length ?? 0,
       });
-      return [];
+      throw error;
     }
   }
 
@@ -119,7 +120,8 @@ export abstract class PgMetadataRepository<
    *
    * @param {string} locale - Locale code.
    * @param {string} slug - Slug to look up.
-   * @returns {Promise<TMetadata | null>} Matched record, or `null` if not found or on error.
+   * @returns {Promise<TMetadata | null>} Matched record.
+   * @throws {Error} When the database query fails.
    */
   async getBySlug(locale: string, slug: string): Promise<TMetadata | null> {
     try {
@@ -137,7 +139,7 @@ export abstract class PgMetadataRepository<
         locale,
         slug,
       });
-      return null;
+      throw error;
     }
   }
 }

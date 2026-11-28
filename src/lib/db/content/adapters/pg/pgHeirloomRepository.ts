@@ -49,6 +49,7 @@ const mapCharges = (row: HeirloomEntity): HeirloomCharges | undefined => {
  */
 const rowToHeirloom = (row: HeirloomEntity): HeirloomMetadata => ({
   slug: row.slug,
+  versionHash: orUndef(row.versionHash),
   title: row.title,
   file: row.file,
   link: row.link,

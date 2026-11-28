@@ -168,10 +168,9 @@ describe('pgFeatRepository', () => {
       );
     });
 
-    it('returns empty array on ORM error', async () => {
+    it('throws when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('db down'));
-      const result = await pgFeatRepository.list('en');
-      expect(result).toEqual([]);
+      await expect(pgFeatRepository.list('en')).rejects.toThrow('db down');
     });
 
     it('returns empty array when the table has no rows for locale', async () => {
@@ -182,6 +181,14 @@ describe('pgFeatRepository', () => {
   });
 
   describe('getBySlug', () => {
+    it('carries the version hash of the row', async () => {
+      mockEM.findOne.mockResolvedValue({ ...baseRow, versionHash: 'aaaa1111' });
+
+      const result = await pgFeatRepository.getBySlug('en', 'any');
+
+      expect(result?.versionHash).toBe('aaaa1111');
+    });
+
     it('returns null when no row is found', async () => {
       mockEM.findOne.mockResolvedValue(null);
       const result = await pgFeatRepository.getBySlug('en', 'missing');
@@ -196,10 +203,9 @@ describe('pgFeatRepository', () => {
       expect(result?.slug).toBe('alert');
     });
 
-    it('returns null on ORM error', async () => {
+    it('throws when the query fails', async () => {
       mockEM.findOne.mockRejectedValue(new Error('timeout'));
-      const result = await pgFeatRepository.getBySlug('en', 'alert');
-      expect(result).toBeNull();
+      await expect(pgFeatRepository.getBySlug('en', 'alert')).rejects.toThrow('timeout');
     });
 
     it('queries with both locale and slug filters', async () => {

@@ -154,14 +154,21 @@ describe('pgSpecializationRepository', () => {
       );
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgSpecializationRepository.list('en');
-      expect(result).toEqual([]);
+      await expect(pgSpecializationRepository.list('en')).rejects.toThrow('fail');
     });
   });
 
   describe('getBySlug', () => {
+    it('should carry the version hash of the row', async () => {
+      mockEM.findOne.mockResolvedValue({ ...entityRow, versionHash: 'aaaa1111' });
+
+      const result = await pgSpecializationRepository.getBySlug('en', 'any');
+
+      expect(result?.versionHash).toBe('aaaa1111');
+    });
+
     it('should return mapped SpecializationMetadata when found', async () => {
       mockEM.findOne.mockResolvedValue(entityRow);
 
@@ -192,13 +199,12 @@ describe('pgSpecializationRepository', () => {
       expect(result).toBeNull();
     });
 
-    it('should return null on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.findOne.mockRejectedValue(new Error('fail'));
-      const result = await pgSpecializationRepository.getBySlug(
+      await expect(pgSpecializationRepository.getBySlug(
         'en',
         'path-of-the-berserker',
-      );
-      expect(result).toBeNull();
+      )).rejects.toThrow('fail');
     });
   });
 
@@ -227,13 +233,12 @@ describe('pgSpecializationRepository', () => {
       );
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgSpecializationRepository.listByVocation(
+      await expect(pgSpecializationRepository.listByVocation(
         'en',
         'Berserker',
-      );
-      expect(result).toEqual([]);
+      )).rejects.toThrow('fail');
     });
   });
 });

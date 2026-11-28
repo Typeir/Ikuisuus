@@ -143,10 +143,9 @@ describe('pgMonsterRepository', () => {
       );
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('connection refused'));
-      const result = await pgMonsterRepository.list('en');
-      expect(result).toEqual([]);
+      await expect(pgMonsterRepository.list('en')).rejects.toThrow('connection refused');
     });
   });
 
@@ -192,14 +191,21 @@ describe('pgMonsterRepository', () => {
       expect(result[0].slug).toBe('ancient-red-dragon');
     });
 
-    it('should return empty array on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.find.mockRejectedValue(new Error('fail'));
-      const result = await pgMonsterRepository.listIndex('en');
-      expect(result).toEqual([]);
+      await expect(pgMonsterRepository.listIndex('en')).rejects.toThrow('fail');
     });
   });
 
   describe('getBySlug', () => {
+    it('should carry the version hash of the row', async () => {
+      mockEM.findOne.mockResolvedValue({ ...entityRow, versionHash: 'aaaa1111' });
+
+      const result = await pgMonsterRepository.getBySlug('en', 'any');
+
+      expect(result?.versionHash).toBe('aaaa1111');
+    });
+
     it('should return mapped MonsterMetadata when found', async () => {
       mockEM.findOne.mockResolvedValue(entityRow);
 
@@ -229,10 +235,9 @@ describe('pgMonsterRepository', () => {
       expect(result).toBeNull();
     });
 
-    it('should return null on error', async () => {
+    it('should throw when the query fails', async () => {
       mockEM.findOne.mockRejectedValue(new Error('fail'));
-      const result = await pgMonsterRepository.getBySlug('en', 'aboleth');
-      expect(result).toBeNull();
+      await expect(pgMonsterRepository.getBySlug('en', 'aboleth')).rejects.toThrow('fail');
     });
   });
 });

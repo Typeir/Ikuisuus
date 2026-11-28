@@ -123,9 +123,9 @@ describe('PgMetadataRepository', () => {
       );
     });
 
-    it('returns empty array on error', async () => {
+    it('throws when the query fails', async () => {
       getEM.mockRejectedValue(new Error('db offline'));
-      expect(await testRepo.list('en')).toEqual([]);
+      await expect(testRepo.list('en')).rejects.toThrow('db offline');
     });
   });
 
@@ -148,9 +148,9 @@ describe('PgMetadataRepository', () => {
       expect(await testRepo.getBySlug('en', 'missing')).toBeNull();
     });
 
-    it('returns null on error', async () => {
+    it('throws when the query fails', async () => {
       getEM.mockRejectedValue(new Error('db offline'));
-      expect(await testRepo.getBySlug('en', 'alpha')).toBeNull();
+      await expect(testRepo.getBySlug('en', 'alpha')).rejects.toThrow('db offline');
     });
 
     it('passes populate from overrides', async () => {

@@ -66,6 +66,7 @@ const rowToBloodline = (row: BloodlineEntity): BloodlineMetadata => {
 
   return {
     slug: row.slug,
+    versionHash: orUndef(row.versionHash),
     title: row.title,
     file: row.file,
     link: row.link,
