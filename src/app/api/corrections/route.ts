@@ -13,6 +13,7 @@ import { getClientIp } from '@/lib/security/getClientIp';
 import { authenticateWithSession } from '@/modules/mdx-editor/application/use-cases/authenticateEditor';
 import { submitCorrection } from '@/modules/mdx-editor/application/use-cases/submitCorrection';
 import { consumerRoutesFor } from '@/lib/db/content/keywordGraph';
+import { invalidateEmbedTwin } from '@/lib/cache/embedTwin';
 import { cacheInvalidator } from '@/lib/cache/invalidator';
 import { ogCardRouteFor } from '@/lib/seo/og/ogPath';
 import { NextRequest, NextResponse } from 'next/server';
@@ -216,10 +217,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     try {
       const edited = `/${result.locale}/library/${result.slugFromPath}`;
       cacheInvalidator.invalidateRoute(edited);
+      invalidateEmbedTwin(edited);
       if (result.oldSlugFromPath) {
-        cacheInvalidator.invalidateRoute(
-          `/${result.locale}/library/${result.oldSlugFromPath}`,
-        );
+        const renamed = `/${result.locale}/library/${result.oldSlugFromPath}`;
+        cacheInvalidator.invalidateRoute(renamed);
+        invalidateEmbedTwin(renamed);
       }
 
       [result.slugFromPath, result.oldSlugFromPath]
@@ -230,7 +232,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       /* Pages hold a baked copy of any shard this file defines, so revalidating
          the edited page alone leaves that prose stale wherever it landed. */
       const consumers = await consumerRoutesFor(result.locale, edited);
-      for (const route of consumers) cacheInvalidator.invalidateRoute(route);
+      for (const route of consumers) {
+        cacheInvalidator.invalidateRoute(route);
+        invalidateEmbedTwin(route);
+      }
 
       if (consumers.length > 0) {
         log.message('Revalidated keyword consumers', {

@@ -303,6 +303,16 @@ describe('POST /api/corrections', () => {
     expect(mockWriteAuditLog).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'submitted' }),
     );
+
+    const { revalidatePath } = await import('next/cache');
+    const revalidated = vi
+      .mocked(revalidatePath)
+      .mock.calls.map((call) => String(call[0]));
+    const library = revalidated.filter((route) => route.includes('/library/'));
+    expect(library.length).toBeGreaterThan(0);
+    for (const route of library) {
+      expect(revalidated).toContain(route.replace('/library/', '/embed/'));
+    }
   });
 
   it('should return 409 on conflict', async () => {

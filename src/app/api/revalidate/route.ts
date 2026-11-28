@@ -34,6 +34,7 @@ import {
   type RevalidateTarget,
 } from './revalidateHelpers';
 import crypto from 'crypto';
+import { invalidateEmbedTwin } from '@/lib/cache/embedTwin';
 import { cacheInvalidator } from '@/lib/cache/invalidator';
 import { clearServerCaches } from '@/lib/cache/registry';
 import { ogCardRouteFor } from '@/lib/seo/og/ogPath';
@@ -184,6 +185,7 @@ export async function POST(req: NextRequest) {
         try {
           cacheInvalidator.invalidateRoute(v, 'page');
           cacheInvalidator.invalidateRoute(v, 'layout');
+          invalidateEmbedTwin(v);
           log.message('Revalidated', { path: v });
         } catch (err) {
           log.warning('Failed to revalidate variant', {
@@ -210,6 +212,7 @@ export async function POST(req: NextRequest) {
           const consumers = await consumerRoutesFor(locale, p);
           for (const route of consumers) {
             cacheInvalidator.invalidateRoute(route, 'page');
+            invalidateEmbedTwin(route);
           }
           if (consumers.length > 0) {
             log.message('Revalidated keyword consumers', {

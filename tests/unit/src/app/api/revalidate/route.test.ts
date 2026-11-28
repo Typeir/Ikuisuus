@@ -217,6 +217,39 @@ describe('POST /api/revalidate', () => {
     expect(calls).toContain('/en/library/monsters/albedo/main');
   });
 
+  it('revalidates the embed twin of the path and of its variants', async () => {
+    await POST(
+      makeRequest(
+        { paths: ['/en/library/monsters/albedo'] },
+        { 'x-revalidation-secret': SECRET },
+      ),
+    );
+    const calls = mockRevalidatePath.mock.calls.map((c: unknown[]) => c[0]);
+    expect(calls).toContain('/en/embed/monsters/albedo');
+    expect(calls).toContain('/en/embed/monsters/albedo/main');
+  });
+
+  it('revalidates the embed twin of every keyword consumer', async () => {
+    mockConsumerRoutesFor.mockResolvedValue([
+      '/en/library/spells/bane',
+      '/en/library/rules/steel-and-strife/actions-in-combat',
+    ]);
+
+    await POST(
+      makeRequest(
+        { paths: ['/en/library/rules/steel-and-strife/conditions'] },
+        { 'x-revalidation-secret': SECRET },
+      ),
+    );
+
+    const calls = mockRevalidatePath.mock.calls.map((c: unknown[]) => c[0]);
+    expect(calls).toContain('/en/library/spells/bane');
+    expect(calls).toContain('/en/embed/spells/bane');
+    expect(calls).toContain(
+      '/en/embed/rules/steel-and-strife/actions-in-combat',
+    );
+  });
+
   it('busts the fetch tag under the suffix-stripped slug', async () => {
     await POST(
       makeRequest(
