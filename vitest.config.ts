@@ -90,6 +90,8 @@ export default defineConfig({
       },
     },
     setupFiles: ['./tests/setup/vitest.setup.ts'],
+    clearMocks: true,
+    restoreMocks: true,
     pool: 'forks',
     maxWorkers,
     execArgv: [`--max-old-space-size=${maxOldSpaceMb}`],
