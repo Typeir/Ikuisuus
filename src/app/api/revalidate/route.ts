@@ -20,7 +20,11 @@ import {
   stripContentSuffix,
 } from '@/lib/constants/content';
 import { logger } from '@/lib/logging/logger';
-import { contentTypeFromFrontmatter, type ContentType } from '@/lib/metadata/contentTypes';
+import {
+  contentTypeFromFrontmatter,
+  storageContentType,
+  type ContentType,
+} from '@/lib/metadata/contentTypes';
 import {
   archiveDraftForPath,
   classifyByListing,
@@ -32,6 +36,7 @@ import {
 import crypto from 'crypto';
 import { cacheInvalidator } from '@/lib/cache/invalidator';
 import { clearServerCaches } from '@/lib/cache/registry';
+import { ogCardRouteFor } from '@/lib/seo/og/ogPath';
 import { NextRequest, NextResponse } from 'next/server';
 import { LIBRARY_SEGMENT } from '@/lib/constants/content';
 
@@ -188,6 +193,16 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      const cardSlugs = isFolderIndex
+        ? [canonicalSlug, folderSegments.join('/')]
+        : [canonicalSlug];
+      for (const cardSlug of cardSlugs) {
+        const ogRoute = ogCardRouteFor(cardSlug);
+        if (!ogRoute) continue;
+        cacheInvalidator.invalidateRoute(ogRoute);
+        log.message('Revalidated OG card', { route: ogRoute });
+      }
+
       /* A shard is copied into every consuming page at compile, so the pages
          holding this file's prose go stale with it. */
       if (locale) {
@@ -219,7 +234,7 @@ export async function POST(req: NextRequest) {
         (locale ? await classifyByListing(locale, slugPath) : null);
       if (locale && contentType) {
         const forLocale = pendingSync.get(locale) ?? new Set<ContentType>();
-        forLocale.add(contentType);
+        forLocale.add(storageContentType(contentType));
         pendingSync.set(locale, forLocale);
       }
     } catch (err) {

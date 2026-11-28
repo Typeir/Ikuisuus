@@ -15,6 +15,8 @@ const BLOCKQUOTE_LINE = /^>/;
 const HR_LINE = /^---$/;
 const ITALIC_ONLY_LINE = /^_[^_]+_\s*$/;
 const BOLD_LIST_LINE = /^\s*[-*]\s+\*\*/;
+const MDX_COMMENT_LINE = /^\{\/\*.*\*\/\}\s*$/;
+const CARRIAGE_RETURN = /\r\n?/g;
 const MAX_DESCRIPTION_LENGTH = 160;
 const MIN_PARAGRAPH_LENGTH = 30;
 
@@ -41,7 +43,8 @@ function isStructuralLine(line: string): boolean {
     BLOCKQUOTE_LINE.test(line) ||
     HR_LINE.test(line) ||
     ITALIC_ONLY_LINE.test(line) ||
-    BOLD_LIST_LINE.test(line)
+    BOLD_LIST_LINE.test(line) ||
+    MDX_COMMENT_LINE.test(line)
   );
 }
 
@@ -99,7 +102,7 @@ function truncateDescription(text: string): string {
  * @returns {string | null} First prose paragraph or null if none is found.
  */
 export function extractDescriptionFromMdx(content: string): string | null {
-  const bodyContent = stripFrontmatter(content);
+  const bodyContent = stripFrontmatter(content.replace(CARRIAGE_RETURN, '\n'));
   const candidates = splitIntoParagraphs(bodyContent);
   const prose = filterProseParagraphs(candidates);
   const first = prose[0];

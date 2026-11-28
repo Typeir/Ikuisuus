@@ -8,7 +8,9 @@
  */
 
 export {
+  DEFAULT_JPEG_QUALITY,
   DEFAULT_WEBP_QUALITY,
+  toJpeg,
   toPng,
   toPngDataUri,
   toWebp,
@@ -24,10 +26,13 @@ export {
   type Layer,
 } from './layers';
 export {
+  coverBox,
   coverSquare,
+  fitInside,
   fitWidth,
   gaussianBlur,
   open,
+  openRaw,
   readDimensions,
   type Dimensions,
   type RasterInput,

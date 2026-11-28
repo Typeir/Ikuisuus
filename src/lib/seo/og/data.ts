@@ -16,7 +16,6 @@ import {
     trinketRepository,
     vocationRepository,
 } from '@/lib/db/content/repositories';
-import { resolveStreamSegment } from '@/modules/library/presentation/components/utils';
 
 /**
  * Minimal metadata shape required for OG card rendering.
@@ -24,87 +23,29 @@ import { resolveStreamSegment } from '@/modules/library/presentation/components/
  * @interface OGCardData
  * @property {string} slug - URL-friendly identifier
  * @property {string} title - Display name
+ * @property {string} [file] - Content file path the card belongs to
+ * @property {string} [versionHash] - Content hash of the source record
  * @property {string} [rarity] - Rarity tier (heirlooms / trinkets)
  * @property {string} [itemType] - Item category (heirlooms)
  * @property {string} [creatureType] - Creature type (monsters)
- * @property {string} [school] - Spell school (spells)
  * @property {string} [level] - Spell level as formatted string (spells)
  * @property {string} [subLabel] - Generic secondary label for other types
  * @property {string} [description] - Short flavour / lore text for the card watermark
- * @property {string} [stream] - Canonical single stream segment (wrapped, not doubled)
  */
 export interface OGCardData {
   slug: string;
   title: string;
+  file?: string;
+  versionHash?: string;
   rarity?: string;
   itemType?: string;
   creatureType?: string;
-  school?: string;
   level?: string;
   subLabel?: string;
   description?: string;
-  stream?: string;
 }
 
-/** Supported OG content type keys. */
-const SUPPORTED_OG_TYPES = [
-  'monsters',
-  'heirlooms',
-  'spells',
-  'trinkets',
-  'bloodlines',
-  'vocations',
-  'specializations',
-] as const;
-
-/**
- * Returns all supported OG content type keys.
- *
- * @returns {string[]} Array of supported type strings
- */
-export function getSupportedOgTypes(): string[] {
-  return [...SUPPORTED_OG_TYPES];
-}
-
-/**
- * Resolves and returns the root-relative public image path for a content
- * entity
- *
- * @param {string} type - Content type key (e.g. `"monsters"`)
- * @param {string} slug - Entity slug (e.g. `"abominable-avian"`)
- * @returns {string} Root-relative image path or empty string
- */
-export function resolveOgImagePath(type: string, slug: string): string {
-  const imageDir =
-    type === 'heirlooms' || type === 'trinkets'
-      ? type
-      : type === 'monsters'
-        ? 'monsters'
-        : '';
-  if (!imageDir) return '';
-  return `/library/images/${imageDir}/${slug}.webp`;
-}
-
-/**
- * Resolves the root-relative path for a background sidecar image.
- *
- * @param {string} type - Content type key (e.g. `"heirlooms"`)
- * @param {string} slug - Entity slug (e.g. `"dreaded-defender"`)
- * @returns {string} Root-relative background image path or empty string
- */
-export function resolveOgBackgroundImagePath(
-  type: string,
-  slug: string,
-): string {
-  const imageDir =
-    type === 'heirlooms' || type === 'trinkets'
-      ? type
-      : type === 'monsters'
-        ? 'monsters'
-        : '';
-  if (!imageDir) return '';
-  return `/library/images/${imageDir}/${slug}-background.webp`;
-}
+export { getSupportedOgTypes } from './ogTypes';
 
 /**
  * Formats a spell level number into a display string.
@@ -135,9 +76,10 @@ export async function getOgCardData(
       return {
         slug,
         title: m.title,
+        file: m.file,
+        versionHash: m.versionHash,
         creatureType: m.creatureType,
         description: m.description,
-        stream: await resolveStreamSegment('en', ['monsters', slug], ''),
       };
     }
     case 'heirlooms': {
@@ -146,14 +88,11 @@ export async function getOgCardData(
       return {
         slug,
         title: h.title,
+        file: h.file,
+        versionHash: h.versionHash,
         rarity: h.rarity,
         itemType: h.itemType,
         description: h.description,
-        stream: await resolveStreamSegment(
-          'en',
-          ['items', 'heirlooms', slug],
-          '',
-        ),
       };
     }
     case 'spells': {
@@ -162,10 +101,10 @@ export async function getOgCardData(
       return {
         slug,
         title: s.title,
-        school: s.school,
+        file: s.file,
+        versionHash: s.versionHash,
         level: formatSpellLevel(s.level),
         description: s.description,
-        stream: await resolveStreamSegment('en', ['spells', slug], ''),
       };
     }
     case 'trinkets': {
@@ -174,13 +113,10 @@ export async function getOgCardData(
       return {
         slug,
         title: t.title,
+        file: t.file,
+        versionHash: t.versionHash,
         itemType: t.itemType,
         description: t.description,
-        stream: await resolveStreamSegment(
-          'en',
-          ['items', 'trinkets', slug],
-          '',
-        ),
       };
     }
     case 'bloodlines': {
@@ -189,9 +125,10 @@ export async function getOgCardData(
       return {
         slug,
         title: b.title,
+        file: b.file,
+        versionHash: b.versionHash,
         subLabel: b.coreFeatures?.creatureTypes?.[0],
         description: b.description,
-        stream: await resolveStreamSegment('en', ['bloodlines', slug], ''),
       };
     }
     case 'vocations': {
@@ -200,9 +137,10 @@ export async function getOgCardData(
       return {
         slug,
         title: v.title,
+        file: v.file,
+        versionHash: v.versionHash,
         subLabel: v.archetype,
         description: v.description,
-        stream: await resolveStreamSegment('en', ['vocations', slug], ''),
       };
     }
     case 'specializations': {
@@ -211,6 +149,8 @@ export async function getOgCardData(
       return {
         slug,
         title: sp.title,
+        file: sp.file,
+        versionHash: sp.versionHash,
         subLabel: sp.specializationType,
         description: sp.description,
       };

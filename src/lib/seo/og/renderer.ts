@@ -1,5 +1,5 @@
 /**
- * @fileoverview Renders an OG card to a compressed PNG buffer.
+ * @fileoverview Renders an OG card to JPEG bytes.
  *
  * @module lib/seo/og/renderer
  * @version 1.0.0
@@ -7,7 +7,7 @@
  * @since 3.0.0
  */
 
-import { toPng } from '@/lib/raster';
+import { openRaw, toJpeg } from '@/lib/raster';
 import { Resvg } from '@resvg/resvg-js';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -16,43 +16,6 @@ import satori from 'satori';
 import type { OGTemplateProps } from './OGTemplate';
 import { OGTemplate } from './OGTemplate';
 import { OG_HEIGHT, OG_WIDTH } from './tokens';
-
-/** Google Fonts CSS API v2 endpoint for Inter Regular (weight 400). */
-const INTER_REGULAR_CSS_URL =
-  'https://fonts.googleapis.com/css2?family=Inter&display=swap';
-
-/** Resolves a single `.woff2` / `.woff` / `.ttf` src URL from a Google Fonts CSS response. */
-const FONT_SRC_RE = /url\(([^)]+)\)\s+format\(['"]?(woff2?|truetype)['"]?\)/;
-
-/** Module-level font cache */
-const fontCache = new Map<string, ArrayBuffer>();
-
-/**
- * Fetches the raw font binary from a Google Fonts CSS URL.
- *
- * @param {string} cssUrl - Google Fonts CSS API URL
- * @returns {Promise<ArrayBuffer>} Raw font binary
- * @throws {Error} When the CSS response does not contain a parseable font src
- */
-async function loadFontBuffer(cssUrl: string): Promise<ArrayBuffer> {
-  const cached = fontCache.get(cssUrl);
-  if (cached) return cached;
-
-  const css = await fetch(cssUrl, {
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; satori-og-renderer/1.0)',
-    },
-  }).then((r) => r.text());
-
-  const match = FONT_SRC_RE.exec(css);
-  if (!match?.[1]) {
-    throw new Error(`Could not parse font src from: ${cssUrl}`);
-  }
-
-  const buffer = await fetch(match[1]).then((r) => r.arrayBuffer());
-  fontCache.set(cssUrl, buffer);
-  return buffer;
-}
 
 /** Module-level cache for local font binaries, keyed by file name. */
 const localFontCache = new Map<string, ArrayBuffer>();
@@ -88,7 +51,7 @@ async function loadFonts(): Promise<import('satori').Font[]> {
     loadLocalFont('JunicodeOG-Regular.ttf'),
     loadLocalFont('JunicodeOG-Bold.ttf'),
     loadLocalFont('EmpyreanInitialemOG.otf'),
-    loadFontBuffer(INTER_REGULAR_CSS_URL),
+    loadLocalFont('InterOG-Regular.ttf'),
   ]);
 
   return [
@@ -100,10 +63,10 @@ async function loadFonts(): Promise<import('satori').Font[]> {
 }
 
 /**
- * Renders an OG card to a compressed PNG buffer.
+ * Renders an OG card to JPEG bytes.
  *
  * @param {OGTemplateProps} props - Data and optional image URL for the card
- * @returns {Promise<Uint8Array<ArrayBuffer>>} Compressed PNG image data (target
+ * @returns {Promise<Uint8Array<ArrayBuffer>>} JPEG image data
  */
 export async function renderOgCard(
   props: OGTemplateProps,
@@ -120,10 +83,11 @@ export async function renderOgCard(
 
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: OG_WIDTH },
+    font: { loadSystemFonts: false },
   });
 
-  const png = resvg.render().asPng();
-  const compressed = await toPng(Buffer.from(png), true);
+  const { pixels, width, height } = resvg.render();
+  const jpeg = await toJpeg(openRaw(pixels, { width, height }));
 
-  return new Uint8Array(compressed);
+  return new Uint8Array(jpeg);
 }

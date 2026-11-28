@@ -10,10 +10,13 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import {
+  coverBox,
   coverSquare,
+  fitInside,
   fitWidth,
   gaussianBlur,
   open,
+  openRaw,
   readDimensions,
 } from '@/lib/raster/pipeline';
 
@@ -133,6 +136,47 @@ describe('coverSquare', () => {
     expect(await firstPixel(await coverSquare(await split(), 2, 1))).toEqual([
       0, 0, 255,
     ]);
+  });
+});
+
+describe('openRaw', () => {
+  it('should read premultiplied RGBA pixels at the given size', async () => {
+    const pixels = new Uint8Array([255, 0, 0, 255, 0, 0, 255, 255]);
+    const pipeline = openRaw(pixels, { width: 2, height: 1 });
+    const { data, info } = await pipeline
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([2, 1]);
+    expect([...data.subarray(0, 3)]).toEqual([255, 0, 0]);
+    expect([...data.subarray(4, 7)]).toEqual([0, 0, 255]);
+  });
+});
+
+describe('fitInside', () => {
+  it('should shrink to fit the box and keep the ratio', async () => {
+    const { info } = await fitInside(await flat(40, 20), {
+      width: 10,
+      height: 10,
+    }).toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([10, 5]);
+  });
+
+  it('should never enlarge', async () => {
+    const { info } = await fitInside(await flat(8, 4), {
+      width: 100,
+      height: 100,
+    }).toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([8, 4]);
+  });
+});
+
+describe('coverBox', () => {
+  it('should fill the box exactly', async () => {
+    const { info } = await coverBox(await flat(30, 30), {
+      width: 12,
+      height: 6,
+    }).toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([12, 6]);
   });
 });
 

@@ -14,6 +14,7 @@ import { authenticateWithSession } from '@/modules/mdx-editor/application/use-ca
 import { submitCorrection } from '@/modules/mdx-editor/application/use-cases/submitCorrection';
 import { consumerRoutesFor } from '@/lib/db/content/keywordGraph';
 import { cacheInvalidator } from '@/lib/cache/invalidator';
+import { ogCardRouteFor } from '@/lib/seo/og/ogPath';
 import { NextRequest, NextResponse } from 'next/server';
 
 const log = logger.child({ module: 'API:Corrections' });
@@ -220,6 +221,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
           `/${result.locale}/library/${result.oldSlugFromPath}`,
         );
       }
+
+      [result.slugFromPath, result.oldSlugFromPath]
+        .map((slugPath) => (slugPath ? ogCardRouteFor(slugPath) : null))
+        .filter((route): route is string => route !== null)
+        .forEach((route) => cacheInvalidator.invalidateRoute(route));
 
       /* Pages hold a baked copy of any shard this file defines, so revalidating
          the edited page alone leaves that prose stale wherever it landed. */

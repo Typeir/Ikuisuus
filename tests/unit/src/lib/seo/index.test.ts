@@ -19,8 +19,4 @@ describe('seo barrel export', () => {
   it('exports resolveMetadataBase as a function', () => {
     expect(typeof seoModule.resolveMetadataBase).toBe('function');
   });
-
-  it('exports resolvePageImage as a function', () => {
-    expect(typeof seoModule.resolvePageImage).toBe('function');
-  });
 });

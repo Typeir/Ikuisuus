@@ -31,7 +31,6 @@ const heirloomData: OGCardData = {
 const spellData: OGCardData = {
   slug: 'fireball',
   title: 'Fireball',
-  school: 'Evocation',
   level: 'Level 3',
 };
 

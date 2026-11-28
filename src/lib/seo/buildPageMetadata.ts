@@ -8,43 +8,16 @@
  */
 
 import type { Metadata } from 'next';
-import { getSupportedOgTypes } from './og/data';
-import { resolvePageImage } from './resolvePageImage';
+import { ogCardRouteFor } from './og/ogPath';
+import { DEFAULT_PLACEHOLDER, PLACEHOLDER_DIR } from '../images/placeholder';
 import type { PageSeoInput } from './types';
 
 const SITE_NAME_SUFFIX = '| Library of Ikuisuus';
+
+/** Image used when a page has neither a frontmatter image nor a slug path. */
+const DEFAULT_IMAGE = `${PLACEHOLDER_DIR}/${DEFAULT_PLACEHOLDER}.webp`;
 const OG_IMAGE_WIDTH = 1200;
 const OG_IMAGE_HEIGHT = 630;
-
-/**
- * Parses a `slugPath` into an OG content type and slug.
- *
- * @param {string} slugPath - Slash-separated content path
- * @returns {{ type: string; slug: string } | null} Parsed type + slug or null
- */
-function parseOgType(slugPath: string): { type: string; slug: string } | null {
-  const parts = slugPath.split('/');
-  if (parts.length < 2) return null;
-
-  const lastSegment = parts[parts.length - 1]!;
-
-  /** items/heirlooms/slug → type = 'heirlooms' */
-  if (parts.length >= 3 && parts[0] === 'items') {
-    const subtype = parts[1]!;
-    if (getSupportedOgTypes().includes(subtype)) {
-      return { type: subtype, slug: lastSegment };
-    }
-    return null;
-  }
-
-  /** monsters/slug, spells/slug, etc. */
-  const topType = parts[0]!;
-  if (getSupportedOgTypes().includes(topType)) {
-    return { type: topType, slug: lastSegment };
-  }
-
-  return null;
-}
 
 /**
  * Appends the site name suffix to a page title.
@@ -109,12 +82,8 @@ function buildTwitter(
  * @returns {Metadata} Complete Next.js Metadata object.
  */
 export function buildPageMetadata(input: PageSeoInput): Metadata {
-  const ogTypeParsed = parseOgType(input.slugPath);
-  const dynamicOgUrl = ogTypeParsed
-    ? `/api/og/${ogTypeParsed.type}/${ogTypeParsed.slug}`
-    : null;
   const imageUrl =
-    dynamicOgUrl ?? resolvePageImage(input.image, input.slugPath);
+    input.image ?? ogCardRouteFor(input.slugPath) ?? DEFAULT_IMAGE;
   return {
     title: formatTitle(input.title),
     description: input.description,

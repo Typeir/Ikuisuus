@@ -5,12 +5,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/seo/resolvePageImage', () => ({
-  resolvePageImage: vi
-    .fn()
-    .mockReturnValue('/library/images/heirlooms/dreaded-defender.webp'),
-}));
-
 import { buildPageMetadata } from '@/lib/seo/buildPageMetadata';
 
 describe('buildPageMetadata', () => {
@@ -153,5 +147,37 @@ describe('buildPageMetadata', () => {
       keywords: ['heirlooms', 'magic items'],
     });
     expect(result.keywords).toEqual(['heirlooms', 'magic items']);
+  });
+
+  it.each([
+    ['items/heirlooms/dreaded-defender'],
+    ['rules/combat'],
+    ['character-creation/vocations/bard/spells'],
+    ['rules'],
+  ])('uses the page card of %s as og and twitter image', (slugPath) => {
+    const result = buildPageMetadata({ title: 'T', locale: 'en', slugPath });
+    const og = result.openGraph as { images: { url: string }[] };
+    const tw = result.twitter as { images: string[] };
+    expect(og.images[0]!.url).toBe(`/api/og/${slugPath}`);
+    expect(tw.images[0]).toBe(`/api/og/${slugPath}`);
+  });
+
+  it('lets a frontmatter image override the card', () => {
+    const result = buildPageMetadata({
+      title: 'T',
+      locale: 'en',
+      slugPath: 'rules/combat',
+      image: '/custom/image.webp',
+    });
+    const og = result.openGraph as { images: { url: string }[] };
+    expect(og.images[0]!.url).toBe('/custom/image.webp');
+  });
+
+  it('falls back to the default placeholder for an empty slug path', () => {
+    const result = buildPageMetadata({ title: 'T', locale: 'en', slugPath: '' });
+    const og = result.openGraph as { images: { url: string }[] };
+    expect(og.images[0]!.url).toBe(
+      '/library/images/_placeholders/default.webp',
+    );
   });
 });

@@ -9,8 +9,8 @@
 | Site                                    | Uses                                                        |
 | --------------------------------------- | ----------------------------------------------------------- |
 | `scripts/assets/compressAssets.ts`      | `readDimensions`, `fitWidth`, `gaussianBlur`, `toWebp`, `writeBytes` |
-| `src/lib/seo/og/renderer.ts`            | `toPng` (compact)                                           |
-| `src/lib/seo/og/pngConverter.ts`        | `toPngDataUri`                                              |
+| `src/lib/seo/og/renderer.ts`            | `openRaw`, `toJpeg`                                         |
+| `src/lib/seo/og/imageSource.ts`         | `fitInside`, `coverBox`, `toPngDataUri` (fast)              |
 | `foundry/scripts/utils/tokenGenerator.ts` | `coverSquare`, `solidLayer`, `circleMask`, `overlay`, `mask`, `composite`, `toPng`, `toWebp`, `writeBytes` |
 
 ## API
@@ -24,6 +24,9 @@
 | `fitWidth(input, maxWidth)`             | Caps width, never enlarges, keeps ratio.                          |
 | `coverSquare(input, size, bias = 0.5)`  | Largest square, placed by `bias` from top (0) to bottom (1), scaled to `size`. |
 | `gaussianBlur(input, sigma)`            | Blur in px.                                                       |
+| `openRaw(pixels, size)`                 | Premultiplied RGBA pixels → `Sharp`. Skips a PNG round trip.     |
+| `fitInside(input, box)`                 | Shrinks to fit `box`, never enlarges, keeps ratio.                |
+| `coverBox(input, box)`                  | Fills `box` exactly, centre crop.                                 |
 
 ### `encode.ts`
 
@@ -32,7 +35,9 @@
 | `DEFAULT_WEBP_QUALITY`        | `80`.                                                     |
 | `toWebp(input, quality)`      | `{ data, width, height, size }`.                          |
 | `toPng(input, compact)`       | `Buffer`. `compact` adds palette quantisation and level 9. |
-| `toPngDataUri(input)`         | `data:image/png;base64,…`.                                |
+| `DEFAULT_JPEG_QUALITY`        | `85`.                                                     |
+| `toJpeg(input, quality)`      | `Buffer`, mozjpeg encoder. Drops transparency.            |
+| `toPngDataUri(input, fast)`   | `data:image/png;base64,…`. `fast` uses zlib level 1 for bytes decoded again at once. |
 | `writeBytes(path, data)`      | `mkdir -p` then write.                                    |
 
 ### `layers.ts`

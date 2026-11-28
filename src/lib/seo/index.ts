@@ -10,6 +10,5 @@
 export { buildPageMetadata } from './buildPageMetadata';
 export { extractDescriptionFromMdx } from './extractDescription';
 export { resolveMetadataBase } from './resolveMetadataBase';
-export { resolvePageImage } from './resolvePageImage';
 export type { PageSeoInput } from './types';
 

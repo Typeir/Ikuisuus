@@ -1,5 +1,5 @@
 /**
- * @fileoverview Encodes pipelines to WebP and PNG bytes, files and data URIs.
+ * @fileoverview Encodes pipelines to WebP, PNG and JPEG bytes, files and data URIs.
  *
  * @module lib/raster/encode
  * @version 1.0.0
@@ -18,6 +18,22 @@ import { open, type RasterInput } from './pipeline';
  * @type {number}
  */
 export const DEFAULT_WEBP_QUALITY = 80;
+
+/**
+ * JPEG quality used for OG cards.
+ *
+ * @constant DEFAULT_JPEG_QUALITY
+ * @type {number}
+ */
+export const DEFAULT_JPEG_QUALITY = 85;
+
+/**
+ * Zlib level of a PNG that is decoded again at once.
+ *
+ * @constant FAST_PNG_LEVEL
+ * @type {number}
+ */
+const FAST_PNG_LEVEL = 1;
 
 /**
  * Encoded bytes with the size they were written at.
@@ -73,14 +89,35 @@ export async function toPng(
 }
 
 /**
+ * Encodes to JPEG with the mozjpeg encoder at `quality` in [1, 100].
+ *
+ * @function toJpeg
+ * @param {RasterInput} input - Path, bytes or pipeline.
+ * @param {number} [quality=85] - JPEG quality.
+ * @returns {Promise<Buffer>} JPEG bytes, transparency dropped.
+ */
+export async function toJpeg(
+  input: RasterInput,
+  quality = DEFAULT_JPEG_QUALITY,
+): Promise<Buffer> {
+  return open(input).jpeg({ quality, mozjpeg: true }).toBuffer();
+}
+
+/**
  * Encodes to PNG and returns it as a base64 data URI.
  *
  * @function toPngDataUri
  * @param {RasterInput} input - Path, bytes or pipeline.
+ * @param {boolean} [fast=false] - Use the lightest compression for bytes that are decoded again at once.
  * @returns {Promise<string>} A `data:image/png;base64,` URI.
  */
-export async function toPngDataUri(input: RasterInput): Promise<string> {
-  const png = await toPng(input);
+export async function toPngDataUri(
+  input: RasterInput,
+  fast = false,
+): Promise<string> {
+  const png = fast
+    ? await open(input).png({ compressionLevel: FAST_PNG_LEVEL }).toBuffer()
+    : await toPng(input);
   return `data:image/png;base64,${png.toString('base64')}`;
 }
 

@@ -22,6 +22,22 @@ describe('extractDescriptionFromMdx', () => {
     expect(result).toContain('Actual prose paragraph');
   });
 
+  it('splits paragraphs in a file with CRLF line endings', () => {
+    const content =
+      '# Alchemy\r\n\r\nAlchemy is the trade of transformation, glassware and reagents.\r\n\r\nMore.';
+    expect(extractDescriptionFromMdx(content)).toBe(
+      'Alchemy is the trade of transformation, glassware and reagents.',
+    );
+  });
+
+  it('skips an MDX comment line', () => {
+    const content =
+      '{/* paw:gate:content-format:spell-missing-blockquote-stat-block ignore */}\n\n# Bard Spell List\n\nThe following spells are available to Bards as they gain levels.';
+    expect(extractDescriptionFromMdx(content)).toBe(
+      'The following spells are available to Bards as they gain levels.',
+    );
+  });
+
   it('skips JSX component lines', () => {
     const content =
       '<Image src="/test.webp" alt="test" />\n\nProse paragraph with enough content to pass the length check here.';

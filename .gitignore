@@ -13,6 +13,7 @@ vitest-report.json
 
 # next.js
 /.next/
+/.cache/
 /out/
 /dist/
 

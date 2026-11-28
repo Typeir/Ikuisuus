@@ -230,6 +230,40 @@ describe('POST /api/revalidate', () => {
     );
   });
 
+  it('revalidates the OG card of a suffixed content path', async () => {
+    await POST(
+      makeRequest(
+        { paths: ['/en/library/items/heirlooms/deep-dredge.heirloom'] },
+        { 'x-revalidation-secret': SECRET },
+      ),
+    );
+    expect(mockRevalidatePath).toHaveBeenCalledWith(
+      '/api/og/items/heirlooms/deep-dredge',
+    );
+  });
+
+  it('revalidates the OG card of a page with no typed record', async () => {
+    await POST(
+      makeRequest(
+        { paths: ['/en/library/rules/combat.rule'] },
+        { 'x-revalidation-secret': SECRET },
+      ),
+    );
+    expect(mockRevalidatePath).toHaveBeenCalledWith('/api/og/rules/combat');
+  });
+
+  it('revalidates the folder card along with a folder index', async () => {
+    await POST(
+      makeRequest(
+        { paths: ['/en/library/rules/the-long-road/main'] },
+        { 'x-revalidation-secret': SECRET },
+      ),
+    );
+    const calls = mockRevalidatePath.mock.calls.map((c: unknown[]) => c[0]);
+    expect(calls).toContain('/api/og/rules/the-long-road/main');
+    expect(calls).toContain('/api/og/rules/the-long-road');
+  });
+
   it('busts the folder tag and route for a folder-named index', async () => {
     await POST(
       makeRequest(
@@ -363,6 +397,19 @@ describe('POST /api/revalidate', () => {
     expect(mockArchive).toHaveBeenCalled();
     expect(mockSyncMetadata).toHaveBeenCalledWith(
       expect.objectContaining({ locale: 'en', contentTypes: ['monsters'] }),
+    );
+  });
+
+  it('syncs the rules table for a tool page', async () => {
+    mockListEntries.mockResolvedValue(listingFor('alchemy', 'tool'));
+    await POST(
+      makeRequest(
+        { paths: ['/en/library/items/tools/alchemy'] },
+        { 'x-revalidation-secret': SECRET },
+      ),
+    );
+    expect(mockSyncMetadata).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: 'en', contentTypes: ['rules'] }),
     );
   });
 

@@ -53,6 +53,51 @@ export const open = (input: RasterInput): Sharp =>
   isPipeline(input) ? input : sharp(input);
 
 /**
+ * Opens premultiplied RGBA pixels as a sharp pipeline.
+ *
+ * @function openRaw
+ * @param {Uint8Array} pixels - Four bytes per pixel, row by row.
+ * @param {Dimensions} size - Width and height of the pixel grid.
+ * @returns {Sharp} A pipeline over the pixels.
+ */
+export const openRaw = (pixels: Uint8Array, size: Dimensions): Sharp =>
+  sharp(pixels, {
+    raw: {
+      width: size.width,
+      height: size.height,
+      channels: 4,
+      premultiplied: true,
+    },
+  });
+
+/**
+ * Shrinks the image to fit inside a box without enlarging, keeping the aspect ratio.
+ *
+ * @function fitInside
+ * @param {RasterInput} input - Path, bytes or pipeline.
+ * @param {Dimensions} box - Largest width and height in px.
+ * @returns {Sharp} The resized pipeline.
+ */
+export const fitInside = (input: RasterInput, box: Dimensions): Sharp =>
+  open(input).resize({
+    width: box.width,
+    height: box.height,
+    fit: 'inside',
+    withoutEnlargement: true,
+  });
+
+/**
+ * Scales and centre-crops the image to fill a box exactly.
+ *
+ * @function coverBox
+ * @param {RasterInput} input - Path, bytes or pipeline.
+ * @param {Dimensions} box - Output width and height in px.
+ * @returns {Sharp} The cropped and scaled pipeline.
+ */
+export const coverBox = (input: RasterInput, box: Dimensions): Sharp =>
+  open(input).resize({ width: box.width, height: box.height, fit: 'cover' });
+
+/**
  * Reads the pixel size of an image, throws when the header has none.
  *
  * @function readDimensions

@@ -40,9 +40,7 @@ function buildTagLine(data: OGCardData): string {
   }
   if (data.rarity) return data.rarity;
   if (data.creatureType) return data.creatureType;
-  if (data.school && data.level) return `${data.level} · ${data.school}`;
   if (data.level) return data.level;
-  if (data.school) return data.school;
   if (data.subLabel) return data.subLabel;
   return '';
 }
@@ -244,7 +242,7 @@ export function OGTemplate({
           </div>
         </div>
 
-        {/* Tag line (rarity, type, school…) */}
+        {/* Tag line (rarity, type, level…) */}
         {tagLine ? (
           <div
             style={{

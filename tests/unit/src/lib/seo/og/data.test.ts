@@ -4,12 +4,7 @@
  * @module tests/unit/src/lib/seo/og/data.test
  */
 
-import {
-    getOgCardData,
-    getSupportedOgTypes,
-    resolveOgBackgroundImagePath,
-    resolveOgImagePath,
-} from '@/lib/seo/og/data';
+import { getOgCardData, getSupportedOgTypes } from '@/lib/seo/og/data';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/db/content/repositories', () => ({
@@ -46,42 +41,6 @@ describe('getSupportedOgTypes', () => {
   });
 });
 
-describe('resolveOgImagePath', () => {
-  it('resolves monster image path', () => {
-    expect(resolveOgImagePath('monsters', 'abominable-avian')).toBe(
-      '/library/images/monsters/abominable-avian.webp',
-    );
-  });
-
-  it('resolves heirloom image path', () => {
-    expect(resolveOgImagePath('heirlooms', 'dreaded-defender')).toBe(
-      '/library/images/heirlooms/dreaded-defender.webp',
-    );
-  });
-
-  it('returns empty string for unsupported type', () => {
-    expect(resolveOgImagePath('vocations', 'revenant')).toBe('');
-  });
-});
-
-describe('resolveOgBackgroundImagePath', () => {
-  it('resolves monster background path', () => {
-    expect(resolveOgBackgroundImagePath('monsters', 'abominable-avian')).toBe(
-      '/library/images/monsters/abominable-avian-background.webp',
-    );
-  });
-
-  it('resolves heirloom background path', () => {
-    expect(resolveOgBackgroundImagePath('heirlooms', 'dreaded-defender')).toBe(
-      '/library/images/heirlooms/dreaded-defender-background.webp',
-    );
-  });
-
-  it('returns empty string for types without background images', () => {
-    expect(resolveOgBackgroundImagePath('vocations', 'revenant')).toBe('');
-  });
-});
-
 describe('getOgCardData', () => {
   it('returns null for unsupported type', async () => {
     expect(await getOgCardData('unknown-type', 'foo')).toBeNull();
@@ -104,6 +63,7 @@ describe('getOgCardData', () => {
     const result = await getOgCardData('monsters', 'abominable-avian');
     expect(result).not.toBeNull();
     expect(result?.title).toBe('Abominable Avian');
+    expect(result?.file).toBe('monsters/abominable-avian.sheet.mdx');
     expect(result?.creatureType).toBe('beast');
     expect(result?.rarity).toBeUndefined();
   });
