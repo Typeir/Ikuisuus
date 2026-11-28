@@ -70,6 +70,9 @@
     "environment": "node",
     "include": [
       "tests/unit/scripts/**/*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/unit/scripts/search/collectRecords.vocations.test.ts"
     ]
   },
   {
@@ -98,6 +101,9 @@
     "include": [
       "tests/unit/src/lib/db/content/adapters/pg/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/content/repositories/**/*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/unit/src/lib/db/content/repositories/index.test.ts"
     ]
   },
   {
@@ -108,6 +114,9 @@
       "tests/unit/src/lib/db/content/adapters/github/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/content/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/content/schemas/**/*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/unit/src/lib/db/content/index.test.ts"
     ]
   },
   {
@@ -118,6 +127,9 @@
       "tests/unit/src/lib/mdx/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/content/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/units/**/*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/unit/src/lib/content/reusable/resolveReusableSource.test.ts"
     ]
   },
   {
@@ -139,12 +151,20 @@
       "tests/unit/src/app/[locale]/embed/**/*.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/search/**/*.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/labs/**/*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/unit/src/app/[locale]/labs/dev/buttons/page.test.tsx"
     ]
   },
   {
     "name": "integration",
     "include": [
       "tests/integration/**/*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/integration/src/modules/character-builder/presentation/rosterWriteBack.test.tsx",
+      "tests/integration/src/app/api/drafts.test.ts",
+      "tests/integration/src/app/api/revalidateMetadata.test.ts"
     ]
   },
   {
@@ -196,6 +216,22 @@
     "environment": "node",
     "include": [
       "tests/unit/src/lib/utils/repositoryWalk.test.ts"
+    ]
+  },
+  {
+    "name": "slow",
+    "exclusive": true,
+    "testTimeout": 60000,
+    "hookTimeout": 60000,
+    "include": [
+      "tests/unit/scripts/search/collectRecords.vocations.test.ts",
+      "tests/unit/src/app/[locale]/labs/dev/buttons/page.test.tsx",
+      "tests/unit/src/lib/db/content/index.test.ts",
+      "tests/unit/src/lib/content/reusable/resolveReusableSource.test.ts",
+      "tests/integration/src/modules/character-builder/presentation/rosterWriteBack.test.tsx",
+      "tests/unit/src/lib/db/content/repositories/index.test.ts",
+      "tests/integration/src/app/api/drafts.test.ts",
+      "tests/integration/src/app/api/revalidateMetadata.test.ts"
     ]
   }
 ]

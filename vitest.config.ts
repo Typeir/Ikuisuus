@@ -22,12 +22,18 @@ import { defineConfig } from 'vitest/config';
  * @property {string[]} include - Globs of the test files it runs
  * @property {string[]} [exclude] - Globs left out of `include`
  * @property {'node' | 'jsdom'} [environment] - Test environment, jsdom when absent
+ * @property {number} [testTimeout] - Per-test limit in ms, the vitest default when absent
+ * @property {number} [hookTimeout] - Per-hook limit in ms, the vitest default when absent
+ * @property {boolean} [exclusive] - Read by the runner: run alone, after every other project
  */
 type TestProject = {
   name: string;
   include: string[];
   exclude?: string[];
   environment?: 'node' | 'jsdom';
+  testTimeout?: number;
+  hookTimeout?: number;
+  exclusive?: boolean;
 };
 
 /** Project definitions, shared with the runner and the CI matrix. */
@@ -122,13 +128,15 @@ export default defineConfig({
         lines: 70,
       },
     } as any,
-    projects: TEST_PROJECTS.map(({ name, include, exclude, environment }) => ({
+    projects: TEST_PROJECTS.map((project) => ({
       extends: true as const,
       test: {
-        name,
-        include,
-        ...(exclude ? { exclude } : {}),
-        ...(environment ? { environment } : {}),
+        name: project.name,
+        include: project.include,
+        ...(project.exclude ? { exclude: project.exclude } : {}),
+        ...(project.environment ? { environment: project.environment } : {}),
+        ...(project.testTimeout ? { testTimeout: project.testTimeout } : {}),
+        ...(project.hookTimeout ? { hookTimeout: project.hookTimeout } : {}),
       },
     })),
   },

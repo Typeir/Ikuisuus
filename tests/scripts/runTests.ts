@@ -24,11 +24,46 @@ const PROJECTS_FILE = path.resolve(
 );
 
 /**
+ * One project as the runner reads it from the data file.
+ *
+ * @typedef {object} DeclaredProject
+ * @property {string} name - Project name
+ * @property {boolean} [exclusive] - Run alone, after every other project has finished
+ */
+type DeclaredProject = { name: string; exclusive?: boolean };
+
+const DECLARED = JSON.parse(
+  readFileSync(PROJECTS_FILE, 'utf8'),
+) as DeclaredProject[];
+
+/**
  * Project names in the order they are declared, largest first.
  */
-export const PROJECTS: string[] = (
-  JSON.parse(readFileSync(PROJECTS_FILE, 'utf8')) as { name: string }[]
+export const PROJECTS: string[] = DECLARED.map((project) => project.name);
+
+/**
+ * Projects whose tests are sensitive to machine load, so nothing else runs beside them.
+ */
+export const EXCLUSIVE_PROJECTS: string[] = DECLARED.filter(
+  (project) => project.exclusive,
 ).map((project) => project.name);
+
+/**
+ * Splits projects into the ones that share the machine and the ones that run alone.
+ *
+ * @param {string[]} projects - Every project name
+ * @param {string[]} exclusive - Names that must run alone
+ * @returns {{ shared: string[]; alone: string[] }} Both groups, each in its original order
+ */
+export function partitionProjects(
+  projects: string[],
+  exclusive: string[],
+): { shared: string[]; alone: string[] } {
+  return {
+    shared: projects.filter((project) => !exclusive.includes(project)),
+    alone: projects.filter((project) => exclusive.includes(project)),
+  };
+}
 
 type ProjectResult = { project: string; exitCode: number };
 
@@ -286,7 +321,11 @@ async function main(): Promise<void> {
     `🧪 Running ${projects.length} test projects with concurrency ${concurrency}${extra}...\n`,
   );
 
-  const results = await runProjects(projects, concurrency, forwarded);
+  const { shared, alone } = partitionProjects(projects, EXCLUSIVE_PROJECTS);
+  const results = [
+    ...(await runProjects(shared, concurrency, forwarded)),
+    ...(await runProjects(alone, 1, forwarded)),
+  ];
 
   process.stdout.write(`\n${'═'.repeat(50)}\n`);
   process.stdout.write('📊 Test Results Summary\n');

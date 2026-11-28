@@ -5,7 +5,13 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { PROJECTS, quoteArg, splitArgs } from '../../../scripts/runTests';
+import {
+  EXCLUSIVE_PROJECTS,
+  partitionProjects,
+  PROJECTS,
+  quoteArg,
+  splitArgs,
+} from '../../../scripts/runTests';
 
 const nothingExists = (): boolean => false;
 
@@ -74,5 +80,33 @@ describe('quoteArg', () => {
 describe('PROJECTS', () => {
   it('lists each project once', () => {
     expect(new Set(PROJECTS).size).toBe(PROJECTS.length);
+  });
+
+  it('declares only known projects as exclusive', () => {
+    for (const project of EXCLUSIVE_PROJECTS) {
+      expect(PROJECTS).toContain(project);
+    }
+  });
+});
+
+describe('partitionProjects', () => {
+  it('keeps exclusive projects out of the shared group', () => {
+    expect(partitionProjects(['a', 'slow', 'b'], ['slow'])).toEqual({
+      shared: ['a', 'b'],
+      alone: ['slow'],
+    });
+  });
+
+  it('keeps each group in its declared order', () => {
+    expect(
+      partitionProjects(['x', 'a', 'y', 'b', 'z'], ['z', 'x']),
+    ).toEqual({ shared: ['a', 'y', 'b'], alone: ['x', 'z'] });
+  });
+
+  it('shares everything when nothing is exclusive', () => {
+    expect(partitionProjects(['a', 'b'], [])).toEqual({
+      shared: ['a', 'b'],
+      alone: [],
+    });
   });
 });
