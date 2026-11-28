@@ -10,190 +10,93 @@
  */
 
 import { spawn } from 'child_process';
+import { existsSync, readFileSync } from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const CI_PROJECT_CONCURRENCY = 2;
 const LOCAL_PROJECT_CONCURRENCY = 3;
 
-/**
- * Project names matching vitest.config.ts `projects[].test.name`.
- */
-export const PROJECTS = [
-  'unit:components',
-  'unit:utils:a',
-  'unit:utils:b',
-  'unit:utils:node',
-  'unit:db:auth',
-  'unit:db:orm',
-  'unit:db:content:fs',
-  'unit:db:content:pg',
-  'unit:hooks',
-  'unit:metadata',
-  'unit:api',
-  'unit:app:pages',
-  'unit:app:utils',
-  'unit:modules:character-builder',
-  'unit:modules:encounter-planner',
-  'unit:modules:world-sim',
-  'unit:modules:library',
-  'unit:modules:mdx-editor',
-  'unit:modules:rest',
-  'unit:md',
-  'unit:scripts',
-  'unit:other',
-  'integration',
-];
+/** Data file that declares every vitest project; `vitest.config.ts` and the CI matrix read it too. */
+const PROJECTS_FILE = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../projects.json',
+);
 
 /**
- * Rough file counts per project.
+ * Project names in the order they are declared, largest first.
  */
-const PROJECT_WEIGHTS: Record<string, number> = {
-  'unit:components': 58,
-  'unit:modules:character-builder': 95,
-  'unit:modules:encounter-planner': 71,
-  'unit:modules:world-sim': 60,
-  'unit:modules:library': 60,
-  'unit:modules:mdx-editor': 35,
-  'unit:modules:rest': 64,
-  'unit:scripts': 40,
-  'unit:md': 35,
-  'unit:other': 45,
-  'unit:utils:a': 22,
-  'unit:utils:b': 17,
-  'unit:utils:node': 5,
-  'unit:db:content:fs': 22,
-  'unit:db:content:pg': 20,
-  'unit:db:orm': 19,
-  'unit:db:auth': 14,
-  'unit:api': 37,
-  'unit:app:pages': 14,
-  'unit:app:utils': 6,
-  'unit:metadata': 16,
-  'unit:hooks': 8,
-  integration: 20,
-};
+export const PROJECTS: string[] = (
+  JSON.parse(readFileSync(PROJECTS_FILE, 'utf8')) as { name: string }[]
+).map((project) => project.name);
 
 type ProjectResult = { project: string; exitCode: number };
 
+/** Flags the runner consumes itself; `true` means the flag takes a separate value. */
+const RUNNER_FLAGS: Record<string, boolean> = {
+  '--sequential': false,
+  '--concurrency': true,
+};
+
 /**
- * Map test file paths to their containing projects.
+ * Arguments split by who they are for.
  *
- * @param {string} testPath - File path to test
- * @returns {string | undefined} Project name, or undefined if unrecognized
+ * @typedef {object} SplitArgs
+ * @property {string[]} paths - Test files or folders, run in one vitest process
+ * @property {string[]} forwarded - Everything else, passed to vitest unchanged
  */
-function mapPathToProject(testPath: string): string | undefined {
-  const normalized = testPath.replace(/\\/g, '/');
+export type SplitArgs = { paths: string[]; forwarded: string[] };
 
-  if (normalized.includes('tests/unit/src/lib/components')) {
-    return 'unit:components';
-  }
-  if (normalized.includes('tests/unit/src/modules')) {
-    for (const module of [
-      'character-builder',
-      'encounter-planner',
-      'world-sim',
-      'library',
-      'mdx-editor',
-    ]) {
-      if (normalized.includes(`tests/unit/src/modules/${module}`)) {
-        return `unit:modules:${module}`;
-      }
-    }
-    return 'unit:modules:rest';
-  }
-  if (normalized.includes('tests/unit/scripts')) {
-    return 'unit:scripts';
-  }
-  if (
-    normalized.includes('tests/unit/src/lib/md') ||
-    normalized.includes('tests/unit/src/lib/mdx') ||
-    normalized.includes('tests/unit/src/lib/content') ||
-    normalized.includes('tests/unit/src/lib/units')
-  ) {
-    return 'unit:md';
-  }
-  if (normalized.includes('tests/unit/src/lib/utils/a')) {
-    return 'unit:utils:a';
-  }
-  if (normalized.includes('tests/unit/src/lib/utils/b')) {
-    return 'unit:utils:b';
-  }
-  if (normalized.includes('tests/unit/src/lib/utils/node')) {
-    return 'unit:utils:node';
-  }
-  if (normalized.includes('tests/unit/src/lib/db/auth')) {
-    return 'unit:db:auth';
-  }
-  if (
-    normalized.includes('tests/unit/src/lib/db') &&
-    !normalized.includes('tests/unit/src/lib/db/content')
-  ) {
-    return 'unit:db:orm';
-  }
-  if (
-    normalized.includes('tests/unit/src/lib/db/content') &&
-    normalized.includes('fs')
-  ) {
-    return 'unit:db:content:fs';
-  }
-  if (
-    normalized.includes('tests/unit/src/lib/db/content') &&
-    normalized.includes('pg')
-  ) {
-    return 'unit:db:content:pg';
-  }
-  if (normalized.includes('tests/unit/src/lib/hooks')) {
-    return 'unit:hooks';
-  }
-  if (normalized.includes('tests/unit/src/lib/metadata')) {
-    return 'unit:metadata';
-  }
-  if (normalized.includes('tests/unit/src/app/api')) {
-    return 'unit:api';
-  }
-  if (
-    normalized.includes('tests/unit/src/app') &&
-    !normalized.includes('tests/unit/src/app/api')
-  ) {
-    return 'unit:app:pages';
-  }
-  if (normalized.includes('tests/unit/src/utils')) {
-    return 'unit:app:utils';
-  }
-  if (normalized.includes('tests/integration')) {
-    return 'integration';
-  }
-  if (
-    normalized.includes('tests/unit') &&
-    !normalized.includes('tests/unit/src')
-  ) {
-    return 'unit:other';
-  }
-
-  return undefined;
+/**
+ * Tells whether an argument names a test file or folder.
+ *
+ * @param {string} arg - Command line argument
+ * @param {(candidate: string) => boolean} exists - Reports whether a path exists on disk
+ * @returns {boolean} True for an existing path or anything shaped like a test file
+ */
+function isTestPath(arg: string, exists: (candidate: string) => boolean): boolean {
+  if (arg.startsWith('-')) return false;
+  return /\.test\.(ts|tsx)$/.test(arg) || exists(arg);
 }
 
 /**
- * Extract projects from command line arguments.
+ * Separates test paths from the arguments meant for vitest, dropping the runner's own flags.
  *
  * @param {string[]} args - Command line arguments
- * @returns {Set<string> | undefined} Unique projects, or undefined if no tests specified
+ * @param {(candidate: string) => boolean} [exists=existsSync] - Reports whether a path exists on disk
+ * @returns {SplitArgs} Paths and forwarded arguments, each in its original order
  */
-function extractProjectsFromArgs(args: string[]): Set<string> | undefined {
-  const testPaths = args.filter((arg) => !arg.startsWith('--'));
+export function splitArgs(
+  args: string[],
+  exists: (candidate: string) => boolean = existsSync,
+): SplitArgs {
+  const paths: string[] = [];
+  const forwarded: string[] = [];
 
-  if (testPaths.length === 0) {
-    return undefined;
-  }
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    const flag = arg.split('=')[0];
 
-  const projects = new Set<string>();
-  for (const testPath of testPaths) {
-    const project = mapPathToProject(testPath);
-    if (project) {
-      projects.add(project);
+    if (flag in RUNNER_FLAGS) {
+      if (RUNNER_FLAGS[flag] && !arg.includes('=')) i += 1;
+      continue;
     }
+
+    if (isTestPath(arg, exists)) paths.push(arg);
+    else forwarded.push(arg);
   }
 
-  return projects.size > 0 ? projects : undefined;
+  return { paths, forwarded };
+}
+
+/**
+ * Quotes an argument for the shell when it holds whitespace or a quote.
+ *
+ * @param {string} arg - Raw argument
+ * @returns {string} The argument, double-quoted when needed
+ */
+export function quoteArg(arg: string): string {
+  return /[\s"]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg;
 }
 
 /**
@@ -209,19 +112,6 @@ function parsePositiveInteger(value: string | undefined): number | undefined {
   }
 
   return parsed;
-}
-
-/**
- * Sort projects by descending weight.
- *
- * @param {string[]} projects - Project names to sort
- * @returns {string[]} Sorted project names by descending estimated weight
- */
-function sortProjectsByWeight(projects: string[]): string[] {
-  return [...projects].sort(
-    (left, right) =>
-      (PROJECT_WEIGHTS[right] ?? 0) - (PROJECT_WEIGHTS[left] ?? 0),
-  );
 }
 
 /**
@@ -293,18 +183,19 @@ function isSuppressedStderr(output: string): boolean {
 }
 
 /**
- * Run a single vitest project and return exit code.
+ * Run one vitest process and return its exit code.
  *
- * @param {string} project - Project name from vitest.config.ts
+ * @param {string} label - Name printed for this run
+ * @param {string[]} vitestArgs - Arguments after `vitest run`
  * @returns {Promise<number>} Promise resolving to exit code
  */
-function runProject(project: string): Promise<number> {
+function runVitest(label: string, vitestArgs: string[]): Promise<number> {
   return new Promise((resolve) => {
     process.stdout.write(`\n${'─'.repeat(50)}\n`);
-    process.stdout.write(`▶ Running project: ${project}\n`);
+    process.stdout.write(`▶ Running: ${label}\n`);
     process.stdout.write('─'.repeat(50) + '\n');
 
-    const child = spawn('vitest', ['run', '--project', project], {
+    const child = spawn('vitest', ['run', ...vitestArgs.map(quoteArg)], {
       stdio: ['inherit', 'inherit', 'pipe'],
       shell: true,
     });
@@ -319,9 +210,9 @@ function runProject(project: string): Promise<number> {
     child.on('close', (code: number | null) => {
       const exitCode = code ?? 1;
       if (exitCode === 0) {
-        process.stdout.write(`✅ ${project} — passed\n`);
+        process.stdout.write(`✅ ${label} — passed\n`);
       } else {
-        process.stdout.write(`❌ ${project} — failed (exit ${exitCode})\n`);
+        process.stdout.write(`❌ ${label} — failed (exit ${exitCode})\n`);
       }
       resolve(exitCode);
     });
@@ -333,11 +224,13 @@ function runProject(project: string): Promise<number> {
  *
  * @param {string[]} projects - Project names to execute
  * @param {number} concurrency - Maximum number of concurrent project processes
+ * @param {string[]} forwarded - Arguments passed to every vitest process
  * @returns {Promise<ProjectResult[]>} Project results in input order
  */
 async function runProjects(
   projects: string[],
   concurrency: number,
+  forwarded: string[],
 ): Promise<ProjectResult[]> {
   const resultMap = new Map<string, number>();
   let index = 0;
@@ -352,7 +245,11 @@ async function runProjects(
       }
 
       const project = projects[currentIndex];
-      const exitCode = await runProject(project);
+      const exitCode = await runVitest(project, [
+        '--project',
+        project,
+        ...forwarded,
+      ]);
       resultMap.set(project, exitCode);
     }
   }
@@ -376,18 +273,20 @@ async function main(): Promise<void> {
   const cliArgs = process.argv.slice(2);
   const concurrency = resolveConcurrency(cliArgs);
 
-  /* Extract specific projects from test paths if provided */
-  const specifiedProjects = extractProjectsFromArgs(cliArgs);
-  const projects = specifiedProjects
-    ? sortProjectsByWeight(Array.from(specifiedProjects))
-    : sortProjectsByWeight(PROJECTS);
+  const { paths, forwarded } = splitArgs(cliArgs);
 
-  const source = specifiedProjects ? 'specified' : 'all';
+  if (paths.length > 0) {
+    process.stdout.write(`🧪 Running ${paths.length} test path(s) in one process...\n`);
+    process.exit(await runVitest(paths.join(' '), [...paths, ...forwarded]));
+  }
+
+  const projects = PROJECTS;
+  const extra = forwarded.length > 0 ? ` and ${forwarded.join(' ')}` : '';
   process.stdout.write(
-    `🧪 Running ${projects.length} test projects (${source}) with concurrency ${concurrency}...\n`,
+    `🧪 Running ${projects.length} test projects with concurrency ${concurrency}${extra}...\n`,
   );
 
-  const results = await runProjects(projects, concurrency);
+  const results = await runProjects(projects, concurrency, forwarded);
 
   process.stdout.write(`\n${'═'.repeat(50)}\n`);
   process.stdout.write('📊 Test Results Summary\n');

@@ -9,9 +9,25 @@
 
 /** @ts-expect-error — react-oxc plugin types are incomplete */
 import react from '@vitejs/plugin-react-oxc';
+import { readFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { defineConfig } from 'vitest/config';
+
+/**
+ * One vitest project as declared in `tests/projects.json`.
+ *
+ * @typedef {object} TestProject
+ * @property {string} name - Project name
+ * @property {string[]} include - Globs of the test files it runs
+ * @property {string[]} [exclude] - Globs left out of `include`
+ */
+type TestProject = { name: string; include: string[]; exclude?: string[] };
+
+/** Project definitions, shared with the runner and the CI matrix. */
+const TEST_PROJECTS = JSON.parse(
+  readFileSync(path.resolve(__dirname, './tests/projects.json'), 'utf8'),
+) as TestProject[];
 
 const CI_MAX_WORKERS = 2;
 const LOCAL_MIN_WORKERS = 2;
@@ -76,9 +92,6 @@ export default defineConfig({
     setupFiles: ['./tests/setup/vitest.setup.ts'],
     pool: 'forks',
     maxWorkers,
-    minWorkers: 1,
-    maxForks: maxWorkers,
-    minForks: 1,
     execArgv: [`--max-old-space-size=${maxOldSpaceMb}`],
     server: {
       deps: {
@@ -101,243 +114,10 @@ export default defineConfig({
         lines: 70,
       },
     } as any,
-    projects: [
-      {
-        extends: true,
-        test: {
-          name: 'unit:components',
-          include: ['tests/unit/src/lib/components/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:utils:a',
-          include: ['tests/unit/src/lib/utils/**/[a-m]*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:utils:b',
-          include: ['tests/unit/src/lib/utils/**/[n-z]*.test.{ts,tsx}'],
-          exclude: ['tests/unit/src/lib/utils/repositoryWalk.test.ts'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:utils:node',
-          include: ['tests/unit/src/lib/utils/repositoryWalk.test.ts'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:db:auth',
-          include: [
-            'tests/unit/src/lib/db/auth/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/adapters/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/postgres/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:db:orm',
-          include: ['tests/unit/src/lib/db/orm/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:db:content:fs',
-          include: [
-            'tests/unit/src/lib/db/content/adapters/fs/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/content/adapters/github/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/content/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/content/schemas/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:db:content:pg',
-          include: [
-            'tests/unit/src/lib/db/content/adapters/pg/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/content/repositories/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:hooks',
-          include: ['tests/unit/src/lib/hooks/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:debug',
-          include: ['tests/unit/src/lib/debug/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:metadata',
-          include: ['tests/unit/src/lib/metadata/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:api',
-          include: ['tests/unit/src/app/api/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:app:pages',
-          include: [
-            'tests/unit/src/app/[locale]/ClientProviders.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/SwrProvider.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/*rest*/**/*.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/layout.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/page.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/not-found.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/library/**/*.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/embed/**/*.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/search/**/*.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/labs/**/*.test.{ts,tsx}',
-            'tests/unit/src/app/[locale]/[...rest]/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:app:utils',
-          include: ['tests/unit/src/app/[locale]/utils/**/*.test.{ts,tsx}'],
-        },
-      },
-      /* One project per feature module rather than one for all of them.
-         `unit:modules` was 385 files against a 20-to-60 file median, so it was
-         always the last runner still going, holding a fork open while competing
-         for CPU with whatever started beside it — which is what made its heavier
-         suites time out under load and pass in isolation. */
-      {
-        extends: true,
-        test: {
-          name: 'unit:modules:character-builder',
-          include: [
-            'tests/unit/src/modules/character-builder/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:modules:encounter-planner',
-          include: [
-            'tests/unit/src/modules/encounter-planner/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:modules:world-sim',
-          include: ['tests/unit/src/modules/world-sim/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:modules:library',
-          include: ['tests/unit/src/modules/library/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:modules:mdx-editor',
-          include: ['tests/unit/src/modules/mdx-editor/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:modules:rest',
-          include: [
-            'tests/unit/src/modules/search/**/*.test.{ts,tsx}',
-            'tests/unit/src/modules/navigation-sidebar/**/*.test.{ts,tsx}',
-            'tests/unit/src/modules/metadata-tables/**/*.test.{ts,tsx}',
-            'tests/unit/src/modules/tools-menu/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:md',
-          include: [
-            'tests/unit/src/lib/md/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/mdx/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/content/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/units/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:scripts',
-          include: ['tests/unit/scripts/**/*.test.{ts,tsx}'],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'unit:other',
-          include: [
-            'tests/unit/src/lib/types/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/constants/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/context/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/reducers/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/services/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/security/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/logging/**/*.test.{ts,tsx}',
-            'tests/unit/src/i18n/**/*.test.{ts,tsx}',
-            'tests/unit/src/styles/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/seo/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/raster/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/embed/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/deploy/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/cache/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/data/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/db/content/filters/**/*.test.{ts,tsx}',
-            'tests/unit/src/lib/images/**/*.test.{ts,tsx}',
-            'tests/unit/src/app/library/**/*.test.{ts,tsx}',
-            'tests/unit/src/middleware*.test.{ts,tsx}',
-            'tests/unit/src/app/*.test.{ts,tsx}',
-            'tests/unit/src/app/fonts/**/*.test.{ts,tsx}',
-          ],
-        },
-      },
-      {
-        extends: true,
-        test: {
-          name: 'integration',
-          include: ['tests/integration/**/*.test.{ts,tsx}'],
-        },
-      },
-    ],
+    projects: TEST_PROJECTS.map(({ name, include, exclude }) => ({
+      extends: true as const,
+      test: { name, include, ...(exclude ? { exclude } : {}) },
+    })),
   },
   resolve: {
     alias: {

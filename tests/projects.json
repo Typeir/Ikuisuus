@@ -1,0 +1,192 @@
+[
+  {
+    "name": "unit:modules:library",
+    "include": [
+      "tests/unit/src/modules/library/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:modules:character-builder",
+    "include": [
+      "tests/unit/src/modules/character-builder/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:components",
+    "include": [
+      "tests/unit/src/lib/components/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:modules:rest",
+    "include": [
+      "tests/unit/src/modules/search/**/*.test.{ts,tsx}",
+      "tests/unit/src/modules/navigation-sidebar/**/*.test.{ts,tsx}",
+      "tests/unit/src/modules/metadata-tables/**/*.test.{ts,tsx}",
+      "tests/unit/src/modules/tools-menu/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:other",
+    "include": [
+      "tests/unit/src/lib/types/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/constants/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/context/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/reducers/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/services/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/security/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/logging/**/*.test.{ts,tsx}",
+      "tests/unit/src/i18n/**/*.test.{ts,tsx}",
+      "tests/unit/src/styles/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/seo/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/raster/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/embed/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/deploy/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/cache/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/data/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/fetch/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/content/filters/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/images/**/*.test.{ts,tsx}",
+      "tests/unit/src/app/library/**/*.test.{ts,tsx}",
+      "tests/unit/src/middleware*.test.{ts,tsx}",
+      "tests/unit/src/app/*.test.{ts,tsx}",
+      "tests/unit/src/app/fonts/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:modules:encounter-planner",
+    "include": [
+      "tests/unit/src/modules/encounter-planner/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:modules:world-sim",
+    "include": [
+      "tests/unit/src/modules/world-sim/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:scripts",
+    "include": [
+      "tests/unit/scripts/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:api",
+    "include": [
+      "tests/unit/src/app/api/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:modules:mdx-editor",
+    "include": [
+      "tests/unit/src/modules/mdx-editor/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:db:orm",
+    "include": [
+      "tests/unit/src/lib/db/orm/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:db:content:pg",
+    "include": [
+      "tests/unit/src/lib/db/content/adapters/pg/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/content/repositories/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:db:content:fs",
+    "include": [
+      "tests/unit/src/lib/db/content/adapters/fs/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/content/adapters/github/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/content/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/content/schemas/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:md",
+    "include": [
+      "tests/unit/src/lib/md/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/mdx/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/content/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/units/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:hooks",
+    "include": [
+      "tests/unit/src/lib/hooks/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:app:pages",
+    "include": [
+      "tests/unit/src/app/[locale]/ClientProviders.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/SwrProvider.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/*rest*/**/*.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/layout.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/page.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/not-found.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/library/**/*.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/embed/**/*.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/search/**/*.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/labs/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "integration",
+    "include": [
+      "tests/integration/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:metadata",
+    "include": [
+      "tests/unit/src/lib/metadata/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:utils:a",
+    "include": [
+      "tests/unit/src/lib/utils/**/[a-m]*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:utils:b",
+    "include": [
+      "tests/unit/src/lib/utils/**/[n-z]*.test.{ts,tsx}"
+    ],
+    "exclude": [
+      "tests/unit/src/lib/utils/repositoryWalk.test.ts"
+    ]
+  },
+  {
+    "name": "unit:db:auth",
+    "include": [
+      "tests/unit/src/lib/db/auth/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/adapters/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/*.test.{ts,tsx}",
+      "tests/unit/src/lib/db/postgres/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:app:utils",
+    "include": [
+      "tests/unit/src/app/[locale]/utils/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:debug",
+    "include": [
+      "tests/unit/src/lib/debug/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:utils:node",
+    "include": [
+      "tests/unit/src/lib/utils/repositoryWalk.test.ts"
+    ]
+  }
+]

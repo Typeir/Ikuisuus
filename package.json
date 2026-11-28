@@ -63,7 +63,7 @@
     "test:file": "vitest run",
     "test:e2e": "playwright test tests/e2e",
     "test:visual": "playwright test tests/visual --update-snapshots",
-    "test:enforce": "npx tsx --tsconfig tsconfig.scripts.json tests/scripts/enforceCoverage.ts",
+    "test:enforce": "npx tsx --tsconfig tsconfig.scripts.json tests/scripts/enforceCoverage.ts && npx tsx --tsconfig tsconfig.scripts.json tests/scripts/checkTestRegistry.ts",
     "test:templates": "npx tsx --tsconfig tsconfig.scripts.json tests/scripts/generateTestTemplates.ts",
     "test:all": "npm run test && npm run test:e2e",
     "test:components": "vitest run --project unit:components",

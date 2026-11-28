@@ -10,9 +10,8 @@ on:
 # Tests and the health gate are billed minutes, so they run on a `v*` tag only.
 # Lint still runs on every push and pull request.
 jobs:
-  # Reads the project list straight out of the runner so the matrix cannot drift
-  # from what runs locally. Plain node over the source — no install needed just
-  # to print a list.
+  # Reads the project list from tests/projects.json, the file the runner and
+  # vitest.config.ts read too, so the matrix cannot drift from what runs locally.
   projects:
     name: Enumerate test projects
     if: startsWith(github.ref, 'refs/tags/v')
@@ -25,15 +24,7 @@ jobs:
 
       - name: Read project names
         id: list
-        run: |
-          node -e "
-            const fs = require('fs');
-            const src = fs.readFileSync('tests/scripts/runTests.ts', 'utf8');
-            const block = src.match(/export const PROJECTS = \[([\s\S]*?)\];/)[1];
-            const names = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
-            if (!names.length) throw new Error('No vitest projects found');
-            console.log('matrix=' + JSON.stringify(names));
-          " >> "$GITHUB_OUTPUT"
+        run: echo "matrix=$(jq -c '[.[].name]' tests/projects.json)" >> "$GITHUB_OUTPUT"
 
   # One job per project rather than one job for the whole suite. A large batch
   # buys nothing: the projects share CPU, the slowest holds the job open, and
@@ -89,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Fail if any project failed
-        if: contains(needs.test.result, 'failure') || contains(needs.test.result, 'cancelled')
+        if: needs.test.result != 'success'
         run: exit 1
 
       - name: All projects passed
