@@ -236,6 +236,16 @@ describe('FilterSelect', () => {
   });
 
   describe('Mobile Modal Integration', () => {
+    const desktopWidth = window.innerWidth;
+
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        value: desktopWidth,
+        configurable: true,
+      });
+    });
+
     beforeEach(() => {
       // Mock mobile viewport
       Object.defineProperty(window, 'innerWidth', {

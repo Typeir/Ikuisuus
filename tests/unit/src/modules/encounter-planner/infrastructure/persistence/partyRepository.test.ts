@@ -19,7 +19,20 @@ import {
     saveParty,
 } from '@/modules/encounter-planner/infrastructure/persistence/partyRepository';
 import { storePersistentDataRef } from '@/lib/utils/storePersistentData';
+import {
+  ensureStorageSchema,
+  resetStorageSchemaCheck,
+} from '@/lib/utils/storageSchema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * Runs the once-per-load storage schema check before each test, so no test pays for it
+ * by having the data it seeded purged on its first read.
+ */
+beforeEach(() => {
+  resetStorageSchemaCheck();
+  ensureStorageSchema();
+});
 
 const mockParty: SavedParty = {
   id: 'party-1',

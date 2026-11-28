@@ -31,7 +31,20 @@ import type {
 } from '@/modules/encounter-planner/domain/combat/inProgressCombat.types';
 import type { CreatureEntry } from '@/modules/encounter-planner/domain/encounters/encounter.types';
 import { EncounterStorage } from '@/modules/encounter-planner/domain/storage/encounterStorageKeys';
+import {
+  ensureStorageSchema,
+  resetStorageSchemaCheck,
+} from '@/lib/utils/storageSchema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * Runs the once-per-load storage schema check before each test, so no test pays for it
+ * by having the data it seeded purged on its first read.
+ */
+beforeEach(() => {
+  resetStorageSchemaCheck();
+  ensureStorageSchema();
+});
 
 vi.mock('@/lib/utils/storePersistentData', () => ({
   storePersistentDataRef: vi.fn((key: string, value: string) => {

@@ -16,7 +16,25 @@ import { ArticleMetadataProvider } from '@/modules/library/application/context/A
 import { Aspects } from '@/modules/library/presentation/components/Aspects';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  LEGACY_THEME_KEY,
+  PERSISTENT_UI_STORAGE_KEY,
+} from '@/lib/types/persistentUiState';
+import { removePersistentData } from '@/lib/utils/storePersistentData';
+
+/**
+ * Clears what the persistent UI provider writes to storage and the root element, so an
+ * expanded toggle in one test is not still expanded in the next.
+ */
+afterEach(() => {
+  removePersistentData(PERSISTENT_UI_STORAGE_KEY);
+  removePersistentData(LEGACY_THEME_KEY);
+  const root = document.documentElement;
+  for (const name of root.getAttributeNames()) {
+    if (name.startsWith('data-')) root.removeAttribute(name);
+  }
+});
 
 vi.mock('next-intl', async (importOriginal) => {
   const { createRealMessageIntlMock } = await import('@tests/setup/intlMock');

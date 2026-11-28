@@ -10,7 +10,20 @@ import type {
     InProgressCombatant,
 } from '@/modules/encounter-planner/domain/combat/inProgressCombat.types';
 import { storePersistentDataRef } from '@/lib/utils/storePersistentData';
+import {
+  ensureStorageSchema,
+  resetStorageSchemaCheck,
+} from '@/lib/utils/storageSchema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * Runs the once-per-load storage schema check before each test, so no test pays for it
+ * by having the data it seeded purged on its first read.
+ */
+beforeEach(() => {
+  resetStorageSchemaCheck();
+  ensureStorageSchema();
+});
 
 /**
  * Build a minimal combatant fixture with required fields.

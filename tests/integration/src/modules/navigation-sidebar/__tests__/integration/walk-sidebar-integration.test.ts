@@ -21,7 +21,7 @@ import { walkTree } from '@/modules/library/infrastructure/navigation/walk';
 import fs from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 /**
  * Creates a DirectorySourceAdapter backed by a real filesystem directory.
@@ -50,13 +50,12 @@ describe('walk-sidebar integration', () => {
   let testDir: string;
   let adapter: DirectorySourceAdapter;
 
-  beforeAll(() => {
-    testDir = path.join(tmpdir(), 'walk-test-' + Date.now());
-    fs.mkdirSync(testDir, { recursive: true });
+  beforeEach(() => {
+    testDir = fs.mkdtempSync(path.join(tmpdir(), 'walk-test-'));
     adapter = createTestAdapter(testDir);
   });
 
-  afterAll(() => {
+  afterEach(() => {
     if (fs.existsSync(testDir)) {
       fs.rmSync(testDir, { recursive: true, force: true });
     }
