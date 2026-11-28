@@ -35,12 +35,12 @@ mechanics.
 # Item Name
 
 <ParallaxBackdrop
-  src='/library/images/heirlooms/item-name-bg.webp'
+  src='/library/images/items/heirlooms/item-name.heirloom.background.webp'
   alt='Item Name background'
 />
 
 <FloatedContainer side='right' width='35%'>
-  <Image src='/library/images/heirlooms/item-name.webp' alt='Item Name' />
+  <Image src='/library/images/items/heirlooms/item-name.heirloom.webp' alt='Item Name' />
 </FloatedContainer>
 
 _Legendary (requires attunement)_
@@ -219,7 +219,9 @@ See the `mdx-format` skill for the full universal rules table.
 - **Type line without italic**: Both the rarity and type lines must use
   `_italics_`. A plain-text type line will not be parsed.
 - **`/full-size/` image path**: The health check flags this as a critical
-  violation. Always use `/library/images/heirlooms/name.webp`.
+  violation. Images mirror the content path:
+  `items/heirlooms/name.heirloom.mdx` owns
+  `/library/images/items/heirlooms/name.heirloom.webp`.
 - **Missing `alt` on `<Image>`**: Provide a descriptive alt string even for
   decorative images. Use the item name at minimum.
 - **Effects formatted as a paragraph**: Effects should always use the

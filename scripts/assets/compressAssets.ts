@@ -1,6 +1,6 @@
 /**
  * @fileoverview Compresses images from `public/full-size` into `.webp` under
- * `public/library`, blurring files named `-background`.
+ * `public/library`, blurring files labelled `.background`.
  *
  * @module scripts/assets/compressAssets
  * @version 1.0.0
@@ -38,17 +38,17 @@ const OUTPUT_DIR = 'public/library';
 /** Resize limit (max width in pixels) */
 const MAX_WIDTH = 1600;
 
-/** Gaussian blur sigma baked into `-background` images. */
+/** Gaussian blur sigma baked into `.background` images. */
 const BACKGROUND_BLUR_SIGMA = 2;
 
 /**
- * True when the file name ends with `-background`.
+ * True when the file name ends with the `.background` label.
  *
  * @param {string} file - Source path.
  * @returns {boolean} Whether the image is a page backdrop.
  */
 const isBackground = (file: string): boolean =>
-  path.parse(file).name.endsWith('-background');
+  path.parse(file).name.endsWith('.background');
 
 /**
  * Format bytes to human-readable size

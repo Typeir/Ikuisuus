@@ -40,7 +40,7 @@ Diagnose `monster-sheet-*` health-check violations.
 _Size Type, Alignment_
 
 <BlendedImage
-  src='/library/images/monsters/monster-name.webp'
+  src='/library/images/monsters/monster-name.sheet.webp'
   alt='Monster Name'
 />
 

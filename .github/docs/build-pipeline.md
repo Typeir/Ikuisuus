@@ -21,13 +21,23 @@ The build pipeline is a **critical dependency chain** that must run before any N
 1. Scans `public/full-size/` recursively for image files (jpg, jpeg, png, webp)
 2. Uses `@/lib/raster` ([Raster](raster-module.md)) to convert to WebP format
 3. Resizes to maximum 1600px width (maintains aspect ratio)
-   - Files whose name ends in `-background` also get a gaussian blur (sigma 2), so page backdrops carry no runtime `filter`
+   - Files labelled `.background` (`<name>.<taxonomy>.background.png`) also get a gaussian blur (sigma 2), so page backdrops carry no runtime `filter`
+   - Sources mirror the content tree without the locale: `src/content/en/monsters/albedo.sheet.mdx` owns `public/full-size/images/monsters/albedo.sheet.png`, plus `albedo.sheet.<label>.png` for extra images
 4. Mirrors folder structure in `public/library/`
 5. Generates console report of processed files and compression ratio
+
+**Placeholders**: a content image reference with no file is a slot waiting for art, not an error.
+
+- Sources live in `public/full-size/images/_placeholders/<taxonomy>.png`, one per content suffix, plus `default.png`
+- `src/app/library/images/[...path]/route.ts` answers any `/library/images/**` URL that has no file in `public/` with the placeholder for the taxonomy in the file name; a real file always wins
+- Lookup order: `<taxonomy>.<label>`, `<taxonomy>`, `default`. A `.background` image only takes `<taxonomy>.background` or `background`, else 404
+- OG cards resolve the same placeholder from disk through `src/lib/seo/og/imageSource.ts`
+- New art goes at the mirror path; the slot fills on the next build with no content edit
 
 **Key Files**:
 
 - `scripts/assets/compressAssets.ts` - Main compression logic
+- `src/lib/images/placeholder.ts` - Placeholder lookup
 - Uses `sharp` package for image processing
 
 **Example Output**:
