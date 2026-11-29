@@ -73,6 +73,8 @@ A release holds no application source, no `.env*`, no `public/full-size`, no `.n
 | `public` without `full-size` | 18 MB | Every deploy |
 | `node_modules` | 1,131 MB | Once per lockfile or Node version |
 
+The `.next/server` figure predates 2026-11-29, when the embed route stopped being prerendered: each embed page is now rendered and cached on its first request. Measured on the PC before the change went in: build 124 s to 68 s, output 902 MB to 559 MB, first open of an embed page about 637 ms. Not yet measured on a runner or on the host.
+
 `node_modules` cannot be pruned with `--omit=dev`: `next.config.ts` imports `@next/bundle-analyzer`, and `sharp` is listed as a dev dependency.
 
 ## Needed Before A First Run

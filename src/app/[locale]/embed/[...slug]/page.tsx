@@ -10,10 +10,7 @@
  */
 
 import { logger } from '@/lib/logging/logger';
-import {
-  buildLibraryMetadata,
-  generateLibraryStaticParams,
-} from '@/modules/library/application/use-cases';
+import { buildLibraryMetadata } from '@/modules/library/application/use-cases';
 import { LibraryContent } from '@/modules/library/presentation/LibraryContent';
 import { Metadata } from 'next';
 import type { JSX } from 'react';
@@ -21,14 +18,14 @@ import type { JSX } from 'react';
 const log = logger.child({ module: 'EmbedPage' });
 
 /**
- * Generates all static params for the embed `[...slug]` route.
+ * Prerenders no embed page, so each one is rendered and cached on its first request.
  *
- * @returns {Promise<Array<{ slug: string[] }>>} Array of slug params.
+ * @returns {Promise<Array<{ slug: string[] }>>} Empty list of slug params.
  */
 export async function generateStaticParams(): Promise<
   Array<{ slug: string[] }>
 > {
-  return generateLibraryStaticParams();
+  return [];
 }
 
 /**

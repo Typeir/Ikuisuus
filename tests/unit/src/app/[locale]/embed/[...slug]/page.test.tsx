@@ -11,11 +11,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockBuildMetadata = vi.fn();
-const mockStaticParams = vi.fn(async () => [{ slug: ['world'] }]);
 
 vi.mock('@/modules/library/application/use-cases', () => ({
   buildLibraryMetadata: (...args: unknown[]) => mockBuildMetadata(...args),
-  generateLibraryStaticParams: () => mockStaticParams(),
 }));
 
 vi.mock('@/modules/library/presentation', () => ({
@@ -46,10 +44,8 @@ describe('embed page', () => {
     expect(PageModule.dynamic).toBe('force-static');
   });
 
-  it('should mirror the library tree in its static params', async () => {
-    await expect(PageModule.generateStaticParams()).resolves.toEqual([
-      { slug: ['world'] },
-    ]);
+  it('should prerender no embed page', async () => {
+    await expect(PageModule.generateStaticParams()).resolves.toEqual([]);
   });
 
   it('should mark embed pages noindex alongside the library metadata', async () => {
