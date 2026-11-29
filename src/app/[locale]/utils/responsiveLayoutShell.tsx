@@ -35,7 +35,6 @@ import {
 } from '@/modules/tools-menu';
 import { SlidersHorizontal, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { JSX } from 'react';
@@ -176,12 +175,10 @@ function BaseResponsiveLayoutShell({
                 className={`text-lg font-semibold hidden lg:block ${styles.title} flex-1`}
               >
                 <div className='flex flex-row gap-3 items-center'>
-                  <Image
-                    src='/logo.png'
-                    alt={t('libraryTitle')}
-                    className='logo w-8 h-8 lg:w-10 lg:h-10'
-                    width={40}
-                    height={40}
+                  <span
+                    role='img'
+                    aria-label={t('libraryTitle')}
+                    className={`logo w-8 h-8 lg:w-10 lg:h-10 ${styles.siteLogo}`}
                   />
                   <p className={`text-base lg:text-lg ${styles.title}`}>
                     <span className='text-xs'>{t('libraryTitleSmall')}</span>

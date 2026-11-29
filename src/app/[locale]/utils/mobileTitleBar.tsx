@@ -17,7 +17,6 @@ import themeToggleStyles from '@/lib/components/themeToggle/themeToggle.module.s
 import { SelectedCharacterBadge } from '@/modules/character-builder/presentation/SelectedCharacter/selectedCharacterBadge';
 import { SearchBar } from '@/modules/search/presentation/SearchBar/SearchBar';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 import cn from '../../../lib/utils/classNameMerge';
@@ -62,13 +61,7 @@ export function MobileTitleBar({
         className={styles.headerIconSlot}
         aria-label={t('libraryTitle')}
       >
-        <Image
-          src='/logo.png'
-          alt={t('libraryTitle')}
-          className='w-7 h-7'
-          width={32}
-          height={32}
-        />
+        <span aria-hidden='true' className={`w-7 h-7 ${styles.siteLogo}`} />
       </Link>
       {controls}
       <div className={`flex-1 min-w-0 px-1 ${styles.headerSearchSlot}`}>

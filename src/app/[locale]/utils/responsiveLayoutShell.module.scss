@@ -8,6 +8,15 @@
   padding-right: max(0.5rem, var(--safe-area-right));
 }
 
+/* Site mark painted in the current text colour. */
+.siteLogo {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: url('/logo.svg') center / contain no-repeat;
+  mask: url('/logo.svg') center / contain no-repeat;
+}
+
 .headerIconSlot {
   width: 2rem;
   height: 2rem;
