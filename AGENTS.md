@@ -35,6 +35,7 @@ npm test
 
 | Change           | Details                                                                                          | Doc                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Content Lint     | `packages/content-lint`: rules for keyword, dice and unit blocks and library links. `npm run lint:content`, LSP server, VS Code client in `packages/content-lint-vscode`. Config in `content-lint.config.json`. | [Content Lint](.github/docs/content-lint.md)            |
 | Builder Dev API  | `/api/dev/builder/*`, `window.ik.builder`, Playwright `builder` project. Gated by `IK_DEV_BUILDER` / `NEXT_PUBLIC_IK_DEV_BUILDER`, off in prod. Flags mirror UI flairs only; never block. | [Builder Dev API](.github/docs/builder-dev-api.md)      |
 | Prompt retirement | `.github/prompts/` removed. 4 workflows became skills (`add-component`, `add-metadata-type`, `add-test`, `check-damocles-lore-consistency`); 9 agent-owned prompts deleted. Authoring process moved to `.github/docs/damocles-authoring-playbook.md`. Metadata docs realigned to repositories and the `metadata-tables` module. | [Workflow](.github/docs/copilot-workflow-system.md)     |
 | Raster lib       | `sharp` lives behind `src/lib/raster/`. Compressor, OG cards and Foundry tokens share it. ESLint bans the bare import. | [Raster](.github/docs/raster-module.md)                 |
@@ -160,6 +161,7 @@ Add module: Define in `src/lib/debug/ik.ts`. `registerIkModule('key', obj)` on m
 - [Foundry](.github/docs/foundry-module.md)
 - [Copilot Workflow](.github/docs/copilot-workflow-system.md)
 - [Builder Dev API](.github/docs/builder-dev-api.md)
+- [Content Lint](.github/docs/content-lint.md)
 
 ### Workflow System
 

@@ -1,0 +1,14 @@
+{
+  "contentRoot": "src/content",
+  "vocabulary": {
+    "damageTypes": { "file": "scripts/core/shared-data.json", "pointer": "gameData.damageTypes" }
+  },
+  "lowercaseNamespaces": ["condition"],
+  "suggestNamespaces": ["condition"],
+  "suggestTerms": [],
+  "ignoreTerms": [],
+  "aliases": {
+    "banished": "condition:banishment"
+  },
+  "severities": {}
+}

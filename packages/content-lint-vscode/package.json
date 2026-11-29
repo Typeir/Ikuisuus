@@ -1,0 +1,45 @@
+{
+  "name": "ikuisuus-content-lint",
+  "displayName": "Ikuisuus Content Lint",
+  "description": "Diagnostics, quick fixes, completion, hover and go-to-definition for the Ikuisuus content markdown style.",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "publisher": "typeir",
+  "author": "Typeir",
+  "engines": {
+    "vscode": "^1.91.0",
+    "node": ">=22"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:**/content-lint.config.json"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ikuisuusContentLint.restart",
+        "title": "Ikuisuus Content Lint: Restart Server"
+      }
+    ]
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs",
+    "package": "npm run build && vsce package --no-dependencies --skip-license --allow-missing-repository --out dist/ikuisuus-content-lint.vsix",
+    "install:local": "npm run package && code --install-extension dist/ikuisuus-content-lint.vsix --force"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.39",
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

@@ -12,6 +12,7 @@
     "dev": "npx tsx --tsconfig tsconfig.scripts.json scripts/dev/runDev.ts",
     "start": "next start",
     "lint": "eslint src",
+    "lint:content": "npx tsx packages/content-lint/src/main/cli.ts",
     "compress-assets": "npx tsx --tsconfig tsconfig.scripts.json scripts/assets/compressAssets.ts",
     "kebabify-content": "npx tsx --tsconfig tsconfig.scripts.json scripts/content/kebabifyContent.ts",
     "md-to-mdx": "npx tsx --tsconfig tsconfig.scripts.json scripts/content/mdToMdx.ts",
