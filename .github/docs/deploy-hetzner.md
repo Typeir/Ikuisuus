@@ -1,6 +1,8 @@
 # Deploy: Hetzner
 
-Status: **proposal, Claude, pending David.** Nothing here has run on a GitHub runner or against the live service. The scripts pass a 36-check sandbox run on the host with stubbed `ssh`, `systemctl` and `loginctl` and a Python server standing in for Next.
+Status: **live since 2026-11-29.** `https://ikuisuus.typeir.dev` is the site. David ruled that day: the address is permanent, `ikuisuus.vercel.app` dies with no redirect, and deploys stay tag-only. The Vercel project, the Vercel-managed Neon organization and the old database are deleted. The job has run three times on a GitHub runner (one failure at the first migration, two successes). The design below was written by Claude and has not been reviewed line by line by David.
+
+The scripts also pass a 36-check sandbox run on the host with stubbed `ssh`, `systemctl` and `loginctl` and a Python server standing in for Next.
 
 ## Shape
 
@@ -75,14 +77,12 @@ A release holds no application source, no `.env*`, no `public/full-size`, no `.n
 
 ## Needed Before A First Run
 
-Done on 2026-11-28, on David's instruction: the working tree and content are pushed; lingering is on (through `black-cradle`'s `provision.sh`); the deploy key is in the app user's `authorized_keys` with `restrict` (through `APP_DEPLOY_KEYS` in `host.env`), refused for root; the `hetzner` environment holds the five secrets, `SITE_URL`, and a policy of `main`, `v*` and `deploy-*`; `shared/env` is on the host, mode 600, with the ten names `.env.local` has. From the host the database, GitHub and nodejs.org are reachable, and the public address answers 502 through the tunnel because nothing listens yet. Still open: no required reviewer on the environment, `METADATA_SYNC_SECRET` and `DATABASE_SSL` are not set anywhere, and Vercel is still connected.
+Done on 2026-11-28, on David's instruction: the working tree and content are pushed; lingering is on (through `black-cradle`'s `provision.sh`); the deploy key is in the app user's `authorized_keys` with `restrict` (through `APP_DEPLOY_KEYS` in `host.env`), refused for root; the `hetzner` environment holds the five secrets, `SITE_URL`, and a policy of `main`, `v*` and `deploy-*`; `shared/env` is on the host, mode 600, with the ten names `.env.local` has. From the host the database, GitHub and nodejs.org are reachable, and the public address answers 502 through the tunnel because nothing listens yet. Still open: no required reviewer on the environment, and `METADATA_SYNC_SECRET` and `DATABASE_SSL` are not set anywhere. The table below is the checklist a new host would need; every row is done for this one.
 
 First deploy: tag `deploy-first`, 2026-11-28. Attempt 1 failed at `db:migrate` with a 10 s connection timeout; attempt 2, started right after a connection from another machine, passed, which points at the database waking from idle (not proven). The job now retries `db:migrate` up to three times before the build. Attempt 2 on the runner: install 17 s, migrate, generate and build 219 s with a cold card cache, ship and activate 74 s for a first release. On the host afterwards: service active and enabled, 129 MB, bound to `127.0.0.1:3000` only, releases 959 MB, dependencies 1.4 GB, Node 205 MB, 30 GB free. Through the tunnel: pages, cards, placeholders, real art, the embed route and a database-backed route all answer 200.
 
 | Item | Who | Note |
 | ---- | --- | ---- |
-| Commit and push the working tree | David | `origin/main` is 2 commits behind and has no `package-lock.json`. The renamed art, `_placeholders/`, and `public/fonts/InterOG-Regular.ttf` are untracked; without them the build fails on the first card |
-| Merge the content repo changes | David | The mirror image paths sit uncommitted on `feat/content2` |
 | `loginctl enable-linger <app user>` | David, via `black-cradle` | Root. Without it the user service stops when the last session ends. `activate.sh` refuses to run while it is off |
 | `~/apps/ikuisuus/shared/env` on the host | David | See the list below. Plain values, no `kc://`, no inline comments |
 | Deploy key pair | David | Public half in the app user's `authorized_keys`, prefixed with `restrict` |
@@ -90,7 +90,6 @@ First deploy: tag `deploy-first`, 2026-11-28. Attempt 1 failed at `db:migrate` w
 | `DEPLOY_KNOWN_HOSTS` | David | `ssh-keyscan -t ed25519` of the exact string stored in `DEPLOY_HOST` |
 | Port 22 reachable from GitHub runners | David | The Hetzner Cloud Firewall rule is his; unknown whether it limits source addresses |
 | Database reachable from runners and from the host | David | Build and `db:migrate` connect from the runner |
-| Vercel git integration | David | While it stays connected, Vercel also builds and migrates on every push |
 
 ### `shared/env`
 
@@ -100,7 +99,7 @@ systemd reads this file literally: `PORT=3000 # main` gives a port of `3000 # ma
 
 ## Database
 
-Moved on 2026-11-29 from the Vercel-managed Neon organization to a project in David's own Neon organization (Launch plan, his choice: the free plan had suspended the database before). PostgreSQL 18.7, AWS Frankfurt; from the host a connection takes 28 ms against 113 ms to the old one in US East. Copied with `pg_dump` and `pg_restore` 18.7 (custom format, no owner, no privileges; 14 s and 8 s), then compared read-only: 24 tables, 4,347 rows, every row checksum, sequence value and column list identical, 101 indexes and 253 constraints on both sides. The host's `shared/env` and the `hetzner` secret `DATABASE_URL` point at the new project's pooled address; the host keeps the previous file as `shared/env.before-neon-move`. Vercel and `.env.local` still use the old database. Uninstalling the Vercel integration deletes the old organization and stays last.
+Moved on 2026-11-29 from the Vercel-managed Neon organization to a project in David's own Neon organization (Launch plan, his choice: the free plan had suspended the database before). PostgreSQL 18.7, AWS Frankfurt; from the host a connection takes 28 ms against 113 ms to the old one in US East. Copied with `pg_dump` and `pg_restore` 18.7 (custom format, no owner, no privileges; 14 s and 8 s), then compared read-only: 24 tables, 4,347 rows, every row checksum, sequence value and column list identical, 101 indexes and 253 constraints on both sides. The host's `shared/env` and the `hetzner` secret `DATABASE_URL` point at the new project's pooled address; `.env.local` points there too. The old organization and its database were deleted on 2026-11-29; no backup of the previous settings remains on the host or the PC.
 
 `db:init` cannot build a fresh schema today: it registers fewer entities than `ormConfig.ts` (no `BloodlineBoonOptionEntity`, `BloodlineFeatureEntity`, `FeatEntity`, `RuleEntity`, `WorldEntity`), and the migrations assume tables it would have to create.
 
@@ -135,4 +134,3 @@ The probe needs `/robots.txt` to answer and `/api/vocations` to return a non-emp
 - **Memory limits are a guess.** `MemoryHigh=1G`, `MemoryMax=1500M`; whether the user manager applies them on this host is not verified.
 - **Pages regenerated on the host block its single process.** One shard correction invalidates every consumer page.
 - **Links in `.next/node_modules`.** Absolute on a Windows build; their form on a Linux build is not verified. `ship.sh` rewrites both forms as relative and `activate.sh` refuses dangling ones.
-- **Vercel paths remain** (`isVercel`, the HTTP image fallback, `vercel.json`, `build:vercel`) until switch-over.
