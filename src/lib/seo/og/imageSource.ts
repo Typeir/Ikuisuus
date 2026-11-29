@@ -9,9 +9,8 @@
 
 import { publicFilePath, resolvePlaceholder } from '@/lib/images/placeholder';
 import { coverBox, fitInside, toPngDataUri } from '@/lib/raster';
-import { resolveMetadataBase } from '@/lib/seo/resolveMetadataBase';
 import { getPublicFolder } from '@/lib/utils/getPublicFolder';
-import { access, readFile } from 'fs/promises';
+import { readFile } from 'fs/promises';
 import path from 'path';
 import { OG_HEIGHT, OG_WIDTH } from './tokens';
 
@@ -60,47 +59,15 @@ async function readPublicFile(
 }
 
 /**
- * Whether the public folder is on this machine's disk.
- *
- * @returns {Promise<boolean>} False on hosts that serve `public/` from a CDN only.
- */
-async function hasPublicFolder(): Promise<boolean> {
-  try {
-    await access(getPublicFolder());
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Fetches a public asset from the site URL.
- *
- * @param {string} publicPath - Root-relative asset path.
- * @returns {Promise<Uint8Array | undefined>} Response bytes, or undefined on a failed request.
- */
-async function fetchPublicFile(
-  publicPath: string,
-): Promise<Uint8Array | undefined> {
-  try {
-    const res = await fetch(new URL(publicPath, resolveMetadataBase()));
-    return res.ok ? new Uint8Array(await res.arrayBuffer()) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
  * Reads the bytes of a card image, or of its placeholder.
  *
  * @param {string} publicPath - Root-relative asset path; empty for no image.
- * @returns {Promise<Uint8Array | undefined>} Image bytes, else placeholder bytes, else undefined; fetched from the site URL when the public folder is not on disk.
+ * @returns {Promise<Uint8Array | undefined>} Image bytes, else placeholder bytes, else undefined.
  */
 export async function readOgImage(
   publicPath: string,
 ): Promise<Uint8Array | undefined> {
   if (!publicPath) return undefined;
-  if (!(await hasPublicFolder())) return fetchPublicFile(publicPath);
 
   const local = await readPublicFile(publicPath);
   if (local) return local;

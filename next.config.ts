@@ -121,7 +121,7 @@ const nextConfig: NextConfig = {
     if (sha && run) {
       return `${sha}-${run}-${process.env.GITHUB_RUN_ATTEMPT ?? "1"}`;
     }
-    return sha || process.env.VERCEL_GIT_COMMIT_SHA || `local-${Date.now()}`;
+    return sha || `local-${Date.now()}`;
   },
   async redirects() {
     return [

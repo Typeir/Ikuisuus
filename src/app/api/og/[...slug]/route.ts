@@ -16,7 +16,6 @@
  * ```
  */
 
-import { isVercel } from '@/lib/deploy/deployEnv';
 import {
   cardCacheKey,
   readCachedCard,
@@ -47,10 +46,9 @@ const CACHE_HEADER = 'x-ik-card-cache';
 /**
  * Lists the cards rendered at build time.
  *
- * @returns {Promise<OgCardParams[]>} One card per library page, or none on Vercel where cards render on first request.
+ * @returns {Promise<OgCardParams[]>} One card per library page.
  */
 export async function generateStaticParams(): Promise<OgCardParams[]> {
-  if (isVercel()) return [];
   return listOgCardParams();
 }
 

@@ -4,18 +4,16 @@
  * @module tests/unit/src/lib/seo/og/imageSource.test
  */
 import path from 'path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const {
   mockReadFile,
-  mockAccess,
   mockToPngDataUri,
   mockFitInside,
   mockCoverBox,
   mockResolvePlaceholder,
 } = vi.hoisted(() => ({
   mockReadFile: vi.fn(),
-  mockAccess: vi.fn(),
   mockToPngDataUri: vi.fn(),
   mockFitInside: vi.fn(),
   mockCoverBox: vi.fn(),
@@ -24,18 +22,13 @@ const {
 
 vi.mock('fs/promises', () => ({
   readFile: mockReadFile,
-  access: mockAccess,
-  default: { readFile: mockReadFile, access: mockAccess },
+  default: { readFile: mockReadFile },
 }));
 
 vi.mock('@/lib/raster', () => ({
   toPngDataUri: mockToPngDataUri,
   fitInside: mockFitInside,
   coverBox: mockCoverBox,
-}));
-
-vi.mock('@/lib/seo/resolveMetadataBase', () => ({
-  resolveMetadataBase: () => new URL('https://site.example'),
 }));
 
 vi.mock('@/lib/utils/getPublicFolder', () => ({
@@ -47,9 +40,6 @@ vi.mock('@/lib/images/placeholder', () => ({
   publicFilePath: (p: string) =>
     path.join(path.resolve('/app/public'), ...p.split('/').filter(Boolean)),
 }));
-
-const mockFetch = vi.fn();
-vi.stubGlobal('fetch', mockFetch);
 
 import {
   OG_ART_FIT,
@@ -76,10 +66,6 @@ function onDisk(files: Record<string, number>): void {
   });
 }
 
-beforeEach(() => {
-  mockAccess.mockResolvedValue(undefined);
-});
-
 afterEach(() => {
   vi.resetAllMocks();
 });
@@ -95,7 +81,6 @@ describe('readOgImage', () => {
 
     expect(await readOgImage(IMAGE)).toEqual(Buffer.from([1]));
     expect(mockResolvePlaceholder).not.toHaveBeenCalled();
-    expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('returns the placeholder when the image is missing', async () => {
@@ -109,35 +94,6 @@ describe('readOgImage', () => {
   it('returns undefined when neither image nor placeholder exists', async () => {
     onDisk({});
     mockResolvePlaceholder.mockResolvedValue(undefined);
-
-    expect(await readOgImage(IMAGE)).toBeUndefined();
-    expect(mockFetch).not.toHaveBeenCalled();
-  });
-
-  it('fetches from the site URL when the public folder is not on disk', async () => {
-    mockAccess.mockRejectedValue(new Error('ENOENT'));
-    mockFetch.mockResolvedValue({
-      ok: true,
-      arrayBuffer: async () => new Uint8Array([7]).buffer,
-    });
-
-    expect(await readOgImage(IMAGE)).toEqual(new Uint8Array([7]));
-    expect(String(mockFetch.mock.calls[0]![0])).toBe(
-      `https://site.example${IMAGE}`,
-    );
-    expect(mockReadFile).not.toHaveBeenCalled();
-  });
-
-  it('returns undefined when the site URL answers with an error', async () => {
-    mockAccess.mockRejectedValue(new Error('ENOENT'));
-    mockFetch.mockResolvedValue({ ok: false });
-
-    expect(await readOgImage(IMAGE)).toBeUndefined();
-  });
-
-  it('returns undefined when the site URL cannot be reached', async () => {
-    mockAccess.mockRejectedValue(new Error('ENOENT'));
-    mockFetch.mockRejectedValue(new Error('offline'));
 
     expect(await readOgImage(IMAGE)).toBeUndefined();
   });

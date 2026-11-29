@@ -92,17 +92,12 @@ describe('route config', () => {
 });
 
 describe('generateStaticParams', () => {
-  it('lists every card off Vercel', async () => {
-    vi.stubEnv('VERCEL', '');
+  it('lists every card', async () => {
     expect(await generateStaticParams()).toEqual([
       { slug: ['monsters', 'ghoul'] },
     ]);
   });
 
-  it('prebuilds nothing on Vercel', async () => {
-    vi.stubEnv('VERCEL', '1');
-    expect(await generateStaticParams()).toEqual([]);
-  });
 });
 
 describe('GET /api/og/[...slug]', () => {

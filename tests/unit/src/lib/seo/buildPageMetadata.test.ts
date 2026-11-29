@@ -130,6 +130,20 @@ describe('buildPageMetadata', () => {
     expect(authors[0].name).toBe('Library of Ikuisuus');
   });
 
+  it('links the author to the site address instead of a fixed host', () => {
+    vi.stubEnv('SITE_URL', 'https://ikuisuus.typeir.dev');
+
+    const result = buildPageMetadata({
+      title: 'Test',
+      locale: 'en',
+      slugPath: 'items/heirlooms/test',
+    });
+    vi.unstubAllEnvs();
+
+    const authors = result.authors as Array<{ url: string }>;
+    expect(authors[0].url).toBe('https://ikuisuus.typeir.dev');
+  });
+
   it('sets publisher to Library of Ikuisuus', () => {
     const result = buildPageMetadata({
       title: 'Test',

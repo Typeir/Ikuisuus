@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "dev": "npx tsx --tsconfig tsconfig.scripts.json scripts/dev/runDev.ts",
-    "start": "npm run build:vercel && next start",
+    "start": "next start",
     "lint": "eslint src",
     "compress-assets": "npx tsx --tsconfig tsconfig.scripts.json scripts/assets/compressAssets.ts",
     "kebabify-content": "npx tsx --tsconfig tsconfig.scripts.json scripts/content/kebabifyContent.ts",
@@ -33,7 +33,6 @@
     "build:only": "next build",
     "build:ci": "rm -rf .next/cache && npm run pre-init:ci && npm run test && next build",
     "fetch-content": "npx tsx --tsconfig tsconfig.scripts.json scripts/build/fetchContent.ts",
-    "build:vercel": "npm run fetch-content && rm -rf .next && npm run db:migrate && npm run pre-init && next build",
     "build:deploy": "npm run fetch-content && npm run db:migrate && npm run pre-init && next build",
     "generate-metadata": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/generateMetadata.ts",
     "generate-spell-lists": "npx tsx scripts/dev/generateSpellLists.ts",

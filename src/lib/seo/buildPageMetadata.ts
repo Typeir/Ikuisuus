@@ -10,6 +10,7 @@
 import type { Metadata } from 'next';
 import { ogCardRouteFor } from './og/ogPath';
 import { DEFAULT_PLACEHOLDER, PLACEHOLDER_DIR } from '../images/placeholder';
+import { resolveMetadataBase } from './resolveMetadataBase';
 import type { PageSeoInput } from './types';
 
 const SITE_NAME_SUFFIX = '| Library of Ikuisuus';
@@ -89,7 +90,7 @@ export function buildPageMetadata(input: PageSeoInput): Metadata {
     description: input.description,
     keywords: input.keywords,
     authors: [
-      { name: 'Library of Ikuisuus', url: 'https://ikuisuus.vercel.app' },
+      { name: 'Library of Ikuisuus', url: resolveMetadataBase().origin },
     ],
     publisher: 'Library of Ikuisuus',
     robots: { index: true, follow: true },

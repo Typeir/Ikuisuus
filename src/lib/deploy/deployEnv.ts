@@ -32,58 +32,39 @@ const PRODUCTION = 'production';
 const PRODUCTION_BRANCH = 'main';
 
 /**
- * Reads the first non-empty variable among the given names.
- *
- * @param {string[]} names - Variable names in priority order.
- * @returns {string | undefined} First non-empty value, or undefined when none is set.
- */
-function firstSet(names: string[]): string | undefined {
-  return names.map((name) => process.env[name]).find((value) => !!value);
-}
-
-/**
  * Returns the deploy environment name.
  *
- * @returns {string | undefined} `DEPLOY_ENV`, else `VERCEL_ENV`, else undefined.
+ * @returns {string | undefined} `DEPLOY_ENV`, or undefined when unset.
  */
 export function deployEnvName(): string | undefined {
-  return firstSet([DEPLOY_ENV, 'VERCEL_ENV']);
+  return process.env[DEPLOY_ENV] || undefined;
 }
 
 /**
  * Returns the git ref being built.
  *
- * @returns {string | undefined} `GITHUB_REF_NAME`, else `VERCEL_GIT_COMMIT_REF`, else undefined.
+ * @returns {string | undefined} `GITHUB_REF_NAME`, or undefined when unset.
  */
 export function deployRef(): string | undefined {
-  return firstSet(['GITHUB_REF_NAME', 'VERCEL_GIT_COMMIT_REF']);
+  return process.env['GITHUB_REF_NAME'] || undefined;
 }
 
 /**
  * Returns the commit being built.
  *
- * @returns {string | undefined} `GITHUB_SHA`, else `VERCEL_GIT_COMMIT_SHA`, else undefined.
+ * @returns {string | undefined} `GITHUB_SHA`, or undefined when unset.
  */
 export function deployCommitSha(): string | undefined {
-  return firstSet(['GITHUB_SHA', 'VERCEL_GIT_COMMIT_SHA']);
-}
-
-/**
- * Whether this process runs on Vercel.
- *
- * @returns {boolean} True when `VERCEL` is `1`.
- */
-export function isVercel(): boolean {
-  return process.env['VERCEL'] === '1';
+  return process.env['GITHUB_SHA'] || undefined;
 }
 
 /**
  * Whether this process builds or runs a deploy.
  *
- * @returns {boolean} True when `DEPLOY_ENV` is set or `VERCEL` is `1`.
+ * @returns {boolean} True when `DEPLOY_ENV` is set.
  */
 export function isDeployBuild(): boolean {
-  return !!process.env[DEPLOY_ENV] || isVercel();
+  return !!process.env[DEPLOY_ENV];
 }
 
 /**
