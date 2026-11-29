@@ -98,6 +98,12 @@ Names the running app reads: `PORT`, `SITE_URL`, `METADATA_BACKEND`, `DATABASE_U
 
 systemd reads this file literally: `PORT=3000 # main` gives a port of `3000 # main`.
 
+## Database
+
+Moved on 2026-11-29 from the Vercel-managed Neon organization to a project in David's own Neon organization (Launch plan, his choice: the free plan had suspended the database before). PostgreSQL 18.7, AWS Frankfurt; from the host a connection takes 28 ms against 113 ms to the old one in US East. Copied with `pg_dump` and `pg_restore` 18.7 (custom format, no owner, no privileges; 14 s and 8 s), then compared read-only: 24 tables, 4,347 rows, every row checksum, sequence value and column list identical, 101 indexes and 253 constraints on both sides. The host's `shared/env` and the `hetzner` secret `DATABASE_URL` point at the new project's pooled address; the host keeps the previous file as `shared/env.before-neon-move`. Vercel and `.env.local` still use the old database. Uninstalling the Vercel integration deletes the old organization and stays last.
+
+`db:init` cannot build a fresh schema today: it registers fewer entities than `ormConfig.ts` (no `BloodlineBoonOptionEntity`, `BloodlineFeatureEntity`, `FeatEntity`, `RuleEntity`, `WorldEntity`), and the migrations assume tables it would have to create.
+
 ## Failure Behaviour
 
 | Failure | Result |
