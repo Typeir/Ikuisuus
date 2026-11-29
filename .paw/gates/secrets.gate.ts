@@ -40,7 +40,6 @@ const CHECKED_EXTENSIONS = [
   '.npmrc',
   '.gitignore',
   '.gitattributes',
-  '.vercelignore',
   '.ps1',
   '.sh',
 ];

@@ -351,7 +351,7 @@ rebuilds the spell lists.
 
 ### Asset Cleanup Issues
 
-**Symptom**: Vercel build exceeds size limit
+**Symptom**: Build output carries the full-size originals
 
 **Solution**: `public/full-size/` is git-ignored after compression. Use `npm run clean-fullsize` in build environment.
 
