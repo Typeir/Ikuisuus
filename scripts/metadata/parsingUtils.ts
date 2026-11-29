@@ -8,6 +8,7 @@
 
 import { toNativeMeasure, toPlainMeasure } from '@/lib/units/nativeMeasure';
 import { stripDiceWrappers } from '@/lib/md/diceExpressionParser';
+import { stripJsxTags } from '@/lib/md/stripJsxTags';
 import { GameData } from './gameData';
 import { CHARGES, HEADING, LIST, PROPERTIES } from './parsingPatterns';
 import type { SharedData } from './sharedData';
@@ -55,8 +56,10 @@ export function parseDescription(content: string): string | undefined {
     }
   }
 
-  const introLines = lines
-    .slice(bodyStart + 1, stopIdx)
+  const introLines = stripJsxTags(
+    lines.slice(bodyStart + 1, stopIdx).join('\n'),
+  )
+    .split('\n')
     .map((l) => l.trim())
     .filter(
       (l) =>

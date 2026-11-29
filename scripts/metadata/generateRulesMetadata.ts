@@ -236,7 +236,7 @@ async function main(
     locale,
     recursive: true,
     resolveOutputPath: resolveRulesOutputPath,
-    metadataVersion: '1.0.0',
+    metadataVersion: '1.0.1',
   });
 }
 

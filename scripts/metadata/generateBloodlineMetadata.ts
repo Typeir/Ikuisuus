@@ -920,7 +920,7 @@ async function main(
     },
     contentDir: options.contentDir,
     storage: options.storage,
-    metadataVersion: '1.0.0',
+    metadataVersion: '1.0.1',
   });
 }
 

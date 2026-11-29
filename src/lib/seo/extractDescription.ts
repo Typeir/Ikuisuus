@@ -8,6 +8,8 @@
  * @since 3.0.0
  */
 
+import { stripJsxTags } from '@/lib/md/stripJsxTags';
+
 const FRONTMATTER_BLOCK = /^---[\s\S]*?---\n?/;
 const HEADING_LINE = /^#{1,6}\s+.+/;
 const JSX_OPEN_TAG = /^<[A-Z]/;
@@ -102,7 +104,9 @@ function truncateDescription(text: string): string {
  * @returns {string | null} First prose paragraph or null if none is found.
  */
 export function extractDescriptionFromMdx(content: string): string | null {
-  const bodyContent = stripFrontmatter(content.replace(CARRIAGE_RETURN, '\n'));
+  const bodyContent = stripJsxTags(
+    stripFrontmatter(content.replace(CARRIAGE_RETURN, '\n')),
+  );
   const candidates = splitIntoParagraphs(bodyContent);
   const prose = filterProseParagraphs(candidates);
   const first = prose[0];

@@ -484,7 +484,7 @@ async function generateSpellMetadata(
     parseFile: parseSpellFile,
     contentDir: options.contentDir,
     storage: options.storage,
-    metadataVersion: '2.0.0',
+    metadataVersion: '2.0.1',
   });
 }
 

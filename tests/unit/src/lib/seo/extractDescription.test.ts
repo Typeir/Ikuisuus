@@ -38,6 +38,27 @@ describe('extractDescriptionFromMdx', () => {
     );
   });
 
+  it('skips a component whose attributes span several lines', () => {
+    const content = [
+      '# Homunculus',
+      '',
+      '<ParallaxBackdrop',
+      "  src='/library/images/character-creation/bloodlines/homunculus.bloodline.background.webp'",
+      "  alt='Homunculus Backdrop'",
+      '  opacity={0.15}',
+      '/>',
+      '',
+      'Small, made things that carry a borrowed soul inside a body of clay.',
+    ].join('\n');
+
+    const result = extractDescriptionFromMdx(content);
+
+    expect(result).toBe(
+      'Small, made things that carry a borrowed soul inside a body of clay.',
+    );
+    expect(result).not.toContain('src=');
+  });
+
   it('skips JSX component lines', () => {
     const content =
       '<Image src="/test.webp" alt="test" />\n\nProse paragraph with enough content to pass the length check here.';
