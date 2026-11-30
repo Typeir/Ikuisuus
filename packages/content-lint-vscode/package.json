@@ -2,10 +2,11 @@
   "name": "ikuisuus-content-lint",
   "displayName": "Ikuisuus Content Lint",
   "description": "Diagnostics, quick fixes, completion, hover and go-to-definition for the Ikuisuus content markdown style.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "publisher": "typeir",
+  "icon": "icon.png",
   "author": "Typeir",
   "engines": {
     "vscode": "^1.91.0",
