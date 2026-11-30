@@ -95,7 +95,7 @@ function wrapFirstLetterInHeading(children: ReactNode): ReactNode {
       if (React.isValidElement(child)) {
         modified[i] = React.cloneElement(
           child,
-          { key: (child as any).key ?? `heading-child-${i}` },
+          { key: child.key ?? `heading-child-${i}` },
           wrapFirstLetterInHeading(
             (child.props as { children: ReactNode }).children,
           ),

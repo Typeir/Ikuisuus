@@ -19,7 +19,11 @@ import stampElementNames from '@/lib/md/stampElementNames';
 import { BLOCK_COMPONENTS, SLOT_HOSTS } from '@/modules/library/domain/slots';
 import { resolveDocumentKeywords } from '@/lib/md/resolveShardByRef';
 import remarkLibraryLink from '@/lib/md/remarkLibraryLink';
-import { evaluate, EvaluateOptions } from 'next-mdx-remote-client/rsc';
+import {
+  evaluate,
+  type EvaluateOptions,
+  type MDXComponents,
+} from 'next-mdx-remote-client/rsc';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -54,7 +58,7 @@ export async function compileStatic(opts: CompileOptions) {
 
   const result = await evaluate({
     source: resolvedSource,
-    components: components as any,
+    components: components as MDXComponents,
     options: {
       parseFrontmatter,
       mdxOptions: buildMdxOptions(

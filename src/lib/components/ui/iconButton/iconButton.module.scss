@@ -28,12 +28,7 @@ $rhombus-side: math.sqrt($rhombus-area);
     @include focus-glow(3px, var(--icon-btn-tone));
   }
 
-  @media (forced-colors: active) {
-    &:focus-visible {
-      outline: var(--outline-width) solid CanvasText;
-      outline-offset: 2px;
-    }
-  }
+  @include forced-colors-focus-outline;
 
   @media (pointer: coarse) {
     &::before {

@@ -4,6 +4,8 @@
  * @module presentation/CharacterSheet/shardDisplay.module.scss
  */
 
+@use 'mixins-text' as *;
+
 .shardCard {
   border: var(--border-width-xs) solid var(--color-border-secondary);
   border-radius: var(--border-round-m);
@@ -133,10 +135,7 @@
     color: var(--color-emphasis);
   }
 
-  em,
-  i {
-    font-style: italic;
-  }
+  @include italic-emphasis;
 
   blockquote {
     border-left: var(--border-width-s) solid var(--color-border);

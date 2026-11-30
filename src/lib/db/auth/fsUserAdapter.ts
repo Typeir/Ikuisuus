@@ -40,7 +40,7 @@ const readUsers = async (): Promise<StoredUser[]> => {
     const data: unknown = JSON.parse(raw);
     return Array.isArray(data) ? data : [];
   } catch (error) {
-    if (error && (error as any).code === 'ENOENT') return [];
+    if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     log.debug('FS user read failed — returning empty', {
       error: error instanceof Error ? error.message : String(error),
     });

@@ -7,6 +7,7 @@
  * @since 2026-04-28
  */
 
+import type { ReactNode } from 'react';
 import * as ReactDOMServer from 'react-dom/server';
 
 /**
@@ -17,5 +18,5 @@ import * as ReactDOMServer from 'react-dom/server';
  * @returns {string} HTML string
  */
 export function renderToHtml(evalResult: { content: unknown }): string {
-  return ReactDOMServer.renderToStaticMarkup(evalResult.content as any);
+  return ReactDOMServer.renderToStaticMarkup(evalResult.content as ReactNode);
 }

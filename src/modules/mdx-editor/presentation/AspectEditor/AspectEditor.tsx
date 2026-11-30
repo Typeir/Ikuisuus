@@ -17,6 +17,7 @@ import { fetchAspectVocabulary } from '@/modules/mdx-editor/infrastructure/api-c
 import { useLocale, useTranslations } from 'next-intl';
 import type { JSX } from 'react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import btn from '@/styles/buttons.module.scss';
 import styles from './AspectEditor.module.scss';
 
 /**
@@ -40,6 +41,10 @@ interface AspectEditorProps {
 const INITIAL_GROUPS = 2;
 /** Groups mounted per idle slice. */
 const GROUPS_PER_SLICE = 4;
+/** Longest an idle slice may wait before it runs, in milliseconds. */
+const IDLE_TIMEOUT_MS = 120;
+/** Delay of a slice where idle callbacks are missing, in milliseconds. */
+const IDLE_FALLBACK_MS = 16;
 
 /**
  * Parses a raw aspect for pill rendering; falls back to a plain split.
@@ -96,8 +101,8 @@ export function AspectEditor({
         requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
       };
       handle = w.requestIdleCallback
-        ? w.requestIdleCallback(fn, { timeout: 120 })
-        : window.setTimeout(fn, 16);
+        ? w.requestIdleCallback(fn, { timeout: IDLE_TIMEOUT_MS })
+        : window.setTimeout(fn, IDLE_FALLBACK_MS);
     };
     const step = () => {
       if (cancelled) return;
@@ -226,7 +231,7 @@ export function AspectEditor({
       </div>
 
       <div className={styles.footer}>
-        <button type='button' className={styles.secondary} onClick={onClose}>
+        <button type='button' className={btn.secondary} onClick={onClose}>
           {t('close')}
         </button>
         <button type='button' className={styles.primary} onClick={apply}>

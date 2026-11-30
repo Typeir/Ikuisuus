@@ -222,6 +222,21 @@
   }
 }
 
+/**
+ * Dresses the first letter of a page title and leaves it room.
+ *
+ * @mixin mdx-first-letter-title
+ */
+@mixin mdx-first-letter-title {
+  h1:has(.first-letter) {
+    @include mdx-first-letter-headroom();
+  }
+
+  h1 .first-letter {
+    @include mdx-first-letter-decor();
+  }
+}
+
 @mixin mdx-first-letter-headroom($size: 4.5em) {
   padding-top: calc(#{$size} * 0.04 + 0.22em);
 }

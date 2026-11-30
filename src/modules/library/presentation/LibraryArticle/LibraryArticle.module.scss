@@ -1,5 +1,10 @@
 @use 'mixins' as *;
 
+/** Eases an article through a theme change. */
+$theme-transition:
+  background-color 0.2s ease,
+  color 0.2s ease;
+
 /* ============================================
    MARKDOWN MODULE — Markdown.module.scss
    Styles markdown-rendered HTML with theming
@@ -7,9 +12,7 @@
 
 .prose {
   max-width: 135ch !important;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: $theme-transition;
 }
 
 /* The title rule */
@@ -18,9 +21,7 @@ $title-rule-gap: 0.35rem;
 .markdown {
   composes: mdxContent from '../../../../styles/mdxContent.module.scss';
   position: relative;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: $theme-transition;
 
   h1 {
     anchor-name: --article-title;

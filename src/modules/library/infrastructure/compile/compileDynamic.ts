@@ -14,7 +14,10 @@ import { resolveDocumentKeywords } from '@/lib/md/resolveShardByRef';
 import desugarSlotAttributes from '@/lib/md/desugarSlotAttributes';
 import stampElementNames from '@/lib/md/stampElementNames';
 import { BLOCK_COMPONENTS, SLOT_HOSTS } from '@/modules/library/domain/slots';
-import type { EvaluateOptions } from 'next-mdx-remote-client/rsc';
+import type {
+  EvaluateOptions,
+  MDXComponents,
+} from 'next-mdx-remote-client/rsc';
 import type { CompileOptions } from '../../domain/compileOptions';
 import { buildMdxOptions, importAllAsync } from './compileUtils';
 
@@ -59,7 +62,7 @@ export async function compileDynamic(opts: CompileOptions) {
 
   const result = await evaluate({
     source: resolvedSource,
-    components: components as any,
+    components: components as MDXComponents,
     options: {
       parseFrontmatter,
       mdxOptions: buildMdxOptions(

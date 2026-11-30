@@ -47,7 +47,7 @@ async function findStyleFiles(
     if (entry.isDirectory()) {
       await findStyleFiles(full, root, results);
     } else if (/\.(scss|css)$/.test(entry.name)) {
-      const rel = path.relative(root, full);
+      const rel = path.relative(root, full).replace(/\\/g, '/');
       if (!EXCLUDED_PATTERNS.some((pattern) => pattern.test(rel))) {
         results.push(rel);
       }
@@ -83,14 +83,16 @@ function isExcludedSelector(selector: string): boolean {
  * @param content File content
  * @returns Map of CSS selector to list of property block strings
  */
-function extractSelectors(content: string): Map<string, string[]> {
+export function extractSelectors(content: string): Map<string, string[]> {
   const selectorMap = new Map<string, string[]>();
   /* Comments are stripped first: a block comment above a rule would otherwise
      be read as part of its selector, so two mixins sharing a doc-comment
-     opening are reported as the same rule. */
+     opening are reported as the same rule. Interpolation braces are rewritten
+     to parentheses: `#{$name}` would otherwise be read as a rule body. */
   const source = content
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/(^|\s)\/\/[^\n]*/g, '$1');
+    .replace(/(^|\s)\/\/[^\n]*/g, '$1')
+    .replace(/#\{([^{}]*)\}/g, '#($1)');
   const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
   let match: RegExpExecArray | null;
   while ((match = ruleRegex.exec(source)) !== null) {

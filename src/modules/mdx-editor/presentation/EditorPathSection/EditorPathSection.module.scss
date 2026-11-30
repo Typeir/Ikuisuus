@@ -1,4 +1,5 @@
 @use 'mixins' as *;
+@use '../editorShared' as *;
 
 .fieldGroup {
   display: flex;
@@ -42,12 +43,7 @@
 }
 
 // Bare <button> = primary CTA (color + hover from the global rule).
-.submitButton {
-  padding: 0.5rem 1.5rem;
-  white-space: nowrap;
-
-  @include disabled-state;
-}
+@include editor-submit-button;
 
 .renameToggleRow {
   display: flex;

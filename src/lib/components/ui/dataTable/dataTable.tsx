@@ -10,6 +10,7 @@
 
 import { cn } from '@/lib/utils/classNameMerge';
 import React, { type ReactNode } from 'react';
+import tbl from '@/styles/tables.module.scss';
 import styles from './dataTable.module.scss';
 
 /**
@@ -184,7 +185,7 @@ export const DataTable: React.FC<DataTableProps> = ({
     <div className={cn(styles.wrapper, wrapperClassName)}>
       <table
         id={id}
-        className={cn(fixed && styles.fixed, className) || undefined}
+        className={cn(fixed && tbl.fixed, className) || undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         {...dataProps(dataAttributes)}>

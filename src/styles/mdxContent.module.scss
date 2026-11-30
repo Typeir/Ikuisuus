@@ -273,13 +273,7 @@
     }
   }
 
-  h1:has(.first-letter) {
-    @include mdx-first-letter-headroom();
-  }
-
-  h1 .first-letter {
-    @include mdx-first-letter-decor();
-  }
+  @include mdx-first-letter-title;
 
   /* A monster holds its sections in a body wrapper, and a paged sheet holds
      them in a panel */

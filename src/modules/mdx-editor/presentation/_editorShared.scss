@@ -1,0 +1,22 @@
+/**
+ * @fileoverview MDX Editor Shared Styles
+ * @description Rules the editor sections hold in common.
+ *
+ * @module modules/mdx-editor/presentation/editorShared
+ */
+
+@use 'mixins' as *;
+
+/**
+ * The primary submit button of an editor section.
+ *
+ * @mixin editor-submit-button
+ */
+@mixin editor-submit-button {
+  .submitButton {
+    padding: 0.5rem 1.5rem;
+    white-space: nowrap;
+
+    @include disabled-state;
+  }
+}

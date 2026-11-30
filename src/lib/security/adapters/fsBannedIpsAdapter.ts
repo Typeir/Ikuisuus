@@ -39,7 +39,7 @@ export const fsBannedIpsAdapter: BannedIpsAdapter = {
       const data: unknown = JSON.parse(raw);
       return Array.isArray(data) ? data : [];
     } catch (error) {
-      if (error && (error as any).code === 'ENOENT') return [];
+      if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') return [];
       log.debug('FS banned IPs read failed — returning empty', {
         error: error instanceof Error ? error.message : String(error),
       });
@@ -63,7 +63,7 @@ export const fsBannedIpsAdapter: BannedIpsAdapter = {
       await fs.writeFile(DATA_PATH, JSON.stringify(filtered, null, 2), 'utf-8');
       return true;
     } catch (error) {
-      if (error && (error as any).code === 'ENOENT') return false;
+      if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') return false;
       log.error('FS banned IPs remove failed', {
         error: error instanceof Error ? error.message : String(error),
         range,

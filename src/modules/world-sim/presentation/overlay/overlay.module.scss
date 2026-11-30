@@ -1,5 +1,10 @@
 @use 'mixins' as *;
 
+/** Eases an overlay button into its hovered colours. */
+$button-transition:
+  background-color 0.15s ease,
+  border-color 0.15s ease;
+
 /**
  * @fileoverview World Sim Overlay Styles
  * @description SCSS module for all DOM overlay elements rendered on top of the
@@ -178,9 +183,7 @@
   font-size: 0.75rem;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  transition: $button-transition;
   font-family: inherit;
 
   &:hover {
@@ -247,9 +250,7 @@
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
+  transition: $button-transition;
   font-family: inherit;
   letter-spacing: 0.02em;
 

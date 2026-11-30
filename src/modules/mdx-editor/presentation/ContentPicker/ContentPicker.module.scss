@@ -1,5 +1,10 @@
 @use 'mixins' as *;
 
+/** Eases a control into its hovered colours. */
+$hover-transition:
+  background-color 0.12s ease,
+  color 0.12s ease;
+
 .picker {
   position: relative;
   display: inline-flex;
@@ -20,9 +25,7 @@
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+  transition: $hover-transition;
 
   &:hover:not(:disabled),
   &.open {
@@ -30,10 +33,7 @@
     color: var(--color-text);
   }
 
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
+  @include disabled-state(0.4);
 }
 
 .dropdown {
@@ -50,6 +50,7 @@
   @include shadow-medium;
   z-index: 60;
   animation: pickerIn 0.15s ease;
+  @include reduced-motion-still;
 }
 
 @keyframes pickerIn {
@@ -108,9 +109,7 @@
   padding: 0.4rem 0.625rem;
   font-size: 0.8125rem;
   cursor: pointer;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+  transition: $hover-transition;
 
   &.highlighted {
     background-color: rgb(var(--color-accent-a10));
@@ -143,10 +142,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dropdown {
-    animation: none;
-  }
-
   .trigger,
   .option {
     transition: none;

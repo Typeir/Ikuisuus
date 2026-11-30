@@ -2,6 +2,7 @@
    BASE HTML ELEMENT STYLING (override Tailwind reset)
 ============================================ */
 @use '../mixins-button' as *;
+@use '../mixins-text' as *;
 
 @layer base {
   /* The emphasis face ships a single 400 cut, so a 700 request makes the
@@ -13,10 +14,7 @@
     font-synthesis-weight: none;
   }
 
-  em,
-  i {
-    font-style: italic;
-  }
+  @include italic-emphasis;
 
   h1,
   h2,

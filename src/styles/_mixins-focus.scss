@@ -40,3 +40,14 @@
     outline-offset: $offset;
   }
 }
+
+/**
+ * Draws the focus outline in the system colour when colours are forced.
+ *
+ * @mixin forced-colors-focus-outline
+ */
+@mixin forced-colors-focus-outline {
+  @media (forced-colors: active) {
+    @include focus-visible-outline(CanvasText);
+  }
+}

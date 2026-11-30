@@ -55,6 +55,25 @@ export function buildMdxOptions(
 }
 
 /**
+ * Reads a module's default export, or the module itself when it has none.
+ *
+ * @template T
+ * @param {T} mod - Imported module namespace
+ * @returns {DefaultOf<T>} The default export, or the module
+ */
+function defaultOf<T>(mod: T): DefaultOf<T> {
+  const candidate = mod as { default?: unknown };
+  return (candidate.default ?? mod) as DefaultOf<T>;
+}
+
+/**
+ * The default export of a module type, or the module type when it has none.
+ *
+ * @template T
+ */
+type DefaultOf<T> = T extends { default: infer D } ? D : T;
+
+/**
  * Dynamically import MDX modules in parallel.
  */
 export async function importAllAsync() {
@@ -88,19 +107,16 @@ export async function importAllAsync() {
 
   return {
     evaluate: mdxRemote.evaluate,
-    rehypeAspects: (rehypeAspectsMod as any).default ?? rehypeAspectsMod,
-    remarkAspect: (remarkAspectMod as any).default ?? remarkAspectMod,
-    remarkDiceRoll: (remarkDiceRollMod as any).default ?? remarkDiceRollMod,
-    remarkUnit: (remarkUnitMod as any).default ?? remarkUnitMod,
-    remarkKeyword: (remarkKeywordMod as any).default ?? remarkKeywordMod,
-    remarkLibraryLink:
-      (remarkLibraryLinkMod as { default?: unknown }).default ??
-      remarkLibraryLinkMod,
-    remarkGfm: (remarkGfmMod as any).default ?? remarkGfmMod,
-    remarkMath: (remarkMathMod as any).default ?? remarkMathMod,
-    rehypeKatex: (rehypeKatexMod as any).default ?? rehypeKatexMod,
-    rehypeSectionize:
-      (rehypeSectionizeMod as any).default ?? rehypeSectionizeMod,
+    rehypeAspects: defaultOf(rehypeAspectsMod),
+    remarkAspect: defaultOf(remarkAspectMod),
+    remarkDiceRoll: defaultOf(remarkDiceRollMod),
+    remarkUnit: defaultOf(remarkUnitMod),
+    remarkKeyword: defaultOf(remarkKeywordMod),
+    remarkLibraryLink: defaultOf(remarkLibraryLinkMod),
+    remarkGfm: defaultOf(remarkGfmMod),
+    remarkMath: defaultOf(remarkMathMod),
+    rehypeKatex: defaultOf(rehypeKatexMod),
+    rehypeSectionize: defaultOf(rehypeSectionizeMod),
     rehypeTableColumns: rehypeTableColumnsMod.default,
   };
 }

@@ -15,7 +15,14 @@ import remarkKeyword from '@/lib/md/remarkKeyword';
 import remarkLibraryLink from '@/lib/md/remarkLibraryLink';
 import remarkUnit from '@/lib/md/remarkUnit';
 import { DEFAULT_KEYWORD_LOCALE } from '@/lib/constants/locales';
-import { compile, compileSync, run, runSync } from '@mdx-js/mdx';
+import {
+  compile,
+  compileSync,
+  run,
+  runSync,
+  type CompileOptions as MdxCompileOptions,
+  type RunOptions,
+} from '@mdx-js/mdx';
 import { createElement, type ReactElement } from 'react';
 import * as runtime from 'react/jsx-runtime';
 import rehypeKatex from 'rehype-katex';
@@ -66,9 +73,9 @@ function hashSource(source: string): string {
  * links expand into.
  *
  * @param {string} locale - Locale of the document being compiled
- * @returns {object} Options for `compile` and `compileSync`
+ * @returns {MdxCompileOptions} Options for `compile` and `compileSync`
  */
-function pluginOptions(locale: string) {
+function pluginOptions(locale: string): MdxCompileOptions {
   return {
     remarkPlugins: [
       [remarkLibraryLink, { locale }],
@@ -80,8 +87,17 @@ function pluginOptions(locale: string) {
       remarkKeyword,
     ],
     rehypePlugins: [rehypeKatex, rehypeTableColumns],
-    outputFormat: 'function-body' as const,
+    outputFormat: 'function-body',
   };
+}
+
+/**
+ * Options for `run` and `runSync`, carrying the React JSX runtime.
+ *
+ * @returns {RunOptions} Run options
+ */
+function runOptions(): RunOptions {
+  return { ...runtime, baseUrl: import.meta.url };
 }
 
 /**
@@ -101,14 +117,9 @@ export async function compileRuntime(
   let MDXContent = skipCache ? undefined : asyncCache.get(sourceHash);
 
   if (!MDXContent) {
-    const compiled = await compile(source, {
-      ...(pluginOptions(locale) as any),
-    });
+    const compiled = await compile(source, pluginOptions(locale));
 
-    const mod = await run(compiled, {
-      ...(runtime as any),
-      baseUrl: import.meta.url,
-    });
+    const mod = await run(compiled, runOptions());
 
     MDXContent = mod.default as MdxContentComponent;
 
@@ -118,7 +129,7 @@ export async function compileRuntime(
   }
 
   return {
-    content: createElement(MDXContent, { components: components as any }),
+    content: createElement(MDXContent, { components }),
   };
 }
 
@@ -139,14 +150,10 @@ export function compileRuntimeSync(
   let MDXContent = skipCache ? undefined : syncCache.get(sourceHash);
 
   if (!MDXContent) {
-    const compiled = compileSync(source, {
-      ...(pluginOptions(locale) as any),
-    });
+    const compiled = compileSync(source, pluginOptions(locale));
 
-    MDXContent = runSync(compiled, {
-      ...(runtime as any),
-      baseUrl: import.meta.url,
-    }).default as MdxContentComponent;
+    MDXContent = runSync(compiled, runOptions())
+      .default as MdxContentComponent;
 
     if (!skipCache) {
       syncCache.set(sourceHash, MDXContent);
@@ -154,7 +161,7 @@ export function compileRuntimeSync(
   }
 
   return {
-    content: createElement(MDXContent, { components: components as any }),
+    content: createElement(MDXContent, { components }),
   };
 }
 
@@ -168,13 +175,13 @@ export function compileRuntimeSync(
  */
 export async function mdx(
   strings: TemplateStringsArray,
-  ...values: any[]
+  ...values: unknown[]
 ): Promise<MdxCompileResult> {
   let source = '';
   for (let i = 0; i < strings.length; i++) {
     source += strings[i];
     if (i < values.length) {
-      source += values[i];
+      source += String(values[i]);
     }
   }
 
@@ -191,13 +198,13 @@ export async function mdx(
  */
 export function mdxSync(
   strings: TemplateStringsArray,
-  ...values: any[]
+  ...values: unknown[]
 ): MdxCompileResult {
   let source = '';
   for (let i = 0; i < strings.length; i++) {
     source += strings[i];
     if (i < values.length) {
-      source += values[i];
+      source += String(values[i]);
     }
   }
 

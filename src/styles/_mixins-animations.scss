@@ -43,3 +43,14 @@
     }
   }
 }
+
+/**
+ * Stops an element's animation for readers who ask for reduced motion.
+ *
+ * @mixin reduced-motion-still
+ */
+@mixin reduced-motion-still {
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

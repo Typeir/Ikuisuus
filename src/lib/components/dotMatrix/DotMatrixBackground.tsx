@@ -21,12 +21,12 @@ export default React.forwardRef<HTMLDivElement, Props>(
     { radius = 200, hidden = false, className, style: styleOverride },
     ref,
   ) {
-    const style: React.CSSProperties = {
+    const style: React.CSSProperties & { '--reveal-radius'?: string } = {
       opacity: hidden ? 0 : 0.5,
       pointerEvents: hidden ? 'none' : 'auto',
-    } as React.CSSProperties;
+    };
     if (radius != null) {
-      (style as any)['--reveal-radius'] = `${radius}px`;
+      style['--reveal-radius'] = `${radius}px`;
     }
     Object.assign(style, styleOverride);
 

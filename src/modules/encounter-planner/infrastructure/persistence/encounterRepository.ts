@@ -25,15 +25,37 @@ import type {
 import { EncounterStorage } from '../../domain/storage/encounterStorageKeys';
 
 /**
+ * A creature as an older save stored it.
+ *
+ * @interface LegacyCreature
+ * @property {object} [details] - Creature details, whose affixes may still be plain strings
+ */
+interface LegacyCreature {
+  details?: Record<string, unknown> & { affixes?: unknown };
+  [key: string]: unknown;
+}
+
+/**
+ * An encounter as an older save stored it.
+ *
+ * @interface LegacyEncounter
+ * @property {LegacyCreature[]} [creatures] - Creatures in the older shape
+ */
+interface LegacyEncounter {
+  creatures?: LegacyCreature[];
+  [key: string]: unknown;
+}
+
+/**
  * Migrates encounter data from old format, converting affixes from string[] to AffixEntry[].
  *
  * @function migrateEncounter
- * @param {any} encounter - Encounter data from localStorage (may be old format)
+ * @param {LegacyEncounter} encounter - Encounter data from localStorage (may be old format)
  * @returns {Encounter} Encounter with migrated data
  * @deprecated Legacy migration path; current encounter reads do not invoke this helper.
  */
-const migrateEncounter = (encounter: any): Encounter => {
-  const creatures = (encounter.creatures || []).map((creature: any) => {
+const migrateEncounter = (encounter: LegacyEncounter): Encounter => {
+  const creatures = (encounter.creatures || []).map((creature) => {
     const details = creature.details || {};
 
     if (Array.isArray(details.affixes)) {
@@ -50,7 +72,7 @@ const migrateEncounter = (encounter: any): Encounter => {
     return { ...creature, details };
   });
 
-  return { ...encounter, creatures };
+  return { ...encounter, creatures } as unknown as Encounter;
 };
 
 /**

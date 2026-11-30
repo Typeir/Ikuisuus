@@ -8,6 +8,22 @@
 
 @use 'mixins' as *;
 
+/** Eases a tree row into its hovered colours. */
+$row-transition:
+  background-color 0.12s ease,
+  color 0.12s ease;
+
+/**
+ * Nudges a row's name sideways while the row is hovered.
+ *
+ * @mixin node-name-nudge
+ */
+@mixin node-name-nudge {
+  &:hover .nodeName {
+    transform: translateX(2px);
+  }
+}
+
 .treeSelect {
   position: relative;
   width: 100%;
@@ -81,6 +97,7 @@
   z-index: 50;
   padding: 0.25rem 0;
   animation: treeDropdownIn 0.15s ease;
+  @include reduced-motion-still;
 }
 
 @keyframes treeDropdownIn {
@@ -100,18 +117,14 @@
   cursor: pointer;
   text-align: left;
   @include button-still;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+  transition: $row-transition;
 
   &:hover {
     background-color: rgb(var(--color-accent-a10));
     color: var(--color-accent);
   }
 
-  &:hover .nodeName {
-    transform: translateX(2px);
-  }
+  @include node-name-nudge;
 
   @include focus-visible-outline(var(--color-accent), -2px);
 }
@@ -157,9 +170,7 @@
     background-color: rgb(var(--color-accent-a10));
   }
 
-  &:hover .nodeName {
-    transform: translateX(2px);
-  }
+  @include node-name-nudge;
 
   @include focus-visible-outline(var(--color-accent), -2px);
 }
@@ -181,18 +192,14 @@
   cursor: pointer;
   text-align: left;
   @include button-still;
-  transition:
-    background-color 0.12s ease,
-    color 0.12s ease;
+  transition: $row-transition;
 
   &:hover {
     background-color: rgb(var(--color-accent-a10));
     color: var(--color-text);
   }
 
-  &:hover .nodeName {
-    transform: translateX(2px);
-  }
+  @include node-name-nudge;
 
   @include focus-visible-outline(var(--color-accent), -2px);
 }
@@ -205,10 +212,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dropdown {
-    animation: none;
-  }
-
   .chevron,
   .nodeIcon,
   .nodeName,

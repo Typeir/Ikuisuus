@@ -58,10 +58,7 @@ body {
     font-weight: 700; /* Ensure bold text is actually bold */
   }
 
-  em,
-  i {
-    font-style: italic; /* Ensure italic text is actually italic */
-  }
+  @include italic-emphasis;
 
   .accent {
     color: var(--color-accent);

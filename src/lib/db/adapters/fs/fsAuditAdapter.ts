@@ -42,7 +42,7 @@ const readRecords = async (): Promise<AuditRecord[]> => {
     const data: unknown = JSON.parse(raw);
     return Array.isArray(data) ? data : [];
   } catch (error) {
-    if (error && (error as any).code === 'ENOENT') return [];
+    if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     log.debug('FS audit read failed — returning empty', {
       error: error instanceof Error ? error.message : String(error),
     });

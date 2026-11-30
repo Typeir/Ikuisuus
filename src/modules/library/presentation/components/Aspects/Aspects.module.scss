@@ -5,6 +5,12 @@
 @use 'variables' as *;
 @use './carousel';
 
+/** Eases a pill between its resting and hovered looks. */
+$pill-transition:
+  background 0.14s ease,
+  border-color 0.14s ease,
+  scale 0.14s ease;
+
 .row {
   display: flex;
   align-items: flex-start;
@@ -96,10 +102,7 @@ span.aspect {
   /* The prose/link rules underline every anchor in an article; a pill is a
      chip */
   text-decoration: none !important;
-  transition:
-    background 0.14s ease,
-    border-color 0.14s ease,
-    scale 0.14s ease;
+  transition: $pill-transition;
 
   /* `button-still` pins `transform` so the pill never drifts inside prose; the
      hover growth rides the separate `scale` property instead */
@@ -233,31 +236,34 @@ span.aspect {
   font-weight: 500;
 }
 
-/* Compact pairs an image anchor with a text anchor; glyph drops the text. */
-:global(html[data-aspect-display='compact']) {
+/* Every display mode shows the mark; verbose keeps the full `group: value`
+   text beside it. */
+:global(html[data-aspect-display='compact']),
+:global(html[data-aspect-display='verbose']),
+:global(html[data-aspect-display='glyph']) {
   .mark {
     display: block;
   }
+}
+
+/* Compact pairs an image anchor with a text anchor, page-wide or per pill. */
+:global(html[data-aspect-display='compact']),
+.inline.inlineCompact {
   .group,
   .separator {
     display: none;
   }
 }
 
-/* Verbose keeps the full `group: value` text and still shows the mark. */
-:global(html[data-aspect-display='verbose']) {
-  .mark {
-    display: block;
+/* Glyph drops the text, page-wide or per pill. */
+:global(html[data-aspect-display='glyph']),
+.inline.inlineGlyph {
+  .label {
+    display: none;
   }
 }
 
 :global(html[data-aspect-display='glyph']) {
-  .mark {
-    display: block;
-  }
-  .label {
-    display: none;
-  }
   /* PoC */
   .aspect {
     @include rhombus;
@@ -266,10 +272,7 @@ span.aspect {
     border-radius: var(--border-round-xs);
     scale: 0.8;
     padding: 0.22rem 0.32rem;
-    transition:
-      background 0.14s ease,
-      border-color 0.14s ease,
-      scale 0.14s ease;
+    transition: $pill-transition;
 
     &:hover,
     &:focus-visible {
@@ -348,10 +351,6 @@ span.aspect {
   .mark {
     display: inline-block;
   }
-  .group,
-  .separator {
-    display: none;
-  }
 }
 
 .inline.inlineGlyph {
@@ -361,9 +360,6 @@ span.aspect {
     max-height: none;
     padding: 0;
     display: inline-grid;
-  }
-  .label {
-    display: none;
   }
 }
 

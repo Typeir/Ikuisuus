@@ -5,6 +5,18 @@
  * @module styles/mixins-text
  */
 
+/**
+ * Keeps `em` and `i` italic where a reset would flatten them.
+ *
+ * @mixin italic-emphasis
+ */
+@mixin italic-emphasis {
+  em,
+  i {
+    font-style: italic;
+  }
+}
+
 @mixin text-truncate {
   overflow: hidden;
   text-overflow: ellipsis;

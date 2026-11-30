@@ -174,10 +174,7 @@
     background: var(--color-bg-secondary);
   }
 
-  &:focus-visible {
-    outline: var(--outline-width) solid var(--color-accent);
-    outline-offset: -2px;
-  }
+  @include focus-visible-outline(var(--color-accent), -2px);
 
   @include disabled-state(0.35);
 
