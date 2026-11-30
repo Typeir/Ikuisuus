@@ -166,6 +166,7 @@ describe('review versus legacy', () => {
     ['a burning horse', 'a golden chariot pulled by two burning horses'],
     ['a dying breath', 'With his dying breath, he whispered a plea'],
     ['a sundered blade', 'This weapon cannot be broken, sundered, or melted'],
+    ['an enthralled king', 'She is suspected to have enthralled the king'],
     ['a spell name', '[_Burning hands_](/en/library/spells/burning-hands)'],
   ])('%s is review, never legacy', (_label, line) => {
     expect(idsFor(line)).toEqual(['ambiguous-condition']);

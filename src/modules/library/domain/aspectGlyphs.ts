@@ -17,6 +17,7 @@ import {
   BatteryLow,
   Blend,
   Brain,
+  BrainCog,
   ChevronUp,
   ChevronsUp,
   CircleDot,
@@ -156,10 +157,12 @@ export const CONDITION_MARK: Record<string, { Icon: LucideIcon; severity: Severi
     staggered: { Icon: Hourglass, severity: 'base' },
     slowed: { Icon: Snail, severity: 'worse' },
 
+    charmed: { Icon: HeartHandshake, severity: 'base' },
+    enthralled: { Icon: BrainCog, severity: 'worse' },
+
     bleeding: { Icon: Droplet, severity: 'base' },
     blinded: { Icon: EyeOff, severity: 'base' },
     burning: { Icon: Flame, severity: 'base' },
-    charmed: { Icon: HeartHandshake, severity: 'base' },
     deafened: { Icon: EarOff, severity: 'base' },
     exhaustion: { Icon: BatteryLow, severity: 'base' },
     invisible: { Icon: VenetianMask, severity: 'base' },

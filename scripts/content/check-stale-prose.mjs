@@ -20,7 +20,7 @@ const CONDITIONS =
  * breath
  */
 const AMBIGUOUS_CONDITIONS =
-  'bleeding|burning|dying|invisible|slowed|steady|sundered';
+  'bleeding|burning|dying|enthralled|invisible|slowed|steady|sundered';
 
 /**
  * The patterns.
