@@ -1,6 +1,6 @@
 /**
  * @fileoverview Equipment Tab.
- * @description Edits the equipment table (name, quantity, weight lb) and notes.
+ * @description Edits the equipment table (name, quantity, weight in burdens) and notes.
  *
  * @module modules/character-builder/presentation/tabs/equipmentTab
  * @version 2.0.0

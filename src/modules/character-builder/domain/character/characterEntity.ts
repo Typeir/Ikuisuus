@@ -269,7 +269,7 @@ export interface CompactCharacterRef {
  * @property {string} id - Stable unique identifier
  * @property {string} name - Item name
  * @property {number} quantity - Number of units carried
- * @property {number} weightLb - Weight per unit in pounds
+ * @property {number} weightLb - Weight per unit in burdens
  */
 export interface EquipmentItem {
   id: string;
@@ -352,7 +352,7 @@ export interface VocationEntry {
  * @property {string[]} [armorProficiencies] - Armor categories granted by active features (derived from grant tags)
  * @property {string[]} [weaponProficiencies] - Weapon categories/items granted by active features (derived from grant tags)
  * @property {EquipmentItem[]} equipment - Equipment items with name, quantity, and weight
- * @property {CarryingInputs} [carrying] - Carry widget inputs; absent means medium biped with 0 extra pounds
+ * @property {CarryingInputs} [carrying] - Carry widget inputs; absent means medium biped with 0 extra burdens
  * @property {CharacterCurrency} currency - Carried currency
  * @property {string} wants - What the character wants
  * @property {string} fears - What the character fears

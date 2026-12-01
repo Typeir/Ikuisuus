@@ -41,8 +41,8 @@ export interface BpStatus {
  * Carry totals for a character.
  *
  * @interface CarryStatus
- * @property {number} carriedLb - Equipment weight plus extra pounds
- * @property {CapacityThresholds} thresholds - Light, medium, and heavy limits in pounds
+ * @property {number} carriedLb - Equipment weight plus extra burdens
+ * @property {CapacityThresholds} thresholds - Light, medium, and heavy limits in burdens
  * @property {LoadTier} tier - Load tier of `carriedLb`
  */
 export interface CarryStatus {
@@ -150,10 +150,10 @@ export function computeBpStatus(
 }
 
 /**
- * Classifies carried pounds against capacity thresholds.
+ * Classifies carried burdens against capacity thresholds.
  *
  * @function classifyLoad
- * @param {number} carried - Carried pounds
+ * @param {number} carried - Carried burdens
  * @param {CapacityThresholds} thresholds - Load thresholds
  * @returns {LoadTier} Load tier
  */
@@ -169,11 +169,11 @@ export function classifyLoad(
 }
 
 /**
- * Sums equipment weight as quantity times pounds per unit.
+ * Sums equipment weight as quantity times burdens per unit.
  *
  * @function equipmentWeight
  * @param {CharacterSheet} character - Character to inspect
- * @returns {number} Total equipment pounds
+ * @returns {number} Total equipment burdens
  */
 export function equipmentWeight(character: CharacterSheet): number {
   return (character.equipment ?? []).reduce(
@@ -188,7 +188,7 @@ export function equipmentWeight(character: CharacterSheet): number {
  * @function resolveCarrying
  * @param {CharacterSheet} character - Character to inspect
  * @param {CarryOptions} [overrides] - Inputs that win over the stored ones key by key
- * @returns {Required<CarryOptions>} Size, quadruped flag, and extra pounds
+ * @returns {Required<CarryOptions>} Size, quadruped flag, and extra burdens
  */
 export function resolveCarrying(
   character: CharacterSheet,

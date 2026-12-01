@@ -30,7 +30,7 @@ export type CreatureSize =
  * @interface CarryingInputs
  * @property {CreatureSize} [size] - Creature size (default `medium`)
  * @property {boolean} [quadruped] - Quadruped flag (default false)
- * @property {number} [extraLb] - Extra carried pounds on top of equipment (default 0)
+ * @property {number} [extraLb] - Extra carried burdens on top of equipment (default 0)
  */
 export interface CarryingInputs {
   size?: CreatureSize;
@@ -39,7 +39,7 @@ export interface CarryingInputs {
 }
 
 /**
- * Light / medium / heavy thresholds in pounds.
+ * Light / medium / heavy thresholds in burdens.
  *
  * @interface CapacityThresholds
  * @property {number} light - Maximum weight at light load

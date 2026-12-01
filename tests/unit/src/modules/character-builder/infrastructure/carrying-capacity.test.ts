@@ -12,75 +12,83 @@ import { computeCapacity } from '@/modules/character-builder/infrastructure/carr
 import { describe, expect, it } from 'vitest';
 
 describe('computeCapacity', () => {
-  it('matches the canonical 3.5e values for STR 10 medium biped', () => {
+  it('matches the burden table for STR 10 medium biped', () => {
     expect(computeCapacity(10, 'medium', false)).toEqual({
-      light: 33,
-      medium: 66,
-      heavy: 100,
+      light: 20,
+      medium: 40,
+      heavy: 60,
     });
   });
 
   it('matches STR 15 medium biped', () => {
     expect(computeCapacity(15, 'medium', false)).toEqual({
-      light: 66,
-      medium: 133,
-      heavy: 200,
+      light: 30,
+      medium: 60,
+      heavy: 90,
     });
   });
 
   it('doubles all thresholds for Large bipeds', () => {
     expect(computeCapacity(15, 'large', false)).toEqual({
-      light: 132,
-      medium: 266,
-      heavy: 400,
+      light: 60,
+      medium: 120,
+      heavy: 180,
     });
   });
 
   it('uses quadruped multiplier 1.5 at Medium', () => {
     expect(computeCapacity(10, 'medium', true)).toEqual({
-      light: 49,
-      medium: 99,
-      heavy: 150,
+      light: 30,
+      medium: 60,
+      heavy: 90,
     });
   });
 
   it('uses quadruped multiplier 3 at Large', () => {
     expect(computeCapacity(15, 'large', true)).toEqual({
-      light: 198,
-      medium: 399,
-      heavy: 600,
+      light: 90,
+      medium: 180,
+      heavy: 270,
     });
   });
 
   it('halves thresholds at Tiny', () => {
     expect(computeCapacity(10, 'tiny', false)).toEqual({
-      light: 16,
-      medium: 33,
-      heavy: 50,
+      light: 10,
+      medium: 20,
+      heavy: 30,
     });
   });
 
-  it('applies tremendous-strength multiplier at STR 30 (= STR 20 ×4)', () => {
+  it('applies the quadruped multiplier below Medium', () => {
+    expect(computeCapacity(10, 'tiny', true)).toEqual({
+      light: 15,
+      medium: 30,
+      heavy: 45,
+    });
+  });
+
+  it('reads STR 30 from the extended table', () => {
     expect(computeCapacity(30, 'medium', false)).toEqual({
-      light: 532,
-      medium: 1064,
-      heavy: 1600,
+      light: 80,
+      medium: 160,
+      heavy: 240,
     });
   });
 
-  it('applies tremendous-strength multiplier at STR 39 (= STR 29 ×4)', () => {
-    expect(computeCapacity(39, 'medium', false)).toEqual({
-      light: 1864,
-      medium: 3732,
-      heavy: 5600,
+  it('reads STR 80 from the extended table', () => {
+    expect(computeCapacity(80, 'medium', false)).toEqual({
+      light: 580,
+      medium: 1160,
+      heavy: 1740,
     });
   });
 
-  it('applies tremendous-strength multiplier at STR 40 (= STR 20 ×16)', () => {
-    expect(computeCapacity(40, 'medium', false)).toEqual({
-      light: 2128,
-      medium: 4256,
-      heavy: 6400,
+  it('clamps STR above 80 to the STR 80 row', () => {
+    expect(computeCapacity(95, 'medium', false)).toEqual({
+      light: 580,
+      medium: 1160,
+      heavy: 1740,
     });
   });
 

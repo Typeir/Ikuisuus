@@ -119,7 +119,7 @@ export interface BuilderBoonInput {
  * @interface BuilderEquipmentInput
  * @property {string} name - Item name
  * @property {number} [quantity] - Units carried (default 1)
- * @property {number} [weightLb] - Weight per unit in pounds (default 0)
+ * @property {number} [weightLb] - Weight per unit in burdens (default 0)
  */
 export interface BuilderEquipmentInput {
   name: string;

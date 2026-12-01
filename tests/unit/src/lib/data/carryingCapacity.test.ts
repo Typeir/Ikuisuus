@@ -14,9 +14,9 @@ import { describe, expect, it } from 'vitest';
 describe('carryingCapacity re-exports', () => {
   it('computeCapacity re-export works for STR 10 medium biped', () => {
     expect(computeCapacity(10, 'medium', false)).toEqual({
-      light: 33,
-      medium: 66,
-      heavy: 100,
+      light: 20,
+      medium: 40,
+      heavy: 60,
     });
   });
 });
