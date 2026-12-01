@@ -45,7 +45,7 @@ describe('Vocation', () => {
       'Description',
     ]);
     expect(Array.from(document.querySelectorAll('th[scope="row"]')).map((th) => th.textContent)).toEqual([
-      'Saving Throw Proficiencies',
+      'Stat Proficiencies',
       'Skill Proficiencies',
       'Trade Proficiencies',
       'Weapon Proficiencies',
