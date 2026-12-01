@@ -4,6 +4,7 @@
  * Old 10 is new 0, so every absolute score loses 10. Modifiers, bonuses and penalties to a score stay.
  * Sheet props convert by pattern. Prose converts by an explicit site list. A miss throws.
  * Sites that read a score as a quantity, or wait on a rework, are listed and left alone.
+ * Not idempotent: a second run shifts props again and throws on the prose sites. Run once.
  */
 
 import { globSync } from 'node:fs';
