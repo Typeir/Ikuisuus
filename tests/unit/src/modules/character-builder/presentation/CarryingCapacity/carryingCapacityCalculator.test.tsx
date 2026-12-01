@@ -36,9 +36,9 @@ describe('CarryingCapacityCalculator', () => {
     renderWithActiveSheet(<CarryingCapacityCalculator />, {
       character: baseSheet(),
     });
-    expect(screen.getByText(/Light ≤ 66 lb/)).toBeTruthy();
-    expect(screen.getByText(/Medium ≤ 133 lb/)).toBeTruthy();
-    expect(screen.getByText(/Heavy ≤ 200 lb/)).toBeTruthy();
+    expect(screen.getByText(/Light ≤ 30 burden/)).toBeTruthy();
+    expect(screen.getByText(/Medium ≤ 60 burden/)).toBeTruthy();
+    expect(screen.getByText(/Heavy ≤ 90 burden/)).toBeTruthy();
   });
 
   it('updates thresholds when size changes to Large', () => {
@@ -47,7 +47,7 @@ describe('CarryingCapacityCalculator', () => {
     });
     const sizeSelect = screen.getByLabelText(/Size/) as HTMLSelectElement;
     fireEvent.change(sizeSelect, { target: { value: 'large' } });
-    expect(screen.getByText(/Heavy ≤ 400 lb/)).toBeTruthy();
+    expect(screen.getByText(/Heavy ≤ 180 burden/)).toBeTruthy();
   });
 
   it('classifies the load as Medium when carried exceeds light threshold', () => {
@@ -55,7 +55,7 @@ describe('CarryingCapacityCalculator', () => {
       character: baseSheet(),
     });
     const carriedInput = screen.getByLabelText(/Carried/) as HTMLInputElement;
-    fireEvent.change(carriedInput, { target: { value: '100' } });
+    fireEvent.change(carriedInput, { target: { value: '45' } });
     expect(screen.getByText('Medium load')).toBeTruthy();
   });
 
@@ -75,7 +75,7 @@ describe('CarryingCapacityCalculator', () => {
         carrying: { size: 'large', extraLb: 500 },
       },
     });
-    expect(screen.getByText(/Heavy ≤ 400 lb/)).toBeTruthy();
+    expect(screen.getByText(/Heavy ≤ 180 burden/)).toBeTruthy();
     expect(screen.getByText('Over capacity')).toBeTruthy();
     expect(
       (screen.getByLabelText(/Size/) as HTMLSelectElement).value,

@@ -42,7 +42,7 @@ describe('POST /api/dev/builder/state', () => {
 
   it('computes state and flags, honouring carry inputs', async () => {
     const character = makeCharacter({
-      equipment: [{ id: 'a', name: 'Sack', quantity: 1, weightLb: 80 }],
+      equipment: [{ id: 'a', name: 'Sack', quantity: 1, weightLb: 50 }],
     });
     const plain = (await (await POST(post({ character }))).json()) as {
       flags: { code: string }[];
