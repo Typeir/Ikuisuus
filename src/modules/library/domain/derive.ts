@@ -76,45 +76,45 @@ export function lethalityValue(lethality: string | number): number | null {
  * XP awarded for each lethality, in rating order.
  */
 export const XP_BY_LETHALITY: ReadonlyArray<readonly [number, number]> = [
-  [0, 10],
-  [0.125, 25],
-  [0.25, 50],
-  [0.5, 100],
-  [1, 200],
-  [2, 450],
-  [3, 700],
-  [4, 1100],
-  [5, 1800],
-  [6, 2300],
-  [7, 2900],
-  [8, 3900],
-  [9, 5000],
-  [10, 5900],
-  [11, 7200],
-  [12, 8400],
-  [13, 10000],
-  [14, 11500],
-  [15, 13000],
-  [16, 15000],
-  [17, 18000],
-  [18, 20000],
-  [19, 22000],
-  [20, 25000],
-  [21, 33000],
-  [22, 41000],
-  [23, 50000],
-  [24, 62000],
-  [25, 75000],
-  [26, 90000],
-  [27, 105000],
-  [28, 140000],
-  [29, 185000],
-  [30, 245000],
-  [31, 325000],
-  [32, 350000],
-  [33, 370000],
-  [34, 395000],
-  [35, 425000],
+  [0, 1],
+  [0.125, 2.5],
+  [0.25, 5],
+  [0.5, 10],
+  [1, 20],
+  [2, 45],
+  [3, 70],
+  [4, 110],
+  [5, 180],
+  [6, 230],
+  [7, 290],
+  [8, 390],
+  [9, 500],
+  [10, 590],
+  [11, 720],
+  [12, 840],
+  [13, 1000],
+  [14, 1150],
+  [15, 1300],
+  [16, 1500],
+  [17, 1800],
+  [18, 2000],
+  [19, 2200],
+  [20, 2500],
+  [21, 3300],
+  [22, 4100],
+  [23, 5000],
+  [24, 6200],
+  [25, 7500],
+  [26, 9000],
+  [27, 10500],
+  [28, 14000],
+  [29, 18500],
+  [30, 24500],
+  [31, 32500],
+  [32, 35000],
+  [33, 37000],
+  [34, 39500],
+  [35, 42500],
 ];
 
 /**
@@ -124,8 +124,8 @@ export const XP_BY_LETHALITY: ReadonlyArray<readonly [number, number]> = [
  * @returns {number | null} XP, or null when the rating is unreadable or off the table
  *
  * @example
- * xpFor(3); // 700
- * xpFor('1/4'); // 50
+ * xpFor(3); // 70
+ * xpFor('1/4'); // 5
  */
 export function xpFor(lethality: string | number): number | null {
   const value = lethalityValue(lethality);
@@ -136,7 +136,7 @@ export function xpFor(lethality: string | number): number | null {
 /**
  * XP as a number, accepting the thousands separators a sheet writes.
  *
- * @param {string | number} xp - XP value, possibly `10,000`
+ * @param {string | number} xp - XP value, possibly `1,000`
  * @returns {number | null} XP, or null when unreadable
  */
 export function xpValue(xp: string | number): number | null {
@@ -152,8 +152,8 @@ export function xpValue(xp: string | number): number | null {
  * @returns {number | null} Lethality, or null when the XP is unreadable
  *
  * @example
- * lethalityFor(700); // 3
- * lethalityFor('10,000'); // 13
+ * lethalityFor(70); // 3
+ * lethalityFor('1,000'); // 13
  * lethalityFor(800); // 3
  */
 export function lethalityFor(xp: string | number): number | null {
@@ -174,9 +174,9 @@ export function lethalityFor(xp: string | number): number | null {
  * @returns {readonly [number, number | null] | null} Low and high XP, or null for an unknown rating
  *
  * @example
- * xpBand(1); // [200, 449]
- * xpBand('1/2'); // [100, 199]
- * xpBand(35); // [425000, null]
+ * xpBand(1); // [20, 44]
+ * xpBand('1/2'); // [10, 19]
+ * xpBand(35); // [42500, null]
  */
 export function xpBand(lethality: string | number): readonly [number, number | null] | null {
   const value = lethalityValue(lethality);

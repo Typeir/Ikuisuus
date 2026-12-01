@@ -20,28 +20,28 @@ describe('getLevelFromXP', () => {
     expect(getLevelFromXP(0)).toBe(1);
   });
 
-  it('returns level 1 for XP just below the threshold for level 2 (299)', () => {
-    expect(getLevelFromXP(299)).toBe(1);
+  it('returns level 1 for XP just below the threshold for level 2 (29)', () => {
+    expect(getLevelFromXP(29)).toBe(1);
   });
 
-  it('returns level 2 at exactly 300 XP', () => {
-    expect(getLevelFromXP(300)).toBe(2);
+  it('returns level 2 at exactly 30 XP', () => {
+    expect(getLevelFromXP(30)).toBe(2);
   });
 
-  it('returns level 19 just below the threshold for level 20 (354 999)', () => {
-    expect(getLevelFromXP(354999)).toBe(19);
+  it('returns level 19 just below the threshold for level 20 (35 499)', () => {
+    expect(getLevelFromXP(35499)).toBe(19);
   });
 
-  it('returns level 20 at exactly 355 000 XP', () => {
-    expect(getLevelFromXP(355000)).toBe(20);
+  it('returns level 20 at exactly 35 500 XP', () => {
+    expect(getLevelFromXP(35500)).toBe(20);
   });
 
-  it('returns level 21 at exactly 500 000 XP (epic level gate)', () => {
-    expect(getLevelFromXP(500000)).toBe(21);
+  it('returns level 21 at exactly 50 000 XP (epic level gate)', () => {
+    expect(getLevelFromXP(50000)).toBe(21);
   });
 
-  it('returns level 30 at exactly 3 000 000 XP', () => {
-    expect(getLevelFromXP(3000000)).toBe(30);
+  it('returns level 30 at exactly 300 000 XP', () => {
+    expect(getLevelFromXP(300000)).toBe(30);
   });
 
   it('caps at MAX_XP_LEVEL (30) for very large XP values', () => {
@@ -55,20 +55,20 @@ describe('getXPForLevel', () => {
     expect(getXPForLevel(1)).toBe(0);
   });
 
-  it('returns 300 for level 2', () => {
-    expect(getXPForLevel(2)).toBe(300);
+  it('returns 30 for level 2', () => {
+    expect(getXPForLevel(2)).toBe(30);
   });
 
-  it('returns 355 000 for level 20', () => {
-    expect(getXPForLevel(20)).toBe(355000);
+  it('returns 35 500 for level 20', () => {
+    expect(getXPForLevel(20)).toBe(35500);
   });
 
-  it('returns 500 000 for level 21 (epic levels exist)', () => {
-    expect(getXPForLevel(21)).toBe(500000);
+  it('returns 50 000 for level 21 (epic levels exist)', () => {
+    expect(getXPForLevel(21)).toBe(50000);
   });
 
-  it('returns 3 000 000 for level 30', () => {
-    expect(getXPForLevel(30)).toBe(3000000);
+  it('returns 300 000 for level 30', () => {
+    expect(getXPForLevel(30)).toBe(300000);
   });
 
   it('returns 0 for level 31 (beyond max)', () => {
@@ -85,8 +85,8 @@ describe('getXPProgressPercent', () => {
     expect(getXPProgressPercent(0)).toBe(0);
   });
 
-  it('returns 100 at MAX_XP_LEVEL (3 000 000 XP for level 30)', () => {
-    expect(getXPProgressPercent(3000000)).toBe(100);
+  it('returns 100 at MAX_XP_LEVEL (300 000 XP for level 30)', () => {
+    expect(getXPProgressPercent(300000)).toBe(100);
   });
 
   it('returns 100 for XP above the level-30 threshold', () => {
@@ -94,18 +94,18 @@ describe('getXPProgressPercent', () => {
   });
 
   it('returns a mid-range value for XP halfway through level 1', () => {
-    const halfway = Math.round((0 + 300) / 2);
+    const halfway = Math.round((0 + 30) / 2);
     const percent = getXPProgressPercent(halfway);
     expect(percent).toBeGreaterThan(0);
     expect(percent).toBeLessThan(100);
   });
 
   it('returns 0 at the exact XP floor of level 20 (no longer the cap)', () => {
-    expect(getXPProgressPercent(355000)).toBe(0);
+    expect(getXPProgressPercent(35500)).toBe(0);
   });
 
   it('returns a mid-range value between level 20 and 21 (epic range)', () => {
-    const midway = Math.round((355000 + 500000) / 2);
+    const midway = Math.round((35500 + 50000) / 2);
     const percent = getXPProgressPercent(midway);
     expect(percent).toBeGreaterThan(0);
     expect(percent).toBeLessThan(100);

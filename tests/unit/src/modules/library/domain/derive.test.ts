@@ -72,7 +72,7 @@ describe('lethalityValue', () => {
   });
 
   it('reads a rating that carries its XP', () => {
-    expect(lethalityValue('3 (700 XP)')).toBe(3);
+    expect(lethalityValue('3 (70 XP)')).toBe(3);
   });
 
   it('gives up on an unreadable rating', () => {
@@ -99,7 +99,7 @@ describe('tierBonusFor', () => {
   });
 
   it('reads a rating written with its XP', () => {
-    expect(tierBonusFor('3 (700 XP)')).toBe(1);
+    expect(tierBonusFor('3 (70 XP)')).toBe(1);
   });
 
   it('gives up on an unreadable rating', () => {
@@ -118,22 +118,23 @@ describe('XP_BY_LETHALITY', () => {
 
 describe('xpBand', () => {
   it('runs from a rating’s XP to one below the next, open at the top', () => {
-    expect(xpBand(1)).toEqual([200, 449]);
-    expect(xpBand('1/2')).toEqual([100, 199]);
-    expect(xpBand(0)).toEqual([10, 24]);
-    expect(xpBand(35)).toEqual([425000, null]);
+    expect(xpBand(1)).toEqual([20, 44]);
+    expect(xpBand('1/2')).toEqual([10, 19]);
+    expect(xpBand(0)).toEqual([1, 1.5]);
+    expect(xpBand(35)).toEqual([42500, null]);
     expect(xpBand('x')).toBeNull();
   });
 });
 
 describe('xpFor', () => {
   it('reads the XP a rating awards', () => {
-    expect(xpFor(3)).toBe(700);
-    expect(xpFor('13')).toBe(10000);
-    expect(xpFor('1/4')).toBe(50);
-    expect(xpFor(0)).toBe(10);
-    expect(xpFor(31)).toBe(325000);
-    expect(xpFor(35)).toBe(425000);
+    expect(xpFor(3)).toBe(70);
+    expect(xpFor('13')).toBe(1000);
+    expect(xpFor('1/4')).toBe(5);
+    expect(xpFor('1/8')).toBe(2.5);
+    expect(xpFor(0)).toBe(1);
+    expect(xpFor(31)).toBe(32500);
+    expect(xpFor(35)).toBe(42500);
   });
 
   it('gives up on a rating that is not on the table', () => {
@@ -158,12 +159,12 @@ describe('xpValue', () => {
 
 describe('lethalityFor', () => {
   it('returns the rating whose XP band the value falls in', () => {
-    expect(lethalityFor(700)).toBe(3);
-    expect(lethalityFor('10,000')).toBe(13);
-    expect(lethalityFor(800)).toBe(3);
-    expect(lethalityFor(1099)).toBe(3);
-    expect(lethalityFor(1100)).toBe(4);
-    expect(lethalityFor(50)).toBe(0.25);
+    expect(lethalityFor(70)).toBe(3);
+    expect(lethalityFor('1,000')).toBe(13);
+    expect(lethalityFor(80)).toBe(3);
+    expect(lethalityFor(109)).toBe(3);
+    expect(lethalityFor(110)).toBe(4);
+    expect(lethalityFor(5)).toBe(0.25);
   });
 
   it('floors below the table and caps above it', () => {

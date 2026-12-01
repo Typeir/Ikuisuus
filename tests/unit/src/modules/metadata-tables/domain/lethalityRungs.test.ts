@@ -23,7 +23,7 @@ describe('buildLethalityRungs', () => {
   it('prices each rung off the domain ladder', () => {
     const rungs = buildLethalityRungs([]);
     const seventeen = rungs.find((rung) => rung.rating === 17);
-    expect(seventeen?.xp).toBe(18000);
+    expect(seventeen?.xp).toBe(1800);
     expect(seventeen?.label).toBe('17');
     expect(seventeen?.tierBonus).toBe(6);
   });

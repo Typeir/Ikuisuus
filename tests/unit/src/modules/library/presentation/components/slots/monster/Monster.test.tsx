@@ -34,7 +34,7 @@ describe('Monster', () => {
         senses='Passive Perception 12'
         languages='—'
         lethality='3'
-        xp='700'>
+        xp='70'>
         <p>Body prose.</p>
       </Monster>,
     );
@@ -63,14 +63,14 @@ describe('Monster', () => {
   });
 
   it('derives the tier bonus from the lethality', () => {
-    render(<Monster lethality='3' xp='700' />);
+    render(<Monster lethality='3' xp='70' />);
     const tier = document.querySelector('[data-slot="tierBonus"]');
     expect(tier?.textContent).toContain('+1');
     expect(tier?.querySelector('[data-derived-from="lethality"]')).not.toBeNull();
   });
 
   it('prefers a written tier bonus and marks it as authored', () => {
-    render(<Monster lethality='3' xp='700' tierBonus='+9' />);
+    render(<Monster lethality='3' xp='70' tierBonus='+9' />);
     const tier = document.querySelector('[data-slot="tierBonus"]');
     expect(tier?.textContent).toContain('+9');
     expect(tier?.querySelector('[data-derived-from]')).toBeNull();
@@ -143,24 +143,24 @@ describe('Monster', () => {
   it('derives the XP a sheet leaves out from its rating', () => {
     render(<Monster lethality='3' />);
     const xp = document.querySelector('[data-monster-xp]');
-    expect(xp?.textContent).toContain('700 XP');
+    expect(xp?.textContent).toContain('70 XP');
     expect(xp?.getAttribute('data-derived-from')).toBe('lethality');
   });
 
   it('derives the rating a sheet leaves out from its XP', () => {
-    render(<Monster xp='10000' />);
+    render(<Monster xp='1000' />);
     const row = document.querySelector('[data-slot="lethality"]');
     expect(row?.querySelector('[data-derived-from="xp"]')?.textContent).toBe(
       '13',
     );
-    expect(row?.textContent).toContain('(10000 XP)');
+    expect(row?.textContent).toContain('(1000 XP)');
     expect(
       document.querySelector('[data-slot="tierBonus"]')?.textContent,
     ).toContain('+5');
   });
 
   it('prints a fixed save DC among the list rows, before the rating', () => {
-    render(<Monster saveDc='16' lethality='13' xp='10000' />);
+    render(<Monster saveDc='16' lethality='13' xp='1000' />);
     expect(printed()).toEqual(['saveDc', 'lethality', 'tierBonus']);
     expect(
       document.querySelector('[data-slot="saveDc"]')?.textContent,
@@ -168,9 +168,9 @@ describe('Monster', () => {
   });
 
   it('prints both as written when the sheet carries both', () => {
-    render(<Monster lethality='3' xp='700' />);
+    render(<Monster lethality='3' xp='70' />);
     const row = document.querySelector('[data-slot="lethality"]');
     expect(row?.querySelector('[data-derived-from]')).toBeNull();
-    expect(row?.textContent).toBe('slots.lethality3 (700 XP)');
+    expect(row?.textContent).toBe('slots.lethality3 (70 XP)');
   });
 });

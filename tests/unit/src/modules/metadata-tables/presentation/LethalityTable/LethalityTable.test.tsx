@@ -78,7 +78,7 @@ describe('LethalityTable', () => {
     const row = screen.getByRole('rowheader', { name: '17' }).closest('tr');
     expect(row).not.toBeNull();
     const cells = within(row as HTMLElement).getAllByRole('cell');
-    expect(cells[0]).toHaveTextContent('18,000');
+    expect(cells[0]).toHaveTextContent('1,800');
     expect(cells[1]).toHaveTextContent('+6');
     expect(cells[2]).toHaveTextContent('2');
   });
