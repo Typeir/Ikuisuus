@@ -16,14 +16,14 @@
  * @returns {number | null} Modifier, or null when the score is not a number
  *
  * @example
- * abilityModifier(18); // 4
- * abilityModifier(9); // -1
+ * abilityModifier(8); // 4
+ * abilityModifier(-1); // -1
  */
 export function abilityModifier(score: string | number): number | null {
   if (typeof score !== 'number' && String(score).trim() === '') return null;
   const value = typeof score === 'number' ? score : Number(String(score).trim());
   if (!Number.isFinite(value)) return null;
-  return Math.floor((value - 10) / 2);
+  return Math.floor(value / 2);
 }
 
 /**
@@ -47,7 +47,7 @@ export function signed(modifier: number): string {
  * @returns {string} Score and modifier, or the score alone when it is not a number
  *
  * @example
- * abilityCell(18); // '18 (+4)'
+ * abilityCell(8); // '8 (+4)'
  * abilityCell('—'); // '—'
  */
 export function abilityCell(score: string | number): string {

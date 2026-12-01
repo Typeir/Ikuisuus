@@ -48,17 +48,17 @@ describe('Monster', () => {
   });
 
   it('prints each ability score with the modifier it implies', () => {
-    render(<Monster str='18' dex='12' con='14' int='8' wis='10' cha='9' />);
+    render(<Monster str='8' dex='2' con='4' int='-2' wis='0' cha='-1' />);
     const cells = Array.from(
       document.querySelectorAll('[data-monster-abilities] td'),
     ).map((cell) => cell.textContent);
     expect(cells).toEqual([
-      '18 (+4)',
-      '12 (+1)',
-      '14 (+2)',
-      '8 (-1)',
-      '10 (+0)',
-      '9 (-1)',
+      '8 (+4)',
+      '2 (+1)',
+      '4 (+2)',
+      '-2 (-1)',
+      '0 (+0)',
+      '-1 (-1)',
     ]);
   });
 
@@ -86,7 +86,7 @@ describe('Monster', () => {
         stability='×2'
         poise='56'
         speed='4 stride'
-        str='18'
+        str='8'
         saves='Dex +7'
       />,
     );
@@ -105,7 +105,7 @@ describe('Monster', () => {
       ['poise', '56'],
       ['stability', '×2'],
     ]);
-    expect(cells('monster-abilities')).toEqual([['str', '18 (+4)']]);
+    expect(cells('monster-abilities')).toEqual([['str', '8 (+4)']]);
     const pair = document.querySelector('[data-monster-table-pair]');
     expect(pair?.querySelector('[data-monster-defences]')).not.toBeNull();
     expect(pair?.querySelector('[data-monster-vitals]')).not.toBeNull();

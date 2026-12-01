@@ -82,11 +82,11 @@ describe('monster fixture', () => {
   it('prints every ability score with its derived modifier', async () => {
     const html = await renderNamed('monster.mdx');
     for (const cell of [
-      '18 (+4)',
-      '12 (+1)',
-      '14 (+2)',
-      '8 (-1)',
-      '9 (-1)',
+      '8 (+4)',
+      '2 (+1)',
+      '4 (+2)',
+      '-2 (-1)',
+      '-1 (-1)',
     ]) {
       expect(html, cell).toContain(cell);
     }

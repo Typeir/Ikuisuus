@@ -25,6 +25,9 @@ export interface SlotRule {
 /** A whole number, with no sign. */
 const COUNT = /^\d+$/;
 
+/** A whole number that may be negative, as a 0-based ability score is. */
+const SCORE = /^-?\d+$/;
+
 /** A whole number, with the thousands separators a sheet writes. */
 const GROUPED_COUNT = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
 
@@ -63,7 +66,7 @@ export const SLOT_RULES: Readonly<Partial<Record<SlotName, SlotRule>>> = {
   ...Object.fromEntries(
     ABILITY_SLOTS.map((name) => [
       name,
-      { pattern: COUNT, expects: 'a whole number, such as 18' },
+      { pattern: SCORE, expects: 'a whole number, such as 8 or -1' },
     ]),
   ),
   lethality: {
@@ -128,8 +131,8 @@ export const HOST_SLOT_RULES: Readonly<
  * @returns {string | null} What the rule expected, or null when the value passes
  *
  * @example
- * slotFailure('str', '18'); // null
- * slotFailure('str', 'banana'); // 'a whole number, such as 18'
+ * slotFailure('str', '8'); // null
+ * slotFailure('str', 'banana'); // 'a whole number, such as 8 or -1'
  */
 export function slotFailure(
   name: SlotName,

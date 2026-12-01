@@ -18,6 +18,7 @@ describe('slotFailure', () => {
 
   it('wants a whole number for an ability score', () => {
     expect(slotFailure('str', '18')).toBeNull();
+    expect(slotFailure('str', '-4')).toBeNull();
     expect(slotFailure('str', ' 8 ')).toBeNull();
     expect(slotFailure('str', 'banana')).toContain('whole number');
     expect(slotFailure('str', '18 (+4)')).toContain('whole number');

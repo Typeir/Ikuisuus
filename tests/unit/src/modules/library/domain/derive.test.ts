@@ -25,18 +25,18 @@ import {
 } from '@/modules/library/domain/derive';
 
 describe('abilityModifier', () => {
-  it('halves the distance from ten, rounding down', () => {
-    expect(abilityModifier(18)).toBe(4);
-    expect(abilityModifier(10)).toBe(0);
-    expect(abilityModifier(11)).toBe(0);
-    expect(abilityModifier(9)).toBe(-1);
-    expect(abilityModifier(1)).toBe(-5);
-    expect(abilityModifier(30)).toBe(10);
+  it('halves the score, rounding down', () => {
+    expect(abilityModifier(8)).toBe(4);
+    expect(abilityModifier(0)).toBe(0);
+    expect(abilityModifier(1)).toBe(0);
+    expect(abilityModifier(-1)).toBe(-1);
+    expect(abilityModifier(-9)).toBe(-5);
+    expect(abilityModifier(20)).toBe(10);
   });
 
   it('reads a score written as text', () => {
-    expect(abilityModifier('18')).toBe(4);
-    expect(abilityModifier(' 8 ')).toBe(-1);
+    expect(abilityModifier('8')).toBe(4);
+    expect(abilityModifier(' -2 ')).toBe(-1);
   });
 
   it('gives up on a score that is not a number', () => {
@@ -55,8 +55,8 @@ describe('signed', () => {
 
 describe('abilityCell', () => {
   it('prints the score and the modifier it implies', () => {
-    expect(abilityCell(18)).toBe('18 (+4)');
-    expect(abilityCell('9')).toBe('9 (-1)');
+    expect(abilityCell(8)).toBe('8 (+4)');
+    expect(abilityCell('-1')).toBe('-1 (-1)');
   });
 
   it('prints a non-numeric score alone', () => {
