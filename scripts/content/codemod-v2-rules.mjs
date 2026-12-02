@@ -78,7 +78,9 @@ export function modifierTable() {
     rows.push(`| ${label.padStart(7)} | ${shown.padStart(5).padEnd(8)} |`);
   }
   rows.push(`| ${'20'.padStart(7)} | ${'+10'.padStart(5).padEnd(8)} |`);
-  return ['|   Score | Modifier |', '| ------: | :------: |', ...rows].join('\n');
+  return ['|   Score | Modifier |', '| ------: | :------: |', ...rows].join(
+    '\n',
+  );
 }
 
 /**
@@ -100,7 +102,6 @@ export const STAT_PROFICIENCY = [
   '',
   '- Expert needs a feat and a score of 20.',
   '- Savant needs a score of 50. Only a feature that names it grants it.',
-  '- There are no ranks in saving throws. Every saving throw adds TB.',
   '',
   '---',
   '',
@@ -128,7 +129,8 @@ export const EDITS = [
   },
   {
     path: DEFENCE,
-    ruling: 'Defence = 10 + TB + Deflect + Dodge; Defence is a reflex (12 Nov 2026)',
+    ruling:
+      'Defence = 10 + TB + Deflect + Dodge; Defence is a reflex (12 Nov 2026)',
     from: 'Defence = 10 + Deflect + Dodge.\n\n- 10 is the base. Every creature and object has it.',
     to: 'Defence = 10 + TB + Deflect + Dodge.\n\n- 10 is the base. Every creature and object has it.\n- TB is the tier bonus.\n- Defence is a reflex.',
     count: 1,
@@ -163,14 +165,16 @@ export const EDITS = [
   },
   {
     path: CONDITIONS,
-    ruling: 'staggered removes the reaction and limits movement to 1 stride (23 Nov 2026)',
+    ruling:
+      'staggered removes the reaction and limits movement to 1 stride (23 Nov 2026)',
     from: '## Staggered\n\n- Sufferers **can’t take reactions**.\n',
     to: '## Staggered\n\n- Sufferers **can’t take reactions**.\n- Sufferers’ **movement is limited to [= 1 stride =]**.\n',
     count: 1,
   },
   {
     path: DEEDS,
-    ruling: 'Grit once per round; misdeed-bought effects cannot be gritted (11 and 12 Nov 2026)',
+    ruling:
+      'Grit once per round; misdeed-bought effects cannot be gritted (11 and 12 Nov 2026)',
     from: '- Grit must be declared **before** the roll. Once the die stops, the moment has passed.\n',
     to: '- Grit must be declared **before** the roll. Once the die stops, the moment has passed.\n- A creature can declare Grit **once per round**.\n- Anything bought with a **Misdeed** cannot be gritted. The Game Director can spend a Misdeed to make any part of a creature’s kit a Misdeed.\n',
     count: 1,
@@ -191,7 +195,8 @@ export const EDITS = [
   },
   {
     path: CHECKS,
-    ruling: 'saves add TB by default; a save tying the DC fails (12 and 24 Nov 2026)',
+    ruling:
+      'saves add TB by default; a save tying the DC fails (12 and 24 Nov 2026)',
     from: '3. Add your tier bonus if you are proficient in that saving throw.\n4. Compare the total to the DC set by the effect.\n\nEach vocation grants proficiency in at least two saving throws. Monster stat blocks list any saving throw proficiencies the creature has.\n',
     to: '3. Add your tier bonus.\n4. Compare the total to the DC set by the effect. The total must exceed the DC; a tie fails.\n',
     count: 1,
@@ -212,7 +217,8 @@ export const EDITS = [
   },
   {
     path: ABILITIES,
-    ruling: 'scores start at 0, modifier is the score halved, rounded down; stat drain never kills (12 Nov 2026)',
+    ruling:
+      'scores start at 0, modifier is the score halved, rounded down; stat drain never kills (12 Nov 2026)',
     from: 'The ability **modifier** is what you actually add to rolls. To derive it without a table: subtract 10 from the score, then divide by 2 rounding down.\n\n$$\\text{Modifier} = \\left\\lfloor \\frac{\\text{Score} - 10}{2} \\right\\rfloor$$\n',
     to: 'The ability **modifier** is what you actually add to rolls. To derive it without a table: halve the score, rounding down.\n\n$$\\text{Modifier} = \\left\\lfloor \\frac{\\text{Score}}{2} \\right\\rfloor$$\n\nA score of 0 is the baseline. A score can fall below 0, and losing score never kills a creature.\n',
     count: 1,
@@ -226,7 +232,8 @@ export const EDITS = [
   },
   {
     path: ABILITIES,
-    ruling: 'stat ranks: half TB, TB, 2 TB, 3 TB on the score; Expert at 20, Savant at 50; saves add TB',
+    ruling:
+      'stat ranks: half TB, TB, 2 TB, 3 TB on the score; Expert at 20, Savant at 50; saves add TB',
     from: '### Strength\n\n',
     to: `${STAT_PROFICIENCY.join('\n')}### Strength\n\n`,
     count: 1,
@@ -234,7 +241,8 @@ export const EDITS = [
   },
   {
     path: PROGRESSION,
-    ruling: '+1 to a score every level, feats give no scores (confirmed 1 Dec 2026)',
+    ruling:
+      '+1 to a score every level, feats give no scores (confirmed 1 Dec 2026)',
     from: '- On leveling up, characters increase their **vocation level**, gaining new features, spells, hit points, and abilities according to their chosen vocation.\n',
     to: '- On leveling up, characters increase their **vocation level**, gaining new features, spells, hit points, and abilities according to their chosen vocation.\n- On leveling up, characters add **+1 to one ability score** of their choice. Feats never increase ability scores.\n',
     count: 1,
@@ -255,7 +263,8 @@ export const EDITS = [
   },
   {
     path: CREATION,
-    ruling: 'five stats; standard array 5, 4, 3, 1, −1; rolling 3d4 minus 2d4 (12 Nov 2026)',
+    ruling:
+      'five stats; standard array 5, 4, 3, 1, −1; rolling 3d4 minus 2d4 (12 Nov 2026)',
     from: 'Determine your six ability scores.',
     to: 'Determine your five ability scores.',
     count: 1,
@@ -307,20 +316,39 @@ export function run(edits, read) {
     const text = texts.get(edit.path);
     const found = countOf(text, edit.from);
     if (edit.first ? found < 1 : found !== edit.count) {
-      throw new Error(`${edit.path}: expected ${edit.count} of ${JSON.stringify(edit.from.slice(0, 60))}, found ${found}`);
+      throw new Error(
+        `${edit.path}: expected ${edit.count} of ${JSON.stringify(edit.from.slice(0, 60))}, found ${found}`,
+      );
     }
-    texts.set(edit.path, edit.first ? text.replace(edit.from, () => edit.to) : text.split(edit.from).join(edit.to));
+    texts.set(
+      edit.path,
+      edit.first
+        ? text.replace(edit.from, () => edit.to)
+        : text.split(edit.from).join(edit.to),
+    );
     applied.push({ path: edit.path, ruling: edit.ruling });
   }
   const rewrites = [...texts].map(([path, after]) => {
     const before = originals.get(path);
-    return { path, before, after: before.includes('\r\n') ? after.replace(/\n/g, '\r\n') : after };
+    return {
+      path,
+      before,
+      after: before.includes('\r\n') ? after.replace(/\n/g, '\r\n') : after,
+    };
   });
   return { edits: rewrites, applied };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const result = run(EDITS, readText);
-  const notes = ['## Rulings applied', ...result.applied.map((item) => `- ${item.path}: ${item.ruling}`)];
-  emit('codemod-v2-rules', result.edits, parseFlags(process.argv.slice(2)), notes);
+  const notes = [
+    '## Rulings applied',
+    ...result.applied.map((item) => `- ${item.path}: ${item.ruling}`),
+  ];
+  emit(
+    'codemod-v2-rules',
+    result.edits,
+    parseFlags(process.argv.slice(2)),
+    notes,
+  );
 }

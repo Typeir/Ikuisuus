@@ -1,0 +1,8 @@
+# Written by `paw init`: PAW runtime state and credential files.
+daemon.token
+daemon.lock
+daemon.log
+paw.sqlite
+console.endpoint.json
+*.env
+.env*
