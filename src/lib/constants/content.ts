@@ -144,6 +144,23 @@ export function stripContentSuffix(slug: string): string {
 }
 
 /**
+ * Content-repo folder that mirrors the locale folders for pages held out of navigation.
+ */
+export const QUARANTINE_FOLDER = 'quarantine';
+
+/**
+ * Root of a locale's quarantine mirror, in the shape content sources take as a locale.
+ *
+ * @param {string} locale - Content locale
+ * @returns {string} Slash-separated root, e.g. `quarantine/en`
+ * @example
+ * quarantineRoot('en') // 'quarantine/en'
+ */
+export function quarantineRoot(locale: string): string {
+  return `${QUARANTINE_FOLDER}/${locale}`;
+}
+
+/**
  * Patterns for entries to ignore during directory traversal.
  */
 export const IGNORED_FOLDERS: RegExp[] = [

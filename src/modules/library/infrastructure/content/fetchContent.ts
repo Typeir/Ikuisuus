@@ -9,6 +9,7 @@
  * @since 2.0.0
  */
 
+import { quarantineRoot } from '@/lib/constants/content';
 import { logger } from '@/lib/logging/logger';
 import { cache } from 'react';
 
@@ -49,7 +50,8 @@ const resolveContentSource = (): ContentSourceAdapter => {
 /**
  * @function fetchContent
  * @description Fetches MDX content via the environment-appropriate adapter,
- * wrapped with React `cache()` to deduplicate calls in one server request.
+ * falling back to the same path in the locale's quarantine mirror, wrapped
+ * with React `cache()` to deduplicate calls in one server request.
  *
  * @param {string} locale - Content locale (e.g. "en")
  * @param {string} slugPath - Slash-separated content path (e.g. "monsters/albedo")
@@ -65,7 +67,9 @@ export const fetchContent = cache(
       slugPath,
       adapter: isBuildTime() ? 'fs' : 'github',
     });
-    const result = await source.fetch(locale, slugPath);
+    const result =
+      (await source.fetch(locale, slugPath)) ??
+      (await source.fetch(quarantineRoot(locale), slugPath));
     if (result && process.env.NODE_ENV === 'development') {
       log.debug('Fetched MDX content', {
         slugPath,

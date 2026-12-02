@@ -18,6 +18,7 @@ import {
   FileExtension,
   FolderName,
   IGNORED_FOLDERS,
+  QUARANTINE_FOLDER,
   REGEX_CONTENT_SUFFIX,
   REGEX_EXTENSION,
   REGEX_SHEET_SUFFIX,
@@ -25,10 +26,22 @@ import {
   isIndexFile,
   isIndexRoute,
   isNamedIndexFile,
+  quarantineRoot,
   resolveIndexFile,
   stripContentSuffix,
 } from '@/lib/constants/content';
 import { describe, expect, it } from 'vitest';
+
+describe('quarantineRoot', () => {
+  it('nests the locale under the quarantine folder', () => {
+    expect(quarantineRoot('en')).toBe(`${QUARANTINE_FOLDER}/en`);
+  });
+
+  it('is a sibling of the locale folders, not inside one', () => {
+    expect(QUARANTINE_FOLDER).toBe('quarantine');
+    expect(quarantineRoot('en').startsWith('en/')).toBe(false);
+  });
+});
 
 describe('File Extension Constants', () => {
   describe('FILE_EXT_MD', () => {

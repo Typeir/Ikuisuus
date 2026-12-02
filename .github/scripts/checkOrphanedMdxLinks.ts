@@ -10,7 +10,7 @@
  * @since 3.0.0
  */
 
-import { CONTENT_SUFFIXES } from '@/lib/constants/content';
+import { CONTENT_SUFFIXES, QUARANTINE_FOLDER } from '@/lib/constants/content';
 import { getMatchingFiles } from '@/lib/utils/getMatchingFiles';
 import { expandLibraryUrl } from '@/lib/md/libraryUrl';
 import { promises as fs } from 'node:fs';
@@ -29,6 +29,11 @@ const ROOT = path.resolve(__dirname, '../..');
 const CONTENT_ROOT_REL = 'src/content';
 const SUPPORTED_TARGET_EXTENSIONS = ['.sheet.mdx', '.mdx', '.md'];
 const SEMANTIC_SUFFIXES: readonly string[] = CONTENT_SUFFIXES;
+
+/** Content file path from the repo root, capturing its locale and its path inside the locale; a quarantined file reads as its live counterpart. */
+const CONTENT_FILE_PATH = new RegExp(
+  `^src/content/(?:${QUARANTINE_FOLDER}/)?([^/]+)/(.+)$`,
+);
 
 /**
  * Resolution state for a link target.
@@ -111,7 +116,7 @@ async function buildContentIndex(rootDir: string): Promise<ContentIndex> {
 
   for (const absPath of allFiles) {
     const relFromRoot = toPosix(path.relative(rootDir, absPath));
-    const match = /^src\/content\/([^/]+)\/(.+)$/.exec(relFromRoot);
+    const match = CONTENT_FILE_PATH.exec(relFromRoot);
     if (!match) continue;
 
     const locale = match[1];
@@ -303,7 +308,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
     .filter((f) => f.startsWith('src/content/'));
 
   for (const relPath of contentFiles) {
-    const localeMatch = /^src\/content\/([^/]+)\//.exec(relPath);
+    const localeMatch = CONTENT_FILE_PATH.exec(relPath);
     if (!localeMatch) continue;
 
     const sourceLocale = localeMatch[1].toLowerCase();

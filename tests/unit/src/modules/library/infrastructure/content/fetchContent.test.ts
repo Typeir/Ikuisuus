@@ -115,6 +115,59 @@ describe('fetchContent', () => {
     });
   });
 
+  describe('quarantine fallback', () => {
+    it('should not look in quarantine when the locale root has the page', async () => {
+      process.env.CONTENT_FETCH_MODE = 'build';
+      const { fsContentSource } =
+        await import('@/lib/db/content/adapters/fs/fsContentSource');
+      vi.mocked(fsContentSource.fetch).mockResolvedValue({
+        content: '# Live',
+        resolvedPath: 'en/monsters/goblin.sheet.mdx',
+      });
+      const { fetchContent } = await import('@/modules/library/infrastructure/content/fetchContent');
+
+      await fetchContent('en', 'monsters/goblin');
+
+      expect(fsContentSource.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('should fetch the same path from quarantine when the locale root has none', async () => {
+      process.env.CONTENT_FETCH_MODE = 'build';
+      const { fsContentSource } =
+        await import('@/lib/db/content/adapters/fs/fsContentSource');
+      vi.mocked(fsContentSource.fetch).mockImplementation(async (locale) =>
+        locale === 'quarantine/en'
+          ? { content: '# Held', resolvedPath: 'quarantine/en/monsters/goblin.sheet.mdx' }
+          : null,
+      );
+      const { fetchContent } = await import('@/modules/library/infrastructure/content/fetchContent');
+
+      const result = await fetchContent('en', 'monsters/goblin');
+
+      expect(fsContentSource.fetch).toHaveBeenLastCalledWith('quarantine/en', 'monsters/goblin');
+      expect(result).toEqual({
+        content: '# Held',
+        resolvedPath: 'quarantine/en/monsters/goblin.sheet.mdx',
+      });
+    });
+
+    it('should fall back through the github adapter at runtime', async () => {
+      process.env.CONTENT_FETCH_MODE = 'runtime';
+      const { githubContentSource } =
+        await import('@/lib/db/content/adapters/github/githubContentSource');
+      vi.mocked(githubContentSource.fetch).mockImplementation(async (locale) =>
+        locale === 'quarantine/en'
+          ? { content: '# Held', resolvedPath: 'quarantine/en/items/heirlooms/x.heirloom.mdx' }
+          : null,
+      );
+      const { fetchContent } = await import('@/modules/library/infrastructure/content/fetchContent');
+
+      const result = await fetchContent('en', 'items/heirlooms/x');
+
+      expect(result?.resolvedPath).toBe('quarantine/en/items/heirlooms/x.heirloom.mdx');
+    });
+  });
+
   describe('fetchContent return values', () => {
     it('should return null when adapter returns null', async () => {
       process.env.CONTENT_FETCH_MODE = 'build';

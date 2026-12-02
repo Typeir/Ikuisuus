@@ -15,6 +15,10 @@ describe('routesOf', () => {
     expect(routesOf('en/rules/steel/conditions.rule.mdx')).toEqual(['/rules/steel/conditions', '/rules/steel/conditions.rule']);
   });
 
+  it('gives a quarantined file the routes of its live counterpart', () => {
+    expect(routesOf('quarantine/en/monsters/albedo.sheet.mdx')).toEqual(routesOf('en/monsters/albedo.sheet.mdx'));
+  });
+
   it('adds the folder route for a folder-named file and for main', () => {
     expect(routesOf('en/vocations/berserker/berserker.vocation.mdx')[0]).toBe('/vocations/berserker');
     expect(routesOf('en/rules/main.mdx')).toEqual(['/rules', '/rules/main']);

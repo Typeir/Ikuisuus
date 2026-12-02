@@ -9,6 +9,7 @@ import type { Heading, LinkToken, ProseRun, Region, ScannedDocument, Token } fro
 import { anchorSlug } from '../grammar/anchorSlug.ts';
 import { parseDiceExpression } from '../grammar/diceExpression.ts';
 import { parseKeywordReference } from '../grammar/keywordExpression.ts';
+import { withoutQuarantine } from '../grammar/quarantine.ts';
 import { parseUnitExpression } from '../grammar/unitExpression.ts';
 import { mapRegions, type RegionMap } from './regions.ts';
 
@@ -156,7 +157,7 @@ export function scanDocument(path: string, text: string): ScannedDocument {
   const attributeAnchors = regions.attributes.filter((attribute) => ANCHOR_ATTRIBUTES.has(attribute.name)).map((attribute) => anchorSlug(attribute.value));
   return {
     path,
-    locale: path.split('/')[0] ?? '',
+    locale: withoutQuarantine(path).split('/')[0] ?? '',
     text,
     frontmatter: readFrontmatter(text),
     headings,

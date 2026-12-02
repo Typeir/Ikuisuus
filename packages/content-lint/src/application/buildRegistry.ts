@@ -7,6 +7,7 @@ import { scoped, type KeywordEntry, type PageEntry, type Registry, type Vocabula
 import { anchorSlug } from '../grammar/anchorSlug.ts';
 import { keywordTemplateId } from '../grammar/keywordIndex.ts';
 import { declaredTerms } from '../grammar/producedKeys.ts';
+import { withoutQuarantine } from '../grammar/quarantine.ts';
 
 /**
  * Lists every route that reaches a file.
@@ -19,7 +20,7 @@ import { declaredTerms } from '../grammar/producedKeys.ts';
  * // ['/rules/steel-and-strife/conditions', '/rules/steel-and-strife/conditions.rule']
  */
 export function routesOf(path: string): string[] {
-  const segments = path.split('/').slice(1);
+  const segments = withoutQuarantine(path).split('/').slice(1);
   const file = segments.pop() ?? '';
   const stem = file.replace(/\.mdx?$/i, '');
   const base = stem.replace(/\.[a-z-]+$/i, '');
