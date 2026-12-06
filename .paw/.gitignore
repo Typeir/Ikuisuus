@@ -6,3 +6,4 @@ paw.sqlite
 console.endpoint.json
 *.env
 .env*
+approvals.json

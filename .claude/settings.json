@@ -1,0 +1,82 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v paw >/dev/null 2>&1; then paw hook --claude session.start; fi",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit|Bash|PowerShell|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v paw >/dev/null 2>&1; then paw hook --claude tool.pre; fi",
+            "timeout": 15,
+            "onFailure": "continue"
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Read(**/.env*)",
+            "command": "if command -v paw >/dev/null 2>&1; then paw hook --claude tool.pre; fi",
+            "timeout": 15,
+            "onFailure": "continue"
+          },
+          {
+            "type": "command",
+            "if": "Read(**/*.env)",
+            "command": "if command -v paw >/dev/null 2>&1; then paw hook --claude tool.pre; fi",
+            "timeout": 15,
+            "onFailure": "continue"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v paw >/dev/null 2>&1; then paw hook --claude tool.post; fi",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v paw >/dev/null 2>&1; then paw hook --claude session.end; fi",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node --import tsx tests/scripts/mirrorTests.ts --hook",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

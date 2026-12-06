@@ -1,7 +1,8 @@
 /**
  * Test Registry Check
  *
- * @fileoverview Fails when a test file on disk is in no vitest project, in two, or in a project the runner does not run.
+ * @fileoverview Fails when a test file is in no vitest project, in two or in
+ * one the runner skips.
  *
  * @module checkTestRegistry
  * @author Typeir

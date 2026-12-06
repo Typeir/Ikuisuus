@@ -23,6 +23,7 @@ describe('shouldSkip', () => {
   it('skips on request and in CI', () => {
     expect(shouldSkip({ PAW_SKIP_POSTINSTALL: '1' })).toBe(true);
     expect(shouldSkip({ CI: '1' })).toBe(true);
+    expect(shouldSkip({ CI: 'true' })).toBe(true);
   });
 
   it('lets a forced run through in CI', () => {
@@ -31,22 +32,32 @@ describe('shouldSkip', () => {
 });
 
 describe('bootstrap', () => {
-  it('does not sync when skipped', () => {
-    const sync = vi.fn(() => null);
-    expect(bootstrap({ PAW_SKIP_POSTINSTALL: '1' }, sync)).toContain('skipped');
-    expect(sync).not.toHaveBeenCalled();
+  it('runs no step when skipped', () => {
+    const run = vi.fn(() => null);
+    expect(
+      bootstrap({ PAW_SKIP_POSTINSTALL: '1' }, [{ done: 'Done', run }]),
+    ).toEqual(['[postinstall] skipped (CI or PAW_SKIP_POSTINSTALL=1).']);
+    expect(run).not.toHaveBeenCalled();
   });
 
-  it('syncs the repository root', () => {
-    const sync = vi.fn((_repoRoot: string) => null);
-    expect(bootstrap({}, sync)).toBe('[postinstall] PAW synced.');
-    const [root] = sync.mock.calls[0];
+  it('runs each step on the repository root', () => {
+    const run = vi.fn((_repoRoot: string) => null);
+    expect(bootstrap({}, [{ done: 'Done', run }])).toEqual([
+      '[postinstall] Done.',
+    ]);
+    const [root] = run.mock.calls[0];
     expect(existsSync(join(root, 'package.json'))).toBe(true);
   });
 
-  it('reports a sync warning without throwing', () => {
-    expect(bootstrap({}, () => 'paw sync exited with status 1')).toBe(
-      '[postinstall] paw sync exited with status 1',
-    );
+  it('reports a warning and goes on', () => {
+    expect(
+      bootstrap({}, [
+        { done: 'First', run: () => 'first exited with status 1' },
+        { done: 'Second', run: () => null },
+      ]),
+    ).toEqual([
+      '[postinstall] first exited with status 1',
+      '[postinstall] Second.',
+    ]);
   });
 });

@@ -5,14 +5,14 @@
  * @module scripts/bootstrap/postinstall
  * @author Typeir
  *
- * @version 2.0.0
+ * @version 3.0.0
  * @since 3.0.0
  */
 
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { runPawSync } from '../multirepo/pawSync';
+import { REPO_STEPS, type RepoStep } from './repoSteps';
 
 /**
  * Absolute path to the repository root (two levels up from this script).
@@ -28,30 +28,34 @@ type BootstrapEnv = Readonly<Record<string, string | undefined>>;
  * True when the bootstrap should be skipped.
  *
  * @param {BootstrapEnv} env - Environment to read.
- * @returns {boolean} Whether to skip the PAW sync.
+ * @returns {boolean} Whether to skip every step.
  */
 export function shouldSkip(env: BootstrapEnv): boolean {
   if (env.PAW_SKIP_POSTINSTALL === '1') {
     return true;
   }
-  return env.CI === '1' && env.PAW_FORCE_POSTINSTALL !== '1';
+  return (
+    (env.CI === '1' || env.CI === 'true') && env.PAW_FORCE_POSTINSTALL !== '1'
+  );
 }
 
 /**
- * Syncs PAW unless skipped, and never fails the install.
+ * Runs the repository steps unless skipped, and never fails the install.
  *
  * @param {BootstrapEnv} env - Environment to read.
- * @param {(repoRoot: string) => string | null} [sync] - PAW sync, returning a warning or null.
- * @returns {string} The line to print.
+ * @param {readonly RepoStep[]} [steps] - Steps to run.
+ * @returns {string[]} The lines to print.
  */
 export function bootstrap(
   env: BootstrapEnv,
-  sync: (repoRoot: string) => string | null = runPawSync,
-): string {
+  steps: readonly RepoStep[] = REPO_STEPS,
+): string[] {
   if (shouldSkip(env)) {
-    return '[postinstall] PAW sync skipped (CI or PAW_SKIP_POSTINSTALL=1).';
+    return ['[postinstall] skipped (CI or PAW_SKIP_POSTINSTALL=1).'];
   }
-  return `[postinstall] ${sync(REPO_ROOT) ?? 'PAW synced.'}`;
+  return steps.map(
+    ({ done, run }) => `[postinstall] ${run(REPO_ROOT) ?? `${done}.`}`,
+  );
 }
 
 /**
@@ -61,5 +65,5 @@ const invokedDirectly =
   fileURLToPath(import.meta.url) === resolve(process.argv[1] ?? '');
 
 if (invokedDirectly) {
-  process.stdout.write(`${bootstrap(process.env)}\n`);
+  process.stdout.write(`${bootstrap(process.env).join('\n')}\n`);
 }

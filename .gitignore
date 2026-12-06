@@ -59,6 +59,9 @@ next-env.d.ts
 /src/**/*.metadata.json
 /.meta/
 
+# skill copies for Claude Code; the real ones are in .github/skills
+/.claude/skills/
+
 # PAW runtime artifacts (framework core + project config are TRACKED)
 /.paw/paw.sqlite
 /.paw/paw.sqlite-shm

@@ -14,20 +14,11 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { mirrorCandidates, needsMirror } from './testMirror';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
-
-const EXCLUDED_PATTERNS = [
-  /\.d\.ts$/,
-  /\.config\.(ts|js)$/,
-  /\/index\.(ts|tsx)$/,
-  /\.module\.(scss|css)$/,
-  /\.stories\.(ts|tsx)$/,
-  /\/types\.(ts|tsx)$/,
-  /\/index\.ts$/,
-];
 
 /**
  * Recursively finds all TypeScript source files.
@@ -51,7 +42,7 @@ async function findSourceFiles(
       const relativePath = path.relative(ROOT, fullPath);
       const normalizedPath = relativePath.replace(/\\/g, '/');
 
-      if (!EXCLUDED_PATTERNS.some((pattern) => pattern.test(normalizedPath))) {
+      if (needsMirror(normalizedPath)) {
         fileList.push(relativePath);
       }
     }
@@ -67,16 +58,8 @@ async function findSourceFiles(
  * @returns Full path to test file or null
  */
 async function findTestFile(sourcePath: string): Promise<string | null> {
-  const baseName = sourcePath.replace(/\.(ts|tsx)$/, '');
-
-  const possibleTestPaths = [
-    path.join(ROOT, 'tests', 'unit', `${baseName}.test.ts`),
-    path.join(ROOT, 'tests', 'unit', `${baseName}.test.tsx`),
-    path.join(ROOT, 'tests', 'integration', `${baseName}.test.ts`),
-    path.join(ROOT, 'tests', 'integration', `${baseName}.test.tsx`),
-  ];
-
-  for (const testPath of possibleTestPaths) {
+  for (const candidate of mirrorCandidates(sourcePath.replace(/\\/g, '/'))) {
+    const testPath = path.join(ROOT, candidate);
     try {
       await fs.access(testPath);
       return testPath;

@@ -7,6 +7,17 @@
   "gatesDir": ".paw/gates",
   "connector": "copilot-hooks",
   "escalateViolations": true,
+  "protectedPaths": [
+    ".paw/gates/**",
+    ".paw/config.json",
+    ".paw/healthCheckTypes.ts",
+    ".paw/git-hooks/**",
+    ".pawignore",
+    ".github/scripts/**",
+    ".github/hooks/**",
+    ".claude/settings.json",
+    ".claude/settings.local.json"
+  ],
   "models": {
     "deepseek-chat": {
       "contextTokens": 128000,
@@ -29,8 +40,7 @@
   },
   "roles": {
     "edit.apply": "deepseek-chat",
-    "review.graze": "deepseek-chat",
-    "review.judge": "deepseek-reasoner"
+    "review.graze": "deepseek-chat"
   },
   "surface": "none",
   "sourceDirectories": [

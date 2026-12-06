@@ -25,6 +25,14 @@
         "timeout": 10
       }
     ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node --import tsx tests/scripts/mirrorTests.ts --hook",
+        "cwd": ".",
+        "timeout": 300
+      }
+    ],
     "SessionEnd": [
       {
         "type": "command",
