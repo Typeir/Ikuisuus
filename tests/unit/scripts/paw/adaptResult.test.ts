@@ -23,7 +23,7 @@ import { adaptCheckResult } from '../../../../.paw/gates/adaptResult';
 const failure = (severity: CheckFailure['severity']): CheckFailure => ({
   file: 'src/a.ts',
   line: 3,
-  rule: `rule-${severity ?? 'none'}`,
+  rule: `rule-${severity}`,
   message: 'message',
   severity,
 });
@@ -47,20 +47,18 @@ const checkResult = (
 });
 
 describe('adaptCheckResult', () => {
-  it('drops info failures and keeps the rest', () => {
+  it('drops info failures and keeps the severity of the rest', () => {
     const { findings } = adaptCheckResult(
       'probe',
       checkResult([
         failure('critical'),
         failure('info'),
         failure('warning'),
-        failure(undefined),
       ]),
     );
-    expect(findings.map((finding) => finding.rule)).toEqual([
-      'rule-critical',
-      'rule-warning',
-      'rule-none',
+    expect(findings).toMatchObject([
+      { rule: 'rule-critical', severity: 'critical' },
+      { rule: 'rule-warning', severity: 'warning' },
     ]);
   });
 

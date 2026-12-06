@@ -10,8 +10,7 @@
  */
 
 /**
- * Logical grouping for quality gates.
- * Ports enable running subsets of checks (e.g. only 'code-quality' gates).
+ * Logical grouping of quality gates, by which a subset can run.
  */
 export type GatePort =
   | 'code-quality'
@@ -21,8 +20,7 @@ export type GatePort =
   | 'custom';
 
 /**
- * A single quality gate.
- * Implementations are auto-discovered from .paw/gates/.
+ * A single quality gate, discovered from `.paw/gates/`.
  *
  * @interface QualityGate
  * @property {string} id - Unique kebab-case identifier
@@ -31,6 +29,10 @@ export type GatePort =
  * @property {'critical' | 'warning'} severity - Base severity when this gate fails
  * @property {string[]} appliesTo - File extensions this gate cares about
  * @property {string[]} [dependsOn] - Gate IDs that must run before this one
+ * @property {boolean} [everyFile] - `.pawignore` does not apply to this gate
+ * @property {boolean} [deletions] - `changedFiles` also holds deleted paths
+ * @property {boolean} [noDirectives] - `paw:gate:` directives do not silence this gate
+ * @property {boolean} [approvable] - The user may approve a failing commit in the PAW console
  */
 export interface QualityGate {
   readonly id: string;
@@ -39,12 +41,15 @@ export interface QualityGate {
   readonly severity: 'critical' | 'warning';
   readonly appliesTo: string[];
   readonly dependsOn?: string[];
+  readonly everyFile?: boolean;
+  readonly deletions?: boolean;
+  readonly noDirectives?: boolean;
+  readonly approvable?: boolean;
   check(context: GateContext): Promise<GateResult>;
 }
 
 /**
- * Execution context passed to every gate.
- * Contains pre-resolved file lists, mode flags, and git state.
+ * File lists, mode flags and git state passed to every gate.
  *
  * @interface GateContext
  * @property {string} rootDir - Project root absolute path
@@ -68,7 +73,7 @@ export interface GateContext {
   targetFiles(appliesTo: string[], scanDirs?: string[]): Promise<string[]>;
 
   /**
-   * Read a file's content. Cached across gates to avoid redundant I/O.
+   * Read a file's content, cached across gates.
    *
    * @param {string} relativePath - Path relative to rootDir
    * @returns File contents as string
@@ -76,7 +81,7 @@ export interface GateContext {
   readFile(relativePath: string): Promise<string>;
 
   /**
-   * Execute a git command relative to rootDir. Returns stdout.
+   * Execute a git command relative to rootDir.
    *
    * @param {string} command - Git subcommand (without 'git' prefix)
    * @returns Trimmed stdout
@@ -111,7 +116,7 @@ export interface GateResult {
  * @property {string} rule - Rule identifier within this gate
  * @property {string} message - Human-readable violation description
  * @property {string} [suggestion] - Actionable fix suggestion
- * @property {'critical' | 'warning'} [severity] - Per-finding severity override
+ * @property {'critical' | 'warning'} severity - `critical` blocks, `warning` is reported
  * @property {boolean} [indirectFix] - True if this finding cannot be fixed by editing the violated file (e.g. missing test requires creating a new file)
  */
 export interface GateFinding {
@@ -120,7 +125,7 @@ export interface GateFinding {
   rule: string;
   message: string;
   suggestion?: string;
-  severity?: 'critical' | 'warning';
+  severity: 'critical' | 'warning';
   indirectFix?: boolean;
 }
 

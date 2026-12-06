@@ -1,7 +1,7 @@
 /**
- * @fileoverview Tests for the secrets gate and its tracked pattern list. Every
- * credential here is made up and assembled at run time, so the gate does not
- * report this file.
+ * @fileoverview Tests for the secrets gate and its tracked pattern list.
+ * @remarks Every credential here is made up and assembled at run time, so the
+ * gate does not report this file.
  *
  * @module tests/unit/scripts/paw/secretsGate.test
  * @version 1.0.0

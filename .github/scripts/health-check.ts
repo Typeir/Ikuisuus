@@ -19,40 +19,33 @@ import { runCheck as checkDuplicateCssSelectors } from './checkDuplicateCssSelec
 import { runCheck as checkFileLength } from './checkFileLength';
 import { runCheck as checkJsdocQuality } from './checkJsdocQuality';
 import { runCheck as checkMdxFormat } from './checkMdxFormat';
+import { runCheck as checkOrmDecorators } from './checkOrmDecorators';
 import { runCheck as checkOrphanedMdxLinks } from './checkOrphanedMdxLinks';
 import { runCheck as checkSmokeTests } from './checkSmokeTests';
+import { runCheck as checkSourceComments } from './checkSourceComments';
+import { runCheck as checkStylesheetColors } from './checkStylesheetColors';
 import { runCheck as checkTestGaps } from './checkTestGaps';
 import { runCheck as checkTsCompilation } from './checkTsCompilation';
 import type { CheckResult, HealthReport } from './health-check-types';
+import {
+  isIgnored,
+  parseIgnoreDirectives,
+  type IgnoreDirective,
+} from './ignoreDirectives';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 const CONTENT_SUBMODULE = path.join(ROOT, 'src', 'content');
 const changedOnlyMode = process.argv.includes('--changed-only');
-const IGNORE_DIRECTIVE_PATTERN =
-  /health:check-ignore-(file|nextline)\s+([a-z0-9*_,\s-]+)/gi;
-const WILDCARD_RULE = '*';
-const COMMENT_PATTERN =
-  /<!--([\s\S]*?)-->|\{\/\*([\s\S]*?)\*\/\}|\/\*([\s\S]*?)\*\/|\/\/([^\n]*)/g;
-const FUZZY_IGNORE_PATTERN = /([a-z][a-z0-9-]*)\s+ignore\b/gi;
-
-/**
- * Parsed ignore directives for a single source file.
- */
-interface IgnoreDirectives {
-  /** Rule names ignored for the whole file */
-  fileRules: Set<string>;
-  /** Map of target line number -> ignored rule names */
-  nextLineRules: Map<number, Set<string>>;
-}
-
 /**
  * Entry for a single check step in the composite run.
  */
 interface CheckEntry {
-  /** Display name */
+  /** Display name, and the gate id that `paw:gate:` directives use */
   name: string;
+  /** Gate id where it differs from the name */
+  gate?: string;
   /** Function that runs the check */
   run: () => Promise<CheckResult>;
 }
@@ -61,206 +54,38 @@ const CHECKS: CheckEntry[] = [
   { name: 'file-length', run: checkFileLength },
   { name: 'duplicate-css-selectors', run: checkDuplicateCssSelectors },
   { name: 'duplicate-css-attributes', run: checkDuplicateCssAttributes },
+  { name: 'stylesheet-colors', run: checkStylesheetColors },
   { name: 'jsdoc-quality', run: checkJsdocQuality },
+  { name: 'source-comments', run: checkSourceComments },
   { name: 'antipatterns', run: checkAntipatterns },
+  { name: 'orm-decorators', run: checkOrmDecorators },
   { name: 'test-gaps', run: checkTestGaps },
-  { name: 'mdx-format', run: checkMdxFormat },
+  { name: 'mdx-format', gate: 'content-format', run: checkMdxFormat },
   { name: 'orphaned-mdx-links', run: checkOrphanedMdxLinks },
   { name: 'smoke-tests', run: checkSmokeTests },
-  { name: 'type-script-check', run: checkTsCompilation },
+  { name: 'type-script-check', gate: 'type-script', run: checkTsCompilation },
   { name: 'anchors', run: checkAnchors },
   { name: 'aspects', run: checkAspects },
 ];
 
 /**
- * Normalize a failure rule token for matching.
+ * Highest severity among failures.
  *
- * @param token Raw token text
- * @returns Canonical lowercase token
- */
-function normalizeRuleToken(token: string): string {
-  const normalized = token.trim().toLowerCase();
-  if (normalized === 'all') {
-    return WILDCARD_RULE;
-  }
-  return normalized;
-}
-
-/**
- * Parse a directive payload into a set of rule tokens.
- *
- * @param rawRules Raw directive payload text
- * @returns Set of normalized rules
- */
-function parseRuleList(rawRules: string): Set<string> {
-  const rules = new Set<string>();
-  const sanitizedRawRules = rawRules.replace(/\s+\*+$/g, '');
-  const tokens = sanitizedRawRules
-    .split(/[\s,]+/)
-    .map(normalizeRuleToken)
-    .filter(Boolean);
-
-  if (tokens.length === 0) {
-    rules.add(WILDCARD_RULE);
-    return rules;
-  }
-
-  for (const token of tokens) {
-    rules.add(token);
-  }
-
-  return rules;
-}
-
-/**
- * Parse file-level and next-line health-check ignore directives from source.
- *
- * @param content Source file text
- * @returns Parsed directive sets
- */
-function parseIgnoreDirectives(content: string): IgnoreDirectives {
-  const directives: IgnoreDirectives = {
-    fileRules: new Set<string>(),
-    nextLineRules: new Map<number, Set<string>>(),
-  };
-
-  COMMENT_PATTERN.lastIndex = 0;
-  for (const commentMatch of content.matchAll(COMMENT_PATTERN)) {
-    const body =
-      commentMatch[1] ?? commentMatch[2] ?? commentMatch[3] ?? commentMatch[4];
-    if (!body) {
-      continue;
-    }
-    FUZZY_IGNORE_PATTERN.lastIndex = 0;
-    for (const fuzzyMatch of body.matchAll(FUZZY_IGNORE_PATTERN)) {
-      const rawRule = fuzzyMatch[1];
-      if (!rawRule) {
-        continue;
-      }
-      const normalized = normalizeRuleToken(rawRule);
-      if (!normalized || normalized === 'ignore') {
-        continue;
-      }
-      directives.fileRules.add(normalized);
-    }
-  }
-
-  const lines = content.split('\n');
-
-  for (let index = 0; index < lines.length; index += 1) {
-    const line = lines[index];
-    IGNORE_DIRECTIVE_PATTERN.lastIndex = 0;
-    for (const match of line.matchAll(IGNORE_DIRECTIVE_PATTERN)) {
-      const mode = match[1]?.toLowerCase();
-      const rawRules = match[2] ?? '';
-      const parsedRules = parseRuleList(rawRules);
-
-      if (mode === 'file') {
-        for (const rule of parsedRules) {
-          directives.fileRules.add(rule);
-        }
-        continue;
-      }
-
-      const targetLine = index + 2;
-      if (!directives.nextLineRules.has(targetLine)) {
-        directives.nextLineRules.set(targetLine, new Set<string>());
-      }
-      const targetRules = directives.nextLineRules.get(targetLine)!;
-      for (const rule of parsedRules) {
-        targetRules.add(rule);
-      }
-    }
-  }
-
-  return directives;
-}
-
-/**
- * Load and cache ignore directives for a relative file path.
- *
- * @param relativePath Project-relative path from failure payload
- * @param cache Per-run directive cache
- * @returns Parsed directives for the file
- */
-async function getIgnoreDirectivesForFile(
-  relativePath: string,
-  cache: Map<string, IgnoreDirectives>,
-): Promise<IgnoreDirectives> {
-  const normalizedPath = relativePath.replace(/\\/g, '/');
-  if (cache.has(normalizedPath)) {
-    return cache.get(normalizedPath)!;
-  }
-
-  const empty: IgnoreDirectives = {
-    fileRules: new Set<string>(),
-    nextLineRules: new Map<number, Set<string>>(),
-  };
-
-  try {
-    const content = await fs.readFile(path.join(ROOT, normalizedPath), 'utf-8');
-    const parsed = parseIgnoreDirectives(content);
-    cache.set(normalizedPath, parsed);
-    return parsed;
-  } catch {
-    cache.set(normalizedPath, empty);
-    return empty;
-  }
-}
-
-/**
- * Test whether a rule matches a directive set.
- *
- * @param rules Set of directive rules
- * @param rule Failure rule name
- * @returns True when the rule is ignored
- */
-function rulesMatch(rules: Set<string>, rule: string): boolean {
-  const normalizedRule = normalizeRuleToken(rule);
-  return rules.has(WILDCARD_RULE) || rules.has(normalizedRule);
-}
-
-/**
- * Recompute check severity from filtered failures.
- *
- * @param result Original check result
- * @param failures Filtered failures
- * @returns Aggregate check severity
+ * @param {CheckResult['failures']} failures - Filtered failures
+ * @returns {CheckResult['severity']} Aggregate check severity
  */
 function getSeverityForFailures(
-  result: CheckResult,
   failures: CheckResult['failures'],
 ): CheckResult['severity'] {
-  if (failures.length === 0) {
-    return 'info';
-  }
-
-  let hasCritical = false;
-  let hasWarning = false;
-
-  for (const failure of failures) {
-    const failureSeverity =
-      failure.severity ??
-      (result.severity === 'info' ? 'warning' : result.severity);
-    if (failureSeverity === 'critical') {
-      hasCritical = true;
-    }
-    if (failureSeverity === 'warning') {
-      hasWarning = true;
-    }
-  }
-
-  if (hasCritical) {
-    return 'critical';
-  }
-  if (hasWarning) {
-    return 'warning';
-  }
-  return result.severity;
+  const levels = new Set(failures.map((failure) => failure.severity));
+  if (levels.has('critical')) return 'critical';
+  return levels.has('warning') ? 'warning' : 'info';
 }
 
 /**
  * Build a new check result after failure filtering.
+ *
+ * @remarks An info finding is a measurement, so it is reported and never fails a check.
  *
  * @param result Original check result
  * @param failures Filtered failures
@@ -274,10 +99,11 @@ function buildFilteredResult(
   totalBeforeFilter: number,
   beforeKey: string,
 ): CheckResult {
-  const severity = getSeverityForFailures(result, failures);
-  const levelOf = (failure: CheckResult['failures'][number]): string =>
-    failure.severity ?? result.severity;
-  const actionable = failures.filter((failure) => levelOf(failure) !== 'info');
+  const severity = getSeverityForFailures(failures);
+  const actionable = failures.filter((failure) => failure.severity !== 'info');
+  const criticalCount = failures.filter(
+    (failure) => failure.severity === 'critical',
+  ).length;
   const nextStats = {
     ...result.stats,
     violations_found: failures.length,
@@ -287,9 +113,6 @@ function buildFilteredResult(
     Object.prototype.hasOwnProperty.call(result.stats, 'critical_violations') ||
     Object.prototype.hasOwnProperty.call(result.stats, 'warning_violations')
   ) {
-    const criticalCount = failures.filter(
-      (failure) => levelOf(failure) === 'critical',
-    ).length;
     nextStats.critical_violations = criticalCount;
     nextStats.warning_violations = actionable.length - criticalCount;
   }
@@ -297,15 +120,10 @@ function buildFilteredResult(
     Object.prototype.hasOwnProperty.call(result.stats, 'critical') ||
     Object.prototype.hasOwnProperty.call(result.stats, 'warnings')
   ) {
-    const criticalCount = failures.filter(
-      (failure) => levelOf(failure) === 'critical',
-    ).length;
     nextStats.critical = criticalCount;
     nextStats.warnings = actionable.length - criticalCount;
   }
 
-  // An info finding is a measurement the author reads, so it is reported but
-  // never fails a check.
   return {
     ...result,
     passed: actionable.length === 0,
@@ -383,58 +201,49 @@ function filterToChangedFiles(
 }
 
 /**
- * Apply source-level ignore directives to a check result.
+ * Read the `paw:gate:` directives of a file once per run.
  *
- * @param result Check result to filter
- * @param cache Per-run directive cache
- * @returns Filtered result
+ * @param {string} file - Project-relative path from a failure
+ * @param {Map<string, IgnoreDirective[]>} cache - Directives by path
+ * @returns {Promise<IgnoreDirective[]>} Directives, empty when the path is no file
+ */
+async function readDirectives(
+  file: string,
+  cache: Map<string, IgnoreDirective[]>,
+): Promise<IgnoreDirective[]> {
+  const known = cache.get(file);
+  if (known) return known;
+  const content = await fs.readFile(path.join(ROOT, file), 'utf-8').catch(() => '');
+  const directives = parseIgnoreDirectives(content);
+  cache.set(file, directives);
+  return directives;
+}
+
+/**
+ * Drop the failures that a `paw:gate:` directive covers.
+ *
+ * @param {CheckEntry} entry - Check that reported them
+ * @param {CheckResult} result - Check result to filter
+ * @param {Map<string, IgnoreDirective[]>} cache - Directives by path
+ * @returns {Promise<CheckResult>} Filtered result
  */
 async function filterIgnoredFailures(
+  entry: CheckEntry,
   result: CheckResult,
-  cache: Map<string, IgnoreDirectives>,
+  cache: Map<string, IgnoreDirective[]>,
 ): Promise<CheckResult> {
-  if (result.failures.length === 0) {
-    return result;
+  if (result.failures.length === 0) return result;
+  const kept: CheckResult['failures'] = [];
+  for (const failure of result.failures) {
+    const file = (failure.file ?? '').replace(/\\/g, '/');
+    const directives = await readDirectives(file, cache);
+    if (!isIgnored(directives, entry.gate ?? entry.name, failure)) {
+      kept.push({ ...failure, file });
+    }
   }
-
-  const normalizedFailures = result.failures.map((failure) => ({
-    ...failure,
-    file: (failure.file ?? '').replace(/\\/g, '/'),
-  }));
-  const uniqueFiles = [
-    ...new Set(normalizedFailures.map((failure) => failure.file)),
-  ].filter(Boolean);
-  const directivesByFile = new Map<string, IgnoreDirectives>();
-
-  await Promise.all(
-    uniqueFiles.map(async (file) => {
-      directivesByFile.set(file, await getIgnoreDirectivesForFile(file, cache));
-    }),
-  );
-
-  const filtered = normalizedFailures.filter((failure) => {
-    const directives = directivesByFile.get(failure.file);
-    if (!directives) {
-      return true;
-    }
-
-    if (rulesMatch(directives.fileRules, failure.rule)) {
-      return false;
-    }
-
-    if (typeof failure.line === 'number') {
-      const nextLineRules = directives.nextLineRules.get(failure.line);
-      if (nextLineRules && rulesMatch(nextLineRules, failure.rule)) {
-        return false;
-      }
-    }
-
-    return true;
-  });
-
   return buildFilteredResult(
     result,
-    filtered,
+    kept,
     result.failures.length,
     'total_before_ignore',
   );
@@ -461,6 +270,7 @@ async function runCheck(entry: CheckEntry): Promise<CheckResult> {
           rule: 'script-error',
           message: error.message?.substring(0, 200) ?? 'Unknown error',
           suggestion: 'Check script execution manually',
+          severity: 'critical',
         },
       ],
       stats: { total_files_checked: 0, violations_found: 1 },
@@ -470,7 +280,7 @@ async function runCheck(entry: CheckEntry): Promise<CheckResult> {
 
 async function main(): Promise<void> {
   const changedFiles = changedOnlyMode ? getChangedFiles() : null;
-  const ignoreDirectiveCache = new Map<string, IgnoreDirectives>();
+  const ignoreDirectiveCache = new Map<string, IgnoreDirective[]>();
   const modeLabel = changedOnlyMode
     ? `(diff-scoped: ${changedFiles!.size} file(s))`
     : '(full codebase)';
@@ -484,7 +294,7 @@ async function main(): Promise<void> {
     process.stdout.write(`  \u23f3 ${check.name}... `);
     let result = await runCheck(check);
     if (changedFiles) result = filterToChangedFiles(result, changedFiles);
-    result = await filterIgnoredFailures(result, ignoreDirectiveCache);
+    result = await filterIgnoredFailures(check, result, ignoreDirectiveCache);
 
     results.push(result);
     totalViolations += result.failures.length;
@@ -529,13 +339,14 @@ async function main(): Promise<void> {
       (r) => r.severity === 'critical' && !r.passed,
     )) {
       console.log(`  \u274c ${cr.check}:`);
-      for (const f of cr.failures.slice(0, 10)) {
+      const blocking = cr.failures.filter((f) => f.severity === 'critical');
+      for (const f of blocking.slice(0, 10)) {
         console.log(
           `     ${f.file}${typeof f.line === 'number' ? ':' + f.line : ''} \u2014 ${f.message}`,
         );
       }
-      if (cr.failures.length > 10) {
-        console.log(`     ... and ${cr.failures.length - 10} more`);
+      if (blocking.length > 10) {
+        console.log(`     ... and ${blocking.length - 10} more`);
       }
     }
   }

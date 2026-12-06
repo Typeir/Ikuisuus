@@ -165,6 +165,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
           message: `Extractor anchor "${anchor}" has no rendered section or article`,
           suggestion:
             'The heading text and the extracted name disagree, or the entry is not a heading/bold-led entry the sectionizer recognises.',
+          severity: 'warning',
         });
       }
     }
@@ -172,7 +173,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
 
   return {
     check: 'anchors',
-    severity: 'info',
+    severity: failures.length > 0 ? 'warning' : 'info',
     passed: failures.length === 0,
     failures,
     stats: { files, anchors, uncovered: failures.length, compileErrors },

@@ -19,7 +19,7 @@ export const gate: QualityGate = {
   id: 'duplicate-css-selectors',
   name: 'Duplicate CSS Selectors',
   port: 'build-integrity',
-  severity: 'critical',
+  severity: 'warning',
   appliesTo: ['.scss', '.css'],
 
   async check(context: GateContext): Promise<GateResult> {

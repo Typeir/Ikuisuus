@@ -1,7 +1,8 @@
 /**
  * @fileoverview Tests for the orphaned-links check against the quarantine mirror.
  * @description A link to a page held in quarantine resolves like a link to the
- * live page, and a quarantined page's own links resolve in its locale.
+ * live page.
+ * @remarks A quarantined page's own links resolve in its locale.
  *
  * @module tests/unit/scripts/content/checkOrphanedMdxLinks.test
  * @version 0.1.0

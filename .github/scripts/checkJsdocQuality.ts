@@ -12,24 +12,17 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findInTsx } from './colorLiterals';
 import type {
   CheckFailure,
   CheckOptions,
   CheckResult,
 } from './health-check-types';
+import { listSourceFiles } from './sourceFiles';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
-
-const EXCLUDED_PATTERNS = [
-  /\.d\.ts$/,
-  /\.test\.(ts|tsx)$/,
-  /\.stories\.(ts|tsx)$/,
-  /node_modules/,
-  /\.next/,
-  /\.config\.(ts|js)$/,
-];
 
 const REQUIRED_HEADING_TAGS = [
   '@fileoverview',
@@ -38,58 +31,6 @@ const REQUIRED_HEADING_TAGS = [
   '@version',
   '@since',
 ];
-
-/**
- * Recursively find TypeScript source files under a directory.
- *
- * @param {string} dir Directory to scan
- * @param {string} rootDir Root for relative path calculation
- * @param {string[]} results Accumulator
- * @returns Relative file paths
- */
-async function findSourceFiles(
-  dir: string,
-  rootDir?: string,
-  results: string[] = [],
-): Promise<string[]> {
-  const root = rootDir ?? ROOT;
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      await findSourceFiles(full, root, results);
-    } else if (/\.(ts|tsx)$/.test(entry.name)) {
-      const rel = path.relative(root, full);
-      if (!EXCLUDED_PATTERNS.some((pattern) => pattern.test(rel))) {
-        results.push(rel);
-      }
-    }
-  }
-  return results;
-}
-
-/**
- * Determine if a comment line is an allowed exemption.
- *
- * @param {string} comment Trimmed source line
- * @returns True when the comment is exempt from the no-inline-comments rule
- */
-function isAllowedComment(comment: string): boolean {
-  return [
-    /^\/\/\s*eslint/,
-    /^\/\/\s*@ts-/,
-    /^\/\/\s*istanbul/,
-    /^\/\/\s*vitest/,
-    /^\/\/\s*TODO:/,
-    /^\/\/\s*FIXME:/,
-    /^\/\/\s*HACK:/,
-    /^\/\/\s*https?:\/\//,
-    /^\/\/\s*noinspection/,
-    /^\/\/\s*prettier-ignore/,
-    /^\/\/\s*region/,
-    /^\/\/\s*endregion/,
-  ].some((pattern) => pattern.test(comment));
-}
 
 /**
  * Detect JSDoc @param lines that omit a type annotation.
@@ -128,34 +69,6 @@ function findUntypedParamTags(
     }
   }
 
-  return violations;
-}
-
-/**
- * Find inline logic comments in a source file.
- *
- * @param {string} content File content
- * @returns Violations with line numbers
- */
-function findInlineComments(
-  content: string,
-): Array<{ line: number; text: string }> {
-  const violations: Array<{ line: number; text: string }> = [];
-  const lines = content.split('\n');
-  let inJSDoc = false;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.includes('/**')) inJSDoc = true;
-    if (line.includes('*/')) {
-      inJSDoc = false;
-      continue;
-    }
-    if (inJSDoc) continue;
-    const trimmed = line.trim();
-    if (trimmed.startsWith('//') && !isAllowedComment(trimmed)) {
-      violations.push({ line: i + 1, text: trimmed });
-    }
-  }
   return violations;
 }
 
@@ -236,7 +149,7 @@ function findMissingHeadingTags(content: string): {
 }
 
 /**
- * Find hex color literals in a TSX file.
+ * Find color literals in a TSX file.
  *
  * @param {string} content File content
  * @param {string} filePath Relative file path
@@ -247,12 +160,7 @@ function findColorLiterals(
   filePath: string,
 ): Array<{ line: number; text: string }> {
   if (!filePath.endsWith('.tsx')) return [];
-  const colorRegex = /#[0-9a-fA-F]{3,8}\b/;
-  return content
-    .split('\n')
-    .map((lineText, i) => ({ lineText, i }))
-    .filter(({ lineText }) => colorRegex.test(lineText))
-    .map(({ lineText, i }) => ({ line: i + 1, text: lineText.trim() }));
+  return findInTsx(content);
 }
 
 /**
@@ -293,12 +201,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
     options?.readFile ??
     ((rel: string) => fs.readFile(path.join(rootDir, rel), 'utf-8'));
 
-  let files: string[];
-  if (options?.files) {
-    files = options.files;
-  } else {
-    files = await findSourceFiles(path.join(rootDir, 'src'), rootDir);
-  }
+  const files = options?.files ?? listSourceFiles(rootDir, ['.ts', '.tsx']);
 
   const failures: CheckFailure[] = [];
 
@@ -315,16 +218,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
         message: `Missing required file heading tags: ${headingCheck.missingTags.join(', ')}`,
         suggestion:
           'Add file-level JSDoc with @fileoverview, @module, @author Typeir, @version 1.0.0, @since 2.0.0',
-      });
-    }
-
-    for (const v of findInlineComments(content)) {
-      failures.push({
-        file: normalizedPath,
-        line: v.line,
-        rule: 'no-inline-comments',
-        message: `Inline comment: ${v.text}`,
-        suggestion: 'Extract logic to a helper function with JSDoc',
+        severity: 'critical',
       });
     }
 
@@ -336,6 +230,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
         message: `Untyped @param tag: ${v.text}`,
         suggestion:
           'Use @param {Type} name format (for example: @param {string} relativePath)',
+        severity: 'critical',
       });
     }
 
@@ -346,6 +241,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
         rule: 'no-color-literals',
         message: `Color literal: ${v.text}`,
         suggestion: 'Use CSS variable from globals.scss: var(--color-*)',
+        severity: 'critical',
       });
     }
 
@@ -356,6 +252,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
         rule: 'no-browser-dialog-calls',
         message: `Disallowed browser dialog call: ${v.text}`,
         suggestion: 'Use NotificationProvider instead',
+        severity: 'critical',
       });
     }
   }

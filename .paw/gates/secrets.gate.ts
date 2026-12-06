@@ -1,12 +1,14 @@
 /**
  * Secrets Gate
  *
- * @fileoverview Scans every text file it is given for credentials. The tracked
- * `secretPatterns.json` next to this file says what a credential looks like and
- * which values are accepted as fake. The git-ignored `.paw/git-hooks/.patterns`
- * may add literal texts, one base64 line each. A list that cannot be used throws,
- * so the gate fails instead of passing with nothing to look for. Findings never
- * contain the matched text.
+ * @fileoverview Scans every text file it is given for credentials.
+ * @remarks The tracked `secretPatterns.json` says what a credential looks like
+ * and which values are accepted as fake.
+ * @remarks The git-ignored `.paw/git-hooks/.patterns` may add literal texts as
+ * one base64 line each.
+ * @remarks A list that cannot be used throws, so the gate fails instead of
+ * passing with nothing to look for.
+ * @remarks Findings never contain the matched text.
  *
  * @module .paw/gates/secrets
  * @author Typeir

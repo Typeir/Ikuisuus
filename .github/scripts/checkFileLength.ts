@@ -14,13 +14,15 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CheckOptions, CheckResult } from './health-check-types';
+import { listSourceFiles } from './sourceFiles';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
 
 const MAX_LINES = 250;
-const SCAN_DIRS = ['src'];
+
+const EXTENSIONS = ['.ts', '.tsx', '.mjs', '.js', '.jsx', '.scss', '.css'];
 
 const EXCLUDED_PATTERNS = [
   /\.d\.ts$/,
@@ -133,35 +135,6 @@ function resolveThreshold(
 }
 
 /**
- * Recursively find source files matching allowed extensions.
- *
- * @param {string} dir Directory to scan
- * @param {string} rootDir Root directory for relative path calculation
- * @param {string[]} results Accumulator
- * @returns Matching relative file paths
- */
-async function findFiles(
-  dir: string,
-  rootDir?: string,
-  results: string[] = [],
-): Promise<string[]> {
-  const root = rootDir ?? ROOT;
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      await findFiles(full, root, results);
-    } else if (/\.(ts|tsx|mjs|js|jsx|scss|css)$/.test(entry.name)) {
-      const rel = path.relative(root, full);
-      if (!EXCLUDED_PATTERNS.some((pattern) => pattern.test(rel))) {
-        results.push(rel);
-      }
-    }
-  }
-  return results;
-}
-
-/**
  * Count effective (non-blank, non-comment) lines from file content.
  *
  * @param {string} content - File content string
@@ -204,15 +177,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
     [];
   let totalFilesChecked = 0;
 
-  let files: string[];
-  if (options?.files) {
-    files = options.files;
-  } else {
-    files = [];
-    for (const dir of SCAN_DIRS) {
-      files.push(...(await findFiles(path.join(rootDir, dir), rootDir)));
-    }
-  }
+  const files = options?.files ?? listSourceFiles(rootDir, EXTENSIONS);
 
   for (const rel of files) {
     const normalized = rel.replace(/\\/g, '/');
@@ -240,6 +205,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
       rule: 'max-file-length',
       message: `File too long: ${v.lines} code lines (max ${v.threshold}, comments excluded). Extract code into new sibling module. Deleting comments WON'T help.`,
       suggestion: 'Move helpers/factories/math to new file. Import them back.',
+      severity: 'critical',
     })),
     stats: {
       total_files_checked: totalFilesChecked,

@@ -15,7 +15,11 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getMatchingFiles } from '@/lib/utils/getMatchingFiles';
-import type { CheckOptions, CheckResult } from './health-check-types';
+import type {
+  CheckFailure,
+  CheckOptions,
+  CheckResult,
+} from './health-check-types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -190,7 +194,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
       !EXCLUDED_PATTERNS.some((pattern) => pattern.test(f)),
   );
 
-  const failures = [];
+  const failures: CheckFailure[] = [];
   for (const file of filesToCheck) {
     const absPath = path.join(rootDir, file);
     try {
@@ -208,6 +212,7 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
         rule: 'missing-test',
         message: `No test file found for ${normalizedPath}`,
         suggestion: `Create tests/unit/${base}.test${ext}`,
+        severity: 'critical',
         indirectFix: true,
       });
     }

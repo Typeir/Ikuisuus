@@ -4,32 +4,24 @@
  * @fileoverview Scans source code for common anti-patterns
  *
  * @module .github/scripts/check-antipatterns
+ * @author Typeir
+ * @version 2.0.0
+ * @since 2.0.0
  */
 
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
-    CheckFailure,
-    CheckOptions,
-    CheckResult,
+  CheckFailure,
+  CheckOptions,
+  CheckResult,
 } from './health-check-types';
+import { listSourceFiles } from './sourceFiles';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '../..');
-
-const EXCLUDED_PATTERNS = [
-  /\.d\.ts$/,
-  /\.test\.(ts|tsx)$/,
-  /node_modules/,
-  /\.next/,
-  /scripts\/ci\//,
-  /scripts\/db\//,
-  /scripts\/core\/logger/,
-  /vitest\.config/,
-  /vitest\.setup/,
-];
 
 /**
  * A single anti-pattern rule definition.
@@ -43,8 +35,6 @@ interface PatternRule {
   message: string;
   /** Fix suggestion */
   suggestion: string;
-  /** Rule severity level */
-  severity: 'critical' | 'warning';
 }
 
 const RULES: PatternRule[] = [
@@ -54,59 +44,26 @@ const RULES: PatternRule[] = [
     message: 'console.log() found — use logger or remove',
     suggestion:
       'Replace with project logger or remove. console.warn/error are acceptable.',
-    severity: 'critical',
   },
   {
     name: 'hardcoded-timeout',
     pattern: /setTimeout\s*\([^,]+,\s*\d{2,}/,
     message: 'Hardcoded setTimeout delay — use named constant',
     suggestion: 'Extract delay to a named constant in a constants file',
-    severity: 'warning',
   },
   {
     name: 'any-type',
-    pattern: /:\s*any\b/,
+    pattern: /:\s*any\b(?!-)/,
     message: 'Explicit `any` type — prefer specific types',
     suggestion: 'Replace with a specific type, generic',
-    severity: 'warning',
   },
   {
     name: 'force-cast',
     pattern: /as\s+any\b/,
     message: 'Force cast to `any` — unsafe type assertion',
     suggestion: 'Use proper type narrowing or type guards instead',
-    severity: 'warning',
   },
 ];
-
-/**
- * Recursively find TypeScript source files under a directory.
- *
- * @param {string} dir Directory to scan
- * @param {string} rootDir Root for relative path calculation
- * @param {string[]} results Accumulator
- * @returns Relative file paths
- */
-async function findSourceFiles(
-  dir: string,
-  rootDir?: string,
-  results: string[] = [],
-): Promise<string[]> {
-  const root = rootDir ?? ROOT;
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      await findSourceFiles(full, root, results);
-    } else if (/\.(ts|tsx)$/.test(entry.name)) {
-      const rel = path.relative(root, full);
-      if (!EXCLUDED_PATTERNS.some((pattern) => pattern.test(rel))) {
-        results.push(rel);
-      }
-    }
-  }
-  return results;
-}
 
 /**
  * Execute the antipatterns check and return a structured result.
@@ -120,15 +77,9 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
     options?.readFile ??
     ((rel: string) => fs.readFile(path.join(rootDir, rel), 'utf-8'));
 
-  let files: string[];
-  if (options?.files) {
-    files = options.files;
-  } else {
-    files = await findSourceFiles(path.join(rootDir, 'src'), rootDir);
-  }
+  const files = options?.files ?? listSourceFiles(rootDir, ['.ts', '.tsx']);
 
   const failures: CheckFailure[] = [];
-  let criticalCount = 0;
 
   for (const rel of files) {
     const content = await readFile(rel);
@@ -147,9 +98,8 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
             rule: rule.name,
             message: rule.message,
             suggestion: rule.suggestion,
-            severity: rule.severity,
+            severity: 'critical',
           });
-          if (rule.severity === 'critical') criticalCount++;
         }
       }
     }
@@ -157,15 +107,12 @@ export async function runCheck(options?: CheckOptions): Promise<CheckResult> {
 
   return {
     check: 'antipatterns',
-    severity:
-      criticalCount > 0 ? 'critical' : failures.length > 0 ? 'warning' : 'info',
-    passed: criticalCount === 0,
+    severity: failures.length > 0 ? 'critical' : 'info',
+    passed: failures.length === 0,
     failures,
     stats: {
       total_files_checked: files.length,
       violations_found: failures.length,
-      critical: criticalCount,
-      warnings: failures.length - criticalCount,
     },
   };
 }

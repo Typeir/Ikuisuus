@@ -244,7 +244,7 @@ const RULES: FormatRule[] = [
     message: 'Inline color literal in style attribute',
     suggestion:
       'Use CSS variables via className instead of inline color styles',
-    severity: 'warning',
+    severity: 'critical',
   },
   {
     name: 'hardcoded-locale-path',
