@@ -14,6 +14,7 @@ KEEP_RELEASES=3
 HEALTH_TRIES=30
 STATIC_PROBE="/robots.txt"
 DATABASE_PROBE="/api/vocations"
+CGROUP_ROOT="${IKUISUUS_CGROUP_ROOT:-/sys/fs/cgroup}"
 
 PREVIOUS_RELEASE=""
 PREVIOUS_NODE=""
@@ -156,6 +157,19 @@ switch_release() {
   echo "activate: $RELEASE_ID is live"
 }
 
+# Prints the memory limits the kernel applies to the service, and warns when a limit is missing or unreadable.
+report_memory() {
+  local group high max current
+  group="$CGROUP_ROOT$(systemctl --user show "$UNIT" -p ControlGroup --value 2>/dev/null || true)"
+  high="$(cat "$group/memory.high" 2>/dev/null || echo unknown)"
+  max="$(cat "$group/memory.max" 2>/dev/null || echo unknown)"
+  current="$(cat "$group/memory.current" 2>/dev/null || echo unknown)"
+  echo "activate: memory high=$high max=$max current=$current"
+  if [[ ! "$high" =~ ^[0-9]+$ ]] || [[ ! "$max" =~ ^[0-9]+$ ]]; then
+    echo "activate: the memory limits in $UNIT are not confirmed" >&2
+  fi
+}
+
 # Deletes old releases, keeping the newest few, the live one and the one before it.
 prune_releases() {
   local name
@@ -184,6 +198,7 @@ main() {
   check_links
   ensure_node
   switch_release
+  report_memory
   prune_releases
   prune_dependencies
 }

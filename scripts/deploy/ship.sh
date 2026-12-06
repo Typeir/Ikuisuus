@@ -70,6 +70,11 @@ activate() {
   ssh "$REMOTE" "bash '$ROOT/releases/$RELEASE_ID/scripts/deploy/activate.sh' '$RELEASE_ID' '$NODE_VERSION'"
 }
 
+# Stores the build's cards on the host; the release is live, so a failure only costs the next build time.
+store_cards() {
+  bash "$HERE/cards.sh" push || echo "ship: cards not stored on the host" >&2
+}
+
 # Runs every step in order.
 main() {
   local deps
@@ -80,6 +85,7 @@ main() {
   copy_dependencies "$deps"
   copy_release "$deps"
   activate
+  store_cards
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then

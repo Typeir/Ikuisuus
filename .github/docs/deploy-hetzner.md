@@ -1,6 +1,6 @@
 # Deploy: Hetzner
 
-Status: **live since 2026-11-29.** `https://ikuisuus.typeir.dev` is the site. David ruled that day: the address is permanent, `ikuisuus.vercel.app` dies with no redirect, and deploys stay tag-only. The Vercel project, the Vercel-managed Neon organization and the old database are deleted. The job has run three times on a GitHub runner (one failure at the first migration, two successes). The design below was written by Claude and has not been reviewed line by line by David.
+Status: **live since 2026-11-29.** `https://ikuisuus.typeir.dev` is the site. Typeir ruled that day: the address is permanent, `ikuisuus.vercel.app` dies with no redirect, and deploys stay tag-only. The Vercel project, the Vercel-managed Neon organization and the old database are deleted. The job has run three times on a GitHub runner (one failure at the first migration, two successes). The design below was written by Claude and has not been reviewed line by line by Typeir.
 
 The scripts also pass a 36-check sandbox run on the host with stubbed `ssh`, `systemctl` and `loginctl` and a Python server standing in for Next.
 
@@ -10,10 +10,11 @@ Build in GitHub Actions. Ship the build output over SSH. The host only runs `nex
 
 | Step | Where | Does |
 | ---- | ----- | ---- |
-| `.github/workflows/deploy.yml` | runner | Settings check, checkout, LFS, `npm ci`, card cache, `npm run build:deploy`, SSH setup, `ship.sh` |
+| `.github/workflows/deploy.yml` | runner | Settings check, checkout, LFS, `npm ci`, SSH setup, `cards.sh pull`, `npm run build:deploy`, `ship.sh` |
 | `npm run build:deploy` | runner | `fetch-content`, `db:migrate`, `pre-init`, `next build` |
-| `scripts/deploy/ship.sh` | runner | Checks card count, makes links relative, copies dependencies once per lockfile, copies the release, calls `activate.sh` |
-| `scripts/deploy/activate.sh` | host | Checks the host, installs Node if missing, switches `current`, restarts, probes, restores on any failure, prunes |
+| `scripts/deploy/ship.sh` | runner | Checks card count, makes links relative, copies dependencies once per lockfile, copies the release, calls `activate.sh`, then `cards.sh push` |
+| `scripts/deploy/cards.sh` | runner | Copies OG cards from `shared/og-cards` before the build and back after the release is live |
+| `scripts/deploy/activate.sh` | host | Checks the host, installs Node if missing, switches `current`, restarts, probes, restores on any failure, prints the applied memory limits, prunes |
 | `scripts/deploy/ikuisuus.service` | host | systemd user unit: `next start -H 127.0.0.1` from `current` |
 | `scripts/deploy/release.rsync-filter` | runner | What a release holds |
 
@@ -26,6 +27,8 @@ The tag chooses whether tests run first. One commit can carry several tags; each
 | Tag `v*` | Yes | `ci.yml` runs the test matrix, lint and the health gate, then calls `deploy.yml` when all three pass |
 | Tag `deploy-*` | No | `deploy.yml` runs directly |
 | Manual run on `main` | No | `workflow_dispatch` |
+
+Every deploy job waits for Typeir's approval on the run's page on GitHub (**Review deployments**) before it starts and before it can read a secret. No approval within 30 days fails the run.
 
 Pushing a `v*` and a `deploy-*` tag for the same commit deploys it twice, one after the other. Use one.
 
@@ -54,8 +57,8 @@ All under the app user's home. No root, no sudo.
   releases/<sha>-<run>-<attempt>/   .next, public, src/content, .meta, package.json, next.config.ts, scripts/deploy
     node_modules -> ../../shared/deps/<id>/node_modules
   current -> releases/<sha>-<run>-<attempt>
-  shared/env                        secrets and settings, mode 600, written by David
-  shared/og-cards/                  card cache for cards rendered at runtime
+  shared/env                        secrets and settings, mode 600, written by Typeir
+  shared/og-cards/                  card cache, shared by the running server and the next build
   shared/deps/<id>/node_modules/    one copy per lockfile and Node version
   node/v<version>/                  Node, downloaded and checksum-checked by activate.sh
   node/current -> v<version>
@@ -79,31 +82,33 @@ The `.next/server` figure predates 2026-11-29, when the embed route stopped bein
 
 ## Needed Before A First Run
 
-Done on 2026-11-28, on David's instruction: the working tree and content are pushed; lingering is on (through `black-cradle`'s `provision.sh`); the deploy key is in the app user's `authorized_keys` with `restrict` (through `APP_DEPLOY_KEYS` in `host.env`), refused for root; the `hetzner` environment holds the five secrets, `SITE_URL`, and a policy of `main`, `v*` and `deploy-*`; `shared/env` is on the host, mode 600, with the ten names `.env.local` has. From the host the database, GitHub and nodejs.org are reachable, and the public address answers 502 through the tunnel because nothing listens yet. Still open: no required reviewer on the environment, and `METADATA_SYNC_SECRET` and `DATABASE_SSL` are not set anywhere. The table below is the checklist a new host would need; every row is done for this one.
+Done on 2026-11-28, on Typeir's instruction: the working tree and content are pushed; lingering is on (through `black-cradle`'s `provision.sh`); the deploy key is in the app user's `authorized_keys` with `restrict` (through `APP_DEPLOY_KEYS` in `host.env`), refused for root; the `hetzner` environment holds the five secrets, `SITE_URL`, and a policy of `main`, `v*` and `deploy-*`; `shared/env` is on the host, mode 600, with the ten names `.env.local` has. From the host the database, GitHub and nodejs.org are reachable, and the public address answers 502 through the tunnel because nothing listens yet. Typeir is the environment's required reviewer since 2026-12-06. `DATABASE_SSL` needs no value: only `false` changes anything, and it turns TLS off. The table below is the checklist a new host would need; every row is done for this one.
 
 First deploy: tag `deploy-first`, 2026-11-28. Attempt 1 failed at `db:migrate` with a 10 s connection timeout; attempt 2, started right after a connection from another machine, passed, which points at the database waking from idle (not proven). The job now retries `db:migrate` up to three times before the build. Attempt 2 on the runner: install 17 s, migrate, generate and build 219 s with a cold card cache, ship and activate 74 s for a first release. On the host afterwards: service active and enabled, 129 MB, bound to `127.0.0.1:3000` only, releases 959 MB, dependencies 1.4 GB, Node 205 MB, 30 GB free. Through the tunnel: pages, cards, placeholders, real art, the embed route and a database-backed route all answer 200.
 
 | Item | Who | Note |
 | ---- | --- | ---- |
-| `loginctl enable-linger <app user>` | David, via `black-cradle` | Root. Without it the user service stops when the last session ends. `activate.sh` refuses to run while it is off |
-| `~/apps/ikuisuus/shared/env` on the host | David | See the list below. Plain values, no `kc://`, no inline comments |
-| Deploy key pair | David | Public half in the app user's `authorized_keys`, prefixed with `restrict` |
-| GitHub environment `hetzner` | David | Secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DATABASE_URL`; variable `SITE_URL`. Suggested: branch policy `main` and `v*`, David as required reviewer |
-| `DEPLOY_KNOWN_HOSTS` | David | `ssh-keyscan -t ed25519` of the exact string stored in `DEPLOY_HOST` |
-| Port 22 reachable from GitHub runners | David | The Hetzner Cloud Firewall rule is his; unknown whether it limits source addresses |
-| Database reachable from runners and from the host | David | Build and `db:migrate` connect from the runner |
+| `loginctl enable-linger <app user>` | Typeir, via `black-cradle` | Root. Without it the user service stops when the last session ends. `activate.sh` refuses to run while it is off |
+| `~/apps/ikuisuus/shared/env` on the host | Typeir | See the list below. Plain values, no `kc://`, no inline comments |
+| Deploy key pair | Typeir | Public half in the app user's `authorized_keys`, prefixed with `restrict` |
+| GitHub environment `hetzner` | Typeir | Secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DATABASE_URL`; variable `SITE_URL`. Policy: branch `main`, tags `v*` and `deploy-*`; Typeir as required reviewer, self-review allowed |
+| `DEPLOY_KNOWN_HOSTS` | Typeir | `ssh-keyscan -t ed25519` of the exact string stored in `DEPLOY_HOST` |
+| Port 22 reachable from GitHub runners | Typeir | The Hetzner Cloud Firewall rule is Typeir's; unknown whether it limits source addresses |
+| Database reachable from runners and from the host | Typeir | Build and `db:migrate` connect from the runner |
 
 ### `shared/env`
 
-Names the running app reads: `PORT`, `SITE_URL`, `METADATA_BACKEND`, `DATABASE_URL`, `DATABASE_SSL`, `CONTENT_REPO_OWNER`, `CONTENT_REPO_NAME`, `GITHUB_PAT`, `CORRECTIONS_SECRET`, `REVALIDATION_SECRET`, `CONTENT_WEBHOOK_SECRET`, `METADATA_SYNC_SECRET`. Without the two content-repo names, runtime content fetches go to a URL containing `undefined`.
+Names the running app reads: `PORT`, `SITE_URL`, `METADATA_BACKEND`, `DATABASE_URL`, `DATABASE_SSL`, `CONTENT_REPO_OWNER`, `CONTENT_REPO_NAME`, `GITHUB_PAT`, `CORRECTIONS_SECRET`, `REVALIDATION_SECRET`, `CONTENT_WEBHOOK_SECRET`. Without the two content-repo names, runtime content fetches go to a URL containing `undefined`.
 
 systemd reads this file literally: `PORT=3000 # main` gives a port of `3000 # main`.
 
 ## Database
 
-Moved on 2026-11-29 from the Vercel-managed Neon organization to a project in David's own Neon organization (Launch plan, his choice: the free plan had suspended the database before). PostgreSQL 18.7, AWS Frankfurt; from the host a connection takes 28 ms against 113 ms to the old one in US East. Copied with `pg_dump` and `pg_restore` 18.7 (custom format, no owner, no privileges; 14 s and 8 s), then compared read-only: 24 tables, 4,347 rows, every row checksum, sequence value and column list identical, 101 indexes and 253 constraints on both sides. The host's `shared/env` and the `hetzner` secret `DATABASE_URL` point at the new project's pooled address; `.env.local` points there too. The old organization and its database were deleted on 2026-11-29; no backup of the previous settings remains on the host or the PC.
+Moved on 2026-11-29 from the Vercel-managed Neon organization to a project in Typeir's own Neon organization (Launch plan, chosen because the free plan had suspended the database before). PostgreSQL 18.7, AWS Frankfurt; from the host a connection takes 28 ms against 113 ms to the old one in US East. Copied with `pg_dump` and `pg_restore` 18.7 (custom format, no owner, no privileges; 14 s and 8 s), then compared read-only: 24 tables, 4,347 rows, every row checksum, sequence value and column list identical, 101 indexes and 253 constraints on both sides. The host's `shared/env` and the `hetzner` secret `DATABASE_URL` point at the new project's pooled address; `.env.local` points there too. The old organization and its database were deleted on 2026-11-29; no backup of the previous settings remains on the host or the PC.
 
-`db:init` cannot build a fresh schema today: it registers fewer entities than `ormConfig.ts` (no `BloodlineBoonOptionEntity`, `BloodlineFeatureEntity`, `FeatEntity`, `RuleEntity`, `WorldEntity`), and the migrations assume tables it would have to create.
+The app's ORM connection verifies the server certificate (`src/lib/db/orm/databaseSsl.ts`). Until 2026-12-06 it used TLS without verification. Neon's certificate passes Node's default authorities, checked from the PC. Not yet deployed.
+
+`db:init` creates the full schema in an empty database, in one transaction, from the entities in `ormConfig.ts`, and records every migration file as applied. Migrations 001 to 031 were applied on the live database and deleted on 2026-12-06; number the next one 032. It refuses a database that holds tables. Checked on 2026-12-06 against an in-process PostgreSQL: 24 tables, `db:migrate` finds nothing pending, and the `en` seed runs. Every index the migrations created is there. Column defaults such as `'{}'` on `tags` are not: the ORM writes those columns itself, a raw `INSERT` must too. Not compared with the live database: metadata V2 is not finished, so the two differ (Typeir, 2026-12-06).
 
 ## Failure Behaviour
 
@@ -119,6 +124,7 @@ Moved on 2026-11-29 from the Vercel-managed Neon organization to a project in Da
 | Node download checksum mismatch | `activate.sh` stops before switching |
 | New release fails the probe within 30 tries | Previous release, Node link and unit are restored, the failed release is deleted, job fails |
 | Any other error after the switch, including a cancelled job reaching the script's exit | Same restore |
+| Cards cannot be copied from or to the host | Warning; the build, or the next one, renders them |
 | Same commit deployed twice | Second run gets its own release folder; the first stays as the fallback |
 
 The probe needs `/robots.txt` to answer and `/api/vocations` to return a non-empty list. The second matters: with an unreachable database that route still answers 200 with `[]`.
@@ -126,13 +132,12 @@ The probe needs `/robots.txt` to answer and `/api/vocations` to return a non-emp
 ## Known Gaps
 
 - **Migrations run before the build.** A failed build or ship leaves the database migrated with the old code live. Migrations must stay backward compatible.
-- **Any pushed workflow can name the environment.** Until the environment has a branch policy and a reviewer, a branch with its own workflow file can read its secrets. The `if:` in `deploy.yml` guards only this file.
+- **The reviewer does not stop Typeir's own credentials.** A token or agent that acts as Typeir with enough rights can approve the run through the API, and administrators can bypass the rule.
 - **The deploy key is code execution as the app user.** It uploads code and runs it. That user reads `shared/env`.
-- **LFS.** HEAD holds about 56 MB of LFS objects; the job pulls only `public/full-size/**` and caches `.git/lfs`.
-- **Card cache hits depend on identical webp bytes.** `compress-assets` re-encodes on every run; whether sharp is byte-stable across runners is not verified. A miss re-renders that card.
-- **Card cache entries accumulate.** One entry of about 30 MB per run; GitHub evicts the oldest at the repository cap.
+- **LFS cache misses on every tag.** HEAD holds about 56 MB of LFS objects; the job pulls only `public/full-size/**` and caches `.git/lfs`. GitHub lets a run read caches of its own ref and of `main` only, so a cache saved by one tag is invisible to the next. One manual run on `main` saves a copy every tag can read.
+- **Card reuse is not proven.** Cards were in the same kind of cache until 2026-12-06, and no deploy ever reused one. They now go through the host. A reused card also needs identical webp bytes, because `compress-assets` re-encodes on every run. `cards.sh` prints `<n> rendered, <n> kept from the host`: from the second deploy on, a count near the page total means the bytes differ, or that card source or content changed.
 - **No Node signature check.** The tarball is checked against `SHASUMS256.txt` from the same host over TLS.
-- **Restart drops in-flight requests.** One process, no socket handover.
-- **Memory limits are a guess.** `MemoryHigh=1G`, `MemoryMax=1500M`; whether the user manager applies them on this host is not verified.
+- **Restart refuses new requests.** One process, no socket handover. `next start` finishes open requests on `SIGTERM` (read in the Next 16.3.1 source, not tested on the host); requests that arrive before the new process listens fail.
+- **Memory limits are a guess.** `MemoryHigh=1G`, `MemoryMax=1500M`. `activate.sh` prints the values the kernel applies and warns when it cannot confirm them; no deploy has run it yet.
 - **Pages regenerated on the host block its single process.** One shard correction invalidates every consumer page.
 - **Links in `.next/node_modules`.** Absolute on a Windows build; their form on a Linux build is not verified. `ship.sh` rewrites both forms as relative and `activate.sh` refuses dangling ones.
