@@ -73,7 +73,7 @@ $sweep-duration: $skeleton-sweep-duration;
 .inputPlaceholder {
   padding: 0.75rem;
   border: var(--border-width-xs) solid var(--color-secondary);
-  background-color: transparent;
+  background-color: var(--color-transparent);
   line-height: 1rem;
 
   .skeleton {
@@ -94,7 +94,7 @@ $sweep-duration: $skeleton-sweep-duration;
 .buttonPlaceholder {
   padding: 0.5rem 1rem;
   border: var(--border-width-xs) solid var(--color-secondary);
-  background-color: transparent;
+  background-color: var(--color-transparent);
   opacity: 0.4;
   line-height: 1rem;
 

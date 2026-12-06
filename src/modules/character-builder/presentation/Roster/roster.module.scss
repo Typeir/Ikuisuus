@@ -31,7 +31,7 @@
   grid-template-columns: 180px 1fr;
   height: 100%;
   min-height: 0;
-  background: transparent;
+  background: var(--color-transparent);
   transition: grid-template-columns 0.2s ease;
 
   &[data-collapsed='true'] {
@@ -123,7 +123,7 @@
   /* Explicit transparent hover bg displaces the global primary-green fill;
      feedback is the glyph recolor + scale (consistent with other buttons). */
   &:hover:not(:disabled) {
-    background: transparent;
+    background: var(--color-transparent);
     color: var(--color-primary);
     transform: scale(1.03);
   }
@@ -189,7 +189,7 @@
 }
 
 .rosterConfirmCancel {
-  background: transparent;
+  background: var(--color-transparent);
   border: var(--border-width-xs) solid var(--color-border);
   color: var(--color-text);
   &:hover {

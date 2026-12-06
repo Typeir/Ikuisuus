@@ -6,22 +6,21 @@
 $skeleton-pitch: 8px; /* character-cell size */
 $skeleton-cell-solid: 60%; /* solid square side — resting pixel size */
 $skeleton-cell-apron: 85%; /* growth ceiling — crest pixel size */
-$skeleton-apron-alpha: 0.3;
 $skeleton-band-x: linear-gradient(
   90deg,
-  #000 0,
-  #000 $skeleton-cell-solid,
-  rgba(#000, $skeleton-apron-alpha) $skeleton-cell-solid,
-  rgba(#000, $skeleton-apron-alpha) $skeleton-cell-apron,
-  transparent $skeleton-cell-apron
+  var(--color-mask) 0,
+  var(--color-mask) $skeleton-cell-solid,
+  var(--color-mask-apron) $skeleton-cell-solid,
+  var(--color-mask-apron) $skeleton-cell-apron,
+  var(--color-transparent) $skeleton-cell-apron
 );
 $skeleton-band-y: linear-gradient(
   0deg,
-  #000 0,
-  #000 $skeleton-cell-solid,
-  rgba(#000, $skeleton-apron-alpha) $skeleton-cell-solid,
-  rgba(#000, $skeleton-apron-alpha) $skeleton-cell-apron,
-  transparent $skeleton-cell-apron
+  var(--color-mask) 0,
+  var(--color-mask) $skeleton-cell-solid,
+  var(--color-mask-apron) $skeleton-cell-solid,
+  var(--color-mask-apron) $skeleton-cell-apron,
+  var(--color-transparent) $skeleton-cell-apron
 );
 
 /* Traveling density band — symmetric envelope around the crest. */
@@ -45,7 +44,7 @@ $skeleton-sweep-duration: 2.4s;
     in srgb,
     var(--skeleton-matter, var(--skeleton-surface))
       var(--skeleton-rest-alpha, #{$rest-alpha}),
-    transparent
+    var(--color-transparent)
   );
 
   -webkit-mask-image: $skeleton-band-x, $skeleton-band-y;
@@ -74,12 +73,12 @@ $skeleton-sweep-duration: 2.4s;
  */
 @mixin skeleton-strip($duration: $skeleton-sweep-duration) {
   $matter: var(--skeleton-matter, var(--skeleton-surface));
-  $band-matter: color-mix(in srgb, $matter 85%, transparent);
-  $band-shoulder: color-mix(in srgb, var(--skeleton-glint-1) 90%, transparent);
+  $band-matter: color-mix(in srgb, $matter 85%, var(--color-transparent));
+  $band-shoulder: color-mix(in srgb, var(--skeleton-glint-1) 90%, var(--color-transparent));
   $band-crest-color: color-mix(
     in srgb,
     var(--skeleton-glint-2) 95%,
-    transparent
+    var(--color-transparent)
   );
 
   content: '';
@@ -92,13 +91,13 @@ $skeleton-sweep-duration: 2.4s;
   pointer-events: none;
   background: linear-gradient(
     105deg,
-    transparent ($skeleton-band-crest - $skeleton-band-half-width),
+    var(--color-transparent) ($skeleton-band-crest - $skeleton-band-half-width),
     $band-matter ($skeleton-band-crest - $skeleton-band-matter-half-width),
     $band-shoulder ($skeleton-band-crest - $skeleton-band-glint-half-width),
     $band-crest-color $skeleton-band-crest,
     $band-shoulder ($skeleton-band-crest + $skeleton-band-glint-half-width),
     $band-matter ($skeleton-band-crest + $skeleton-band-matter-half-width),
-    transparent ($skeleton-band-crest + $skeleton-band-half-width)
+    var(--color-transparent) ($skeleton-band-crest + $skeleton-band-half-width)
   );
   transform: translateX(-100%);
   animation: skeletonSweep $duration ease-in-out infinite;

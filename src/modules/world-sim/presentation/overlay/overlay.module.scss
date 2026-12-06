@@ -31,7 +31,7 @@ $button-transition:
   align-items: center;
   padding: 4px calc(10px + var(--pill-chamfer-pad));
   border: var(--border-width-xs) solid
-    color-mix(in oklab, var(--worldsim-label-accent) 55%, transparent);
+    color-mix(in oklab, var(--worldsim-label-accent) 55%, var(--color-transparent));
   border-radius: var(--border-round-pill);
   corner-shape: var(--corner-shape-pill);
   background: var(--worldsim-label-bg);
@@ -111,7 +111,7 @@ $button-transition:
   padding: 4px 8px;
   border: var(--border-width-xs) solid var(--worldsim-panel-border);
   border-radius: var(--border-round-s);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--worldsim-panel-text);
   font-size: 0.75rem;
   cursor: pointer;
@@ -176,9 +176,9 @@ $button-transition:
 .regionButton {
   width: 100%;
   padding: 6px 10px;
-  border: var(--border-width-xs) solid transparent;
+  border: var(--border-width-xs) solid var(--color-transparent);
   border-radius: var(--border-round-s);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--worldsim-panel-text);
   font-size: 0.75rem;
   text-align: left;

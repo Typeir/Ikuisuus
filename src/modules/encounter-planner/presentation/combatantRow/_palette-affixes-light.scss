@@ -1,9 +1,4 @@
-/* health:check-ignore-file no-color-literals */
-
-/* ============================================
-   LIGHT THEME OVERRIDES FOR AWAKENED STATES
-   Adjusts text and accent colors for lighter backgrounds
-============================================ */
+/* Text and accent colors of each affix on light grounds. */
 :global(html[data-theme='light']) {
   .awakened--bloodthirsty {
     --ha-ctx-text: #3d2632;

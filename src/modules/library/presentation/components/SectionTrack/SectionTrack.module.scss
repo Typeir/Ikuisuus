@@ -1,8 +1,4 @@
-/* ============================================
-   SECTION TRACK — SectionTrack.module.scss
-   Fixed-position navigation widget for
-   library content pages. Desktop only: the
-   component never mounts below 1024px. */
+/* Fixed-position navigation of library pages, which mounts from 1024px up. */
 
 @use '@/styles/mixins' as *;
 
@@ -42,10 +38,10 @@
   @include mask-image(
     linear-gradient(
       to bottom,
-      transparent 0%,
+      var(--color-transparent) 0%,
       var(--color-bg) 12%,
       var(--color-bg) 88%,
-      transparent 100%
+      var(--color-transparent) 100%
     )
   );
 }

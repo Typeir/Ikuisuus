@@ -129,8 +129,8 @@
 .fence {
   --skeleton-matter: var(--level);
   --skeleton-rest-alpha: 55%;
-  --skeleton-glint-1: color-mix(in srgb, var(--level) 70%, white);
-  --skeleton-glint-2: color-mix(in srgb, var(--level) 45%, white);
+  --skeleton-glint-1: color-mix(in srgb, var(--level) 70%, var(--color-glint));
+  --skeleton-glint-2: color-mix(in srgb, var(--level) 45%, var(--color-glint));
 
   @include skeleton-lattice;
   position: absolute;

@@ -31,7 +31,7 @@
   padding: 0;
   border-radius: var(--border-round-circle);
   border: var(--border-width-s) solid var(--color-transparent);
-  background: transparent;
+  background: var(--color-transparent);
   cursor: pointer;
   transition: border-color 0.2s ease;
 
@@ -39,7 +39,7 @@
   &:focus,
   &.open {
     /* Explicit transparent hover bg → displaces the global primary-green fill. */
-    background: transparent;
+    background: var(--color-transparent);
     border-color: var(--color-accent);
     outline: none;
 
@@ -74,7 +74,7 @@
 }
 
 .avatarEmpty {
-  background: transparent;
+  background: var(--color-transparent);
   border: var(--border-width-xs) dashed var(--color-secondary);
   color: var(--color-secondary);
 }
@@ -130,7 +130,7 @@
   width: 100%;
   padding: 0.5rem 0.75rem;
   border: none;
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-text);
   text-decoration: none;
   cursor: pointer;

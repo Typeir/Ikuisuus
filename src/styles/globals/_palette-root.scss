@@ -67,6 +67,16 @@
   /* Structural transparency token */
   --color-transparent: transparent;
 
+  /* Mask stops; only their alpha counts. */
+  --color-mask: #000;
+  --color-mask-apron: rgba(0, 0, 0, 0.3);
+
+  /* The same in every theme */
+  --color-scrim: rgba(0, 0, 0, 0.5);
+  --color-dialog-shadow: rgba(0, 0, 0, 0.35);
+  --color-glint: white;
+  --color-sidebar-arrow: green;
+
   /* ============================================
      SEARCH SYSTEM TOKENS — "The Archivist's Index"
      Per-content-type + shared search atoms

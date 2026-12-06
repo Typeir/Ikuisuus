@@ -14,7 +14,7 @@
 
 .characterSheet {
   padding: 1.25rem 1.5rem;
-  background: transparent;
+  background: var(--color-transparent);
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -49,7 +49,7 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-text-fill-color: var(--color-transparent);
 }
 
 /** =====================================================================
@@ -179,7 +179,7 @@
   height: 1.2rem;
   border: var(--border-width-xs) solid var(--color-border);
   border-radius: var(--border-round-xs);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-text);
   cursor: pointer;
   font-size: 0.75rem;

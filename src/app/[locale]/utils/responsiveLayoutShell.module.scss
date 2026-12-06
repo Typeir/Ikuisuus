@@ -45,10 +45,10 @@ button.headerIconSlot {
   &::after {
     $maskImage: linear-gradient(
       to right,
-      transparent 0,
+      var(--color-transparent) 0,
       var(--color-bg) 1.3rem,
       var(--color-bg) calc(100% - 1.3rem),
-      transparent 100%
+      var(--color-transparent) 100%
     );
     content: '';
     position: absolute;

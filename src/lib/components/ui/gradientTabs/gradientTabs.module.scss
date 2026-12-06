@@ -171,7 +171,7 @@
   justify-content: center;
   width: 1.75rem;
   padding: 0;
-  background: transparent;
+  background: var(--color-transparent);
   border: none;
   color: var(--color-secondary);
   cursor: pointer;
@@ -188,7 +188,7 @@
      paint a primary fill otherwise (specificity trap). */
   &:hover:not(:disabled),
   &:focus-visible {
-    background: transparent;
+    background: var(--color-transparent);
     color: var(--color-accent);
     filter: drop-shadow(0 0 6px var(--color-accent));
   }
@@ -196,7 +196,7 @@
   &:disabled {
     opacity: 0.25;
     cursor: default;
-    background: transparent;
+    background: var(--color-transparent);
   }
 }
 

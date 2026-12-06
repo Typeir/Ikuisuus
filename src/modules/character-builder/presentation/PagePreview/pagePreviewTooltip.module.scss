@@ -16,7 +16,7 @@
   height: 1.4rem;
   padding: 0;
   border: none;
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-secondary);
   cursor: pointer;
   transition:
@@ -28,7 +28,7 @@
 
   /* The glyph is the whole control */
   &:hover {
-    background: transparent;
+    background: var(--color-transparent);
     color: var(--color-accent);
     filter: drop-shadow(0 0 6px var(--color-accent));
   }

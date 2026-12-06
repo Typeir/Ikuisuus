@@ -145,7 +145,7 @@ $rhombus-side: math.sqrt($rhombus-area);
 
   &:hover:not(:disabled),
   &:focus-visible {
-    border-color: transparent;
+    border-color: var(--color-transparent);
   }
 }
 

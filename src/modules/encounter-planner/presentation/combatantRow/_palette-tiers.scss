@@ -1,0 +1,36 @@
+/* Colors of the legendary and mythic tiers, read through --ha-ctx-*. */
+.awakened--legendary {
+  --ha-ctx-bg: var(--ha-legendary-shimmer-1);
+  --ha-ctx-bg-secondary: var(--ha-legendary-shimmer-2);
+  --ha-ctx-border: var(--ha-legendary-border);
+  --ha-ctx-text: #f0e8d0;
+  --ha-ctx-text-secondary: #c0a868;
+  --ha-ctx-accent: #d4af37;
+  --ha-ctx-accent-hover: #e0c050;
+  --ha-ctx-input-bg: var(--ha-legendary-shimmer-2);
+  --ha-ctx-input-border: #806830;
+  --ha-ctx-button-bg: var(--ha-legendary-shimmer-1);
+  --ha-ctx-button-border: #806830;
+  --ha-ctx-button-text: #f0e8d0;
+  --ha-ctx-divider: #705828;
+  --ha-ctx-glow: rgba(212, 175, 55, 0.25);
+  --ha-ctx-text-emphasis: #d4af37;
+}
+
+.awakened--mythic {
+  --ha-ctx-bg: var(--ha-mythic-shimmer-1);
+  --ha-ctx-bg-secondary: var(--ha-mythic-shimmer-2);
+  --ha-ctx-border: var(--ha-mythic-border);
+  --ha-ctx-text: #e8e0f0;
+  --ha-ctx-text-secondary: #a890c0;
+  --ha-ctx-accent: #c0a0e0;
+  --ha-ctx-accent-hover: #d0b0f0;
+  --ha-ctx-input-bg: var(--ha-mythic-shimmer-2);
+  --ha-ctx-input-border: #685080;
+  --ha-ctx-button-bg: var(--ha-mythic-shimmer-1);
+  --ha-ctx-button-border: #685080;
+  --ha-ctx-button-text: #e8e0f0;
+  --ha-ctx-divider: #584070;
+  --ha-ctx-glow: rgba(192, 160, 224, 0.25);
+  --ha-ctx-text-emphasis: #c0a0e0;
+}

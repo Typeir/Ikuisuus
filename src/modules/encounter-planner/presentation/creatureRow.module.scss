@@ -57,7 +57,7 @@
 }
 
 .chips {
-  background: transparent !important;
+  background: var(--color-transparent) !important;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;

@@ -4,8 +4,8 @@
 /* How far the header's ground reaches above the row it carries. */
 $ground-lead: 0.6rem;
 
-/* How far the ground reaches past the row on the side its rule is drawn, below
-   the wide breakpoint. The rail sits on that rule, so it moves by the same. */
+/* Below the wide breakpoint, how far the ground and the rail reach past the
+   row. */
 $ground-tail: 0.85rem;
 
 .sheet {
@@ -13,8 +13,8 @@ $ground-tail: 0.85rem;
   --sheet-offset: 0px;
 
 
-  /* How far through the sheet the reader has come, nought to one, written by
-     the bar as they scroll. Only the bar's own gradient reads it. */
+  /* Reading progress from 0 to 1, which the bar writes and its gradient
+     reads. */
   --sheet-read: 0;
 
   display: block;
@@ -38,9 +38,7 @@ $ground-tail: 0.85rem;
   min-block-size: 0;
 }
 
-/* Fixed rather than stuck: a sheet holding several creatures is turned between
-   them for the whole page, and a bar answering to the viewport answers to
-   nothing the page measures. The run reserves the height it covers. */
+/* Reserves the height of the fixed footer bar. */
 .sheet[data-foot='true'] {
   padding-block-end: calc(var(--sheet-footline, 3.25rem) + 1.25rem);
 }
@@ -119,10 +117,8 @@ $ground-tail: 0.85rem;
     position: fixed;
     top: auto;
     bottom: 0;
-    /* The ground runs the page's own column, the way a footer does — beside
-       the sidebar rather than under it, so what it draws lines up with what
-       it is drawn about. What it carries is inset further, to the column the
-       prose is read in, which is what the run's left edge already measures. */
+    /* Beside the sidebar and not under it; the padding insets the tabs to
+       the prose column. */
     inset-inline: var(--layout-sidebar) 0;
     padding-inline: calc(var(--sheet-bleed-start, 0px) - var(--layout-sidebar))
       var(--sheet-bleed-end, 0px);
@@ -155,7 +151,7 @@ $ground-tail: 0.85rem;
   color: var(--color-text-secondary);
   background: none;
   border: none;
-  border-bottom: var(--border-width-s) solid transparent;
+  border-bottom: var(--border-width-s) solid var(--color-transparent);
   padding: 0.2rem 0.15rem;
   cursor: pointer;
   transition:
@@ -189,9 +185,8 @@ $ground-tail: 0.85rem;
   display: flow-root;
 }
 
-/* A section is written where it was written, at whatever height it needs. The
-   bar over it says which one has been reached; nothing here hides, holds, or
-   moves any of them. */
+/* Every section keeps its place and its height; the bar hides and moves
+   none. */
 .page {
   display: flow-root;
 
@@ -210,11 +205,7 @@ $ground-tail: 0.85rem;
   }
 }
 
-/* How far through the sheet the reader has come, drawn along the whole of the
-   bar rather than the column its tabs are set in: the bar's ground reaches the
-   edges of the screen, and a rail that stopped at the prose would be a rail
-   over part of a header. The sidebar is the one edge it does not cross, since
-   the page it measures does not run under it either. */
+/* Progress along the whole bar, from the sidebar to the edge of the screen. */
 .rail {
   @include progress-rail(var(--border-width-sm, 2px));
 
@@ -231,8 +222,8 @@ $ground-tail: 0.85rem;
   transition: inset 0.24s var(--springy-bezier);
 }
 
-/* Stuck below the wide breakpoint, the ground reaches past the row, and the
-   rule the rail sits on goes with it. Wide, ground and row share an edge. */
+/* Stuck below the wide breakpoint, the ground reaches past the row and takes
+   the rail with it. */
 .strip[data-stuck='true'] .rail {
   inset-block-end: calc(-1 * #{$ground-tail});
 
@@ -241,8 +232,7 @@ $ground-tail: 0.85rem;
   }
 }
 
-/* Scaled rather than resized: scale is the compositor's to do, and this moves
-   with every frame of scroll. */
+/* Scaled and not resized because it changes on every frame of scroll. */
 .railFill {
   @include progress-fill;
 
@@ -252,10 +242,8 @@ $ground-tail: 0.85rem;
   opacity: 0.9;
 }
 
-/* A footer already stands in the page's own column — it is fixed to it — so
-   its rail has only to fill the bar it is drawn on. Pulled out to the sidebar
-   the way a header's rail is, it would start under the sidebar and run off the
-   far edge by the same amount. */
+/* A footer is fixed to the page column already, so its rail only fills the
+   bar. */
 .strip[data-foot='true'] .rail {
   inset-block: 0 auto;
   inset-inline: 0;
@@ -273,9 +261,8 @@ $ground-tail: 0.85rem;
 
 /* ── In a panel ──────────────────────────────────────────────────────────── */
 
-/* A panel is a small frame with a scroll of its own, and a bar pinned to the
-   top of one stands over most of what the panel was opened to show. The row is
-   read where it was written, and the ground a header takes stays a page's. */
+/* In a panel the bar is not pinned because it would cover most of the
+   content. */
 :global([data-embed]) {
   .sheet[data-foot='true'] {
     padding-block-end: 0;

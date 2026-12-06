@@ -30,7 +30,7 @@
   margin-bottom: -1px;
   padding: 0 0.25rem;
   min-width: 0;
-  background: linear-gradient(0deg, var(--color-surface) 20%, transparent 30%);
+  background: linear-gradient(0deg, var(--color-surface) 20%, var(--color-transparent) 30%);
 }
 
 .tab {
@@ -108,7 +108,7 @@
   /* Iconic rounded-top frame (mirrors GradientTabs' gradientContainer)
      in this layer's colour — tabs emerge from the bottom of the frame. */
   .tabList {
-    background: linear-gradient(0deg, var(--color-bg) 20%, transparent 30%);
+    background: linear-gradient(0deg, var(--color-bg) 20%, var(--color-transparent) 30%);
     border: var(--border-width-m) solid var(--color-bg);
     border-bottom-width: var(--border-width-xs);
     border-radius: var(--border-round-xl) var(--border-round-xl) 0 0;
@@ -116,7 +116,7 @@
   }
 
   .tab {
-    background: transparent;
+    background: var(--color-transparent);
     border-color: var(--color-bg);
     color: var(--color-secondary);
     font-size: 0.8rem;
@@ -125,7 +125,7 @@
     &:hover:not(:disabled) {
       color: var(--color-text);
       filter: none;
-      background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+      background: color-mix(in srgb, var(--color-bg) 60%, var(--color-transparent));
       border-color: var(--color-bg);
     }
   }
@@ -163,7 +163,7 @@
     background: linear-gradient(
       0deg,
       var(--color-surface) 20%,
-      transparent 30%
+      var(--color-transparent) 30%
     );
     border: var(--border-width-m) solid var(--color-surface);
     border-bottom-width: var(--border-width-xs);
@@ -172,7 +172,7 @@
   }
 
   .tab {
-    background: transparent;
+    background: var(--color-transparent);
     border-color: var(--color-surface);
     color: var(--color-secondary);
     font-size: 0.8rem;
@@ -181,7 +181,7 @@
     &:hover:not(:disabled) {
       color: var(--color-text);
       filter: none;
-      background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+      background: color-mix(in srgb, var(--color-surface) 60%, var(--color-transparent));
       border-color: var(--color-surface);
     }
   }

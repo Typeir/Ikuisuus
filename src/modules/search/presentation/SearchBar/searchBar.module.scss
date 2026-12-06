@@ -77,7 +77,7 @@
   &:hover,
   &:focus-visible {
     color: var(--color-accent);
-    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 8%, var(--color-transparent));
   }
 }
 

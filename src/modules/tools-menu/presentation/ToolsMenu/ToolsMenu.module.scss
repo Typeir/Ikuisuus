@@ -19,7 +19,7 @@
 .trigger {
   @include button-still;
   width: 100%;
-  background: transparent;
+  background: var(--color-transparent);
   border: var(--border-width-xs) solid var(--color-transparent);
   padding: 0.5rem 0.75rem;
   cursor: pointer;
@@ -35,7 +35,7 @@
   &:hover,
   &:focus,
   &.open {
-    background: transparent;
+    background: var(--color-transparent);
     border-color: var(--color-secondary);
     outline: none;
   }

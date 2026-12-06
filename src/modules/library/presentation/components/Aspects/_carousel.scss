@@ -59,10 +59,10 @@
   scrollbar-width: none;
   mask-image: linear-gradient(
     90deg,
-    transparent,
-    #000 var(--inset),
-    #000 calc(100% - 18px),
-    transparent
+    var(--color-transparent),
+    var(--color-mask) var(--inset),
+    var(--color-mask) calc(100% - 18px),
+    var(--color-transparent)
   );
 
   &::-webkit-scrollbar {
@@ -133,10 +133,10 @@
   .carousel {
     mask-image: linear-gradient(
       270deg,
-      transparent,
-      #000 var(--inset),
-      #000 calc(100% - 18px),
-      transparent
+      var(--color-transparent),
+      var(--color-mask) var(--inset),
+      var(--color-mask) calc(100% - 18px),
+      var(--color-transparent)
     );
   }
 }
@@ -174,20 +174,20 @@
     height: calc(var(--size) + 4px + 2 * var(--bleed));
     mask-image: linear-gradient(
       90deg,
-      transparent,
-      #000 var(--inset),
-      #000 calc(100% - 8px),
-      transparent
+      var(--color-transparent),
+      var(--color-mask) var(--inset),
+      var(--color-mask) calc(100% - 8px),
+      var(--color-transparent)
     );
   }
 
   &[data-flip='true'] .carousel {
     mask-image: linear-gradient(
       270deg,
-      transparent,
-      #000 var(--inset),
-      #000 calc(100% - 8px),
-      transparent
+      var(--color-transparent),
+      var(--color-mask) var(--inset),
+      var(--color-mask) calc(100% - 8px),
+      var(--color-transparent)
     );
   }
 

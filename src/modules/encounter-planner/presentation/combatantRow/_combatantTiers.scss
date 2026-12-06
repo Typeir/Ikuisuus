@@ -1,7 +1,5 @@
 @use 'mixins' as *;
 
-/* health:check-ignore-file no-color-literals */
-
 @include skeleton-sweep-keyframes;
 
 /* ============================================
@@ -71,7 +69,7 @@
 }
 
 /* ============================================
-   LEGENDARY TIER - Gold shimmer with scoped vars
+   LEGENDARY TIER - Gold shimmer
 ============================================ */
 .awakened--legendary {
   /* Static gradient base; motion lives on the ::before light strip. */
@@ -99,33 +97,17 @@
     pointer-events: none;
     background: linear-gradient(
       105deg,
-      transparent 35%,
+      var(--color-transparent) 35%,
       var(--ha-legendary-shimmer-3) 50%,
-      transparent 65%
+      var(--color-transparent) 65%
     );
     transform: translateX(-100%);
     animation: skeletonSweep 4s ease-in-out infinite;
   }
-
-  --ha-ctx-bg: var(--ha-legendary-shimmer-1);
-  --ha-ctx-bg-secondary: var(--ha-legendary-shimmer-2);
-  --ha-ctx-border: var(--ha-legendary-border);
-  --ha-ctx-text: #f0e8d0;
-  --ha-ctx-text-secondary: #c0a868;
-  --ha-ctx-accent: #d4af37;
-  --ha-ctx-accent-hover: #e0c050;
-  --ha-ctx-input-bg: var(--ha-legendary-shimmer-2);
-  --ha-ctx-input-border: #806830;
-  --ha-ctx-button-bg: var(--ha-legendary-shimmer-1);
-  --ha-ctx-button-border: #806830;
-  --ha-ctx-button-text: #f0e8d0;
-  --ha-ctx-divider: #705828;
-  --ha-ctx-glow: rgba(212, 175, 55, 0.25);
-  --ha-ctx-text-emphasis: #d4af37;
 }
 
 /* ============================================
-   MYTHIC TIER - Chromatic shimmer with scoped vars
+   MYTHIC TIER - Chromatic shimmer
 ============================================ */
 .awakened--mythic {
   /* Same whole-card strip as legendary, wider and multi-hue. */
@@ -154,31 +136,15 @@
     pointer-events: none;
     background: linear-gradient(
       105deg,
-      transparent 25%,
+      var(--color-transparent) 25%,
       var(--ha-mythic-shimmer-2) 38%,
       var(--ha-mythic-shimmer-3) 50%,
       var(--ha-mythic-shimmer-4) 62%,
-      transparent 75%
+      var(--color-transparent) 75%
     );
     transform: translateX(-100%);
     animation: skeletonSweep 8s ease-in-out infinite;
   }
-
-  --ha-ctx-bg: var(--ha-mythic-shimmer-1);
-  --ha-ctx-bg-secondary: var(--ha-mythic-shimmer-2);
-  --ha-ctx-border: var(--ha-mythic-border);
-  --ha-ctx-text: #e8e0f0;
-  --ha-ctx-text-secondary: #a890c0;
-  --ha-ctx-accent: #c0a0e0;
-  --ha-ctx-accent-hover: #d0b0f0;
-  --ha-ctx-input-bg: var(--ha-mythic-shimmer-2);
-  --ha-ctx-input-border: #685080;
-  --ha-ctx-button-bg: var(--ha-mythic-shimmer-1);
-  --ha-ctx-button-border: #685080;
-  --ha-ctx-button-text: #e8e0f0;
-  --ha-ctx-divider: #584070;
-  --ha-ctx-glow: rgba(192, 160, 224, 0.25);
-  --ha-ctx-text-emphasis: #c0a0e0;
 }
 
 /* Reduced motion - disable the moving-light strips */

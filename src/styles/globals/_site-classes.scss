@@ -1,8 +1,7 @@
 @use 'mixins' as *;
 
-/* How wide the sidebar stands, so anything meant to span the page beside it
-   can be sized without measuring. It matches the width the layout shell gives
-   its aside, and is nothing at all on a screen too narrow to hold one. */
+/* Width of the sidebar, 0 where it is hidden; keep it equal to the aside's
+   in the layout shell. */
 :root {
   --layout-sidebar: 0px;
 
@@ -25,7 +24,6 @@
     }
   }
   .mdxContent section[data-heading-level] {
-    color: red !important;
     display: none !important;
   }
 

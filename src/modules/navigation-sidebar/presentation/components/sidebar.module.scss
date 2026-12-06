@@ -77,11 +77,11 @@
 
 .arrow {
   svg path {
-    fill: green !important;
+    fill: var(--color-sidebar-arrow) !important;
   }
 
   svg text {
-    fill: green !important;
+    fill: var(--color-sidebar-arrow) !important;
   }
 
   display: inline-block;

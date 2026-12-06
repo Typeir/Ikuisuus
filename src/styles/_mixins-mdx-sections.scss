@@ -11,9 +11,9 @@
     #{$mask-linear},
     radial-gradient(
       ellipse #{$mask-ellipse} at #{$mask-position},
-      transparent 0%,
-      transparent 60%,
-      black 65%
+      var(--color-transparent) 0%,
+      var(--color-transparent) 60%,
+      var(--color-mask) 65%
     );
   mask-composite: subtract;
 }
@@ -36,7 +36,7 @@
   min-height: $min-h;
   top: $top;
   left: $left;
-  border: $border solid transparent;
+  border: $border solid var(--color-transparent);
   border-image-source: url(#{$image});
   border-image-slice: 100 fill;
   border-image-outset: 0;
@@ -107,7 +107,7 @@
     position: absolute;
     inset: $inner-inset;
     z-index: -1;
-    background: radial-gradient(circle at center, $color 0%, transparent 70%);
+    background: radial-gradient(circle at center, $color 0%, var(--color-transparent) 70%);
     opacity: 0;
     transition: opacity 200ms ease;
   }
@@ -120,7 +120,7 @@
     background: radial-gradient(
       circle at center,
       $outer-color 0%,
-      transparent 60%
+      var(--color-transparent) 60%
     );
     opacity: 0;
     transition: opacity 300ms ease;
@@ -141,7 +141,7 @@
   line-height: 0;
   display: inline;
   vertical-align: sub;
-  color: transparent !important;
+  color: var(--color-transparent) !important;
   letter-spacing: -0.0722em;
   background: linear-gradient(
     to bottom,
@@ -151,7 +151,7 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-fill-color: transparent !important;
+  -webkit-text-fill-color: var(--color-transparent) !important;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   position: relative;
@@ -169,7 +169,7 @@
       var(--color-primary) 0%,
       var(--color-primary) 15%,
       var(--color-actionable) 30%,
-      transparent 50%
+      var(--color-transparent) 50%
     );
     animation: crt-pulse 2s ease-in-out infinite;
     filter: blur(0.1em);
@@ -193,7 +193,7 @@
     background: radial-gradient(
       circle at #{$dot-position},
       var(--color-actionable) 0%,
-      transparent 70%
+      var(--color-transparent) 70%
     );
     opacity: 0.9;
     filter: blur(0.3em);
@@ -308,10 +308,10 @@
   transform: translate3d(var(--stream-x, -2.5rem), 0, 0);
   mask-image: linear-gradient(
     to bottom,
-    transparent,
-    black 18%,
-    black 82%,
-    transparent
+    var(--color-transparent),
+    var(--color-mask) 18%,
+    var(--color-mask) 82%,
+    var(--color-transparent)
   );
 
   &::before {

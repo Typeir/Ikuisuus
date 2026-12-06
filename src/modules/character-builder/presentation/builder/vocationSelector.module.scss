@@ -34,7 +34,7 @@
   .identitySummary {
     border: none;
     border-radius: inherit;
-    background: transparent;
+    background: var(--color-transparent);
 
     &:hover,
     &:focus-visible {

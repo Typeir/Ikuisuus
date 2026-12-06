@@ -144,7 +144,7 @@
 
   /* Keep chips container always transparent */
   & .chips {
-    background: transparent !important;
+    background: var(--color-transparent) !important;
   }
 
   /* Tag elements */

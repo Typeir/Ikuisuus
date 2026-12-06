@@ -52,7 +52,7 @@ $_outline-button-transition:
   padding: $padding;
   border: var(--border-width-xs) solid #{$color};
   border-radius: var(--border-round-s);
-  background-color: transparent;
+  background-color: var(--color-transparent);
   color: #{$color};
   cursor: pointer;
   font-size: $font-size;
@@ -62,7 +62,7 @@ $_outline-button-transition:
     transform 0.15s ease;
 
   &:hover {
-    background-color: color-mix(in srgb, #{$color} 15%, transparent);
+    background-color: color-mix(in srgb, #{$color} 15%, var(--color-transparent));
     transform: scale(1.05);
   }
 }
@@ -87,7 +87,7 @@ $_outline-button-transition:
 
   /** Ghost recolors text only, so the global button hover is cancelled here. */
   &:hover {
-    background: transparent;
+    background: var(--color-transparent);
   }
 }
 
@@ -123,7 +123,7 @@ $_outline-button-transition:
   padding: $padding;
   border: var(--border-width-xs) solid var(--color-danger, var(--color-emphasis));
   border-radius: var(--border-round-s);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-danger, var(--color-emphasis));
   cursor: pointer;
   font-size: $font-size;
@@ -168,9 +168,9 @@ $_outline-button-transition:
  */
 @mixin button-tab($padding: 0.4rem 0.8rem, $font-size: 0.8rem) {
   padding: $padding;
-  border: var(--border-width-xs) solid transparent;
+  border: var(--border-width-xs) solid var(--color-transparent);
   border-radius: var(--border-round-s);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-secondary);
   cursor: pointer;
   font-size: $font-size;
@@ -206,7 +206,7 @@ $_outline-button-transition:
   width: 100%;
   padding: $padding;
   border: none;
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-text);
   cursor: pointer;
   text-align: left;

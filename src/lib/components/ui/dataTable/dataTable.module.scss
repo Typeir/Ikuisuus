@@ -19,7 +19,7 @@
   &:hover,
   &:focus,
   &:active {
-    background-color: transparent;
+    background-color: var(--color-transparent);
     transform: none;
   }
 

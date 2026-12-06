@@ -132,8 +132,8 @@
   line-height: 1.5;
 }
 
-/* How tall the far edge of a heading stands: the aspects it carries there are
-   sized in pixels and do not shrink with the type. */
+/* Height of the aspects at the far edge of a heading, which do not shrink
+   with the type. */
 $heading-meta-height: 1.5rem;
 
 /* Feature heading bar */
@@ -141,10 +141,8 @@ $heading-meta-height: 1.5rem;
   display: block;
   @include mdx-heading-rule;
 
-  /* A heading's rule sits along its bottom edge, and what it carries at its
-     far edge is taller than one line of a small heading — the aspects beside
-     the name keep their size as the type shrinks. Given the difference as
-     room, the rule stays under the words instead of through the aspects. */
+  /* Room that keeps the rule below the words and out of the taller aspects
+     beside them. */
   &:has(.headingMeta:not(:empty)) {
     padding-bottom: calc(0.2em + max(0px, #{$heading-meta-height} - 1lh));
   }
@@ -221,9 +219,8 @@ $heading-meta-height: 1.5rem;
     text-align: center;
   }
 
-  /* A table beside a floated image is squeezed to the column the float leaves,
-     and a value that cannot break there would push the table past its wrapper
-     into a scrollbar. */
+  /* Lets a value break where a floated image squeezes the table, or the
+     wrapper scrolls. */
   td {
     overflow-wrap: anywhere;
   }

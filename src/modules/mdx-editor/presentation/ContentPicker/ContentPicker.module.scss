@@ -22,7 +22,7 @@ $hover-transition:
   padding: 0;
   border: none;
   border-radius: var(--border-round-s);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-text-secondary);
   cursor: pointer;
   transition: $hover-transition;

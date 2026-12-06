@@ -5,7 +5,10 @@
 @use './combatantDetails';
 @use './combatantMechanics';
 @use './combatantAwakened';
+@use './palette-affixes-light';
+@use './palette-affixes';
 @use './combatantAffixes';
+@use './palette-tiers';
 @use './combatantTiers';
 
 /** Play Mode Combatant Row Styling */
@@ -48,8 +51,8 @@
     font-size: 1.1rem;
     color: var(--color-text);
     flex: 1;
-    background: transparent;
-    border: var(--border-width-xs) solid transparent;
+    background: var(--color-transparent);
+    border: var(--border-width-xs) solid var(--color-transparent);
     border-radius: var(--border-round-s);
     padding: 0.125rem 0.25rem;
     outline: none;

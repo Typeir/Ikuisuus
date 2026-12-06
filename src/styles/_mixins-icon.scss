@@ -14,7 +14,7 @@
  */
 @mixin icon-transparent($hoverColor: var(--color-accent)) {
   @include button-icon;
-  background: transparent !important;
+  background: var(--color-transparent) !important;
   border: none;
   color: var(--color-secondary);
   transition:
@@ -50,7 +50,7 @@
   border: none;
   border-radius: var(--border-round-pill);
   corner-shape: var(--corner-shape-pill);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-secondary);
   cursor: pointer;
   flex-shrink: 0;

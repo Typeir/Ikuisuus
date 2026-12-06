@@ -111,7 +111,7 @@ $row-transition:
   width: 100%;
   padding: 0.35rem 0.5rem;
   border: none;
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-text);
   font-size: 0.8125rem;
   cursor: pointer;
@@ -156,7 +156,7 @@ $row-transition:
   margin-top: 0.125rem;
   border: none;
   border-top: var(--border-width-xs) dashed var(--color-border);
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-accent);
   font-size: 0.75rem;
   font-style: italic;
@@ -186,7 +186,7 @@ $row-transition:
   width: 100%;
   padding: 0.3rem 0.5rem;
   border: none;
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-text-secondary);
   font-size: 0.75rem;
   cursor: pointer;

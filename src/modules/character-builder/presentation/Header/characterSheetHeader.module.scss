@@ -61,7 +61,7 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-text-fill-color: var(--color-transparent);
 }
 
 /* Diegetic console field matching the search bar */
@@ -69,7 +69,7 @@ input.nameInput {
   font-size: 1.6rem;
   font-weight: bold;
   font-family: var(--font-mono), monospace;
-  background: transparent;
+  background: var(--color-transparent);
   color: var(--color-accent);
   border: none;
   border-radius: 0;
