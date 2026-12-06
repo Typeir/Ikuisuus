@@ -103,7 +103,7 @@ describe('monster fixture', () => {
     expect(html).toContain('data-kind="action"');
     expect(html).toContain('Multiattack');
     expect(html).toContain('Grappling Strike');
-    expect(html).toContain('data-slot="trigger"');
+    expect(html).toContain('data-slot="when"');
   });
 });
 
@@ -143,10 +143,10 @@ describe('feat fixture', () => {
     expect(html).toContain('data-feat-ability');
   });
 
-  it('renders its feature blocks with cost and trigger', async () => {
+  it('renders its feature blocks with cost and when', async () => {
     const html = await renderNamed('feat.mdx');
     expect(html).toContain('Shadowmeld');
     expect(html).toContain('Umbral Ambush');
-    expect(html).toContain('data-slot="trigger"');
+    expect(html).toContain('data-slot="when"');
   });
 });

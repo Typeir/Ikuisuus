@@ -36,9 +36,9 @@ describe('slots schema', () => {
       'level',
       'mastery',
       'cost',
-      'trigger',
       'charges',
       'recharge',
+      'when',
       'deed',
       'accuracy',
       'saveDc',
@@ -58,6 +58,7 @@ describe('slots schema', () => {
     expect(at('level')).toBe(0);
     expect(at('mastery')).toBe(1);
     expect(at('recharge')).toBe(at('charges') + 1);
+    expect(at('when')).toBeGreaterThan(at('charges'));
     expect(at('targets')).toBe(FEATURE_SLOT_NAMES.length - 1);
     expect(at('deed')).toBeGreaterThan(at('recharge'));
   });

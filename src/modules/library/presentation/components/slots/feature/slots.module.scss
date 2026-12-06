@@ -96,17 +96,21 @@
   color: var(--color-emphasis);
 }
 
-/* One slot row */
+/* One slot row, set no smaller or fainter than the body it conditions. */
 .row {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  font-family: var(--font-headings), var(--font-default);
-  font-style: italic;
-  font-size: 0.875rem;
+  font-family: var(--font-default);
+  font-size: inherit;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
+
+  /* A when is the clause the body completes, so it ends on a comma. */
+  &[data-slot='when'] [data-slot-value]::after {
+    content: ',';
+  }
 }
 
 /* Slot label */

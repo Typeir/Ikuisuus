@@ -52,15 +52,15 @@ describe('Spell', () => {
     expect(briefText('data-spell-brief')).toMatch(/^cantrip$/i);
   });
 
-  it('carries a trigger beside the cost for a reaction spell', () => {
+  it('carries a when beside the cost for a reaction spell', () => {
     render(
       <Spell
         level='1'
         cost='1 Reaction'
-        trigger='when a creature you can see casts a spell'
+        when='a creature you can see casts a spell'
       />,
     );
-    expect(printed()).toEqual(['cost', 'trigger']);
+    expect(printed()).toEqual(['cost', 'when']);
   });
 
   it('lifts the cost into the head of a named card, leaving the rows to the rest', () => {

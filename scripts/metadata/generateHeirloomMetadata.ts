@@ -1011,7 +1011,7 @@ export interface HeirloomV2Feature {
   mastery?: string;
   deed?: string;
   cost?: string;
-  trigger?: string;
+  when?: string;
   charges?: string;
   targets?: string;
   recharge?: string;

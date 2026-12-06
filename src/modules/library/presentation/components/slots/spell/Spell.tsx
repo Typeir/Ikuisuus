@@ -38,7 +38,7 @@ export type SpellProps = SlotProps<SpellSlotName> & {
  */
 const ROW_SLOTS: readonly SpellSlotName[] = [
   'cost',
-  'trigger',
+  'when',
   'range',
   'targets',
   'duration',

@@ -137,7 +137,7 @@ export const {
   Cost,
   Recharge,
   Level,
-  Trigger,
+  When,
   Deed,
   Targets,
   Max,
