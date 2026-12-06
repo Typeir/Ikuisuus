@@ -97,7 +97,7 @@ The **Black Cradle** is the solar system forged from the remains of the Golden O
 
 **Key Idea**: Three.js owns the 3D canvas. React owns all DOM UI. A thin **Bridge Layer** projects 3D world-space positions to 2D screen coordinates every frame, so DOM panels can follow celestial bodies or landmasses without being rendered inside WebGL.
 
-**Comments here are long on purpose.** The math is incomprehensible without them, so the one-sentence JSDoc budget does not apply to this module or its tests. `scripts/utils/nuke-jsdoc.mjs` hardcodes `world-sim` in `EXCLUDED_DIRS` and skips every file under it — write the whole derivation.
+**Comments here are long on purpose.** The math is incomprehensible without them, so the one-sentence JSDoc budget does not apply to this module or its tests. `EXCLUDED_DIRS` in `scripts/utils/comments/lengthBudget.mjs` names `world-sim` and `worldSim`, and the script and the check skip every file under them — write the whole derivation, as JSDoc. The other comment rules apply.
 
 ---
 
@@ -153,71 +153,28 @@ No other new dependencies. The bridge, controls, and projection math will be imp
 
 ## 5. Directory Structure
 
-```
-src/lib/components/worldSim/
-├── index.ts                              # Barrel exports
-├── WorldSim.tsx                          # Root component (canvas + overlay container)
-├── WorldSim.module.scss                  # Root styles
-├── WorldSimMediator.ts                   # Mediator: central coordinator for all subsystems
-├── RaycastService.ts                     # Raycasting helper for mouse interaction
-├── constants.ts                          # Shared scene constants
-│
-├── canvas/                               # Three.js scene ownership
-│   ├── SceneManager.ts                   # Creates scene, renderer, lights, animation loop
-│   ├── RenderLifecycle.ts               # Phase-based frame event system (PreUpdate → PostRender)
-│   └── PixelatePass.ts                  # Post-processing pass for pixel art aesthetic
-│
-├── camera/                               # Camera control system
-│   ├── CameraController.ts              # Composes orbit + follow + command subsystems
-│   ├── CameraCommand.ts                  # Command pattern for camera transitions
-│   ├── CameraFollowSystem.ts            # Body-tracking follow logic
-│   └── CameraOrbitControls.ts           # Mouse/touch orbit input handler
-│
-├── celestials/                           # Celestial body system
-│   ├── interfaces.ts                     # ICelestialRenderer, IRenderable, IInteractable, IOrbitable, ILabelable
-│   ├── CelestialRegistry.ts             # Data registry (loaded from JSON)
-│   ├── CelestialBodyFactory.ts          # Factory: registry entry → Three.js mesh
-│   ├── CelestialGlow.ts                 # Shared glow/halo effect utility
-│   ├── OrbitLineFactory.ts              # Orbit path line visuals
-│   ├── disposeUtils.ts                  # Safe Three.js geometry/material disposal
-│   ├── OrbitalMechanics.ts             # Keplerian ellipse computations
-│   ├── StarRenderer.ts                  # Kultharja — emissive sphere + glow shader
-│   ├── PlanetRenderer.ts                # Damocles, Kalmora — textured sphere + atmosphere
-│   ├── GasGiantRenderer.ts              # Länsihenki, Itähenki — banded sphere + cloud layers
-│   ├── RingWorldRenderer.ts             # Mana — nested torus geometry
-│   ├── TowerWorldRenderer.ts            # Selkara — vertical cylindrical structure
-│   ├── AsteroidBeltRenderer.ts          # Opaline Belt — instanced particles
-│   └── EverdarkRenderer.ts              # Enclosing sphere with fire shader
-│
-├── bridge/                               # Three.js ↔ DOM bridge
-│   ├── ProjectionBridge.ts              # 3D world-space → 2D screen-space projection
-│   └── SceneEventBus.ts                 # Observer: interaction events
-│
-├── overlay/                              # React DOM components (positioned over canvas)
-│   ├── overlay.module.scss              # Shared overlay styles
-│   ├── OverlayContainer.tsx             # Positions children via CSS transforms from bridge
-│   ├── CelestialLabel.tsx               # Floating name label for a body
-│   ├── InfoPanel.tsx                     # Expanded info card (description, links)
-│   ├── ContentPanel.tsx                 # Panel for MDX content deep-links
-│   └── ControlsBar.tsx                  # Zoom/reset UI controls
-│
-├── optimization/                         # Performance management
-│   ├── AdaptivePerformanceController.ts # Dynamic LOD/quality scaling based on FPS
-│   └── GeometryBudgets.ts               # Per-body polygon budgets
-│
-├── shaders/                              # GLSL shader sources (atmosphere, everdark, gas giant, etc.)
-│
-├── context/                              # State management
-│   ├── WorldSimContext.tsx               # React context + reducer
-│   ├── worldSimReducer.ts               # Reducer: selection, zoom level, active panel
-│   └── worldSimTypes.ts                 # State & action type definitions
-│
-├── data/                                 # Static data (celestial definitions)
-│   └── blackCradleRegistry.json         # All celestial bodies, orbits, regions
-│
-└── hooks/                                # Composable hooks
-    └── useWorldSimCanvas.ts             # Hook: mount Three.js into a React ref, bind bridge
-```
+`src/modules/world-sim/`
+
+| Path | Holds |
+| --- | --- |
+| `application/mediator/` | `WorldSimMediator`: events, navigation, simulation |
+| `application/state/`, `application/hooks/` | React context, reducer, `useWorldSimCanvas` |
+| `application/commands/`, `application/services/` | Camera commands, raycasting, adaptive performance |
+| `domain/` | Celestial types, registry, orbital mechanics, event bus |
+| `infrastructure/three-js/` | `SceneManager`, `RenderLifecycle`, `PixelatePass` |
+| `infrastructure/renderers/`, `infrastructure/geometry/`, `infrastructure/effects/` | One renderer per body type, factories, effects |
+| `infrastructure/input/`, `infrastructure/bridge/` | Camera control, `ProjectionBridge` |
+| `presentation/` | Root component, DOM overlay |
+| `data/blackCradleRegistry.json` | All bodies, orbits, regions |
+| `shaders/` | GLSL sources |
+
+### Invariants
+
+- Three.js owns the canvas, React owns the UI.
+- Subsystems talk through `WorldSimMediator`, never to each other.
+- Frame order: PreUpdate, Update, PostUpdate, PreRender, render, PostRender. Labels are positioned in PostRender only.
+- The overlay writes styles through `bindElement()`, with no React render per frame.
+- In manual orbit, only `applyCameraPosition()` writes the camera position: orbit target plus spherical offset.
 
 ### Route Integration
 
@@ -898,26 +855,7 @@ Add namespace `messages/en/worldSim.json`:
 
 ### Unit Tests
 
-```
-tests/unit/src/lib/components/worldSim/
-├── celestials/
-│   ├── CelestialRegistry.test.ts
-│   ├── OrbitalMechanics.test.ts
-│   └── CelestialBodyFactory.test.ts
-├── bridge/
-│   ├── ProjectionBridge.test.ts
-│   └── SceneEventBus.test.ts
-├── context/
-│   └── worldSimReducer.test.ts
-├── overlay/
-│   ├── CelestialLabel.test.tsx
-│   ├── InfoPanel.test.tsx
-│   ├── LandmassMarker.test.tsx
-│   └── RegionPanel.test.tsx
-└── hooks/
-    ├── useProjectedPosition.test.ts
-    └── useZoomLevel.test.ts
-```
+In `tests/unit/src/modules/world-sim/`, mirroring the module.
 
 ### Testing Considerations
 

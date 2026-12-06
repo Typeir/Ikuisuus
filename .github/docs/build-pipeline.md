@@ -162,7 +162,7 @@ URL:    /library/monsters/albedo-the-bleak-bloom
    - Extracts: casting time (as array), components, concentration
    - Tags: damage types, conditions, spell school, mechanics
 
-**Shared Architecture** (see `src/lib/metadata/`):
+**Shared Architecture** (see `scripts/metadata/`):
 
 - `runGenerator()` - Standardized orchestration via `GeneratorConfig`
 - `GameData` / `ItemData` - Access to `scripts/core/shared-data.json`
@@ -172,7 +172,7 @@ URL:    /library/monsters/albedo-the-bleak-bloom
 
 **Key Files**:
 
-- `src/lib/metadata/` - Shared generator utilities module
+- `scripts/metadata/index.ts` - Shared generator utilities barrel
 - `scripts/core/shared-data.json` - Single source of truth for game data
 - `scripts/metadata/generateMetadata.ts` - Orchestrator that runs all generators
 - Individual generators in `scripts/metadata/`
@@ -378,65 +378,7 @@ rebuilds the spell lists.
 
 ### Adding New Metadata Generators
 
-1. **Create Generator Script**:
-
-```typescript
-// scripts/metadata/generateMyContentMetadata.ts
-import {
-  runGenerator,
-  GameData,
-  parseTitle,
-  extractAllTags,
-} from '@/lib/metadata';
-import type { SharedData } from '@/lib/metadata';
-
-async function parseMyContentFile(filePath: string, sharedData: SharedData) {
-  // Parse logic here
-  return { slug, title /* ... */ };
-}
-
-async function main() {
-  await runGenerator({
-    name: 'My Content Metadata Generator',
-    contentType: 'my-content',
-    filePattern: /\.mdx$/,
-    parseFile: parseMyContentFile,
-  });
-}
-
-main().catch((error) => {
-  console.error('❌ Fatal error:', error);
-  process.exit(1);
-});
-export { main, parseMyContentFile };
-```
-
-2. **Update Orchestrator**:
-
-```typescript
-// scripts/metadata/generateMetadata.ts
-const CONTENT_TYPES = {
-  // ... existing types
-  myContent: {
-    dir: 'src/content/en/my-content',
-    pattern: /\.mdx$/,
-    generator: 'generateMyContentMetadata.ts',
-    contentType: 'my-content',
-    subType: 'standard',
-  },
-};
-```
-
-3. **Add to Pre-Init** (if needed as standalone command):
-
-```json
-// package.json
-"scripts": {
-  "generate-my-content-metadata": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/generateMyContentMetadata.ts"
-}
-```
-
-4. **Add shared utilities** (if needed) to `src/lib/metadata/` and re-export from `src/lib/metadata/index.ts`.
+Use the [add-metadata-type](../skills/add-metadata-type/SKILL.md) skill.
 
 ### Adding Pipeline Stages
 

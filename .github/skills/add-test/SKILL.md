@@ -50,7 +50,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 ```
 
-Vitest globals are not enabled; import every helper you use.
+Import every Vitest helper you use, even though `globals` is on.
 
 ## 4. next-intl
 
@@ -86,8 +86,8 @@ await user.click(screen.getByRole('button', { name: 'Save' }));
 
 `fireEvent` is allowed only for events that cannot change state, such as
 `fireEvent.blur` on an uncontrolled input or scroll/resize dispatch. Bare
-`fireEvent.click` on a handler that calls `setState` produces an act warning and
-fails the suite.
+`fireEvent.click` on a handler that calls `setState` produces an act warning,
+and an act warning fails the test.
 
 Timers: `vi.useFakeTimers()`, advance with `await act(async () => { await vi.advanceTimersByTimeAsync(ms); })`,
 restore in `afterEach`. Never mix fake timers with `userEvent` unless `advanceTimers` is wired.

@@ -7,7 +7,7 @@ You now have a **wrapper + validation** system for syncing commits across your m
 ### One-Time Setup
 
 ```bash
-npm run multirepo:setup
+npm run setup
 ```
 
 ### Use It
@@ -25,16 +25,16 @@ ik push origin main
 
 ```
 scripts/multirepo/
-├── ik.sh                  ← Main wrapper (use this!)
-├── pre-commit-warn.sh     ← Reminds you to use ik (before commit)
-├── validate-sync.sh       ← Auto-validates after commits
-├── setup-hooks.sh         ← Installs hooks (run once)
-└── README.md             ← Full documentation
+├── ik.ts                  ← Entry point of the `ik` command
+├── commands/              ← One file per subcommand
+├── pre-commit-warn.ts     ← Reminds you to use ik (before commit)
+├── validate-sync.ts       ← Validates after commits
+└── setup-hooks.ts         ← Installs hooks in the content repo
 ```
 
 Plus:
 
-- `.github/docs/MULTIREPO_SETUP.md` — Setup guide
+- `.github/docs/multirepo-setup.md` — Setup guide
 - `.github/docs/multirepo-sync-analysis.md` — Why this approach
 - npm scripts in package.json
 
@@ -50,8 +50,8 @@ ik commit -m "message"
 
 **Behind the scenes:**
 
-1. `ik.sh` runs `git commit` in main repo ✓
-2. `ik.sh` runs `git commit` in content repo ✓
+1. `ik` runs `git commit` in main repo ✓
+2. `ik` runs `git commit` in content repo ✓
 3. Post-commit hook validates they're in sync ✓
 
 **If you slip up:**
@@ -81,42 +81,16 @@ ik commit -m "message"      # Do it right
 
 ---
 
-## Optional: Global Shell Alias
-
-Add to `~/.bashrc` or `~/.zshrc`:
-
-```bash
-alias ik='bash ~/path/to/ikuisuus/scripts/multirepo/ik.sh'
-```
-
-Then reload:
-
-```bash
-source ~/.bashrc
-```
-
-Now you can just type `ik` anywhere:
-
-```bash
-ik status
-ik add .
-ik commit -m "..."
-```
-
----
-
 ## What's Next?
 
 1. **Test it:**
 
    ```bash
-   npm run multirepo:setup
+   npm run setup
    ik status
    ```
 
-2. **Optional:** Set up shell alias for global access
-
-3. **Start using `ik` instead of `git` for commits**
+2. **Start using `ik` instead of `git` for commits**
 
 That's it!
 
@@ -132,6 +106,5 @@ That's it!
 
 ## See Also
 
-- Full docs: `scripts/multirepo/README.md`
 - Why this over other options: `.github/docs/multirepo-sync-analysis.md`
-- Setup details: `.github/docs/MULTIREPO_SETUP.md`
+- Setup details: `.github/docs/multirepo-setup.md`

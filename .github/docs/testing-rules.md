@@ -8,27 +8,29 @@
 - **DOM Environment**: jsdom
 - **React Testing**: `@testing-library/react`, `@testing-library/user-event`
 - **Setup**: `tests/setup/vitest.setup.ts`
-- **Orchestrator**: `tests/scripts/runTests.ts` (sequential project runner to prevent OOM)
+- **Orchestrator**: `tests/scripts/runTests.ts` (runs the projects with bounded parallelism)
 
 ## Project Architecture (OOM Prevention)
 
-Tests are split into **9 isolated projects** in `vitest.config.ts` using Vitest's built-in `test.projects` feature. Each project runs in its own process pool to bound memory usage:
+Tests are split into projects, each in its own process pool to bound memory. `tests/projects.json` is the one list: name, globs, environment. `vitest.config.ts`, the runner and the CI matrix read it. `npm run test:projects` prints it. `npm run test:enforce` checks that each test file is in exactly one project.
 
-| Project           | Glob Pattern                       | Description                 |
-| ----------------- | ---------------------------------- | --------------------------- |
-| `unit:components` | `tests/unit/src/lib/components/**` | React component tests       |
-| `unit:utils`      | `tests/unit/src/lib/utils/**`      | Pure utility function tests |
-| `unit:db`         | `tests/unit/src/lib/db/**`         | Database/ORM entity tests   |
-| `unit:hooks`      | `tests/unit/src/lib/hooks/**`      | React hook tests            |
-| `unit:metadata`   | `tests/unit/src/lib/metadata/**`   | Metadata system tests       |
-| `unit:api`        | `tests/unit/src/app/api/**`        | API route tests             |
-| `unit:app`        | `tests/unit/src/app/**` (non-api)  | App-level tests             |
-| `unit:other`      | `tests/unit/**` (catch-all)        | Everything else             |
-| `integration`     | `tests/integration/**`             | Integration tests           |
-
-Run individual projects: `npx vitest run --project unit:utils`
+Run individual projects: `npx vitest run --project unit:hooks`
 
 All projects inherit the root config via `extends: true`, getting shared plugins, aliases, setup files, and coverage settings.
+
+## When Tests Run
+
+| When | What |
+| ---- | ---- |
+| An agent stops | `tests/scripts/mirrorTests.ts --hook`: the mirrored tests of files changed against HEAD, and changed tests. A changed `src` file without its mirror fails too |
+| `git push` | `npm run health:check`, then `npm test`, through `.git/hooks/pre-push`. Stops at the first failure. Not when the push only deletes refs |
+| `v*` tag | Everything, in CI |
+
+The stop hook tests each state of the working tree once and keeps it in `.cache/mirror-tests.json`, so a failure blocks once per state and five times in a row at most. It does not block when vitest cannot run or takes over four minutes.
+
+`npm install` and `npm run setup` put the `pre-push` lines in front of the Git LFS ones. A hook with other commands is left alone, with a warning. `git lfs update` then reports that the hook exists; do not run it with `--force`.
+
+`.paw/gates/weakenedTests.gate.ts` rejects deleted tests, fewer cases and new `skip` or `only` markers in a commit. Ignore directives do not work on it. Only the user can let an obsolete test go, in `paw tui` under `approvals`, for one commit.
 
 ## File Structure
 
@@ -38,10 +40,13 @@ tests/
 ├── integration/src/    # Integration tests
 ├── fixtures/           # Shared test data
 ├── setup/
-│   └── vitest.setup.ts # Global mocks
+│   ├── vitest.setup.ts # Global mocks
+│   └── actWarnings.ts  # Fails tests with act() warnings
 └── scripts/
-    ├── runTests.ts      # Sequential project orchestrator
-    └── enforceCoverage.mjs  # Coverage enforcement
+    ├── runTests.ts      # Project orchestrator
+    ├── testMirror.ts    # Source file to test file
+    ├── mirrorTests.ts   # Tests of changed files, stop hook
+    └── enforceCoverage.ts   # Coverage enforcement
 ```
 
 ---
@@ -135,6 +140,10 @@ Act warnings occur when:
 1. State updates happen outside of `act()` scope
 2. Async operations complete after test assertions
 3. Timers fire without being wrapped
+
+`tests/setup/actWarnings.ts` fails the test that causes one. It reads `console.error`, so a test that replaces `console.error` hides its warnings.
+
+A test that ends while a request is still open can warn after its last assertion. Await the result with `findBy*` or `waitFor`, or call `unmount()` as the last statement.
 
 ### Common Patterns
 

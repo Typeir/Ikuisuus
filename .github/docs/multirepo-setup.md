@@ -8,21 +8,14 @@ A **hybrid wrapper + validation** system for syncing commits across your main wi
 
 ```
 scripts/multirepo/
-├── ik.sh                    (52 lines) - Main wrapper script
-├── pre-commit-warn.sh       (44 lines) - Pre-commit hook (friendly reminder)
-├── validate-sync.sh         (39 lines) - Post-commit validation hook
-├── setup-hooks.sh           (48 lines) - Hook installer
-└── README.md                (Complete usage guide)
+├── ik.ts                  ← Entry point of the `ik` command
+├── commands/              ← One file per subcommand
+├── pre-commit-warn.ts     ← Reminds you to use ik (before commit)
+├── validate-sync.ts       ← Validates after commits
+└── setup-hooks.ts         ← Installs hooks in the content repo
 
 .github/docs/
 └── multirepo-sync-analysis.md (Detailed analysis of all 3 approaches)
-```
-
-### Package Scripts Added
-
-```json
-"multirepo:setup": "bash scripts/multirepo/setup-hooks.sh",
-"multirepo:help": "bash scripts/multirepo/ik.sh help"
 ```
 
 ---
@@ -32,16 +25,16 @@ scripts/multirepo/
 ### Step 1: Install Hooks
 
 ```bash
-npm run multirepo:setup
+npm run setup
 ```
 
-This installs the post-commit validation hook into `.git/hooks/post-commit`. You only need to run this once.
+This installs the hooks in the content repo, adds an `ik` function to your shell startup file, syncs PAW, copies the skills to `.claude/skills` and adds the health check and the test suite to the `pre-push` hook. Run it once, then open a new shell.
 
 ### Step 2: Test the Wrapper
 
 ```bash
-bash scripts/multirepo/ik.sh help
-bash scripts/multirepo/ik.sh status
+ik help
+ik status
 ```
 
 You should see the status of both repos side-by-side.
@@ -105,38 +98,6 @@ ik commit -m "Add encounters"  # Now sync properly
 
 ---
 
-## Optional: Shell Alias (Recommended)
-
-Make `ik` work globally without the bash path:
-
-**For Bash** (`~/.bashrc` or `~/.bash_profile`):
-
-```bash
-alias ik='bash /Users/david/OneDrive/Desktop/Ikuisuus/scripts/multirepo/ik.sh'
-```
-
-**For Zsh** (`~/.zshrc`):
-
-```bash
-alias ik='bash /Users/david/OneDrive/Desktop/Ikuisuus/scripts/multirepo/ik.sh'
-```
-
-Then reload:
-
-```bash
-source ~/.bashrc  # (or ~/.zshrc)
-```
-
-After that, you can just type:
-
-```bash
-ik add .
-ik commit -m "..."
-ik push
-```
-
----
-
 ## Available Commands
 
 | Command               | Purpose               | Example               |
@@ -173,7 +134,7 @@ ik push
 
 ## Comparison to Other Approaches
 
-See [.github/docs/multirepo-sync-analysis.md](./.github/docs/multirepo-sync-analysis.md) for:
+See [.github/docs/multirepo-sync-analysis.md](./multirepo-sync-analysis.md) for:
 
 - **Option 1: Interactive CLI** — More control, but slow + you don't like CLIs
 - **Option 3: Pure Git Hooks** — Transparent but fragile and hard to debug
@@ -184,20 +145,14 @@ See [.github/docs/multirepo-sync-analysis.md](./.github/docs/multirepo-sync-anal
 
 ### "bash: ik: command not found"
 
-You either forgot the full path or didn't set up the shell alias. Try:
-
-```bash
-bash scripts/multirepo/ik.sh status
-```
-
-Or set up the alias (see above).
+Run `npm run setup` and open a new shell.
 
 ### "Content submodule not found"
 
 The submodule isn't initialized. Restore it:
 
 ```bash
-bash scripts/migration/toggle-content-submodule.sh restore
+git submodule update --init src/content
 ```
 
 ### "run_command returned non-zero status"
@@ -237,7 +192,7 @@ If others work with this repo, make sure they:
 2. **Install hooks** (one-time):
 
    ```bash
-   npm run multirepo:setup
+   npm run setup
    ```
 
 3. **Use `ik` wrapper** for commits:
@@ -254,13 +209,11 @@ If others work with this repo, make sure they:
 1. **Test it now:**
 
    ```bash
-   npm run multirepo:setup
+   npm run setup
    ik status
    ```
 
-2. **Optional:** Set up shell alias for global access
-
-3. **Use `ik` instead of `git commit/push`** — that's it!
+2. **Use `ik` instead of `git commit/push`** — that's it!
 
 The validation hook will remind you if you ever slip up.
 
@@ -268,6 +221,5 @@ The validation hook will remind you if you ever slip up.
 
 ## Questions?
 
-- **How does it work?** See `scripts/multirepo/ik.sh` (well-commented)
+- **How does it work?** See `scripts/multirepo/ik.ts`
 - **Why this approach?** See `.github/docs/multirepo-sync-analysis.md`
-- **Usage guide?** See `scripts/multirepo/README.md`

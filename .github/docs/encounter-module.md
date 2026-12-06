@@ -4,43 +4,15 @@
 
 ## Module Location
 
-```
-src/lib/components/encounterPlanner/
-├── encounterPlanner.tsx           # Main encounter management UI
-├── encounterPlanner.module.scss
-├── creatureRow.tsx                # Individual creature row
-├── creatureRow.module.scss
-├── combatantDetailsColumns.tsx    # Details column components
-├── comboboxes/                    # Creature/spell selection
-│   └── creatureCombobox.tsx
-├── listEditors/                   # Buff, item, spell, affix editors
-│   ├── buffListEditor.tsx
-│   ├── itemListEditor.tsx
-│   ├── spellListEditor.tsx
-│   └── affixListEditor.tsx
-├── playMode/                      # Combat runner (Play Mode)
-│   ├── playMode.tsx               # Turn tracker
-│   ├── playMode.module.scss
-│   ├── playModeCombatantRow.tsx   # Combatant row in Play Mode
-│   └── playModeCombatantRow.module.scss
-└── index.ts
-```
+`src/modules/encounter-planner/`
 
-## Type Definitions
-
-```
-src/lib/types/
-├── encounterPlanner.ts    # Base encounter/creature types
-└── inProgressCombat.ts    # Play Mode runtime types
-```
-
-## Storage Utilities
-
-```
-src/lib/utils/
-├── encounterStorage.ts           # Encounter CRUD operations
-└── inProgressCombatStorage.ts    # Play Mode state management
-```
+| Path | Holds |
+| --- | --- |
+| `presentation/` | Planner UI, combatant rows, comboboxes, list editors, Play Mode |
+| `application/lifecycle/` | Play Mode turn flow and round notifications |
+| `domain/encounters/encounter.types.ts` | Encounter and creature types |
+| `domain/combat/inProgressCombat.types.ts` | Play Mode runtime types |
+| `infrastructure/persistence/` | Encounter, combat and party storage |
 
 ---
 
@@ -50,7 +22,7 @@ Monster metadata tags are parsed into mechanic flags for DM quality-of-life feat
 
 ### CombatantMechanics Interface
 
-**File**: `src/lib/types/inProgressCombat.ts`
+**File**: `src/modules/encounter-planner/domain/combat/inProgressCombat.types.ts`
 
 ```typescript
 interface CombatantMechanics {
@@ -103,7 +75,7 @@ mechanics: {
 
 ### Round Start Behavior
 
-**File**: `src/lib/components/encounterPlanner/playMode/playMode.tsx`
+**Files**: `src/modules/encounter-planner/application/lifecycle/`
 
 When a new round begins:
 
@@ -295,7 +267,7 @@ it('should display stratagem badge when flag is set', () => {
    }
    ```
 
-2. **Update type definitions** (`src/lib/types/inProgressCombat.ts`):
+2. **Update type definitions** (`src/modules/encounter-planner/domain/combat/inProgressCombat.types.ts`):
 
    ```typescript
    interface CombatantMechanics {
@@ -308,7 +280,7 @@ it('should display stratagem badge when flag is set', () => {
 
 4. **Add translation keys** if user-facing text needed
 
-5. **Write tests** following patterns in `tests/unit/src/lib/components/encounterPlanner/playMode/`
+5. **Write tests** following patterns in `tests/unit/src/modules/encounter-planner/presentation/playMode/`
 
 ---
 

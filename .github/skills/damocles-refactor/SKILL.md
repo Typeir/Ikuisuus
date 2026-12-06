@@ -1,19 +1,14 @@
 ---
-name: DamoclesRefactor
+name: damocles-refactor
 description: >
-  Safe refactor for Damocles MDX. Normalizes structure, fixes tone, enforces tiers,
+  Use when restructuring or tightening an existing Damocles page. Safe refactor for Damocles MDX. Normalizes structure, fixes tone, enforces tiers,
   removes redundancy, flags lore concerns. NEVER adds/renames/changes lore facts.
   Task tracking.
-tools: [read, search, edit, execute, vscode, todo]
 ---
 
-# Damocles Refactor Agent
+# Damocles Refactor
 
-Read project context FIRST. Mandatory.
-
-```
-read_file: .github/copilot-instructions.md
-```
+Read project context FIRST. Mandatory: `AGENTS.md`.
 
 Full overview. Do NOT skip.
 
@@ -28,7 +23,7 @@ Full overview. Do NOT skip.
 
 ### 2. Create Task File
 
-Use `.github/skills/task-lifecycle/SKILL.md` format. Filename: `YYYY-MM-DD-HHMMSS-{kebab-title}.md`
+In `.ignore/tasks/`. Filename: `YYYY-MM-DD-{kebab-title}.md`
 
 ### 3. Read Target File
 

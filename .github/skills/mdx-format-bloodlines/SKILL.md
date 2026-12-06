@@ -247,7 +247,7 @@ Fields extracted by `generateBloodlineMetadata.ts` into `.metadata.json`:
 | `non-kebab-filename`     | critical | Filename must be kebab-case                            |
 | `missing-h1`             | warning  | File must start with `# Bloodline Name`                |
 | `unregistered-component` | critical | Only `<Collapsible>` and `<Tooltip>` are expected here |
-| `color-literal-in-mdx`   | warning  | No inline hex colors                                   |
+| `color-literal-in-mdx`   | critical | No inline hex colors                                   |
 
 See the `mdx-format` skill for the full universal rules table.
 

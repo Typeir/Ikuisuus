@@ -163,7 +163,7 @@ Ability keys are lowercase abbreviations: `str`, `dex`, `con`, `int`, `wis`, `ch
 | `non-kebab-filename`     | critical | Filename must be kebab-case              |
 | `missing-h1`             | warning  | File must start with `# Feat Name`       |
 | `unregistered-component` | critical | Feat files should have no MDX components |
-| `color-literal-in-mdx`   | warning  | No inline hex colors in style attributes |
+| `color-literal-in-mdx`   | critical | No inline hex colors in style attributes |
 
 See the `mdx-format` skill for the full universal rules table.
 

@@ -137,7 +137,7 @@ Fields extracted by `generateTrinketMetadata.ts` into `.metadata.json`:
 | `missing-h1`             | warning  | File must start with `# Title`                 |
 | `raw-img-tag`            | critical | Use `<Image>` or `<BlendedImage>`, not `<img>` |
 | `unregistered-component` | critical | Only use registered MDX components             |
-| `color-literal-in-mdx`   | warning  | No inline hex color values in style attributes |
+| `color-literal-in-mdx`   | critical | No inline hex color values in style attributes |
 
 Trinket files rarely use images or components, so most violations are
 filename, heading, or property format issues.

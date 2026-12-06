@@ -1164,19 +1164,6 @@ Every content type MUST have a corresponding metadata generator:
 | Bloodlines      | `generateBloodlineMetadata.ts`      | `.metadata.json` |
 | Feats           | `generateFeatMetadata.ts`           | `.metadata.json` |
 
-### 5.3 The Agentic Harness
-
-The design bible is not a static document — it is a living, executable system:
-
-| Component        | Purpose                                                                           |
-| ---------------- | --------------------------------------------------------------------------------- |
-| **Agents**       | Specialized AI roles (Analyzer, Implementer, DamoclesDrafter, CompletionAuditor). |
-| **Skills**       | Reusable knowledge (damocles-lore, mdx-format, paw).                              |
-| **Instructions** | File-specific rules (applyTo globs).                                              |
-| **Prompts**      | Task-specific workflows.                                                          |
-| **Hooks**        | Pre- and post-tool enforcement.                                                   |
-| **PAW**          | Quality-enforcement framework. Blocks violations until fixed.                     |
-
 ---
 
 ## 6. Meta-Rules (How the GDD Governs Itself)

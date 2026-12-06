@@ -42,9 +42,8 @@ Blinded + Deafened.
 ### Tier 3 — Handler Required
 
 Multi-step + state-dependent, OR per-round mutations, OR composition, OR per-target
-resolution. Use `customHandler='text_pipe'`.
-extraction logic — Foundry's `@handler(featureId)` decorated methods parse
-raw text directly.
+resolution. Use `customHandler='text_pipe'`. Foundry's `@handler(featureId)`
+decorated methods parse raw text directly.
 
 ## Decision Flowchart
 
@@ -136,5 +135,5 @@ reading raw text directly.
 | --------------------------------------------- | --------------------------------------- |
 | `scripts/metadata/extraction/metaHandlers.ts` | Handler registry and implementations    |
 | `.github/skills/feature-extraction/SKILL.md`  | Pipeline architecture and Meta tag docs |
-| `src/lib/types/feature.ts`                    | MonsterFeature type with `meta` field   |
+| `src/lib/types/feature.d.ts`                  | MonsterFeature type with `meta` field   |
 | `scripts/metadata/generateFeatureMetadata.ts` | Orchestrator that calls handlers        |

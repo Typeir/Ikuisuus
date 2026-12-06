@@ -4,16 +4,14 @@ JSDoc is a technical manual entry. It states what a thing is and what it does. N
 
 ---
 
-## Tone: Dry Caveman. Nothing Else.
+## Tone: Dry. Nothing Else.
 
-> **HARD RULE**: JSDoc is **dry, caveman-style technical description**. Nothing else. Nothing more.
+> **HARD RULE**: JSDoc is **dry technical description**. Nothing else. Nothing more.
 
 **FORBIDDEN in all JSDoc**: philosophy, literary prose, poetry, poetic allegory, bible-style writing, storytelling, narrative flourish, metaphors, filler.
 
 **Rule**: shortest description that says what the thing does, in code terms.
-If caveman can't explain it, use **strict ASD-STE100** (Simplified Technical English: one meaning per word, short sentences, approved word list).
-
-This is the spec `plans/caveman-jsdoc.swarm.mjs` rewrites files against. The sections below are how it is measured.
+If that is unclear, use **strict ASD-STE100** (Simplified Technical English: one meaning per word, short sentences, approved word list).
 
 ---
 
@@ -27,11 +25,12 @@ This is the spec `plans/caveman-jsdoc.swarm.mjs` rewrites files against. The sec
 | Interface       | 1 sentence, plus `@property` lines                                                  |
 | Constant        | 1 sentence                                                                          |
 | Any tag text    | 1 sentence                                                                          |
+| `@remarks`      | 1 sentence each, repeatable. For a constraint or reason the code does not show      |
 | `@description`  | Do not author one. See [When @description Is Allowed](#when-description-is-allowed) |
 
-Over budget is a review rejection. If a function description needs a second sentence, the code needs a better name or a smaller function.
+Over budget fails `health:check` and the commit gate. If a function description needs a second sentence, the code needs a better name or a smaller function.
 
-`npm run jsdoc:nuke -- --write` cuts every block and every tag in the corpus to its first sentence (`@example` stays whole). Dry run without `--write`; pass paths to limit it. `--code` and `--styles` limit it to source files or stylesheets.
+`npm run jsdoc:nuke -- --write` cuts every block and every tag in the corpus to its first sentence (`@example`, `@license`, `@copyright` and `@preserve` stay whole). The check and the script share `scripts/utils/comments/`, so the check rejects what the script would cut. Reword before you run it: it drops the rest of the text. Dry run without `--write`; pass paths to limit it. `--code` and `--styles` limit it to source files or stylesheets.
 
 A sentence ends at the earliest of three things.
 
@@ -47,7 +46,7 @@ Stylesheets take the same three rules, plus two of their own. A run of adjacent 
 
 Every rule runs to a fixed point: a second pass over a nuked file cuts nothing.
 
-The world sim is exempt, source and tests alike — its comments carry the math, and without them the module is unreadable. `EXCLUDED_DIRS` in the script holds the directory names, and `corpusFiles()` never lists a file under one, so passing a path inside it explicitly still cuts nothing. The content submodule is exempt for the same mechanical reason it always was.
+The world sim is exempt, source and tests alike — its comments carry the math, and without them the module is unreadable. `EXCLUDED_DIRS` in `scripts/utils/comments/lengthBudget.mjs` holds the directory names, and neither the script nor the check reads a file under one for length. The other rules apply there. The content submodule is exempt for the same mechanical reason it always was.
 
 Never leave a JSDoc block empty. One dry sentence is the floor.
 
@@ -60,7 +59,7 @@ Trimming an existing block rewrites the prose after a tag. It never deletes the 
 Write **"X is Y"** and **"Does Z"**. Declarative, present tense, no subject pronoun.
 
 ```typescript
-/** Resolves a slug to its content path. Returns null when the slug is unknown. */
+/** Resolves a slug to its content path, or null when the slug is unknown. */
 /** Registry of DM tools shown in the sidebar menu. */
 /** True when the viewport is below the `lg` breakpoint. */
 ```
@@ -94,7 +93,7 @@ Terse means fewer words, not fewer facts. These are caller-facing and stay in, h
 - Side effects — writes to disk, mutates the argument, fires a request
 - Null/empty return cases
 
-**Exception**: a constraint that will be broken by the next person editing that exact line may carry one sentence, stated as an instruction.
+**Exception**: a constraint that will be broken by the next person editing that code may carry one sentence, stated as an instruction. In TypeScript it is a `@remarks` on the declaration.
 
 ```scss
 /* Do not add :not(:disabled) here — it beats single-class component hovers. */
@@ -106,28 +105,32 @@ That is an instruction, not an explanation. It is one line. It is not a paragrap
 
 ## Enforcement
 
-Three surfaces, one spec — this file.
+One spec — this file.
 
 | Surface                                | Enforces                                           |
 | -------------------------------------- | -------------------------------------------------- |
-| `.github/scripts/checkJsdocQuality.ts` | Mechanical rules below, via `npm run health:check` |
-| `.paw/gates/jsdocQuality.gate.ts`      | Same rules, `severity: critical`, in real time     |
-| `plans/caveman-jsdoc.swarm.mjs`        | Tone and length, one agent per tracked file        |
-| `scripts/utils/nuke-jsdoc.mjs`         | Length, mechanically: first sentence per member and per stylesheet comment |
+| `.github/scripts/checkSourceComments.ts` | Length, comments that are not JSDoc and exports without it, via `npm run health:check` |
+| `.github/scripts/checkJsdocQuality.ts` | The other rules below, via `npm run health:check` |
+| `.paw/gates/sourceComments.gate.ts`, `jsdocQuality.gate.ts` | Same rules, `severity: critical`, at every edit and commit |
+| `scripts/utils/nuke-jsdoc.mjs`         | Nothing. It cuts what the length rule rejects |
 
 Mechanical rules:
 
 | Rule                         | Check                                                       |
 | ---------------------------- | ----------------------------------------------------------- |
 | File heading tags            | `@fileoverview`, `@module`, `@author`, `@version`, `@since` |
-| No inline comments in bodies | `// ` inside a function → failure                           |
+| Length                       | The budget above, in source files and stylesheets           |
+| JSDoc on exports             | Every exported declaration has its own block; a file heading does not count |
+| No inline comments           | `//`, `/* */` and `{/* */}` in TypeScript and JavaScript    |
 | Typed `@param` tags          | `@param {Type} name - desc`, never bare `@param name`       |
-| No color literals            | Hex codes outside `globals.scss`                            |
-| No browser dialogs           | `alert()`, `confirm()`, `prompt()`                          |
+| No color literals            | Hex, color functions and color names in `.tsx` strings      |
+| No browser dialogs           | `alert()`                                                   |
 
-Exempt: `*.test.ts(x)`, `*.stories.ts(x)`, `*.d.ts`, `*.config.ts`.
+Length, JSDoc on exports and no inline comments cover TypeScript and JavaScript; length also covers `.scss` and `.css`. The others cover `.ts` and `.tsx`.
 
-Allowed inline prefixes: `eslint`, `@ts-`, `TODO:`, `FIXME:`, `HACK:`, `prettier-ignore`, `region`, a bare URL.
+Exempt: what `.pawignore` names, `tests/` and `.github/` among them. `npm run jsdoc:nuke` does cover those.
+
+Allowed: comments a tool reads (`eslint-`, `@ts-`, `prettier-ignore`, `webpackIgnore:`, `paw:gate:` and the like, listed in `scripts/utils/comments/toolComments.mjs`), license headers, and `//` before `TODO:`, `FIXME:`, `HACK:`, `region`, `noinspection` or a bare URL.
 
 ---
 
@@ -221,8 +224,7 @@ Every prop gets a `@param` line. This is the one place exhaustiveness beats brev
 
 /**
  * ✅
- * Returns registry entries visible in the given build mode. Drops `devOnly`
- * entries outside development.
+ * Returns the registry entries without `devOnly` ones outside development.
  */
 ```
 
@@ -261,7 +263,7 @@ Every prop gets a `@param` line. This is the one place exhaustiveness beats brev
 
 ## When `@description` Is Allowed
 
-Only for a parser, generator, or algorithm where the ordered steps are the contract and cannot be read off the signature. Bullets or a numbered list. No paragraphs. Never a restatement of the `@param` lines or a walkthrough of the code.
+Only for a parser, generator, or algorithm where the ordered steps are the contract and cannot be read off the signature. One sentence, as in any tag: a list after a `:` is cut. Never a restatement of the `@param` lines or a walkthrough of the code.
 
 ```typescript
 /**
@@ -271,11 +273,7 @@ Only for a parser, generator, or algorithm where the ordered steps are the contr
  * @param {string} raw - Raw casting time text.
  * @returns {string[]} Action types.
  *
- * @description Priority, first match wins:
- * 1. Minor Action
- * 2. action
- * 3. reaction
- * 4. minute / hour / day
+ * @description First match wins, from Minor Action over action and reaction to minute, hour and day.
  */
 ```
 
@@ -285,7 +283,7 @@ Only for a parser, generator, or algorithm where the ordered steps are the contr
 
 ## Inline Comments
 
-Prohibited inside function bodies. Extract a named helper and document that instead.
+Prohibited. Extract a named helper and document that instead. A reason the code does not show goes into the JSDoc of the declaration, as `@remarks`.
 
 ```typescript
 // ❌
@@ -306,7 +304,7 @@ SCSS stays near-silent. A section banner is fine. A paragraph is not.
 
 ## Tag Reference
 
-`@fileoverview` `@module` `@version` `@author` `@since` `@requires` `@function` `@async` `@param` `@returns` `@throws` `@constant` `@type` `@default` `@interface` `@property` `@component` `@class` `@constructor` `@method` `@example` `@description`
+`@fileoverview` `@module` `@version` `@author` `@since` `@requires` `@function` `@async` `@param` `@returns` `@throws` `@constant` `@type` `@default` `@interface` `@property` `@component` `@class` `@constructor` `@method` `@example` `@remarks` `@description`
 
 Types: `{string}` `{string|number}` `{string[]}` `{Record<string, T>}` `{Promise<T>}` `{(v: T) => void}` `{Type} [optional]` `{Type} [optional=default]`
 

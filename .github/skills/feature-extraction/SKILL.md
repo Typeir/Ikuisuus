@@ -123,12 +123,12 @@ For a monster to be "Foundry-plausible", verify each feature has:
 
 | File                                          | Purpose                                              |
 | --------------------------------------------- | ---------------------------------------------------- |
-| `src/lib/utils/monsterFeatureExtractor.ts`    | Core extraction: traits, actions, `enrichFromBody()` |
-| `src/lib/utils/monsterDeedExtractor.ts`       | Deed extraction: act, stratagem, lair, phase         |
-| `src/lib/utils/monsterSectionClassifier.ts`   | Section classification from H2/H3 headings           |
-| `src/lib/utils/monsterTokens.ts`              | Token recognizers: attack, hit, save, recharge       |
-| `src/lib/utils/metaTagParser.ts`              | `<Meta>` tag parser from raw MDX                     |
-| `src/lib/components/mdx/meta/meta.tsx`        | Noop React component for MDX rendering               |
+| `scripts/metadata/extraction/monsterFeatureExtractor.ts`    | Core extraction: traits, actions, `enrichFromBody()` |
+| `scripts/metadata/extraction/monsterDeedExtractor.ts`       | Deed extraction: act, stratagem, lair, phase         |
+| `scripts/metadata/extraction/monsterSectionClassifier.ts`   | Section classification from H2/H3 headings           |
+| `scripts/metadata/extraction/monsterTokens.ts`              | Token recognizers: attack, hit, save, recharge       |
+| `scripts/metadata/extraction/metaTagParser.ts`              | `<Meta>` tag parser from raw MDX                     |
+| `src/modules/library/presentation/components/Meta/Meta.tsx`        | Noop React component for MDX rendering               |
 | `scripts/metadata/generateFeatureMetadata.ts` | Orchestrator: scan, extract, merge, write            |
-| `src/lib/metadata/cliRunner.ts`               | CLI: `--file` and `--persist` flag handling          |
-| `src/lib/types/feature.ts`                    | Type definitions: `MonsterFeature`, `FeatureFlag`    |
+| `scripts/metadata/cliRunner.ts`               | CLI: `--file` and `--persist` flag handling          |
+| `src/lib/types/feature.d.ts`                    | Type definitions: `MonsterFeature`, `FeatureFlag`    |

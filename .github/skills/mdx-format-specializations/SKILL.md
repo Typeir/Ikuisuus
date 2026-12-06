@@ -216,7 +216,7 @@ Fields extracted by `generateSpecializationMetadata.ts` into `.metadata.json`:
 | `non-kebab-filename`     | critical | Filename prefix must be kebab-case                       |
 | `missing-h1`             | warning  | File must start with `# Specialization Name`             |
 | `unregistered-component` | critical | Only `<Collapsible>` is expected in specialization files |
-| `color-literal-in-mdx`   | warning  | No inline hex colors                                     |
+| `color-literal-in-mdx`   | critical | No inline hex colors                                     |
 
 See the `mdx-format` skill for the full universal rules table.
 

@@ -21,7 +21,7 @@ Phase markers appear as colored badges in the HP input section:
 
 ### Implementation
 
-**File**: `src/lib/components/encounterPlanner/playMode/playModeCombatantRow.tsx`
+**File**: `src/modules/encounter-planner/presentation/combatantRow/utils/phaseMarker.ts`
 
 ```typescript
 // Calculate phase based on HP percentage
@@ -41,7 +41,7 @@ function getPhaseMarker(hpCurrent: number, hpMax: number): 'Wounded' | 'Bloodied
 
 ### Type Definition
 
-**File**: `src/lib/types/inProgressCombat.ts`
+**File**: `src/modules/encounter-planner/domain/combat/inProgressCombat.types.ts`
 
 ```typescript
 interface InProgressCombatant {

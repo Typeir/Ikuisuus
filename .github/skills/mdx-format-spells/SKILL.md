@@ -173,7 +173,7 @@ named-feature format — no "you may instead" lead-in:
 ```
 
 Mechanical changes embedded in the reshape (e.g. a duration flip) go inside
-the named mode. Full analysis: `.github/docs/spell-overcast-shape-pattern.md`.
+the named mode.
 
 ### Concentration
 
@@ -226,7 +226,7 @@ Fields extracted by `generateSpellMetadata.ts` into `.metadata.json`:
 | `spell-missing-blockquote-stat-block` | warning  | Must contain `> **SpellName**` blockquote stat block |
 | `multiple-h1`                         | warning  | Only one `#` heading per file                        |
 | `hardcoded-locale-path`               | warning  | Use `/en/` paths in spell list links                 |
-| `color-literal-in-mdx`                | warning  | No inline hex colors                                 |
+| `color-literal-in-mdx`                | critical | No inline hex colors                                 |
 
 See the `mdx-format` skill for the full universal rules table.
 

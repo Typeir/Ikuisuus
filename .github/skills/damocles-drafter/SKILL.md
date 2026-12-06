@@ -1,18 +1,13 @@
 ---
-name: DamoclesDrafter
+name: damocles-drafter
 description: >
-  New MDX pages for Damocles. Loads lore + page types, surveys adjacent content,
+  Use when drafting a new Damocles page. New MDX pages for Damocles. Loads lore + page types, surveys adjacent content,
   drafts canonical structure. Flags uncertain/unsourced claims. Task tracking.
-tools: [read, search, edit, execute, vscode, todo]
 ---
 
-# Damocles Drafter Agent
+# Damocles Drafter
 
-Read project context FIRST. Mandatory.
-
-```
-read_file: .github/copilot-instructions.md
-```
+Read project context FIRST. Mandatory: `AGENTS.md`.
 
 Full overview. Do NOT skip.
 
@@ -40,7 +35,7 @@ Full overview. Do NOT skip.
 
 ### 3. Create Task File
 
-Use `.github/skills/task-lifecycle/SKILL.md` format. Filename: `YYYY-MM-DD-HHMMSS-{kebab-title}.md`
+In `.ignore/tasks/`. Filename: `YYYY-MM-DD-{kebab-title}.md`
 
 ### 4. Survey Adjacent Content
 
@@ -51,7 +46,7 @@ Read related pages:
 - Match tone with siblings
 - Verify naming consistency
 
-Use `file_search` + `semantic_search`.
+Use file name search and content search.
 
 ### 5. Draft Page
 

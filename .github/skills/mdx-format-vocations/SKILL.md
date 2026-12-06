@@ -214,7 +214,7 @@ Fields extracted by `generateVocationMetadata.ts` into `.metadata.json`:
 | ------------------------ | -------- | ----------------------------------------------------------------- |
 | `non-kebab-filename`     | critical | Directory name must be kebab-case (filename is always `main.mdx`) |
 | `unregistered-component` | critical | Only `<Collapsible>` and `<FilteredSpellTable>` are expected      |
-| `color-literal-in-mdx`   | warning  | No inline hex colors                                              |
+| `color-literal-in-mdx`   | critical | No inline hex colors                                              |
 
 The `missing-h1` and `multiple-h1` rules do **not** apply to vocations,
 which always have exactly one `# Title` at the top.

@@ -44,10 +44,10 @@ load matching sub-skill before editing.
 | non-kebab-filename                  | critical | Filenames must be kebab-case                   |
 | fullsize-image-path                 | critical | Use `/library/` not `/full-size/`              |
 | raw-img-tag                         | critical | Use `<Image>` or `<BlendedImage>`, not `<img>` |
-| unregistered-component              | critical | Only use components in `mdx/index.tsx`         |
+| unregistered-component              | critical | Only use registered components, see Component Registry |
 | missing-h1                          | warning  | Every file (except main.mdx) needs `# Title`   |
 | multiple-h1                         | warning  | One `#` per file (use `##` for sections)       |
-| color-literal-in-mdx                | warning  | No inline color styles                         |
+| color-literal-in-mdx                | critical | No inline color styles                         |
 | missing-alt-text                    | warning  | All `<Image>` components need alt              |
 | monster-sheet-missing-stat-table    | critical | .sheet.mdx needs ability score table           |
 | monster-sheet-missing-cr            | warning  | .sheet.mdx should have Lethality line        |
@@ -57,10 +57,10 @@ load matching sub-skill before editing.
 
 ```bash
 # MDX format standalone
-node .github/scripts/check-mdx-format.ts
+npx tsx --tsconfig tsconfig.scripts.json .github/scripts/checkMdxFormat.ts
 
 # Full health check
-node .github/scripts/health-check.ts
+npm run health:check
 ```
 
 Output: JSON matching health check schema.
@@ -75,15 +75,13 @@ Output: JSON matching health check schema.
 }
 ```
 
-```
-
 ## Refactoring Workflow
 
 When performing a format refactor:
 
 1. **Load the per-type skill first**: Identify the content type and load its sub-skill
    (e.g., `mdx-format-monsters`) before making any edits.
-2. **Run the check**: `node .github/scripts/check-mdx-format.ts` to identify violations.
+2. **Run the check**: `npx tsx --tsconfig tsconfig.scripts.json .github/scripts/checkMdxFormat.ts` to identify violations.
 3. **Group by rule**: Violations of the same rule can often be fixed with a consistent pattern.
 4. **Fix by content type**: Work through one content type at a time using the sub-skill as reference.
 5. **Verify metadata**: After fixing monster/spell/heirloom/etc. files, run `npm run generate-metadata`
@@ -115,4 +113,3 @@ Components available in MDX files (registered in `src/modules/library/presentati
 Content files carrying `reusable: true` in frontmatter are available as tags too
 (e.g. `<LesserMooncleave />`). They are spliced in at source level at request
 time — there is no generated component file.
-```

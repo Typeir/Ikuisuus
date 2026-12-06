@@ -164,7 +164,7 @@ export default async function ContentPage({ params }: PageProps) {
 
 ### Content Resolution with Locale Fallback
 
-**File**: `src/lib/utils/resolveContentFilePath.ts`
+**File**: `src/modules/library/infrastructure/content/resolveContentFilePath.ts`
 
 ```typescript
 import fs from 'fs/promises';
@@ -554,53 +554,17 @@ const t = useTranslations('search');
 
 ### Auto-Linking World Content
 
-**Script**: `scripts/linkifyMarkdown.mjs`
+**Script**: `scripts/content/linkifyRunner.ts`
 
 **Purpose**: Convert text references to markdown links based on mapping file
 
-**Mapping File**: `scripts/links.json`
+**Mapping File**: `scripts/core/links.json`, an array of `{ "term": string | string[], "path": string }`.
 
-```json
-{
-  "terms": [
-    {
-      "text": "Damocles",
-      "path": "/world/geography/damocles",
-      "caseSensitive": true
-    },
-    {
-      "text": "the Silent One",
-      "path": "/world/deities/silent-one",
-      "caseSensitive": false
-    },
-    {
-      "text": "Hunt Oath",
-      "path": "/spells/hunt-oath",
-      "caseSensitive": true
-    }
-  ]
-}
-```
-
-**Process**:
-
-1. Reads all `.mdx` files in `src/content/en/world/`
-2. For each term in `links.json`:
-   - Finds text matches (respects case sensitivity)
-   - Excludes matches already in links
-   - Excludes matches in code blocks
-   - Converts to `[text](path)`
-3. Creates `.backup` files before modifying
-4. Reports changes
-
-**Usage**:
+Reads `.md` and `.mdx` under `src/content/en/world`, skips code, and links each term. A dry run unless `--write` is passed; `--backup` keeps a `.bak` copy.
 
 ```bash
-# Dry run (preview changes)
-npm run linkify:world:dry
-
-# Apply changes (with backups)
-npm run linkify:world
+npx tsx --tsconfig tsconfig.scripts.json scripts/content/linkifyRunner.ts --links scripts/core/links.json
+npx tsx --tsconfig tsconfig.scripts.json scripts/content/linkifyRunner.ts --links scripts/core/links.json --write
 ```
 
 **Example**:
@@ -617,86 +581,14 @@ The city of Damocles is protected by the Silent One, who taught mortals the Hunt
 The city of [Damocles](/world/geography/damocles) is protected by [the Silent One](/world/deities/silent-one), who taught mortals the [Hunt Oath](/spells/hunt-oath).
 ```
 
-**Runner Script**: `scripts/linkifyRunner.mjs`
-
-```javascript
-import { linkifyMarkdown } from './linkifyMarkdown.mjs';
-
-async function main() {
-  const dryRun = process.argv.includes('--dry-run');
-
-  await linkifyMarkdown({
-    contentDir: 'src/content/en/world',
-    linksFile: 'scripts/links.json',
-    dryRun,
-    createBackups: !dryRun,
-  });
-}
-
-main();
-```
-
 ### Scaffolding Missing Content
 
-**Script**: `scripts/scaffoldFromLinks.mjs`
+**Script**: `scripts/content/scaffoldFromLinks.ts`
 
-**Purpose**: Create placeholder MDX files for broken links
-
-**Process**:
-
-1. Scans all `.mdx` files for markdown links
-2. Extracts link paths (e.g., `/world/factions/crimson-order`)
-3. Checks if corresponding `.mdx` file exists
-4. Creates placeholder file if missing
-
-**Template**:
-
-```mdx
-# {Title from Path}
-
-_This page is a placeholder and needs content._
-
-## Overview
-
-TODO: Add content here
-
-## Related Content
-
-- [Back to {Category}](./)
-```
-
-**Usage**:
+Creates placeholder MDX files under `src/content/en/world` for paths in the mapping file that have no page. `--dry` only reports; `--force` overwrites.
 
 ```bash
-# Dry run (show what would be created)
-npm run scaffold:world:dry
-
-# Create placeholder files
-npm run scaffold:world
-```
-
-**Example**:
-
-**Broken Link in**: `src/content/en/world/geography/damocles.mdx`
-
-```mdx
-The [Forlorn](/world/factions/forlorn) inhabit the brine pits.
-```
-
-**Creates**: `src/content/en/world/factions/crimson-order.mdx`
-
-```mdx
-# Forlorn
-
-_This page is a placeholder and needs content._
-
-## Overview
-
-TODO: Add content here
-
-## Related Content
-
-- [Back to Factions](../factions/)
+npx tsx --tsconfig tsconfig.scripts.json scripts/content/scaffoldFromLinks.ts --links scripts/core/links.json --dry
 ```
 
 ### Adding New Content
@@ -730,7 +622,7 @@ TODO: Add content here
 3. **Generate Metadata** (if applicable):
 
    ```bash
-   npm run generate-heirloom-metadata
+   npm run generate-metadata -- --heirlooms
    ```
 
 4. **Translate Content** (create in other locales):

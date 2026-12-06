@@ -173,7 +173,7 @@ to a different axis:
 | `_Deep_`     | What divine agents or seers know              |
 | `_Truth_`    | The actual mechanistic reality of the event   |
 
-Pages like [the-great-tale-of-everything.lore.mdx](src/content/en/world/the-great-tale-of-everything.lore.mdx)
+Pages like [the-great-tale-of-everything.lore.mdx](../../../src/content/en/world/the-great-tale-of-everything.lore.mdx)
 that cover ages chronologically may omit the tier structure and use plain
 `## N. Age Name` section headers instead — this is an exception for
 canonical cosmological chronicles only.
@@ -208,7 +208,7 @@ at `scripts/core/links.json` maps entity names to their lore page paths.
 | `hardcoded-locale-path` | warning  | Use `/en/` paths; do not hardcode `/es/` or `/fi/`     |
 | `raw-img-tag`           | critical | Use `<BlendedImage>` or `<Image>`, not `<img>`         |
 | `missing-alt-text`      | warning  | All image components need alt text                     |
-| `color-literal-in-mdx`  | warning  | No inline hex color values                             |
+| `color-literal-in-mdx`  | critical | No inline hex color values                             |
 
 See the `mdx-format` skill for the full universal rules table.
 

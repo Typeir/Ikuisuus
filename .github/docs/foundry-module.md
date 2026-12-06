@@ -293,7 +293,7 @@ The current export only covers monsters. Heirlooms, spells, and trinkets are pla
 - Path alias `@/*` → `../src/*`
 - Explicit `include: ["scripts/**/*.ts", "../src/lib/db/content/schemas/**/*.ts"]`
 
-This allows transformer files to import `MonsterMetadata` directly from the canonical schema in `src/lib/db/content/schemas/monsterMetadata.ts` without duplicating type definitions.
+This allows transformer files to import `MonsterMetadata` directly from the canonical schema in `src/lib/db/content/schemas/monsterMetadata.d.ts` without duplicating type definitions.
 
 ## Metadata Source Strategy
 

@@ -384,7 +384,7 @@ After user approval:
 2. Update all cross-references that are affected
 3. Update the GDD section index in this agent file if section numbering changed
 4. If the change invalidates existing content, generate a list of files that need
-   review (but do NOT edit them — that is the DamoclesRefactor agent's job)
+   review (but do NOT edit them — that is the `damocles-refactor` skill's job)
 
 ---
 
@@ -420,7 +420,7 @@ These rules are **non-negotiable**. Violating any of them is a CRITICAL failure.
 ### ALWAYS
 
 - **ALWAYS** load `GDD.md` FIRST, before any other context file.
-- **ALWAYS** load foundational context: `GDD.md` -> `copilot-instructions.md` ->
+- **ALWAYS** load foundational context: `GDD.md` -> `AGENTS.md` ->
   `damocles-lore/SKILL.md` -> `damocles-page-types/SKILL.md`
 - **ALWAYS** trace every GDD rule to at least one thematic pillar (GDD 1.2). If
   you cannot, the rule does not belong in the GDD.
@@ -480,8 +480,7 @@ file.
 
 ### Task File Format
 
-Use `.github/skills/task-lifecycle/SKILL.md` format. Filename:
-`YYYY-MM-DD-HHMMSS-gdd-{kebab-title}.md`. Store in `.ignore/tasks/`.
+Filename: `YYYY-MM-DD-gdd-{kebab-title}.md`. Store in `.ignore/tasks/`.
 
 Required sections:
 
@@ -546,24 +545,24 @@ A GDD task is complete when:
 
 ## Section F: Handoff Protocols
 
-### When to Hand Off to DamoclesDrafter
+### When to Hand Off to `damocles-drafter`
 
 After you have authored or amended a content-type constitution, the
-DamoclesDrafter agent should be invoked to test it: "Draft a sample {content type}
+`damocles-drafter` skill should be invoked to test it: "Draft a sample {content type}
 following the new/amended rules in GDD Section N. Flag anything unclear."
 
-### When to Hand Off to DamoclesRefactor
+### When to Hand Off to `damocles-refactor`
 
 If your GDD amendment invalidates existing content, generate a list of affected
 files. Then tell the user: "These {N} files may now be non-compliant with GDD
-Section N. Invoke DamoclesRefactor to audit them."
+Section N. Invoke the `damocles-refactor` skill to audit them."
 
-### When to Hand Off to Analyzer
+### When to Hand Off to Implementation
 
 If a GDD task reveals a need for broader architectural changes (new metadata
 generators, new build pipeline stages, new MDX components), create a handoff note:
-"GDD Section N requires architectural change: {description}. Invoke Analyzer
-to plan implementation."
+"GDD Section N requires architectural change: {description}. Plan it
+as a separate task."
 
 ---
 

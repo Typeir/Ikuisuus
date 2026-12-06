@@ -231,7 +231,7 @@ CONTENT_REPO="./src/content"
 # If content has unstaged changes after commit, warn user
 if ! git -C "$CONTENT_REPO" diff --quiet || ! git -C "$CONTENT_REPO" diff --cached --quiet; then
   echo "⚠️  WARNING: src/content has uncommitted changes"
-  echo "   Run: npm run ik:commit -m '<msg>'"
+  echo "   Run: ik commit -m '<msg>'"
   exit 0
 fi
 ```
@@ -257,13 +257,4 @@ This gives you:
 
 ---
 
-## Recommended Implementation Steps
-
-1. **Implement wrapper script** (`scripts/multirepo/ik.sh`)
-2. **Add npm script shortcuts** to package.json
-3. **Add validation hook** to catch missed syncs
-4. **Document in README** (brief guide on when to use `ik` vs `git`)
-5. **Optional**: Create `scripts/multirepo/setup.sh` to auto-install hooks
-
-**Total time**: ~30 minutes
-**Maintenance**: ~5 minutes/month
+Built as `scripts/multirepo/ik.ts`. Usage: [Multirepo Quick Reference](./multirepo-quickstart.md).

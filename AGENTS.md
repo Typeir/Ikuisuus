@@ -1,182 +1,71 @@
-# Copilot: Library of Ikuisuus
+# Library of Ikuisuus
 
-> [Architecture Documentation](.github/docs/README.md) — component deep-dives, examples, troubleshooting.
+Next.js site for the Damocles tabletop rules and world. The MDX content is the `src/content` git submodule.
 
-## Hard Rules — Enforced
+## Rules
 
-Violations → build failure, test failure, review rejection.
+| Rule | Documentation | Check |
+| ---- | ------------- | ----- |
+| Be brief and dry everywhere: chat, docs, JSDoc, commits. Technical terms exact, no filler. If unclear, use ASD-STE100 | [JSDoc](.github/docs/jsdoc.md) | None |
+| Gate work, or PAW blocks a tool: read the PAW skill | [PAW](.github/skills/paw/SKILL.md) | None |
+| JSDoc on every export, no other comments, one sentence per description and tag | [JSDoc](.github/docs/jsdoc.md) | `health:check` and the commit gate cover it, with file headings and typed `@param`. Nothing checks tone |
+| No color literals outside `_palette-*.scss`, and only custom properties in those files | [SCSS](.github/docs/scss-theme-rules.md) | `health:check` and the commit gate cover stylesheets and `.tsx`. Nothing checks `.ts` |
+| Zero act() warnings in tests | [Testing](.github/docs/testing-rules.md) | The test that causes one fails. A test that replaces `console.error` hides them |
+| No `: any` and no `as any`. Where a type or `unknown` cannot work, put `/* paw:gate:antipatterns:any-type ignore-nextline */` (or `:force-cast`) above the line and the reason in the JSDoc | — | `health:check` and the commit gate. They do not see `any` as a type argument |
+| Entities use the `Orm*` decorators from `src/lib/db/orm/schema`, never MikroORM's own: class names are minified | — | The compiler requires `type` and `entity`. `health:check` and the commit gate reject the import |
+| A database failure returns an error status, never an empty `200` | — | None |
+| Pre-existing errors? Fix anyway. | — | `health:check` 0 critical |
 
-| Rule                                                        | Documentation                                             | Acceptance Check                                     |
-| ----------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------- |
-| Caveman Speak — concise only, tokens cost. Technical focus. | [Caveman](.github/skills/caveman/SKILL.md)                 | "I am caveman, will do — {caveman request}"          |
-| Agent: load PAW skill fully before any edit.                | [PAW](.github/skills/paw/SKILL.md)                        | PAW SKILL.md read first.                             |
-| JSDoc on exports only, no inline comments                   | [JSDoc](.github/docs/jsdoc.md)                            | `grep -rn "// " src/` → 0                            |
-| No color literals outside `globals.scss`                    | [SCSS](.github/docs/scss-theme-rules.md)                  | `grep -rn "#[0-9a-fA-F]" src/ --include="*.tsx"` → 0 |
-| Zero act() warnings in tests                                | [Testing](.github/docs/testing-rules.md)                  | `npm test` → no warnings                             |
-| Use NotificationProvider, not `alert()`                     | [Testing](.github/docs/testing-rules.md)                  | `grep -rn "alert(" src/` → 0                         |
-| MikroORM decorators explicit typed                          | [MikroORM](.github/instructions/mikroorm.instructions.md) | `@PrimaryKey()` has `type:` + `entity:`              |
-| Run `npm run pre-init` before dev/build                     | [Build](.github/docs/build-pipeline.md)                   | Build succeeds                                       |
-| Pre-existing errors? Fix anyway.                            | [PAW](.github/skills/paw/SKILL.md)                        | health:check 0 critical                              |
+## Commands
 
-## Completion Gate
+| Command | Note |
+| ------- | ---- |
+| `npm run dev` | Runs `pre-init` first; `-- --no-preinit` skips it |
+| `npm run pre-init` | Generates metadata, locale bundles and images. Tests and lint on a fresh clone need it |
+| `npm run test:file -- <path>` | One test file |
+| `npm run test:mirror` | The mirrored tests of files changed against HEAD. Runs when an agent stops, and blocks it on a failure |
+| `npm test` | Fails first when a source file has no mirrored test, then runs the suite |
+| `npm run health:check` | Every repo check, whole codebase |
+| `npm run lint:content` | Keyword, dice, unit and link rules for MDX. The tree has known errors |
+| `paw gates` | The gates on changed files. Also runs at commit |
 
-Before marking done, run:
+Run `npm run health:check` and `npm test` before calling work done; a failure means it is not. The `pre-push` hook runs both, `health:check` first; CI runs both on `v*` tags only.
 
-```bash
-npm run health:check
-npm test
-```
+## Docs
 
-`npm test` runs `test:enforce` via `pretest`. Failure → no completion.
+Read the row before changing that area. Full list: [.github/docs](.github/docs/README.md).
 
-## Recent Changes
+| Area | Doc |
+| ---- | --- |
+| `scripts/build`, `scripts/assets`, `pre-init` | [Build Pipeline](.github/docs/build-pipeline.md) |
+| `scripts/metadata`, `src/app/api` | [Metadata Generation](.github/docs/metadata-generation.md), [Metadata Table](.github/docs/metadata-table.md) |
+| `src/content`, `messages`, routing | [Content System](.github/docs/content-system.md), [MDX Format](.github/instructions/mdx-content.instructions.md), [Damocles Authoring](.github/instructions/damocles-authoring.instructions.md) |
+| Keywords, content linter | [Keywords](.github/docs/keyword-system.md), [Content Lint](.github/docs/content-lint.md) |
+| `globals.scss`, themes | [Theme System](.github/docs/theme-system.md) |
+| `src/modules/world-sim` | [World Sim](.github/docs/world-sim-module.md) |
+| `src/modules/encounter-planner` | [Encounter](.github/docs/encounter-module.md), [Phase Deeds](.github/docs/phase-deeds.md) |
+| `src/modules/navigation-sidebar` | [Sidebar Scaling](.github/docs/navigation-sidebar-scaling.md) |
+| Character builder tests, `window.ik.builder` | [Builder Dev API](.github/docs/builder-dev-api.md) |
+| Other debug handles on `window.ik` | [src/lib/debug/ik.ts](src/lib/debug/ik.ts) |
+| `src/lib/raster`, image output | [Raster](.github/docs/raster-module.md) |
+| `foundry` | [Foundry](.github/docs/foundry-module.md) |
+| CI, deploy | [GitHub Actions](.github/docs/github-actions.md), [Hetzner](.github/docs/deploy-hetzner.md) |
 
-### 2026
+Skills are in `.github/skills/`. Claude Code reads copies in `.claude/skills/`, which is git-ignored: edit the original, then run `npm run skills:sync`. `npm install` runs it too.
 
-| Change           | Details                                                                                          | Doc                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| Content Lint     | `packages/content-lint`: rules for keyword, dice and unit blocks and library links. `npm run lint:content`, LSP server, VS Code client in `packages/content-lint-vscode`. Config in `content-lint.config.json`. | [Content Lint](.github/docs/content-lint.md)            |
-| Builder Dev API  | `/api/dev/builder/*`, `window.ik.builder`, Playwright `builder` project. Gated by `IK_DEV_BUILDER` / `NEXT_PUBLIC_IK_DEV_BUILDER`, off in prod. Flags mirror UI flairs only; never block. | [Builder Dev API](.github/docs/builder-dev-api.md)      |
-| Prompt retirement | `.github/prompts/` removed. 4 workflows became skills (`add-component`, `add-metadata-type`, `add-test`, `check-damocles-lore-consistency`); 9 agent-owned prompts deleted. Authoring process moved to `.github/docs/damocles-authoring-playbook.md`. Metadata docs realigned to repositories and the `metadata-tables` module. | [Workflow](.github/docs/copilot-workflow-system.md)     |
-| Raster lib       | `sharp` lives behind `src/lib/raster/`. Compressor, OG cards and Foundry tokens share it. ESLint bans the bare import. | [Raster](.github/docs/raster-module.md)                 |
-| Copilot Workflow | A→B→C: Analyze → Gate → Reconcile. Agents, skills, hooks, checks.                                | [Workflow](.github/docs/copilot-workflow-system.md)     |
-| MDX Format Check | Validates structure, naming, components. Composite gate + lint hook.                             | [MDX](.github/instructions/mdx-content.instructions.md) |
-| World Sim        | Three.js system, phase render, DOM overlay, celestial renderers.                                 | [World Sim](.github/docs/world-sim-module.md)           |
-| RenderLifecycle  | Phase bus replaces callbacks. PreUpdate → Update → PostUpdate → PreRender → render → PostRender. | [World Sim](.github/docs/world-sim-module.md)           |
-| Foundry Export   | MonsterMetadata → d20 NPC JSON, images, tokens, LevelDB packs.                                   | [Foundry](.github/docs/foundry-module.md)               |
-| tools-menu DDD   | Moved to `src/modules/tools-menu/`. Domain types, registry, hook, tests.                         | [tools-menu](src/modules/tools-menu/README.md)          |
-| Sidebar Scaling  | Wide folders stub at 50. 497 MB → 328 MB. Slots remount — never hold state in one.                | [Sidebar](.github/docs/navigation-sidebar-scaling.md)   |
-| JSDoc Nuke       | One sentence per member, every tag, every SCSS comment. A `:` ends a sentence, and so does a comma past 12 words. World sim is exempt. | [JSDoc](.github/docs/jsdoc.md)                          |
+## Components
 
-### 2025
+Reuse before you build. `src/lib/components/ui` has `Tooltip`, `DetachableTooltip`, `Draggable`, `FilterSelect` for dropdowns and `DataTable`; content tables are in `src/modules/metadata-tables`. Icons come from `lucide-react`.
 
-| Change        | Details                                                 | Doc                                           |
-| ------------- | ------------------------------------------------------- | --------------------------------------------- |
-| Turn Tracker  | Live combat, round-start notices.                       | [Encounter](.github/docs/encounter-module.md) |
-| Notifications | Context-based, replaces alerts. Timing consts exported. | [Testing](.github/docs/testing-rules.md)      |
-| JSDoc Strict  | No inline, `@property` on interfaces.                   | [JSDoc](.github/docs/jsdoc.md)                |
-| SCSS Tokens   | Colors → CSS vars only. Grep checks in CI.              | [SCSS](.github/docs/scss-theme-rules.md)      |
-| Act-Clean     | Fake timers, async userEvent patterns.                  | [Testing](.github/docs/testing-rules.md)      |
+## Motion and Floating Elements
 
-## Project: Next.js 15 Damocles OSR Site
+- CSS-only motion for HTML. Enter and exit use transitions plus `@starting-style`. `@keyframes` restart from their own `from` value and snap the element, so keep them for looping motion.
+- Per-frame visual state stays out of React state: a `setState` from a native scroll listener commits one frame late. Use `useRef` plus rAF and write `transform`, never `left`/`top`.
+- Tooltips, dropdowns and comboboxes use CSS anchor positioning, with `useAnchoredPosition` as the fallback. Hold `visibility: hidden` until the first position write, else the element paints at the viewport origin.
 
-Filesystem MDX, i18n, three-layer metadata, build-time static gen. Responsive nav, theme system, content pipeline.
+## Markdown
 
----
-
-## Delegated Subsystems
-
-MUST read docs before touching. No guessing.
-
-### 1. Build Pipeline
-
-[Deep Dive](.github/docs/build-pipeline.md)
-
-Run `npm run pre-init` before dev/build. Stages: asset compression, kebab-casing, MDX → metadata gen, locale merge.
-
-### 2. Metadata System
-
-[Deep Dive](.github/docs/metadata-generation.md)
-
-Three-layer: Build → Runtime → Client. Shared utils in `src/lib/metadata/`. Schema, perf patterns. Generators must follow standards.
-
-### 3. Content & i18n
-
-[Deep Dive](.github/docs/content-system.md)
-
-MDX org, kebab-casing strict, Next.js catch-alls, `next-intl` flows, component reg, CLI (`linkify:world`, `scaffold:world`).
-
-### 4. Theme System
-
-[Deep Dive](.github/docs/theme-system.md)
-
-Cascade order strict, FOUC prevention active. CSS specificity, token vars, pitfalls in docs.
-
-### 5. World Sim (Three.js)
-
-[Deep Dive](.github/docs/world-sim-module.md)
-
-Mediator Pattern, phase bus, Strategy (renderers), DOM bridge. Three.js owns canvas, React owns UI. Boundary strict.
-
-### 6. Motion & Floating Elements
-
-[Deep Dive](.github/skills/frontend-design/SKILL.md)
-
-CSS-only motion for HTML. Enter/exit via transitions + `@starting-style`. `@keyframes` restart from their own `from` value and snap the element — reserve them for looping motion.
-
-Per-frame visual state stays out of React state. A `setState` from a native scroll listener commits one frame late, so the element trails by the scroll delta. Bridge imperatively: `useRef` + rAF, write `transform`, never `left`/`top`.
-
-Anchored/floating elements (tooltip, dropdowns, comboboxes) use CSS anchor positioning, with `useAnchoredPosition` as the fallback. Hold `visibility: hidden` until first position write, else the element paints at the viewport origin.
-
----
-
-## Documentation Rules
-
-No markdown in root or `src/`. Docs → `.github/docs/` only. Test docs → `.ignore/tests/` only. Examples → JSDoc.
-
-## Debug Namespace: `window.ik`
-
-Live inspection in DevTools. Each subsystem registers short key.
-
-| Key            | Registered             | Purpose                                     |
-| -------------- | ---------------------- | ------------------------------------------- |
-| `window.ik.ws` | `SceneManager.start()` | World Sim controls (removed in `dispose()`) |
-| `window.ik.ui` | `PersistentUiProvider` mount | Persistent UI prefs: `aspectDisplay` (`compact`/`verbose`/`glyph`), `aspectExpanded`, `theme` — all RW, persisted |
-| `window.ik.builder` | `BuilderDevBridge` mount (needs `NEXT_PUBLIC_IK_DEV_BUILDER=1`, non-prod) | Builder test hooks: state, flags, patch, load, create, settle. See [Builder Dev API](.github/docs/builder-dev-api.md) |
-
-### `window.ik.ws` Properties
-
-| Prop              | R/W |                                                             |
-| ----------------- | --- | ----------------------------------------------------------- |
-| `deltaTimeCap`    | RW  | Max Δt (def 1/15). Stress test ↑, slow ↓. Clamp [1/120, 1]. |
-| `fps`             | R   | Instantaneous FPS.                                          |
-| `time`            | R   | Sim time (seconds). Δt × speed.                             |
-| `running`         | R   | Loop active?                                                |
-| `simulationSpeed` | RW  | Multiplier. 0=freeze, 100=fast. Default 1.                  |
-
-Add module: Define in `src/lib/debug/ik.ts`. `registerIkModule('key', obj)` on mount, `unregisterIkModule('key')` on unmount.
-
----
-
-## Reference Index
-
-### Standards
-
-- [JSDoc](.github/docs/jsdoc.md)
-- [SCSS](.github/docs/scss-theme-rules.md)
-- [Testing](.github/docs/testing-rules.md)
-- [MDX](.github/instructions/mdx-content.instructions.md)
-- [Motion](.github/skills/frontend-design/SKILL.md)
-
-### Architecture
-
-- [Build](.github/docs/build-pipeline.md)
-- [Metadata](.github/docs/metadata-generation.md)
-- [Theme](.github/docs/theme-system.md)
-- [Content](.github/docs/content-system.md)
-- [Keywords](.github/docs/keyword-system.md)
-- [Encounter](.github/docs/encounter-module.md)
-- [Sidebar Scaling](.github/docs/navigation-sidebar-scaling.md)
-- [World Sim](.github/docs/world-sim-module.md)
-- [Foundry](.github/docs/foundry-module.md)
-- [Copilot Workflow](.github/docs/copilot-workflow-system.md)
-- [Builder Dev API](.github/docs/builder-dev-api.md)
-- [Content Lint](.github/docs/content-lint.md)
-
-### Workflow System
-
-- [Agents](.github/agents/)
-- [Skills](.github/skills/)
-- [Instructions](.github/instructions/)
-- [Hooks](.github/hooks/hooks.json)
-- [Health](.github/scripts/health-check.ts)
-- [Tasks](.ignore/tasks/)
-- [Reports](.ignore/reports/)
-
-### Data
-
-- [Game Data](scripts/core/shared-data.json)
-- [Celestial Registry](src/lib/components/worldSim/data/blackCradleRegistry.json)
+No new markdown in the root or `src/`. Docs go in `.github/docs/`, task notes in `.ignore/tasks/`, test docs in `.ignore/tests/`, examples in JSDoc.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

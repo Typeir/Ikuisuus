@@ -195,7 +195,7 @@ Fields extracted by `generateHeirloomMetadata.ts` into `.metadata.json`:
 | `missing-alt-text`       | warning  | All image components need a descriptive `alt` prop |
 | `unregistered-component` | critical | Only use registered MDX components                 |
 | `missing-h1`             | warning  | File must begin with a `# Title` heading           |
-| `color-literal-in-mdx`   | warning  | No inline hex color values in style attributes     |
+| `color-literal-in-mdx`   | critical | No inline hex color values in style attributes     |
 
 See the `mdx-format` skill for the full universal rules table.
 

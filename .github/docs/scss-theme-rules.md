@@ -4,7 +4,9 @@
 
 ## Theme Token Location
 
-**Single source of truth**: `src/app/[locale]/globals.scss`
+**Single source of truth**: the `_palette-*.scss` partials in `src/styles/globals/`, loaded by `src/app/[locale]/globals.scss`
+
+A color literal is allowed only in a file named `_palette-*.scss`, and only as the value of a custom property. Such a file holds nothing else. A component with colors of its own keeps them in a `_palette-*.scss` next to its stylesheet, as `combatantRow` does.
 
 All theme colors are CSS custom properties defined in:
 
@@ -248,27 +250,13 @@ When you need a new color token:
 
 ---
 
-## Acceptance Checks (grep-based)
+## Acceptance Checks
 
-Run these to validate no color literals exist outside globals.scss:
+`npm run health:check` and the commit gate reject color literals in `.tsx` and in stylesheets, and anything but custom properties in a `_palette-*.scss` file.
 
 ```bash
-# Find hex colors outside globals.scss
-grep -rn "#[0-9a-fA-F]\{3,6\}" src/ --include="*.scss" --include="*.css" | grep -v "globals.scss"
-
-# Find rgb/rgba literals
-grep -rn "rgb\s*(" src/ --include="*.scss" --include="*.css" | grep -v "var(--color" | grep -v "globals.scss"
-grep -rn "rgba\s*(" src/ --include="*.scss" --include="*.css" | grep -v "var(--color" | grep -v "globals.scss"
-
-# Find hsl/hsla literals
-grep -rn "hsl\s*(" src/ --include="*.scss" | grep -v "globals.scss"
-
-# Find color keywords (common ones)
-grep -rn "color:\s*\(red\|blue\|green\|white\|black\|transparent\)[^-]" src/ --include="*.scss" | grep -v "globals.scss"
-
-# Find inline style colors in TSX
-grep -rn "style={{.*color.*#" src/ --include="*.tsx"
-grep -rn "style={{.*background.*#" src/ --include="*.tsx"
+# Find color literals in stylesheets (expected: none)
+npx tsx .github/scripts/checkStylesheetColors.ts
 
 # Find literal corner radii (expected: only BlendedImage's 35% squircle)
 grep -rnE "border(-[a-z]+)*-radius\s*:\s*[0-9.]+(px|rem|em|%)" src/ --include="*.scss" --include="*.css"

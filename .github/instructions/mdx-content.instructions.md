@@ -12,15 +12,6 @@ Before modifying any MDX content or MDX component, you MUST:
 4. **Confirm component registration**: any new MDX component must be registered in `src/modules/library/presentation/components/index.tsx`.
 5. **Run `npm run pre-init`** after content changes to regenerate metadata and merge locales.
 
-## Task Summary Requirement
-
-When implementation begins, create a task summary in `.ignore/tasks/` using the task-lifecycle skill. Include:
-
-- Which MDX files are affected and their locale coverage
-- Whether metadata generators need updating
-- Component registration changes if any
-- Build pipeline impact assessment
-
 ## Content Type Format Reference
 
 ### Monster Sheets (`src/content/en/monsters/*.sheet.mdx`)
@@ -70,7 +61,9 @@ Required elements:
 - Excluded from metadata generation
 - May use `<MonsterTable>`, `<LethalityTable>`, `<HeirloomTable>`, `<SpellTable>`, `<TrinketTable>` components
 
-## Critical Format Checks (Enforced by `check-mdx-format.mjs`)
+## Critical Format Checks (Enforced by `.github/scripts/checkMdxFormat.ts`)
+
+Only `npm run health:check` runs these. The `content-format` and `orphaned-mdx-links` gates are off, in `.paw/gates/pending`, until they are file-scoped: they scan all content on every edit.
 
 | Rule                                  | Severity | Check                                            |
 | ------------------------------------- | -------- | ------------------------------------------------ |
@@ -84,7 +77,7 @@ Required elements:
 | `monster-sheet-missing-cr`            | warning  | `.sheet.mdx` should have Lethality line        |
 | `spell-missing-blockquote-stat-block` | warning  | Spells need `>` stat block                       |
 | `missing-alt-text`                    | warning  | `<Image>` needs alt text                         |
-| `color-literal-in-mdx`                | warning  | No inline color styles                           |
+| `color-literal-in-mdx`                | critical | No inline color styles                           |
 
 ## MDX Component Registry
 
@@ -104,7 +97,7 @@ Content files that opt in with `reusable: true` in frontmatter are also valid ta
 
 ## Format Refactoring Workflow
 
-1. Run `node .github/scripts/check-mdx-format.mjs` to identify violations
+1. Run `npx tsx --tsconfig tsconfig.scripts.json .github/scripts/checkMdxFormat.ts` to identify violations
 2. Group violations by rule and content type
 3. Fix one content type at a time (monsters → spells → heirlooms → world)
 4. After fixing, run `npm run generate-metadata` to verify metadata parsers still work
@@ -113,6 +106,6 @@ Content files that opt in with `reusable: true` in frontmatter are also valid ta
 ## Critical Checks (Hard Rules)
 
 - No color literals in TSX components (use CSS variables from `globals.scss`)
-- JSDoc on all component declarations — dry caveman technical. No philosophy/prose/poetry/allegory/bible. If caveman can't explain, strict ASD-STE100
+- JSDoc on all component declarations — dry and technical, see [JSDoc](../docs/jsdoc.md)
 - Monster `.sheet.mdx` files must parse correctly with metadata generators
 - Images always use `/library/` paths (compressed WebP from build pipeline)

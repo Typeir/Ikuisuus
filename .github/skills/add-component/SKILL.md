@@ -24,6 +24,8 @@ is the usual failure: MDX-visible components live in the library module, not in
 | Generic primitive for app code | `src/lib/components/ui/{camelCase}/` | Exported from `src/lib/components/ui/index.ts` |
 | Single-consumer visual widget | `src/lib/components/{feature}/` | Not MDX-visible |
 
+Look in `src/lib/components/ui/` for an existing primitive before adding one.
+
 Folders are PascalCase inside the library module, camelCase inside
 `src/lib/components`. Match the sibling folder, never invent casing.
 
