@@ -45,16 +45,6 @@ const REGISTRY: Record<string, ScriptEntry> = {
     path: 'scripts/utils/treeSize.ts',
     defaultArgs: ['./src'],
   },
-  'precompile-mdx': {
-    description: 'Precompile MDX content for faster dev startup',
-    runner: 'tsx',
-    path: 'scripts/utils/precompileMdx.ts',
-  },
-  'test-metadata': {
-    description: 'Sanity-check the metadata generation system',
-    runner: 'tsx',
-    path: 'scripts/utils/testMetadataSystem.ts',
-  },
   lottery: {
     description: 'Pick a random MDX file for review',
     runner: 'tsx',
@@ -121,16 +111,6 @@ const REGISTRY: Record<string, ScriptEntry> = {
     description: 'Seed the admin user into Postgres',
     runner: 'tsx',
     path: 'scripts/auth/seedAdminPg.ts',
-  },
-  'extract-content-repo': {
-    description: 'One-off migration: extract content repo from main',
-    runner: 'bash',
-    path: 'scripts/migration/extract-content-repo.sh',
-  },
-  'toggle-content-submodule': {
-    description: 'One-off migration: toggle content submodule mode',
-    runner: 'bash',
-    path: 'scripts/migration/toggle-content-submodule.sh',
   },
   'generate-features': {
     description: 'Generate monster feature metadata',
