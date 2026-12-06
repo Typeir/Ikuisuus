@@ -15,7 +15,12 @@ import {
 import { existsSync } from 'fs';
 import { readFile } from 'fs/promises';
 import { NextResponse } from 'next/server';
-import { join } from 'path';
+import { resolve, sep } from 'path';
+
+/**
+ * Shape of a locale folder name.
+ */
+const LOCALE_PATTERN = /^[a-z]{2}$/;
 
 function stripFrontmatter(content: string): string {
   if (!content.startsWith('---')) return content;
@@ -24,6 +29,32 @@ function stripFrontmatter(content: string): string {
   return content.slice(closeIdx + 4).trim();
 }
 
+/**
+ * Resolves a content file, refusing any path outside its type's folder.
+ *
+ * @param {unknown} locale - Requested locale
+ * @param {string} dir - Content folder of the type
+ * @param {unknown} slug - Requested slug
+ * @returns {string | null} Absolute path, or null when the request leaves the folder
+ */
+function resolveContentFile(
+  locale: unknown,
+  dir: string,
+  slug: unknown,
+): string | null {
+  if (typeof locale !== 'string' || !LOCALE_PATTERN.test(locale)) return null;
+  if (typeof slug !== 'string' || slug.includes('\\')) return null;
+  const folder = resolve(process.cwd(), 'src', 'content', locale, dir);
+  const file = resolve(folder, `${slug}.mdx`);
+  return file.startsWith(folder + sep) ? file : null;
+}
+
+/**
+ * Returns the MDX source of one content file without its frontmatter.
+ *
+ * @param {Request} req - Request whose JSON body holds `type`, `slug` and an optional `locale`
+ * @returns {Promise<NextResponse>} Source, 400 on a bad body, 404 when missing, 500 on failure
+ */
 export async function POST(req: Request) {
   try {
     const { type, slug, locale = 'en' } = await req.json();
@@ -39,14 +70,12 @@ export async function POST(req: Request) {
         { status: 400 },
       );
 
-    const filePath = join(
-      process.cwd(),
-      'src',
-      'content',
-      locale,
-      dir,
-      `${slug}.mdx`,
-    );
+    const filePath = resolveContentFile(locale, dir, slug);
+    if (!filePath)
+      return NextResponse.json(
+        { error: 'Invalid slug or locale' },
+        { status: 400 },
+      );
     if (!existsSync(filePath))
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
 

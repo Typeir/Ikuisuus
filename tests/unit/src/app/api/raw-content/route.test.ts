@@ -157,6 +157,34 @@ describe('POST /api/raw-content', () => {
     );
   });
 
+  it.each([
+    ['a parent folder', { slug: '../rules/secret' }],
+    ['a nested parent folder', { slug: 'a/../../feats/tough' }],
+    ['a Windows parent folder', { slug: '..\\feats\\tough' }],
+    ['an absolute path', { slug: '/etc/passwd' }],
+    ['a slug that is not text', { slug: ['fireball'] }],
+    ['a locale with a parent folder', { slug: 'a', locale: '../../docs' }],
+    ['a locale with a subfolder', { slug: 'a', locale: 'quarantine/en' }],
+    ['a locale that is not text', { slug: 'a', locale: 7 }],
+  ])('returns 400 for %s and reads nothing', async (_name, body) => {
+    mockExistsSync.mockReturnValue(true);
+    const res = await RawContentRoute.POST(
+      makeRequest({ type: 'spells', ...body }),
+    );
+    expect(res.status).toBe(400);
+    expect(mockExistsSync).not.toHaveBeenCalled();
+    expect(mockReadFile).not.toHaveBeenCalled();
+  });
+
+  it('allows a slug in a subfolder', async () => {
+    mockExistsSync.mockReturnValue(true);
+    mockReadFile.mockResolvedValue('body');
+    const res = await RawContentRoute.POST(
+      makeRequest({ type: 'spells', slug: 'sub/fireball.spell' }),
+    );
+    expect(res.status).toBe(200);
+  });
+
   it('returns 500 when the body is not valid JSON', async () => {
     const res = await RawContentRoute.POST(
       new Request('http://localhost/api/raw-content', {
