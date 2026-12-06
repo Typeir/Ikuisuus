@@ -49,7 +49,9 @@ User wants quality check:
 ## Extend PAW
 
 **New gate:** .paw/gates/{name}.gate.ts → export `gate: QualityGate` (id, name, port, severity, appliesTo, check()); types from `../healthCheckTypes`
-**Skip files:** `.pawignore`, user approval first. Syntax in the PAW skill.
+**Skip files:** `.pawignore`, user approval first. The secrets gate does not honour it. Syntax in the PAW skill.
+**Carry violations into later sessions:** `escalateViolations` in `.paw/config.json`, user approval to change. Off releases them, on brings unfixed ones back. Only a closed session counts, not a finished turn. Rules in the PAW skill.
+**Secret patterns:** `.paw/gates/secretPatterns.json`. Test value reported → give it a `fake-` prefix. Do not loosen a pattern without user approval.
 **New hook behaviour:** change the PAW repo (github.com/Typeir/paw). No plugin loader, no per-repo hook scripts.
 
 ## Re-apply PAW

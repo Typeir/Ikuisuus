@@ -1,11 +1,12 @@
 {
   "$paw": {
     "version": "5.0.0",
-    "hash": "7baee7a6207a"
+    "hash": "2744b0d0d547"
   },
   "root": ".paw",
   "gatesDir": ".paw/gates",
   "connector": "copilot-hooks",
+  "escalateViolations": true,
   "models": {
     "deepseek-chat": {
       "contextTokens": 128000,
