@@ -22,7 +22,7 @@ Two workflows. Tests and the health gate cost billed minutes, so they run on a `
 
 ## Deploying
 
-Deploys are tag-only by David's ruling of 2026-11-29. Full detail: [Deploy: Hetzner](deploy-hetzner.md).
+Deploys are tag-only by Typeir's ruling of 2026-11-29. Full detail: [Deploy: Hetzner](deploy-hetzner.md).
 
 | Tag | Tests first |
 | --- | ----------- |
@@ -39,7 +39,7 @@ One tag per commit; pushing both deploys it twice.
 | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DATABASE_URL` | Secret | Environment `hetzner` | Deploy |
 | `SITE_URL` | Variable | Environment `hetzner` | Deploy |
 
-Nothing committed may call a tool that exists only on David's PC. The workflows run the same `npm` scripts a local shell does.
+Nothing committed may call a tool that exists only on Typeir's PC. The workflows run the same `npm` scripts a local shell does.
 
 ## Troubleshooting
 

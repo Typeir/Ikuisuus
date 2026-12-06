@@ -101,3 +101,4 @@ Update the task file with completion status.
 - **Mechanical pages**: dry, precise, unambiguous. No flavor padding.
 - **Spell/item flavor**: grounded in Damocles cosmology — which power, what manifestation, what cost.
 - **Never**: quippy, cozy, YA, Marvel-ized, anime-slop, or interchangeable with Forgotten Realms.
+- **Always**: Ask the user to rewrite the file afterwards.

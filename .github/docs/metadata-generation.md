@@ -572,7 +572,7 @@ This spell is not innate to any class...
 {
   "slug": "forbidden-sun",
   "title": "Forbidden Sun",
-  "file": "C:\\Users\\david\\OneDrive\\Desktop\\Ikuisuus\\src\\content\\en\\spells\\forbidden-sun.mdx",
+  "file": "C:\\Ikuisuus\\src\\content\\en\\spells\\forbidden-sun.mdx",
   "level": 5,
   "school": "Evocation",
   "quality": "Legendary",
