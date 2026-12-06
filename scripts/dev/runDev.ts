@@ -20,13 +20,13 @@ const log = createLogger({ script: 'runDev' });
  *
  * @param {string} command - Executable name.
  * @param {string[]} args - Argument list.
- * @param {NodeJS.ProcessEnv} [env] - Optional env overrides.
+ * @param {Record<string, string>} [env] - Optional env overrides.
  * @returns {Promise<number>} Process exit code.
  */
 function runCommand(
   command: string,
   args: string[],
-  env?: NodeJS.ProcessEnv,
+  env?: Record<string, string>,
 ): Promise<number> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
@@ -201,7 +201,7 @@ async function main() {
   const metadataBackend = usePg ? 'pg' : 'fs';
   const contentFetchMode = forceFs ? 'build' : 'runtime';
 
-  const backendEnv: NodeJS.ProcessEnv = {
+  const backendEnv: Record<string, string> = {
     METADATA_BACKEND: metadataBackend,
     CONTENT_FETCH_MODE: contentFetchMode,
   };

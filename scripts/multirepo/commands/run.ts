@@ -50,11 +50,6 @@ const REGISTRY: Record<string, ScriptEntry> = {
     runner: 'tsx',
     path: 'scripts/utils/precompileMdx.ts',
   },
-  'mdxify-heading-images': {
-    description: 'Convert heading images in MDX files',
-    runner: 'tsx',
-    path: 'scripts/utils/mdxifyHeadingImages.ts',
-  },
   'test-metadata': {
     description: 'Sanity-check the metadata generation system',
     runner: 'tsx',
