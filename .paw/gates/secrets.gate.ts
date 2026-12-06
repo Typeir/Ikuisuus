@@ -18,7 +18,7 @@ import type {
     GateResult,
     GateStats,
     QualityGate,
-} from '../../.github/PAW/health-check-types';
+} from '../healthCheckTypes';
 
 /**
  * File extensions to scan for restricted patterns.

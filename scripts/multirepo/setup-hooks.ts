@@ -151,8 +151,8 @@ export async function main(): Promise<void> {
   );
 
   process.stdout.write('\n');
-  logInfo('Main repo hooks are managed by PAW (.github/PAW/)');
-  logInfo("Run 'npm run paw:hooks status' to verify all hooks");
+  logInfo('Main repo hooks are managed by the PAW CLI');
+  logInfo("Run 'paw sync' to install them");
 }
 
 /**

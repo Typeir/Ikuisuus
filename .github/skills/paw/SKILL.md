@@ -2,8 +2,8 @@
 name: paw
 description: >
   PAW (Portable Agentic Workflow) quality-enforcement framework. Enforcement
-  loop, violation lifecycle, .pawignore, gates, hooks, plugins, deadlock avoidance.
-  Load before PAW config, violation debugging, or framework extension.
+  loop, violation lifecycle, gates, hooks, paw CLI, deadlock avoidance.
+  Load before PAW config, violation debugging, or gate work.
 ---
 
 # PAW Framework
@@ -15,130 +15,152 @@ every edit. Blocks until violations fixed. Real-time linter at agent level.
 
 ## Layout
 
-PAW source lives in its own repo: `C:/Users/dtira/Desktop/PAW` (github.com/Typeir/paw).
-Ikuisuus is a consumer: hooks call the PAW CLI at that path; nothing of PAW's
-source lives in this repo.
+PAW is a global CLI. Source: [github.com/Typeir/paw](https://github.com/Typeir/paw).
+This repo is a consumer: it holds its own gates and config, and calls `paw` from
+PATH. No PAW source or compiled hook lives here.
+
+Install: clone the PAW repo, install its packages, run `node bin/paw-setup.mjs path`
+there, open a new shell, check with `paw help`.
 
 ```
-C:/Users/dtira/Desktop/PAW/   ← PAW source repo (packages/: core, adapters,
-                                 daemon, cli, tui, gui, electron, installer)
+.paw/
+  config.json          ← Tracked. Gates dir, host connector, models, roles
+  gates/*.gate.ts      ← Tracked. Quality gates
+  healthCheckTypes.ts  ← Tracked. Types the gates import
+  tsconfig.json        ← Tracked. Typecheck for gates and git-hooks
+  git-hooks/           ← Tracked. Scripts for this repo's git hooks
+  .gitignore           ← Tracked. Runtime state and credential files
+  paw.sqlite           ← Ignored. Violations DB
+  daemon.*             ← Ignored. pawd token and log
 
-.paw/                 ← Project install (gitignored)
-  hooks/              ← Active hook scripts
-  gates/              ← Quality gates (*.gate.ts)
-  plugins/            ← Hooks (gate-name/*.ts)
-  config.json         ← Surface config
-  paw.sqlite          ← Violations DB
-  paw.log             ← Hook log
-
-.pawignore            ← Skip patterns
-.github/hooks/hooks.json ← Hook commands (VS Code reads); point at the PAW repo
+.pawignore               ← Tracked. Files no gate checks
+.github/hooks/hooks.json ← Hook commands VS Code reads: `paw hook --copilot <event>`
+.git/hooks/pre-commit    ← Written by `paw sync`: `paw gates --staged`
 ```
 
 ## Enforcement Loop
 
 1. Agent edits file
-2. PostToolUse fires → runs gates
-3. Critical violations found? → write to DB, warn agent
+2. PostToolUse fires → `pawd` runs gates on that file
+3. Critical violations found? → write to DB, tell agent
 4. Next tool call → PreToolUse fires → checks DB
 5. Violations on THIS file? → ALLOWED (fix it). Other file? → DENIED.
 6. File fixed → PostToolUse re-runs → resolved. All unblocked.
 
+`paw hook` starts `pawd` when none serves this repo. `pawd` unreachable → the hook
+allows the tool. `paw` missing from PATH → no enforcement.
+
 ## Deadlock Rules
 
-**1. Fix immediately.** Violations block all tools until file clean.
+**1. Fix immediately.** Violations block all writing tools until file clean.
 
 **2. Session-scoped.** Session A violations ≠ block Session B. Project-scope violations block everyone.
 
-**3. Exempt tools never blocked:** read_file, grep_search, file_search, semantic_search, list_dir, get_errors, get_terminal_output, memory, manage_todo_list.
+**3. Read-only tools never blocked** by violations (read, search, list, get_errors, memory, todo list).
 
-**4. .pawignore always allowed.** Patterns in .pawignore + .paw/ editable anytime.
+**4. `.env` files always denied**, read-only tools included.
 
-**5. Indirect-fix unblocks all.** If violation marked `indirectFix: true` (fix needs new file, not current), gates allow tools through to create fix file.
+**5. Built-in skips:** `.paw/`, `.git/`, `node_modules/`, `dist/`, `coverage/`, `.next/`. No gates, always editable. Same for files `.pawignore` covers.
 
-**6. Last resort: unblock.** User runs `npm run paw:unblock` (password). Clears all violations.
+**6. Indirect-fix unblocks all.** If every violation is marked `indirectFix: true` (fix needs new file, not current), tools pass with a nudge.
+
+**7. Last resort: prune.** `paw violations prune [file]` clears recorded violations. Ask the user first.
 
 ## .pawignore
 
-Glob patterns at root. Matched files:
-- Skipped by PostToolUse (no gates)
-- Always editable during PreToolUse
-- Excluded from health checks
+`pawd` and `paw gates` (`--staged` included) read the root `.pawignore`. An edit applies at
+once, no `pawd` restart. `npm run health:check` does not use PAW.
 
-Built-in (no .pawignore needed): `.paw/`
+- One glob per line. `#` starts a comment. No `!` negation
+- Matching a directory covers everything below it: `dir`, `dir/`, `dir/*` all cover nested files
+- No inner `/` → matches at any depth. Inner `/` → anchored at the repo root
+- `*` and `?` stop at `/`. `**` does not
+- Every gate skips the file, **secrets gate included**. `.env` denial still applies
+- Recorded violations on the file stop blocking
+
+Do not add a pattern to unblock a file. Ask the user first.
 
 ## Gates
 
-.paw/gates/*.gate.ts auto-discovered. Export: `QualityGate` interface.
-- `id`, `name`, `severity` (critical|warning), `appliesTo` (globs), `check(context)` method
-- Critical = blocks. Warning = report only.
+`.paw/gates/*.gate.ts` auto-discovered, imported by `pawd`. Each exports
+`const gate: QualityGate`; types come from `../healthCheckTypes`.
+
+- `id`, `name`, `port`, `severity` (critical|warning), `appliesTo` (extensions), `check(context)`
+- Critical result = every finding in it blocks. Warning = report only.
 - Findings with `indirectFix: true` don't block when sole violations remain.
+- `adaptResult.ts` turns a `.github/scripts/` check result into a gate result. It drops `info` failures.
+
+Typecheck: `npx tsc --noEmit -p .paw/tsconfig.json`.
 
 ## Hooks
 
-.paw/hooks/ map to lifecycle:
-- `preToolUse.mjs` → before tool (enforcement)
-- `postToolUse.mjs` → after tool (detect)
-- `sessionEnd*.mjs` → session close
+`.github/hooks/hooks.json` maps host events to `paw hook --copilot <event>`:
 
-`paw sync` copies defaults, regenerates .github/hooks/hooks.json (VS Code reads).
+| Host event | PAW event | Does |
+| --- | --- | --- |
+| PreToolUse | `tool.pre` | Allow or deny the tool |
+| PostToolUse | `tool.post` | Run gates, record violations |
+| UserPromptSubmit | `prompt.submitted` | Nothing yet |
+| Stop | `session.end` | Nothing yet |
 
-## Plugins
+`paw sync` does not write this file. Edit it by hand.
 
-.paw/plugins/{hook-name}/*.ts. Survive `paw sync --force`. Receive hook input, return messages.
+PAW has no plugin loader and no per-repo hook scripts.
+
+## paw sync
+
+`npm install` (outside CI) and `npm run setup` run it. Safe to repeat. `paw sync --dry-run` prints and writes nothing.
+
+- Adds missing keys to `.paw/config.json`, keeps the rest
+- Adds missing lines to `.paw/.gitignore`
+- Writes `.git/hooks/pre-commit`, replacing an existing one
+- Removes files an older PAW copied into `.paw/`: `hooks/`, `gateWrapper.ts`, `gateContext.ts`, `sdk-session.ts`, `node_modules/sql.js`, and the `runners` config key
+- Keeps and reports files it did not write
 
 ## Commands
 
 | Cmd | Purpose |
 | --- | --- |
-| paw:install | Setup (deps, compile, sync, init DB) |
-| paw:status | Status + violations |
-| paw:violations | List violations |
-| paw:gates | List gates |
-| paw:gates run | Run all |
-| paw:unblock | Clear all (password) |
+| `paw help` | Full command list |
+| `paw daemon status` | Is `pawd` serving this repo |
+| `paw daemon stop` | Stop `pawd` |
+| `paw violations` | List recorded violations (needs `pawd`) |
+| `paw violations prune [file]` | Clear violations, one file or all |
+| `paw gates` | Run every gate on changed files |
+| `paw gates --staged` | Run every gate on staged files |
+| `paw sync` | Re-apply PAW to this repo |
+| `paw doctor .paw/config.json` | Check role and model bindings |
 
-## Extend PAW
+Whole-repo check: `npm run health:check`.
 
-**New gate (TS):** .paw/gates/{name}.gate.ts → export QualityGate
-**New gate (other):** .paw/gates/{name}.{ext}, add runner to config.json  
-**New hook:** .paw/hooks/{name}.ts, run `paw sync`
-**New plugin:** .paw/plugins/{hook-name}/{name}.ts
-**Ignore path:** add to .pawignore  
-**Suppress inline:** `/* paw:gate:{id}:{rule} ignore */`
+## Extend
 
-## Gate Ignore Directives
+**New gate:** .paw/gates/{name}.gate.ts → export `gate: QualityGate`
+**Skip files:** `.pawignore`, user approval first
+**New hook behaviour or plugin:** change the PAW repo
 
-Suppress violations with comments:
+## Ignore Directives
 
-```
-/* paw:gate:{id} ignore */              all rules, whole file
-/* paw:gate:{id}:{rule} ignore */       one rule, whole file
-/* paw:gate:{id} ignore-nextline */     next line only
-/* paw:gate:{id}:{rule} ignore-nextline */ one rule, next line
-/* paw:gate:* ignore */                 ALL gates, whole file
-```
+`pawd` and `paw gates` drop the findings a directive covers. The directive goes in the file
+itself, on one line, in a `/* */`, `{/* */}` or `<!-- -->` comment:
 
-Valid in TS/MDX/HTML comments.
-
-```ts
-/* paw:gate:* ignore */
-// Use on generated files only — suppresses every gate
-```
-```
-
-```ts
-/* paw:gate:antipatterns:console-log ignore */
-// Suppress only the console-log rule from the antipatterns gate
-```
+| Directive | Covers |
+| --- | --- |
+| `paw:gate:{id} ignore` | Whole file, every rule of the gate |
+| `paw:gate:{id}:{rule} ignore` | Whole file, one rule |
+| `paw:gate:{id} ignore-nextline` | Next line, every rule of the gate |
+| `paw:gate:{id}:{rule} ignore-nextline` | Next line, one rule |
+| `paw:gate:* ignore` | Whole file, every gate, secrets included |
 
 ```mdx
 {/* paw:gate:content-format:missing-h1 ignore */}
 ```
 
+`ignore-nextline` needs a finding with a line number. A gate that throws (`gate-error`) cannot
+be ignored.
+
 ### Rules
 
-- **Never use `paw:gate:* ignore`** in hand-authored files. Reserve it for generated output.
-- **Prefer the narrowest scope**: `gate:rule` over `gate:*`, `ignore-nextline` over `ignore`.
+- Fix the violation first. A directive is for content that is right as written.
 - **Never suppress `missing-test`** — create the test file instead.
 - `health:check-ignore` is **deprecated**. Do not use it in new files.

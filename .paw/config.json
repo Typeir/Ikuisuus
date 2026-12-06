@@ -1,4 +1,8 @@
 {
+  "$paw": {
+    "version": "5.0.0",
+    "hash": "7baee7a6207a"
+  },
   "root": ".paw",
   "gatesDir": ".paw/gates",
   "connector": "copilot-hooks",
@@ -28,12 +32,11 @@
     "review.judge": "deepseek-reasoner"
   },
   "surface": "none",
-  "sourceDirectories": ["src/", "scripts/"],
+  "sourceDirectories": [
+    "src/",
+    "scripts/"
+  ],
   "tasksDir": ".ignore/tasks",
-  "runners": {
-    ".gate.ts": "node node_modules/tsx/dist/cli.mjs .paw/gateWrapper.ts",
-    ".gate.py": "python"
-  },
   "domains": [
     "metadata",
     "theme",

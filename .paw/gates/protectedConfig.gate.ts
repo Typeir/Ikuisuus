@@ -13,7 +13,7 @@ import type {
     GateFinding,
     GateResult,
     QualityGate,
-} from '../../.github/PAW/health-check-types';
+} from '../healthCheckTypes';
 
 /** Config keys that must only be changed via password-protected CLI. */
 const PROTECTED_KEYS = ['severity_override'];
@@ -30,7 +30,6 @@ const IGNORE_SEGMENTS = [
   'coverage',
   'build',
   '.backup',
-  '.github/PAW',
   '.paw',
 ];
 
@@ -47,7 +46,7 @@ function buildProtectedPattern(): RegExp {
 /**
  * Check if a line contains a protected key reference in a write context.
  *
- * @param line - Source line to check
+ * @param {string} line - Source line to check
  * @returns The matched key name, or null
  */
 function detectProtectedAccess(line: string): string | null {
@@ -76,13 +75,12 @@ function detectProtectedAccess(line: string): string | null {
 /**
  * Check whether a relative file path should be skipped.
  *
- * @param filePath - Relative file path
+ * @param {string} filePath - Relative file path
  * @returns True when the file matches an ignore segment
  */
 function shouldSkip(filePath: string): boolean {
-  return IGNORE_SEGMENTS.some(
-    (seg) => filePath.includes(`/${seg}/`) || filePath.includes(`\\${seg}\\`),
-  );
+  const rooted = `/${filePath.replace(/\\/g, '/')}`;
+  return IGNORE_SEGMENTS.some((seg) => rooted.includes(`/${seg}/`));
 }
 
 export const gate: QualityGate = {

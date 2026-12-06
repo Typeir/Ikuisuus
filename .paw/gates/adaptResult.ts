@@ -13,7 +13,7 @@ import type { CheckResult } from '../../.github/scripts/health-check-types';
 import type { GateFinding, GateResult, GateStats } from '../healthCheckTypes';
 
 /**
- * Adapt a CheckResult from a health check script into a GateResult.
+ * Adapt a CheckResult into a GateResult without its `info` failures.
  *
  * @param {string} gateId - Gate identifier
  * @param {CheckResult} result - Script check result
@@ -23,15 +23,21 @@ export function adaptCheckResult(
   gateId: string,
   result: CheckResult,
 ): GateResult {
-  const findings: GateFinding[] = result.failures.map((f) => ({
-    file: f.file,
-    line: f.line,
-    rule: f.rule,
-    message: f.message,
-    suggestion: f.suggestion,
-    severity: f.severity,
-    indirectFix: f.indirectFix,
-  }));
+  const findings: GateFinding[] = result.failures.flatMap((f) =>
+    f.severity === 'info'
+      ? []
+      : [
+          {
+            file: f.file,
+            line: f.line,
+            rule: f.rule,
+            message: f.message,
+            suggestion: f.suggestion,
+            severity: f.severity,
+            indirectFix: f.indirectFix,
+          },
+        ],
+  );
 
   const stats: GateStats = {
     filesChecked:

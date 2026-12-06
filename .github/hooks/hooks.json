@@ -4,10 +4,7 @@
     "PreToolUse": [
       {
         "type": "command",
-        "command": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.pre",
-        "windows": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.pre",
-        "linux": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.pre",
-        "osx": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.pre",
+        "command": "paw hook --copilot tool.pre",
         "cwd": ".",
         "timeout": 10
       }
@@ -15,10 +12,7 @@
     "PostToolUse": [
       {
         "type": "command",
-        "command": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.post",
-        "windows": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.post",
-        "linux": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.post",
-        "osx": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot tool.post",
+        "command": "paw hook --copilot tool.post",
         "cwd": ".",
         "timeout": 15
       }
@@ -26,10 +20,7 @@
     "UserPromptSubmit": [
       {
         "type": "command",
-        "command": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot prompt.submitted",
-        "windows": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot prompt.submitted",
-        "linux": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot prompt.submitted",
-        "osx": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot prompt.submitted",
+        "command": "paw hook --copilot prompt.submitted",
         "cwd": ".",
         "timeout": 10
       }
@@ -37,10 +28,7 @@
     "Stop": [
       {
         "type": "command",
-        "command": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot session.end",
-        "windows": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot session.end",
-        "linux": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot session.end",
-        "osx": "node --import tsx C:/Users/dtira/Desktop/PAW/packages/cli/src/infrastructure/main.ts hook --copilot session.end",
+        "command": "paw hook --copilot session.end",
         "cwd": ".",
         "timeout": 10
       }

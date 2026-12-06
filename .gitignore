@@ -69,7 +69,6 @@ next-env.d.ts
 /.paw/hooks
 /.paw/gateWrapper.ts
 /.paw/gateContext.ts
-/.paw/healthCheckTypes.ts
 /.paw/daemon.token
 /.paw/daemon.log
 /.paw/console.endpoint.json

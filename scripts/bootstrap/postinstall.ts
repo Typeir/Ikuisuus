@@ -5,14 +5,14 @@
  * @module scripts/bootstrap/postinstall
  * @author Typeir
  *
- * @version 1.0.0
+ * @version 2.0.0
  * @since 3.0.0
  */
 
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { runPawSync } from '../multirepo/pawSync';
 
 /**
  * Absolute path to the repository root (two levels up from this script).
@@ -20,57 +20,46 @@ import { fileURLToPath } from 'node:url';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /**
- * Absolute path to the compiled PAW CLI entry point.
+ * Environment variables the bootstrap reads.
  */
-const PAW_CLI = resolve(REPO_ROOT, '.github', 'PAW', 'dist', 'cli.mjs');
+type BootstrapEnv = Readonly<Record<string, string | undefined>>;
 
 /**
  * True when the bootstrap should be skipped.
- * @returns {boolean}
+ *
+ * @param {BootstrapEnv} env - Environment to read.
+ * @returns {boolean} Whether to skip the PAW sync.
  */
-function shouldSkip(): boolean {
-  if (process.env.PAW_SKIP_POSTINSTALL === '1') {
+export function shouldSkip(env: BootstrapEnv): boolean {
+  if (env.PAW_SKIP_POSTINSTALL === '1') {
     return true;
   }
-  if (process.env.CI === '1' && process.env.PAW_FORCE_POSTINSTALL !== '1') {
-    return true;
-  }
-  return false;
+  return env.CI === '1' && env.PAW_FORCE_POSTINSTALL !== '1';
 }
 
 /**
- * Invokes `node .github/PAW/dist/cli.mjs sync`, then exits 0.
- * @returns {void}
+ * Syncs PAW unless skipped, and never fails the install.
+ *
+ * @param {BootstrapEnv} env - Environment to read.
+ * @param {(repoRoot: string) => string | null} [sync] - PAW sync, returning a warning or null.
+ * @returns {string} The line to print.
  */
-function main(): void {
-  if (shouldSkip()) {
-    process.stdout.write(
-      '[postinstall] PAW bootstrap skipped (CI or PAW_SKIP_POSTINSTALL=1).\n',
-    );
-    return;
+export function bootstrap(
+  env: BootstrapEnv,
+  sync: (repoRoot: string) => string | null = runPawSync,
+): string {
+  if (shouldSkip(env)) {
+    return '[postinstall] PAW sync skipped (CI or PAW_SKIP_POSTINSTALL=1).';
   }
-
-  if (!existsSync(PAW_CLI)) {
-    process.stdout.write(
-      `[postinstall] PAW CLI not found at ${PAW_CLI}.\n` +
-        '[postinstall] Run `node .github/PAW/build.mjs` from the repo root, ' +
-        'then re-run `npm install`.\n',
-    );
-    return;
-  }
-
-  const result = spawnSync('node', [PAW_CLI, 'sync'], {
-    cwd: REPO_ROOT,
-    stdio: 'inherit',
-    env: { ...process.env },
-  });
-
-  if (result.status !== 0) {
-    process.stdout.write(
-      `[postinstall] PAW sync exited with status ${result.status}. ` +
-        'Install will continue; run `npm run paw:status` for diagnostics.\n',
-    );
-  }
+  return `[postinstall] ${sync(REPO_ROOT) ?? 'PAW synced.'}`;
 }
 
-main();
+/**
+ * True when this file is the process entry point.
+ */
+const invokedDirectly =
+  fileURLToPath(import.meta.url) === resolve(process.argv[1] ?? '');
+
+if (invokedDirectly) {
+  process.stdout.write(`${bootstrap(process.env)}\n`);
+}

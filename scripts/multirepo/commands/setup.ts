@@ -17,6 +17,8 @@ import { resolve } from 'node:path';
 import type { CommandMeta } from '../../utils/cli-loader';
 import { MAIN_REPO } from '../constants';
 import { attachContentToBranch } from '../git';
+import { describeMachineContamination, splitPath } from '../pathContamination';
+import { runPawSync } from '../pawSync';
 import { main as installContentHooks } from '../setup-hooks';
 
 /** Command metadata for the fs-based loader. */
@@ -108,28 +110,36 @@ function installWindowsShim(repoRoot: string): string | null {
   const cmdBody = `@echo off\r\nnpx tsx --tsconfig "${repoRoot}\\tsconfig.scripts.json" "${repoRoot}\\scripts\\multirepo\\ik.ts" %*\r\n`;
   writeFileSync(cmdPath, cmdBody, { encoding: 'utf8' });
 
-  const read = spawnSync(
-    'powershell',
-    [
-      '-NoProfile',
-      '-Command',
-      '[Environment]::GetEnvironmentVariable("PATH","User")',
-    ],
-    { encoding: 'utf8', stdio: 'pipe' },
-  );
+  const readPath = (scope: 'User' | 'Machine') =>
+    spawnSync(
+      'powershell',
+      [
+        '-NoProfile',
+        '-Command',
+        `[Environment]::GetEnvironmentVariable("PATH","${scope}")`,
+      ],
+      { encoding: 'utf8', stdio: 'pipe' },
+    );
+
+  const read = readPath('User');
   if (read.status !== 0) {
     return `Could not read the user PATH. Add "${ikDir}" to PATH manually.`;
   }
 
-  const entries = (read.stdout ?? '')
-    .trim()
-    .split(';')
-    .filter(Boolean);
+  const entries = splitPath(read.stdout ?? '');
   if (entries.some((entry) => entry.toLowerCase() === ikDir.toLowerCase())) {
     return null;
   }
 
-  const contamination = describeMachineContamination(entries);
+  const machine = readPath('Machine');
+  if (machine.status !== 0) {
+    return `Could not read the machine PATH to check the user PATH for copied entries. Add "${ikDir}" to PATH manually.`;
+  }
+
+  const contamination = describeMachineContamination(
+    entries,
+    splitPath(machine.stdout ?? ''),
+  );
   if (contamination) {
     return `${contamination} Writing to it would preserve the damage, so nothing was changed. Add "${ikDir}" to PATH manually, and remove the machine-scope entries from your user PATH.`;
   }
@@ -168,7 +178,7 @@ function configureSubmodule(repoRoot: string): void {
 }
 
 /**
- * Initializes and updates all submodules (including PAW).
+ * Initializes and updates all submodules.
  * @param {string} repoRoot - Absolute path to the main repo root.
  * @returns {void}
  */
@@ -179,48 +189,6 @@ function initializeSubmodules(repoRoot: string): void {
     ['-C', repoRoot, 'submodule', 'update', '--init', '--recursive'],
     { stdio: 'pipe' },
   );
-}
-
-/**
- * Runs `paw sync` to populate the hook bundles, building the CLI first if
- * the compiled artifact is not yet present.
- *
- * @param {string} repoRoot - Absolute path to the main repo root.
- * @returns {Promise<string | null>} Error message if failed, null otherwise.
- */
-async function runPawSync(repoRoot: string): Promise<string | null> {
-  let ensurePawCli: () => string | null;
-  let PAW_CLI_PATH: string;
-  try {
-    ({ ensurePawCli, PAW_CLI_PATH } = await import(
-      '../../../.github/PAW/pawBootstrap'
-    ));
-  } catch {
-    return 'PAW submodule not available — skipping hook sync';
-  }
-
-  const prepErr = ensurePawCli();
-  if (prepErr) {
-    return prepErr;
-  }
-
-  try {
-    const result = spawnSync('node', [PAW_CLI_PATH, 'sync'], {
-      cwd: repoRoot,
-      stdio: 'pipe',
-      timeout: 30000,
-    });
-    if (result.status !== 0) {
-      const stderr = result.stderr?.toString() ?? '';
-      if (stderr.includes('ERR_MODULE_NOT_FOUND')) {
-        return 'PAW sync failed: runtime dependency missing after build';
-      }
-      return 'paw sync failed';
-    }
-  } catch (error) {
-    return `PAW sync error: ${String(error)}`;
-  }
-  return null;
 }
 
 /**
@@ -283,8 +251,8 @@ export async function run(_args: string[]): Promise<void> {
     log.error(hookErr);
   }
 
-  s.start('Syncing PAW hooks');
-  const pawErr = await runPawSync(repoRoot);
+  s.start('Syncing PAW');
+  const pawErr = runPawSync(repoRoot);
   if (pawErr) {
     s.stop('PAW synced (with warnings)');
     log.error(pawErr);
