@@ -24,8 +24,8 @@ import {
 import { removePersistentData } from '@/lib/utils/storePersistentData';
 
 /**
- * Clears what the persistent UI provider writes to storage and the root element, so an
- * expanded toggle in one test is not still expanded in the next.
+ * Clears what the persistent UI provider writes, so no toggle stays expanded
+ * for the next test.
  */
 afterEach(() => {
   removePersistentData(PERSISTENT_UI_STORAGE_KEY);

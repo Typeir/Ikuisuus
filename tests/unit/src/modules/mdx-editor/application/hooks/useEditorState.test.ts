@@ -122,7 +122,7 @@ describe('useEditorState — setters', () => {
 });
 
 describe('useEditorState — canSubmit and editorDisabled', () => {
-  it('canSubmit is false when status is idle and mode is edit', () => {
+  it('canSubmit is false when status is idle and mode is edit', async () => {
     const { result } = renderHook(() =>
       useEditorState({
         initialSlug: 'monsters/orc',
@@ -133,9 +133,10 @@ describe('useEditorState — canSubmit and editorDisabled', () => {
     );
 
     expect(result.current.canSubmit).toBe(false);
+    await act(async () => {});
   });
 
-  it('editorDisabled is false when status phase is idle', () => {
+  it('editorDisabled is false when status phase is idle', async () => {
     const { result } = renderHook(() =>
       useEditorState({
         initialSlug: 'monsters/orc',
@@ -146,6 +147,7 @@ describe('useEditorState — canSubmit and editorDisabled', () => {
     );
 
     expect(result.current.editorDisabled).toBe(false);
+    await act(async () => {});
   });
 
   it('editorDisabled is false when mode is new', () => {

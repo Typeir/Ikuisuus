@@ -7,10 +7,10 @@
  *
  * @requires vitest Testing framework
  *
- * @description Reading a sheet's pages means walking every node it was given,
- * and building them means an element tree per page. A sheet renders again
- * whenever a page is turned or a header takes its ground, and neither of those
- * changes what it was given. These hold that work to once.
+ * @description Holds the walk over a sheet's nodes and the build of its pages
+ * to once.
+ * @remarks A page turn or a header taking its ground renders again without
+ * changing the input.
  */
 
 import { fireEvent, render, screen } from '@testing-library/react';

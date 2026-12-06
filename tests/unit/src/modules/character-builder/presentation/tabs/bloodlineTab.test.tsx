@@ -108,10 +108,11 @@ describe('BloodlineTab', () => {
       bloodlineSlug: 'sun-touched',
       bloodlineTitle: 'Sun-Touched',
     };
-    const { container } = render(
+    const { container, unmount } = render(
       <BloodlineTab data={data} onChange={() => {}} />,
       data,
     );
     expect(container.querySelectorAll('iframe')).toHaveLength(0);
+    unmount();
   });
 });

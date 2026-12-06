@@ -1,10 +1,8 @@
 /**
  * @fileoverview Vocation progression checks against the server's view of a
  * client component.
- * @description On the server a `'use client'` component arrives as a client
- * reference, so an element's `type` carries no usable name. Anything that
- * recognises a child by component identity goes blind there, while the props
- * and the attributes the compiler stamps survive
+ * @description On the server a client component has no usable name; only its
+ * props and stamps survive.
  *
  * @module tests/unit/src/modules/library/slots/vocationProgressionServer.test
  * @version 0.1.0
@@ -20,8 +18,8 @@ import { describe, expect, it } from 'vitest';
 import { compileSource } from './harness';
 
 /**
- * A component whose name cannot be read, the way a client reference arrives on
- * the server. It still renders the component it wraps.
+ * Wraps a component so that its name cannot be read, as with a client reference
+ * on the server.
  *
  * @param {React.ComponentType} component - Component to hide behind
  * @returns {React.ComponentType} Anonymous wrapper

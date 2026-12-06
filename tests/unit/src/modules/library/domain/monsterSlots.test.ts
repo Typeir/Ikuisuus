@@ -1,8 +1,8 @@
 /**
  * @fileoverview Tests for the monster slot schema.
- * @description The header carries Defence, Deflect and Dodge in table order,
- * the abilities and the list are subsets of the schema, and the main schema
- * re-exports it whole
+ * @description The header carries Defence, Deflect and Dodge in table order.
+ * @remarks The abilities and the list are subsets of the schema, which the main
+ * schema re-exports whole.
  *
  * @module tests/unit/src/modules/library/domain/monsterSlots.test
  * @version 0.1.0

@@ -1,5 +1,5 @@
 import FlashlightLayer from '@/lib/components/flashlight/FlashlightLayer';
-import { render, waitFor } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 declare const global: any;
@@ -20,7 +20,9 @@ describe('FlashlightLayer', () => {
 
     // Simulate pointermove and assert the flashlight element has local CSS vars updated by MouseTracker
     const ev = new PointerEvent('pointermove', { clientX: 80, clientY: 200 });
-    window.dispatchEvent(ev);
+    act(() => {
+      window.dispatchEvent(ev);
+    });
 
     await waitFor(() => {
       const x = el?.style.getPropertyValue('--mouse-x').trim();

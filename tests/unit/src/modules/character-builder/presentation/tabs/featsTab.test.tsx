@@ -30,8 +30,9 @@ afterEach(() => {
 
 describe('FeatsTab', () => {
   it('renders the empty state when no feats are selected and not editing', () => {
-    renderWithActiveSheet(<FeatsTab />);
+    const { unmount } = renderWithActiveSheet(<FeatsTab />);
     expect(screen.getByText('shardPreviewFallback')).toBeTruthy();
+    unmount();
   });
 
   it('renders the picker when in edit mode', async () => {

@@ -1,7 +1,7 @@
 /**
  * @fileoverview Vocation progression table checks.
- * @description The Features column is built from the Feature blocks the page
- * carries, so the table and the cards beneath it must agree
+ * @description The Features column is built from the Feature blocks of the page
+ * and must agree with the cards.
  *
  * @module tests/unit/src/modules/library/slots/vocationProgression.test
  * @version 0.1.0
@@ -13,8 +13,8 @@ import { describe, expect, it } from 'vitest';
 import { renderSource } from './harness';
 
 /**
- * A vocation page in the shape berserker and scion are written in: the traits
- * table, a declared progression, then the feature cards.
+ * A vocation page with the traits table, a declared progression and the feature
+ * cards.
  */
 const VOCATION = `<Vocation hitDie="d12">
 

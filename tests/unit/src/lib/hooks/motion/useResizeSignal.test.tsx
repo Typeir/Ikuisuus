@@ -7,8 +7,8 @@
  *
  * @requires vitest Testing framework
  *
- * @description What the watcher does is proved against a fake DOM in
- * `lib/utils/motion`. What is proved here is the binding.
+ * @description Covers the binding only; `lib/utils/motion` tests the watcher
+ * against a fake DOM.
  */
 
 import { render } from '@testing-library/react';

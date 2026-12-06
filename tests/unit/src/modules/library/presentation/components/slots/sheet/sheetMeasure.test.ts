@@ -7,10 +7,9 @@
  *
  * @requires vitest Testing framework
  *
- * @description What the sheet reads off the page it is laid on: how far its
- * header's ground has to reach to meet the edges, and how tall the layout's
- * own bars are. Both are covers, and a cover that falls a fraction short is a
- * hairline of the page showing through.
+ * @description Covers how far the header's ground reaches and how tall the
+ * layout's own bars are.
+ * @remarks A cover that falls a fraction short shows a hairline of the page.
  */
 
 import { measureSheet } from '@/modules/library/presentation/components/slots/sheet/sheetMeasure';

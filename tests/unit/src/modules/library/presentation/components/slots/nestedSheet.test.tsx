@@ -139,8 +139,8 @@ describe('a sheet inside a sheet', () => {
 
 describe('wordsOf', () => {
   /**
-   * A stamped division whose first letter is drawn into its own span, the way
-   * a rendered heading arrives.
+   * A stamped division with its first letter in its own span, as a rendered
+   * heading arrives.
    *
    * @param {string} anchor - Its anchor.
    * @param {string} title - Its words.

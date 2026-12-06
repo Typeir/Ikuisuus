@@ -1,7 +1,7 @@
 /**
  * @fileoverview SidebarItem Tests
- * @description Covers leaf links, folder toggling, index folders, stub folders
- * fetched on open, the windowing threshold and state restored from the store.
+ * @description Covers leaf links, folder toggling, index and stub folders, the
+ * windowing threshold and restored state.
  *
  * @module tests/unit/src/modules/navigation-sidebar/presentation/components/SidebarItem.test
  */

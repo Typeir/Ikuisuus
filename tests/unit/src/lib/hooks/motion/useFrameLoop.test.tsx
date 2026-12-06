@@ -7,8 +7,8 @@
  *
  * @requires vitest Testing framework
  *
- * @description What the loop does is proved against a fake clock in
- * `lib/utils/motion`. What is proved here is the binding.
+ * @description Covers the binding only; `lib/utils/motion` tests the loop
+ * against a fake clock.
  */
 
 import { render } from '@testing-library/react';

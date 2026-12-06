@@ -1,6 +1,6 @@
 /**
  * @fileoverview Vitest Global Setup
- * @description Mocks logger, next-intl, SVG imports, and filters stderr/console output.
+ * @description Mocks logger, next-intl, SVG imports, filters stderr/console output, and fails tests with act() warnings.
  *
  * @module tests/setup/vitest.setup
  * @version 1.0.0
@@ -9,7 +9,8 @@
  */
 
 import '@testing-library/jest-dom';
-import { vi } from 'vitest';
+import { afterAll, afterEach, vi } from 'vitest';
+import { createActWarnings } from './actWarnings';
 
 /**
  * Mock logger globally to suppress all logging output during tests.
@@ -235,10 +236,16 @@ process.stderr.write = function (
   return originalStderrWrite.call(this, chunk, encoding as never, cb);
 } as typeof process.stderr.write;
 
-/** Filter React hydration warnings expected when testing layout components */
+const actWarnings = createActWarnings();
+
+/** Filter React hydration warnings expected when testing layout components, and collect act() warnings */
 console.error = function (...args: unknown[]) {
-  if (isSuppressedConsoleError(args[0])) {
+  if (isSuppressedConsoleError(args[0]) || actWarnings.record(args)) {
     return;
   }
   return originalConsoleError.apply(console, args);
 };
+
+/** Fail the test that caused a warning; one logged after the last test fails its file */
+afterEach(actWarnings.flush);
+afterAll(actWarnings.flush);

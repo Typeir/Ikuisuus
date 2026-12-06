@@ -83,11 +83,12 @@ describe('CharacterSheet', () => {
 
   it('opens in edit mode when startEditingId matches the character', () => {
     const character = makeCharacter();
-    render(
+    const { unmount } = render(
       <CharacterSheet character={character} startEditingId={character.id} />,
     );
     expect(screen.getByRole('button', { name: /save/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /cancel/i })).toBeTruthy();
+    unmount();
   });
 
   it('switches to edit mode when Edit is clicked', async () => {

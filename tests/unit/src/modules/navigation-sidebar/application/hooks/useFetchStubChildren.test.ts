@@ -4,7 +4,7 @@
  */
 
 import { useFetchStubChildren } from '@/modules/navigation-sidebar/application/hooks/useFetchStubChildren';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock(
@@ -43,19 +43,21 @@ describe('useFetchStubChildren', () => {
     expect(result.current.localExpandedHeight).toBeNull();
   });
 
-  it('should handle fetch errors gracefully', () => {
+  it('should handle fetch errors gracefully', async () => {
     const { result } = renderHook(() =>
       useFetchStubChildren(true, true, 'test', 'en'),
     );
 
     expect(result.current).toBeDefined();
+    await act(async () => {});
   });
 
-  it('should calculate expanded height from fetched nodes', () => {
+  it('should calculate expanded height from fetched nodes', async () => {
     const { result } = renderHook(() =>
       useFetchStubChildren(true, true, 'monsters', 'es'),
     );
 
     expect(result.current).toBeDefined();
+    await act(async () => {});
   });
 });

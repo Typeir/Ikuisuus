@@ -1,6 +1,6 @@
 /**
  * @fileoverview AbilitiesTab Tests
- * @description Add, edit, delete and import flows of the abilities tab against the real sheet, context, grid, editor and import panel.
+ * @description Covers add, edit, delete and import against the real sheet context.
  *
  * @module tests/unit/src/modules/character-builder/presentation/tabs/abilities/AbilitiesTab.test
  */

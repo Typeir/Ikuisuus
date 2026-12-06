@@ -1,9 +1,10 @@
 /**
  * @fileoverview Tests for the persisted character upgrade.
- * @description An old sheet's Intelligence becomes its Wisdom, its skills are
- * rebuilt on the current list with tiers carried across the Perception split,
- * and its flat armour class becomes Deflect and Dodge; a current sheet passes
- * through unchanged
+ * @description An old sheet's Intelligence becomes its Wisdom and its armour
+ * class Deflect and Dodge.
+ * @remarks Skills are rebuilt on the current list with tiers carried across the
+ * Perception split.
+ * @remarks A current sheet passes through unchanged.
  *
  * @module tests/unit/src/modules/character-builder/lib/utils/characterMigration.test
  * @version 1.0.0

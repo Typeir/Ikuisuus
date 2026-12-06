@@ -7,9 +7,9 @@
  *
  * @requires vitest Testing framework
  *
- * @description Nothing is hidden, turned, or held still. The sections sit
- * where they were written and the scroll is the reader's; the bar over them
- * names where they have got to and takes them anywhere else.
+ * @description Sections sit where they were written and nothing hides, turns or
+ * holds the scroll.
+ * @remarks The bar over them names the section reached and jumps to any other.
  */
 
 import { READING_LINE } from '@/lib/constants/reading';

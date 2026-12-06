@@ -7,9 +7,8 @@
  *
  * @requires vitest Testing framework
  *
- * @description One reading of the page answers both questions, so both are
- * asked of the same placement here: which section has passed the line a reader
- * reads at, and how far through the sheet they have come.
+ * @description Both questions of the spy are asked of one placement here, the
+ * section reached and the progress.
  */
 
 import { READING_LINE } from '@/lib/constants/reading';
