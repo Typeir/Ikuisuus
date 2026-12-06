@@ -19,10 +19,25 @@ import Module, { register } from 'node:module';
 /** ESM loader hook for import statements */
 register(new URL('./scssLoader.mjs', import.meta.url));
 
-/** CJS require extension for tsx interop paths */
-const extensions = (Module as any)._extensions;
-extensions['.scss'] = function (_mod: any, filename: string) {
-  _mod._compile(
+/**
+ * Module with the compile step Node does not declare.
+ *
+ * @property {(code: string, filename: string) => void} _compile - Runs source text as the module
+ */
+type CompilableModule = NodeJS.Module & {
+  _compile: (code: string, filename: string) => void;
+};
+
+/** CJS loaders by extension, which Node does not declare on `Module`. */
+const { _extensions: extensions } = Module as unknown as {
+  _extensions: Record<
+    string,
+    (module: CompilableModule, filename: string) => void
+  >;
+};
+
+extensions['.scss'] = function (module, filename) {
+  module._compile(
     [
       "const { getCssModuleLocalIdent } = require('next/dist/build/webpack/config/blocks/css/loaders/getCssModuleLocalIdent');",
       'const resourcePath = __filename;',

@@ -47,9 +47,7 @@ function loadEnv(): void {
         .replace(/^["']|["']$/g, '');
       if (!process.env[key]) process.env[key] = val;
     }
-  } catch {
-    /* .env.local absent — rely on system env */
-  }
+  } catch {}
 }
 
 /**

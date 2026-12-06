@@ -5,6 +5,7 @@
  *
  * @module mdToMdx
  * @version 1.0.0
+ * @author Typeir
  * @since 1.0.0
  *
  * @requires fs Node.js file system module
@@ -27,7 +28,7 @@ const log = createLogger({ script: 'mdToMdx' });
 /**
  * Recursively walks a directory and renames all `.md` files to `.mdx`.
  *
- * @param dir - The directory to traverse
+ * @param {string} dir - The directory to traverse
  */
 function renameMarkdownToMdx(dir: string): void {
   const entries: fs.Dirent[] = fs.readdirSync(dir, { withFileTypes: true });

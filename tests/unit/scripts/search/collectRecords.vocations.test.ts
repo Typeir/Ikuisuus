@@ -1,8 +1,8 @@
 /**
  * @fileoverview Search collection checks for vocation pages.
- * @description A vocation page is the folder's own file rather than a `main`,
- * so the collector has to match the content-type suffix it is actually written
- * with; when it does not, only the specializations are findable
+ * @description A vocation page is the folder's own file rather than a `main`.
+ * @remarks Only the specializations are findable when the collector misses its
+ * content-type suffix.
  *
  * @module tests/unit/scripts/search/collectRecords.vocations.test
  * @version 0.1.0

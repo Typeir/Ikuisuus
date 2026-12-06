@@ -5,6 +5,7 @@
  *
  * @module scripts/build/cleanFullSize
  * @version 1.0.0
+ * @author Typeir
  * @since 1.0.0
  *
  * @requires fs Node.js file system module

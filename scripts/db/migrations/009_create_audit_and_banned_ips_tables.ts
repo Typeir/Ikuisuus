@@ -3,6 +3,9 @@
  * @description Creates the audit_logs and banned_ips tables.
  *
  * @module scripts/db/migrations/009_create_audit_and_banned_ips_tables
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-08
  */
 
 import type { PoolClient } from 'pg';

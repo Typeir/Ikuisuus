@@ -1,9 +1,11 @@
 /**
  * @fileoverview Drops every XP number to a tenth, per the ruling of 21 Oct 2026.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Sheets lose a zero on `xp`. The progression table and the two app tables follow.
- * A value that does not divide by ten is kept exact and listed.
- * Not idempotent: a second run divides again. Run once.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Sheets lose a zero on `xp`, and the progression table and the two
+ * app tables follow.
+ * @remarks A value that does not divide by ten is kept exact and listed.
+ * @remarks Not idempotent, run once; a second run divides again.
  */
 
 import { globSync } from 'node:fs';

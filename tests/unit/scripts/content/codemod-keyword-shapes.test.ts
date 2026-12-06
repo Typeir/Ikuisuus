@@ -1,6 +1,8 @@
 /**
  * @fileoverview Tests for the keyword-shape codemod.
- * @description Glued inflections fold into the display override, other glued words get a space, and duplicated neighbours are dropped.
+ * @description Glued inflections fold into the display override and other glued
+ * words get a space.
+ * @remarks Duplicated neighbours are dropped.
  *
  * @module tests/unit/scripts/content/codemod-keyword-shapes.test
  * @version 0.1.0

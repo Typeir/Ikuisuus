@@ -4,6 +4,9 @@
  * @fileoverview Node.js ESM load hook intercepting .scss imports.
  *
  * @module scripts/utils/scssLoader
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-02
  */
 
 import { fileURLToPath } from 'node:url';
@@ -34,9 +37,9 @@ type NextLoad = (url: string, context?: LoadContext) => Promise<LoadReturn>;
  * ESM load hook — short-circuits .scss imports with a Proxy default export so
  * CSS class lookups return the property name.
  *
- * @param url Resolved module URL
- * @param context Load context object
- * @param nextLoad Next loader in the chain
+ * @param {string} url - Resolved module URL
+ * @param {LoadContext} context - Load context object
+ * @param {NextLoad} nextLoad - Next loader in the chain
  * @returns Synthetic module source for SCSS files, or delegated result otherwise
  */
 export async function load(url: string, context: LoadContext, nextLoad: NextLoad): Promise<LoadReturn> {

@@ -1,8 +1,11 @@
 /**
  * @fileoverview Strips ability score gains from feats, per the ruling confirmed on 1 Dec 2026.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Scores grow by +1 a level and no feat gives any. The `ability` prop goes, the prose gains go,
- * the Ability Score Improvement feat is deleted and every vocation line that offered it offers a feat.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Scores grow by +1 a level and no feat gives any, so the `ability`
+ * prop and the prose gains go.
+ * @remarks The Ability Score Improvement feat is deleted and every vocation
+ * line that offered it offers a feat.
  */
 
 import { globSync, rmSync } from 'node:fs';
@@ -25,7 +28,8 @@ const OFFER = /(?:the|an) \*{0,2}(?:\[Ability Score Improvement feat\]\([^)]*\)|
 const NO_GAIN = / ?When you gain a Fighting Style this way, you do not increase an ability score\./g;
 
 /**
- * Exact edits on the feat index pages, each matching once. An empty `to` deletes the text.
+ * Exact edits on the feat index pages, each matching once; an empty `to`
+ * deletes the text.
  *
  * @type {ReadonlyArray<{ path: string, from: string, to: string }>}
  */

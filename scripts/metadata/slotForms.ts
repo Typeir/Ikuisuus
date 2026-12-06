@@ -336,8 +336,8 @@ function statLines(get: (name: string) => string | undefined, kind: StatKind): s
 }
 
 /**
- * Restores a monster's identity line, defence and ability tables and header
- * bullets from each `<Monster>` tag, and each `<Statlet>` as a quoted block.
+ * Restores the v1 header, tables and bullets from each `<Monster>` tag and a
+ * quoted block from each `<Statlet>`.
  *
  * @param {string} text - File text
  * @returns {string} Text on the v1 form

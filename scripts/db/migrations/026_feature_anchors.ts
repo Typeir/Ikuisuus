@@ -48,7 +48,9 @@ export async function up(client: PoolClient): Promise<void> {
     `CREATE INDEX IF NOT EXISTS bloodline_boon_options_boon_id_idx ON bloodline_boon_options (boon_id)`,
   );
   await client.query(`ALTER TABLE bloodline_boons DROP COLUMN IF EXISTS sub_options`);
-  /* Converge knowledge_tiers to text[] (023 shipped as jsonb on some dbs). */
+  /**
+   * Type of `knowledge_tiers`, which 023 created as jsonb on some databases.
+   */
   const { rows } = await client.query<{ data_type: string }>(
     `SELECT data_type FROM information_schema.columns
      WHERE table_name = 'world' AND column_name = 'knowledge_tiers'`,

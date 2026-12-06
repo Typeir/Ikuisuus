@@ -62,7 +62,7 @@ const TOKENS_DIR = join(ROOT, 'foundry/assets/tokens');
 
 /**
  * Discovers all metadata JSON files, preferring .meta/ over source-adjacent
- * files.
+ * files; .meta/ may not exist.
  *
  * @returns {string[]} Absolute paths to metadata files
  */
@@ -72,9 +72,7 @@ function discoverMetadataFiles(): string[] {
       .filter((f) => f.endsWith('.metadata.json'))
       .map((f) => join(META_DIR, f));
     if (metaFiles.length > 0) return metaFiles;
-  } catch {
-    /* .meta/ may not exist — fall back to source-adjacent */
-  }
+  } catch {}
   return readdirSync(MONSTERS_DIR)
     .filter((f) => f.endsWith('.metadata.json'))
     .map((f) => join(MONSTERS_DIR, f));
@@ -102,6 +100,8 @@ function rewriteBiographyImages(html: string): string {
 
 /**
  * Exports all monsters to Foundry VTT compendium source JSON files.
+ *
+ * @remarks The token pass skips files that fail, because the first pass has logged them.
  */
 async function exportMonsters(): Promise<void> {
   mkdirSync(OUTPUT_DIR, { recursive: true });
@@ -139,7 +139,10 @@ async function exportMonsters(): Promise<void> {
           referencedImages.add(monster.image.replace(/^\/library\/images\//, ''));
         }
 
-        const bio = (actor.system as any)?.details?.biography;
+        const { details } = actor.system as {
+          details?: { biography?: { value?: string } };
+        };
+        const bio = details?.biography;
         if (bio?.value) {
           bio.value = rewriteBiographyImages(bio.value);
         }
@@ -205,9 +208,7 @@ async function exportMonsters(): Promise<void> {
         };
         writeFileSync(actorPath, JSON.stringify(actor, null, 2), 'utf-8');
       }
-    } catch {
-      /* skip — errors already logged in first pass */
-    }
+    } catch {}
   }
 
   process.stdout.write(

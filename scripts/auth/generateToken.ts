@@ -6,6 +6,8 @@
  *
  * @module scripts/auth/generateToken
  * @version 1.0.0
+ * @author Typeir
+ * @since 2026-03-03
  *
  * @example
  * ```bash

@@ -82,7 +82,8 @@ function parseCr(cr: string): number {
  * Parses a skill string like "Descry +15" into a skill key and bonus.
  *
  * @param {string} skillStr - Skill string from metadata
- * @returns {{ key: string; bonus: number; source: string } | null} Parsed skill, with the Ikuisuus skill name it came from, or null
+ * @returns {{ key: string; bonus: number; source: string } | null} Parsed skill
+ * with its Ikuisuus name, or null
  */
 function parseSkill(
   skillStr: string,

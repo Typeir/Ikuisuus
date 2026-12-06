@@ -423,10 +423,8 @@ const INLINE_JSX = [
 /**
  * Anchor of a feature.
  *
- * @description An attack names itself and then says what kind of attack it is,
- * in a span beside the title. The compiler drops those from the anchor it
- * stamps, so an anchor derived here has to drop them too, or the two names for
- * one heading disagree and whatever is keyed by anchor goes unfound.
+ * @remarks Drops inline JSX from the heading as the compiler does, or the two
+ * anchors of one heading differ.
  *
  * @param {string} text - Rendered heading text, or the feature name
  * @returns {string} Anchor slug

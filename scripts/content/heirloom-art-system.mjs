@@ -141,7 +141,8 @@ function closest(word, names) {
 }
 
 /**
- * Builds the art table: art name to chassis, finish, masteries, blow and attributes.
+ * Builds the art table, from art name to chassis, finish, masteries, blow and
+ * attributes.
  *
  * @param {string} markdown - Weapon arts page.
  * @returns {Map<string, object>} Art name to record.
@@ -165,7 +166,7 @@ function parseArts(markdown) {
 }
 
 /**
- * Builds the pattern catalogue: pattern name to its catalogue row.
+ * Builds the pattern catalogue, from pattern name to its catalogue row.
  *
  * @param {string} markdown - Weapon catalogue page.
  * @returns {Map<string, object>} Pattern name to record.

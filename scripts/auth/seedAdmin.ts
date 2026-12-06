@@ -7,6 +7,8 @@
  *
  * @module scripts/auth/seedAdmin
  * @version 2.0.0
+ * @author Typeir
+ * @since 2026-03-08
  *
  * @example
  * ```bash
@@ -27,7 +29,7 @@ const log = createLogger({ script: 'seedAdmin' });
 /**
  * Attempts to load an env var from .env.local when not in the environment.
  *
- * @param key - Environment variable name
+ * @param {string} key - Environment variable name
  * @returns The value or undefined
  */
 const loadFromEnvLocal = (key: string): string | undefined => {

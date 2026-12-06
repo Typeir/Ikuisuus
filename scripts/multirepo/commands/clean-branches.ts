@@ -1,6 +1,9 @@
 /**
  * @fileoverview `ik clean-branches` — Delete all non-main branches.
  * @module scripts/multirepo/commands/clean-branches
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-11
  */
 
 import { log, spinner } from '@clack/prompts';
@@ -18,8 +21,8 @@ export const meta: CommandMeta = {
 
 /**
  * Deletes all non-`main` local and `origin/*` remote branches in a repo.
- * @param repoPath - Absolute repository path.
- * @param label - Human-readable repo label for logs.
+ * @param {string} repoPath - Absolute repository path.
+ * @param {'main' | 'content'} label - Human-readable repo label for logs.
  * @returns Counts of deleted local and remote branches.
  */
 function cleanRepoBranches(
@@ -124,7 +127,7 @@ function cleanRepoBranches(
 
 /**
  * Deletes all branches except `main` in both repos, locally and on origin
- * @param _args - Unused; present for the CliCommand contract.
+ * @param {string[]} _args - Unused; present for the CliCommand contract.
  */
 export async function run(_args: string[]): Promise<void> {
   ensureContentOnBranch();

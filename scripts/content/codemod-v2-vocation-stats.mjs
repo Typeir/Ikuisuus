@@ -1,9 +1,12 @@
 /**
  * @fileoverview Turns each vocation's saving throw line into its three stat proficiencies.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Saves add TB by default, so the line lists scores: Proficient in the first, Familiar in the other two.
- * The picks are Claude's, made on David's word of 1 Dec 2026 and waiting on his review.
- * Not idempotent on the rules page: a second run throws there.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Saves add TB by default, so the line lists scores, Proficient in the
+ * first and Familiar in the other two.
+ * @remarks The picks are Claude's, made on David's word of 1 Dec 2026 and
+ * waiting on his review.
+ * @remarks Not idempotent on the rules page; a second run throws there.
  */
 
 import { pathToFileURL } from 'node:url';

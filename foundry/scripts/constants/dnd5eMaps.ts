@@ -88,8 +88,7 @@ export const SKILL_MAP: Record<string, string> = {
 
 /**
  * Ikuisuus ability each skill's bonus is measured against, where it differs
- * from dnd5e's: Descry reads Dexterity, Discern and the knowledge skills read
- * the mind stat, Insight is social, Survival is Constitution
+ * from dnd5e's.
  */
 export const SKILL_SOURCE_ABILITY: Record<string, string> = {
   descry: 'dex',
@@ -101,8 +100,8 @@ export const SKILL_SOURCE_ABILITY: Record<string, string> = {
 /**
  * Ikuisuus ability behind each dnd5e ability.
  *
- * @description The sheet has five abilities; the mind stat, kept under the
- * name Wisdom, fills both dnd5e Intelligence and dnd5e Wisdom
+ * @description The sheet has five abilities; its Wisdom fills both dnd5e
+ * Intelligence and dnd5e Wisdom.
  */
 export const ABILITY_SOURCE_MAP: Record<string, 'str' | 'dex' | 'con' | 'wis' | 'cha'> = {
   str: 'str',

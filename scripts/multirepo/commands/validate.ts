@@ -1,6 +1,9 @@
 /**
  * @fileoverview `ik validate` — Check for drift between repos.
  * @module scripts/multirepo/commands/validate
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-11
  */
 
 import { log } from '@clack/prompts';
@@ -17,7 +20,7 @@ export const meta: CommandMeta = {
 
 /**
  * Warns when both repos are dirty at diverged HEADs.
- * @param _args - Unused; present for the CliCommand contract.
+ * @param {string[]} _args - Unused; present for the CliCommand contract.
  */
 export function run(_args: string[]): void {
   const mainDirty = isDirty(MAIN_REPO);

@@ -143,9 +143,8 @@ function parseTableRowCells(line: string): string[] {
 /**
  * Extracts Defence, HP, Poise, Stability, Speed and Damage Threshold from the stat block table.
  *
- * @description Columns are read by their header names, so a creature's
- * Defence, Deflect, Dodge, Hit Points, Poise, Stability, Speed table and an
- * object's Defence, Hit Points, Damage Threshold table both parse
+ * @description Columns are read by their header names, so the table of a
+ * creature and that of an object both parse.
  * @param {string[]} lines - Array of document lines
  * @returns {{ defence?: object, hp?: object, poise?: string, stability?: string, speed?: SpeedData, damageThreshold?: string }} Parsed combat stats
  */

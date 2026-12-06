@@ -65,8 +65,6 @@ interface PostgresStorage {
   close: () => Promise<void>;
 }
 
-/* ──────────────────────  Postgres Storage  ─────────────────────────── */
-
 /**
  * Creates a Postgres-backed metadata storage instance.
  *
@@ -145,8 +143,6 @@ export function createPostgresStorage(
     },
   };
 }
-
-/* ──────────────────────  Convenience helpers  ─────────────────────── */
 
 /**
  * Creates a Postgres storage instance from the `DATABASE_URL` env var.

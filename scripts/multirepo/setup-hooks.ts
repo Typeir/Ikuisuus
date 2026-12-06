@@ -82,9 +82,7 @@ function resolveHooksDir(repo: string): string {
         .trim();
       return resolve(repo, pointer, 'hooks');
     }
-  } catch {
-    /* gitPath does not exist — fall through to default */
-  }
+  } catch {}
 
   return resolve(gitPath, 'hooks');
 }
@@ -102,8 +100,8 @@ const REPO_PRELUDE = [
 ].join('\n');
 
 /**
- * Builds an advisory hook that runs a `scripts/multirepo` entry point under the
- * main repo's local `tsx`, exiting quietly when no `tsx` binary is available.
+ * Builds an advisory hook that runs a `scripts/multirepo` entry point and exits
+ * quietly without a `tsx` binary.
  * @param {string} script - Script basename under `scripts/multirepo`.
  * @returns The hook file content.
  */

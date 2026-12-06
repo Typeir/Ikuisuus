@@ -14,11 +14,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, platform } from 'node:os';
 import { resolve } from 'node:path';
 
+import { REPO_STEPS } from '../../bootstrap/repoSteps';
 import type { CommandMeta } from '../../utils/cli-loader';
 import { MAIN_REPO } from '../constants';
 import { attachContentToBranch } from '../git';
 import { describeMachineContamination, splitPath } from '../pathContamination';
-import { runPawSync } from '../pawSync';
 import { main as installContentHooks } from '../setup-hooks';
 
 /** Command metadata for the fs-based loader. */
@@ -251,13 +251,11 @@ export async function run(_args: string[]): Promise<void> {
     log.error(hookErr);
   }
 
-  s.start('Syncing PAW');
-  const pawErr = runPawSync(repoRoot);
-  if (pawErr) {
-    s.stop('PAW synced (with warnings)');
-    log.error(pawErr);
-  } else {
-    s.stop('PAW synced');
+  for (const step of REPO_STEPS) {
+    s.start(step.done);
+    const warning = step.run(repoRoot);
+    s.stop(warning ? `${step.done} (with warnings)` : step.done);
+    if (warning) log.error(warning);
   }
 
   log.success('ik setup complete — open a new shell and run `ik help`.');

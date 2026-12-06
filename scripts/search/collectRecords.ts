@@ -235,9 +235,7 @@ async function readSidecar(
     try {
       const raw = await fs.readFile(candidate, 'utf-8');
       return JSON.parse(raw);
-    } catch {
-      /* try next candidate */
-    }
+    } catch {}
   }
   return null;
 }
@@ -276,10 +274,10 @@ export async function collectRecords(locale: string): Promise<IndexRecord[]> {
       const prose = extractProse(raw);
       const parsed = await readSidecar(filePath, contentType, locale);
 
-      /* Monster sidecars are arrays (one entry per stat variant). Use the
-         entry matching the file slug (else the first) as the record's
-         primary metadata; variant-only tags are unioned into filters below
-         so they stay searchable. */
+      /**
+       * Stat variants of a monster sidecar, whose tags are joined into the
+       * filters below.
+       */
       const variants = Array.isArray(parsed)
         ? parsed.filter(
             (v): v is Record<string, unknown> =>

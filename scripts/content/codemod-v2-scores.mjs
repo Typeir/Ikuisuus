@@ -1,10 +1,15 @@
 /**
  * @fileoverview Moves printed ability scores to the 0-based scale, per the ruling of 12 Nov 2026.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Old 10 is new 0, so every absolute score loses 10. Modifiers, bonuses and penalties to a score stay.
- * Sheet props convert by pattern. Prose converts by an explicit site list. A miss throws.
- * Sites that read a score as a quantity, or wait on a rework, are listed and left alone.
- * Not idempotent: a second run shifts props again and throws on the prose sites. Run once.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Old 10 is new 0, so every absolute score loses 10.
+ * @remarks Modifiers, bonuses and penalties to a score stay.
+ * @remarks Sheet props convert by pattern and prose by an explicit site list; a
+ * miss throws.
+ * @remarks Sites that read a score as a quantity or wait on a rework are listed
+ * and left alone.
+ * @remarks Not idempotent, run once; a second run shifts props again and throws
+ * on the prose sites.
  */
 
 import { globSync } from 'node:fs';
@@ -51,7 +56,8 @@ export function shiftProp(line) {
 }
 
 /**
- * Prose sites holding an absolute score. `count` is how many times `from` must match in the file.
+ * Prose sites holding an absolute score; `count` is how many times `from` must
+ * match in the file.
  *
  * @type {ReadonlyArray<{ path: string, from: string, to: string, count: number }>}
  */
@@ -107,7 +113,7 @@ export const SITES = [
 ];
 
 /**
- * Sites left alone, with the reason. Printed in the report for David to rule on.
+ * Sites left alone with the reason, printed in the report for David to rule on.
  *
  * @type {ReadonlyArray<{ path: string, text: string, reason: string }>}
  */
@@ -126,7 +132,8 @@ export const LEFT = [
 ];
 
 /**
- * Shifts the carrying capacity page: band labels and the Strength column move down by SHIFT.
+ * Shifts the band labels and the Strength column of the carrying capacity page
+ * down by SHIFT.
  *
  * @param {string} text - Page text.
  * @returns {string} Page text on the new scale.

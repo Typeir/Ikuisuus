@@ -1,8 +1,11 @@
 /**
  * @fileoverview Renames the awakening tiers and moves the heirloom rarity levels, per the rulings of Oct 2026.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Legendary and Mythic awakenings become Twice Awakened and Thrice Awakened.
- * Rarity runs two tiers each: Uncommon 1, Rare 7, Very Rare 13, Legendary 19, Mythic 25.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Legendary and Mythic awakenings become Twice Awakened and Thrice
+ * Awakened.
+ * @remarks Rarity tiers start at Uncommon 1, Rare 7, Very Rare 13, Legendary 19
+ * and Mythic 25.
  */
 
 import { pathToFileURL } from 'node:url';

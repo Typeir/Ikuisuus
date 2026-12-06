@@ -1,6 +1,9 @@
 /**
  * @fileoverview `ik status` — Short git status of both repos.
  * @module scripts/multirepo/commands/status
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-11
  */
 
 import type { CommandMeta } from '../../utils/cli-loader';
@@ -16,14 +19,14 @@ export const meta: CommandMeta = {
 
 /**
  * Prints short git status for both repos.
- * @param _args - Unused; present for the CliCommand contract.
+ * @param {string[]} _args - Unused; present for the CliCommand contract.
  */
 export function run(_args: string[]): void {
-  console.log('');
+  process.stdout.write('\n');
   logRepo('main', 'status');
   git(MAIN_REPO, ['status', '--short']);
-  console.log('');
+  process.stdout.write('\n');
   logRepo('content', 'status');
   git(CONTENT_REPO, ['status', '--short']);
-  console.log('');
+  process.stdout.write('\n');
 }

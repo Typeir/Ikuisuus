@@ -1,7 +1,9 @@
 /**
  * @fileoverview Renames the Topple mastery to Fell, per the ruling of 11 Nov 2026.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Only sites that name the mastery change. Feature headings and plain English stay and are listed.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Only sites that name the mastery change; feature headings and plain
+ * English stay and are listed.
  */
 
 import { globSync } from 'node:fs';
@@ -105,7 +107,10 @@ export function residualWords(line) {
  *
  * @param {string[]} paths - Repo-relative paths, forward slashes.
  * @param {(path: string) => string} read - File reader.
- * @returns {{ edits: Array<{ path: string, before: string, after: string }>, sites: Array<{ path: string, line: number, rule: string }>, residual: Array<{ path: string, line: number, words: string[], text: string }> }} Edits, changed sites and untouched forms.
+ * @returns {{ edits: Array<{ path: string, before: string, after: string }>,
+ * sites: Array<{ path: string, line: number, rule: string }>, residual: Array<{
+ * path: string, line: number, words: string[], text: string }> }} Edits with
+ * their sites and the forms left alone.
  */
 export function run(paths, read) {
   const edits = [];

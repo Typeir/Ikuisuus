@@ -5,6 +5,8 @@
  *
  * @module scripts/utils/testMetadataSystem
  * @version 1.0.0
+ * @author Typeir
+ * @since 2026-01-17
  *
  * @example
  * ```bash
@@ -126,23 +128,17 @@ async function testMetadataSystem(): Promise<void> {
     try {
       await fs.access(path.join(componentsDir, 'MetadataTable.tsx'));
       results.components.MetadataTable = true;
-    } catch {
-      /* empty */
-    }
+    } catch {}
 
     try {
       await fs.access(path.join(componentsDir, 'MonsterTable.tsx'));
       results.components.MonsterTable = true;
-    } catch {
-      /* empty */
-    }
+    } catch {}
 
     try {
       await fs.access(path.join(componentsDir, 'HeirloomTable.tsx'));
       results.components.HeirloomTable = true;
-    } catch {
-      /* empty */
-    }
+    } catch {}
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : String(error);
     log.error('Error checking components', { error: msg });

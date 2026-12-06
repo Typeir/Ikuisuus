@@ -2,10 +2,13 @@
 
 /**
  * @fileoverview CLI that prints a random .mdx file name.
+ *
+ * @module scripts/utils/mdxLottery
  * @description Walks a directory recursively for .mdx files, optionally filters
  * by substring patterns
  *
  * @version 1.1.0
+ * @author Typeir
  * @since 1.0.0
  *
  * @example
@@ -33,7 +36,7 @@ const DEFAULT_IGNORES = new Set([
 /**
  * Read-only path existence check.
  *
- * @param p - Path to check
+ * @param {string} p - Path to check
  * @returns True if the path is a directory, false if stat fails
  */
 const isDir = (p: string): boolean => {
@@ -57,7 +60,7 @@ interface Args {
 /**
  * Normalize for path matching.
  *
- * @param s - Input string
+ * @param {string} s - Input string
  * @returns The string with backslashes replaced by forward slashes, lowercased
  */
 const norm = (s: string): string => s.replace(/\\/g, '/').toLowerCase();
@@ -65,8 +68,8 @@ const norm = (s: string): string => s.replace(/\\/g, '/').toLowerCase();
 /**
  * Recursive walker collecting .mdx files.
  *
- * @param dir - Directory to walk
- * @param ignore - Set of directory names to skip
+ * @param {string} dir - Directory to walk
+ * @param {Set<string>} ignore - Set of directory names to skip
  * @returns Array of absolute file paths
  */
 const walk = async (dir: string, ignore: Set<string>): Promise<string[]> => {
@@ -82,7 +85,7 @@ const walk = async (dir: string, ignore: Set<string>): Promise<string[]> => {
 /**
  * Parse command line arguments.
  *
- * @param argv - Raw CLI arguments
+ * @param {string[]} argv - Raw CLI arguments
  * @returns Parsed args
  */
 const parseArgs = (argv: string[]): Args => {

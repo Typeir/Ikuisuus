@@ -4,6 +4,8 @@
  *
  * @module scripts/utils/treeSize
  * @version 1.0.0
+ * @author Typeir
+ * @since 2026-01-17
  *
  * @example
  * ```bash
@@ -23,7 +25,7 @@ let totalBytes = 0;
 /**
  * Recursively calculates the size of a folder.
  *
- * @param dir - Directory path
+ * @param {string} dir - Directory path
  * @returns Total bytes in the folder
  */
 const getFolderSize = (dir: string): number => {
@@ -48,8 +50,8 @@ const getFolderSize = (dir: string): number => {
 /**
  * Prints a tree of directories with their sizes.
  *
- * @param dir - Directory to print
- * @param prefix - Indentation prefix
+ * @param {string} dir - Directory to print
+ * @param {string} [prefix] - Indentation prefix
  */
 const printTree = (dir: string, prefix = ''): void => {
   const entries = fs.readdirSync(dir, { withFileTypes: true });

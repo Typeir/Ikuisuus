@@ -1,9 +1,13 @@
 /**
  * @fileoverview Carries David's rulings of 1 Dec 2026 into the content.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Vulnerability is negative damage reduction. The toppling strike deals Posture Damage one for one.
- * Help removes a condition and no longer gives advantage. Dead levels 4, 8, 12 and 16 print a STUB.
- * Sleight of Hand is Legerdemain. Not idempotent: a second run throws on the exact edits.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Vulnerability is negative damage reduction, and the toppling strike
+ * deals Posture Damage one for one.
+ * @remarks Help removes a condition and no longer gives advantage.
+ * @remarks Dead levels 4, 8, 12 and 16 print a STUB, and Sleight of Hand is
+ * Legerdemain.
+ * @remarks Not idempotent; a second run throws on the exact edits.
  */
 
 import { globSync } from 'node:fs';
@@ -90,7 +94,8 @@ const NEW_HELP = [
 ].join('\n');
 
 /**
- * Exact rule edits. The resistance edit is built at run time from the page.
+ * Exact rule edits, except the resistance edit, which is built at run time from
+ * the page.
  *
  * @type {ReadonlyArray<{ path: string, ruling: string, from: string, to: string, count: number }>}
  */
@@ -130,7 +135,7 @@ export function rewriteHelpRow(text) {
 }
 
 /**
- * Renames the skill in a text. Lower-case plain English is left alone.
+ * Renames the skill in a text and leaves lower-case plain English alone.
  *
  * @param {string} text - Page text.
  * @returns {{ text: string, count: number }} Rewritten text and replacements made.

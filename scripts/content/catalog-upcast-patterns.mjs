@@ -11,19 +11,11 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// ---------------------------------------------------------------------------
-// Paths
-// ---------------------------------------------------------------------------
-
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..', '..');
 const SPELLS_DIR = join(ROOT, 'src', 'content', 'en', 'spells');
 const OUT_DIR = join(ROOT, '.ignore', 'reports');
 const OUT_FILE = join(OUT_DIR, 'upcast-patterns.json');
-
-// ---------------------------------------------------------------------------
-// Regex arsenal
-// ---------------------------------------------------------------------------
 
 /** Matches the "At Higher Levels" heading — standalone or inline with body. */
 const HEADING_RE = /^>\s*\*{0,2}At Higher Levels\.?\*{0,2}\s*/im;
@@ -45,10 +37,6 @@ const WHEN_INTRO_RE = /^>\s*\*{0,2}(?:At Higher Levels\.\s*)?When you cast this 
 
 /** Catch a bare "Higher slots let you…" freeform intro. */
 const FREEFORM_INTRO_RE = /^>\s*\*{0,2}(?:At Higher Levels\.\s*)?Higher slots/i;
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 /**
  * @typedef {object} UpcastEntry
@@ -73,6 +61,9 @@ function collectSpellFiles() {
 /**
  * Slice out the upcast block from file content.
  *
+ * @remarks The block ends at a horizontal rule, at the Spell Lists heading or
+ * at a blank line before a blockquote on another topic.
+ *
  * @param {string} content
  * @returns {string|null}
  */
@@ -80,7 +71,6 @@ function extractUpcastBlock(content) {
   const lines = content.split('\n');
   let start = -1;
 
-  // Look for "At Higher Levels" heading (may be inline with body) or inline bullet
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (HEADING_RE.test(line) || INLINE_BULLET_RE.test(line)) {
@@ -91,21 +81,16 @@ function extractUpcastBlock(content) {
 
   if (start === -1) return null;
 
-  // Collect until next section divider or spell-lists heading
   const blockLines = [];
   for (let i = start; i < lines.length; i++) {
     const line = lines[i];
 
-    // Stop at horizontal rule or Spell Lists heading
     if (i > start && (line.trim() === '---' || /^####\s+Spell Lists/.test(line))) {
       break;
     }
 
-    // Stop if we hit a blank line followed by a new blockquote section
-    // (i.e. the upcast block ended, and a new topic started)
     if (i > start + 1 && line.trim() === '' && i + 1 < lines.length) {
       const next = lines[i + 1].trim();
-      // If next line is a blockquote that isn't continuing the upcast
       if (/^>\s*\*{0,2}(?!When|If|Higher|per|for each|for every)/i.test(next) &&
           !INLINE_BULLET_RE.test(next)) {
         break;
@@ -125,7 +110,6 @@ function extractUpcastBlock(content) {
  * @returns {string}
  */
 function classifyPattern(block) {
-  // Normalise: strip blockquote markers and collapse whitespace for pattern matching
   const flat = block
     .split('\n')
     .map((l) => l.replace(/^>\s?/, '').trim())
@@ -135,46 +119,34 @@ function classifyPattern(block) {
 
   const hasHeading = /\bAt Higher Levels\.?\b/i.test(flat);
 
-  // Inline bullet list: no heading, just `- **Nth level or higher:** …`
   if (!hasHeading && /^\s*[-*]\s+\*{0,2}\d+(?:st|nd|rd|th)\s+level\s+or\s+higher/i.test(flat)) {
-    // Count bullets in original block
     const bulletCount = [...block.matchAll(new RegExp(INLINE_BULLET_RE.source, 'gm'))].length;
     return bulletCount > 1
       ? 'inline-bullet-list'
       : 'inline-bullet-single';
   }
 
-  // Bare body — no heading, starts with "When you cast…"
   if (!hasHeading && /^When you cast this spell/i.test(flat)) {
     return 'body-only-when';
   }
 
-  // Heading present
   if (hasHeading) {
-    // Strip the heading for body analysis
     const bodyText = flat.replace(/^.*?\bAt Higher Levels\.?\b\s*/i, '').trim();
 
-    // Empty after heading
     if (!bodyText) return 'heading-only-empty';
 
-    // Freeform: "Higher slots let you…"
     if (/^Higher slots/i.test(bodyText)) return 'heading-freeform';
 
-    // "If you cast…" variant
     if (/^If you cast this spell/i.test(bodyText)) return 'heading-if';
 
-    // "When you cast…" variant
     if (/^When you cast this spell/i.test(bodyText)) return 'heading-when';
 
-    // "For each slot level…" or other direct mechanic
     if (/^(For each|The |What counts)/i.test(bodyText)) return 'heading-direct';
 
-    // Has inline bullets after heading
     if (/\s*[-*]\s+\*{0,2}\d+(?:st|nd|rd|th)\s+level\s+or\s+higher/i.test(bodyText)) {
       return 'heading-with-bullets';
     }
 
-    // Something else
     return 'heading-other';
   }
 
@@ -195,10 +167,6 @@ function extractSlotLevels(block) {
   }
   return [...new Set(levels)];
 }
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 function main() {
   const files = collectSpellFiles();
@@ -239,7 +207,6 @@ function main() {
     patternCounts[pattern] = (patternCounts[pattern] || 0) + 1;
   }
 
-  // Summary stats
   const summary = {
     total: results.length,
     withUpcast: results.filter((r) => r.pattern !== 'none').length,

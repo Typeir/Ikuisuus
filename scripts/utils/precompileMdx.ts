@@ -5,6 +5,8 @@
  *
  * @module scripts/utils/precompileMdx
  * @version 1.0.0
+ * @author Typeir
+ * @since 2026-01-17
  *
  * @example
  * ```bash
@@ -34,8 +36,8 @@ if (process.platform === 'win32') {
 /**
  * Precompiles a single MDX file into JS, handling import/export and .scss.
  *
- * @param filePath - Path to the .mdx file
- * @param outPath - Output path for the compiled .js
+ * @param {string} filePath - Path to the .mdx file
+ * @param {string} outPath - Output path for the compiled .js
  */
 const precompileMdx = async (
   filePath: string,

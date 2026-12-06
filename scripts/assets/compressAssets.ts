@@ -100,9 +100,7 @@ const compressImages = async (): Promise<void> => {
       log.message('↷ Skipped (already exists)', { path: relative });
       skippedCount++;
       continue;
-    } catch {
-      /* file does not exist yet — continue */
-    }
+    } catch {}
 
     try {
       const originalSize = (await fs.stat(file)).size;

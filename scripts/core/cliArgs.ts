@@ -6,14 +6,15 @@
  *
  * @module scripts/core/cliArgs
  * @version 1.0.0
+ * @author Typeir
  * @since 1.0.0
  */
 
 /**
  * Returns the value immediately following a flag.
  *
- * @param flag - Flag to search for (for example, `--root`)
- * @param argv - Argument vector to inspect
+ * @param {string} flag - Flag to search for (for example, `--root`)
+ * @param {string[]} [argv] - Argument vector to inspect
  * @returns Argument value if present
  */
 export const getArgValue = (
@@ -27,9 +28,9 @@ export const getArgValue = (
 /**
  * Returns a flag value when present, otherwise a fallback.
  *
- * @param flag - Flag to search for
- * @param fallback - Fallback when missing
- * @param argv - Argument vector to inspect
+ * @param {string} flag - Flag to search for
+ * @param {string} fallback - Fallback when missing
+ * @param {string[]} [argv] - Argument vector to inspect
  * @returns Value from argv or fallback
  */
 export const getArgOrFallback = (
@@ -41,8 +42,8 @@ export const getArgOrFallback = (
 /**
  * Returns true when a boolean flag is present.
  *
- * @param flag - Flag name (for example, `--dry`)
- * @param argv - Argument vector to inspect
+ * @param {string} flag - Flag name (for example, `--dry`)
+ * @param {string[]} [argv] - Argument vector to inspect
  * @returns True when the flag is present
  */
 export const hasFlag = (flag: string, argv: string[] = process.argv): boolean =>

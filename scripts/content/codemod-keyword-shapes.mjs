@@ -1,10 +1,14 @@
 /**
  * @fileoverview Folds letters glued after a keyword into its display override, per the request of 11 Nov 2026.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * `[# kw:displace #]d` becomes `[# kw:displace;displaced #]`, so the inflected word renders whole and links the same term.
- * A glued word that is not an inflection gets a space instead.
- * A link beside a keyword to the same term loses the link and keeps its text, and a word that repeats its keyword is dropped.
- * Duplicates the rules miss are listed only.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks `[# kw:displace #]d` becomes `[# kw:displace;displaced #]`, so the
+ * inflected word renders whole and links the same term.
+ * @remarks A glued word that is not an inflection gets a space instead.
+ * @remarks A link beside a keyword to the same term loses the link and keeps
+ * its text.
+ * @remarks A word that repeats its keyword is dropped, and duplicates the rules
+ * miss are only listed.
  */
 
 import { globSync } from 'node:fs';
@@ -71,7 +75,9 @@ function echoes(word, expression) {
 
 /**
  * Rewrites the glued keywords and duplicated neighbours of one line.
- * A link to the keyword's own term keeps its text and loses the link, and a word that repeats the keyword is dropped.
+ *
+ * @remarks A link to the keyword's own term keeps its text and loses the link.
+ * @remarks A word that repeats the keyword is dropped.
  *
  * @param {string} line - Line text without its separator.
  * @returns {{ line: string, hits: Array<{ rule: 'inflect' | 'space' | 'unlink' | 'echo', from: string, to: string }> }} Rewritten line and each rewrite.
@@ -116,7 +122,7 @@ export function transformLine(line) {
 }
 
 /**
- * Lists duplications on one line: a keyword beside its own word, or a link beside a keyword to the same term.
+ * Lists keywords beside their own word or a link to the same term on one line.
  *
  * @param {string} line - Line text.
  * @returns {Array<{ kind: 'echo' | 'link', text: string }>} Findings with a short excerpt.
@@ -147,7 +153,10 @@ export function findDuplicates(line) {
  *
  * @param {string[]} paths - Repo-relative paths, forward slashes.
  * @param {(path: string) => string} read - File reader.
- * @returns {{ edits: Array<{ path: string, before: string, after: string }>, sites: Array<{ path: string, line: number, rule: string, from: string, to: string }>, duplicates: Array<{ path: string, line: number, kind: string, text: string }> }} Edits, rewritten sites and listed duplicates.
+ * @returns {{ edits: Array<{ path: string, before: string, after: string }>,
+ * sites: Array<{ path: string, line: number, rule: string, from: string, to:
+ * string }>, duplicates: Array<{ path: string, line: number, kind: string,
+ * text: string }> }} Edits with their sites and the duplicates found.
  */
 export function run(paths, read) {
   const edits = [];

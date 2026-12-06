@@ -1,8 +1,11 @@
 /**
  * @fileoverview Gives resistance, vulnerability and immunity their damage reduction values.
- * @description Dry run by default. Pass `--apply` to write, `--out <file>` to save the report.
- * Ruled 2 Dec 2026: resistance is 1 plus 1 per 10 levels, vulnerability is −3, immunity is 6.
- * Sheets keep the words; the rule gives the numbers. Not idempotent: a second run throws.
+ * @description Dry run by default; `--apply` writes, `--out <file>` saves the
+ * report.
+ * @remarks Ruled 2 Dec 2026; resistance is 1 plus 1 per 10 levels.
+ * @remarks Vulnerability is −3 and immunity 6.
+ * @remarks Sheets keep the words; the rule gives the numbers.
+ * @remarks Not idempotent; a second run throws.
  */
 
 import { pathToFileURL } from 'node:url';

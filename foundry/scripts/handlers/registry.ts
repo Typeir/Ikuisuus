@@ -76,9 +76,10 @@ export class ParserRegistry {
     instance.sheetSlug = sheetSlug;
     this.parsers.set(sheetSlug, instance);
 
-    const entries: HandlerEntry[] =
-      (ParserClass as any as Record<symbol, HandlerEntry[]>)[HANDLER_MAP_KEY] ??
-      [];
+    const entries =
+      (ParserClass as unknown as Record<symbol, HandlerEntry[] | undefined>)[
+        HANDLER_MAP_KEY
+      ] ?? [];
 
     for (const entry of entries) {
       const fullId = `${sheetSlug}/${entry.featureId}`;
@@ -100,9 +101,7 @@ export class ParserRegistry {
     const entry = this.handlers.get(featureId);
     if (!entry) return null;
 
-    const method = (entry.parser as any as Record<string, Function>)[
-      entry.methodName
-    ];
+    const method: unknown = Reflect.get(entry.parser, entry.methodName);
     if (typeof method !== 'function') return null;
 
     return method.call(entry.parser, body) as FoundryItemOverrides;

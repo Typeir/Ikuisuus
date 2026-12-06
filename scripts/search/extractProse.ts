@@ -49,28 +49,62 @@ function stripMdxImports(content: string): string {
     .join('\n');
 }
 
+/** Patterns removed with their whole match, in the order they run. */
+const JSX_PATTERNS = {
+  selfClosingElement: /<[A-Z][^>]*\/>/g,
+  openingTag: /<[A-Z][^>]*>/g,
+  closingTag: /<\/[A-Z][^>]*>/g,
+  gateDirective: /\{\/\*\s*paw:[\s\S]*?\*\/\}/g,
+  comment: /\{\/\*[\s\S]*?\*\/\}/g,
+  expression: /\{(?!\/\*)[^}]*\}/g,
+};
+
+/** Code patterns removed with their whole match, in the order they run. */
+const CODE_PATTERNS = {
+  fence: /```[\s\S]*?```/g,
+  inline: /`{1,2}[^`]+`{1,2}/g,
+};
+
+/** Markdown patterns with their replacements, in the order they run. */
+const MARKDOWN_PATTERNS: Record<string, [RegExp, string]> = {
+  link: [/\[([^\]]*)\]\([^)]*\)/g, '$1'],
+  image: [/!\[([^\]]*)\]\([^)]*\)/g, '$1'],
+  starBoldItalic: [/\*{3}([^*]+)\*{3}/g, '$1'],
+  starBold: [/\*{2}([^*]+)\*{2}/g, '$1'],
+  starItalic: [/\*([^*]+)\*/g, '$1'],
+  strikethrough: [/~{2}([^~]+)~{2}/g, '$1'],
+  heading: [/^#{1,6}\s+/gm, ''],
+  blockquote: [/^>\s?/gm, ''],
+  horizontalRule: [/^[-*_]{3,}\s*$/gm, ''],
+  unorderedMarker: [/^[-*+]\s/gm, ''],
+  orderedMarker: [/^\d+\.\s/gm, ''],
+  underscoreBoldItalic: [/_{3}([^_]+)_{3}/g, '$1'],
+  underscoreBold: [/_{2}([^_]+)_{2}/g, '$1'],
+  underscoreItalic: [/_([^_]+)_/g, '$1'],
+};
+
 /**
- * Strips JSX elements and MDX gate comments (`{/* paw:... *​/}`).
+ * Removes every match of each pattern in order.
+ *
+ * @param {string} content - Text to clean
+ * @param {Record<string, RegExp>} patterns - Named global patterns
+ * @returns {string} Text without the matches
+ */
+function removeAll(content: string, patterns: Record<string, RegExp>): string {
+  return Object.values(patterns).reduce(
+    (text, pattern) => text.replace(pattern, ''),
+    content,
+  );
+}
+
+/**
+ * Strips JSX elements, expressions and MDX comments.
  *
  * @param {string} content - Body content
  * @returns {string} Content without JSX
  */
 function stripJsx(content: string): string {
-  return (
-    content
-      // Remove self-closing JSX: <Component ... />
-      .replace(/<[A-Z][^>]*\/>/g, '')
-      // Remove opening JSX: <Component ...>
-      .replace(/<[A-Z][^>]*>/g, '')
-      // Remove closing JSX: </Component>
-      .replace(/<\/[A-Z][^>]*>/g, '')
-      // Remove paw gate comments: {/* paw:... */}
-      .replace(/\{\/\*\s*paw:[\s\S]*?\*\/\}/g, '')
-      // Remove remaining JSX comment expressions
-      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-      // Remove JSX expression blocks: {expression}
-      .replace(/\{(?!\/\*)[^}]*\}/g, '')
-  );
+  return removeAll(content, JSX_PATTERNS);
 }
 
 /**
@@ -80,13 +114,7 @@ function stripJsx(content: string): string {
  * @returns {string} Content without code
  */
 function stripCode(content: string): string {
-  return (
-    content
-      // Remove fenced code blocks: ``` ... ```
-      .replace(/```[\s\S]*?```/g, '')
-      // Remove inline code: `code`
-      .replace(/`{1,2}[^`]+`{1,2}/g, '')
-  );
+  return removeAll(content, CODE_PATTERNS);
 }
 
 /**
@@ -96,39 +124,17 @@ function stripCode(content: string): string {
  * @returns {string} Content with formatting stripped
  */
 function stripMarkdownSyntax(content: string): string {
-  return (
-    content
-      // Links: [text](url) → text
-      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-      // Images: ![alt](url) → alt
-      .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-      // Bold+italic: ***text***
-      .replace(/\*{3}([^*]+)\*{3}/g, '$1')
-      // Bold: **text**
-      .replace(/\*{2}([^*]+)\*{2}/g, '$1')
-      // Italic: *text*
-      .replace(/\*([^*]+)\*/g, '$1')
-      // Strikethrough: ~~text~~
-      .replace(/~{2}([^~]+)~{2}/g, '$1')
-      // Heading markers: ### text → text
-      .replace(/^#{1,6}\s+/gm, '')
-      // Blockquote: > text → text
-      .replace(/^>\s?/gm, '')
-      // Horizontal rules
-      .replace(/^[-*_]{3,}\s*$/gm, '')
-      // Unordered list markers: - * +
-      .replace(/^[-*+]\s/gm, '')
-      // Ordered list markers: 1. 2.
-      .replace(/^\d+\.\s/gm, '')
-      // Bold italic with underscore
-      .replace(/_{3}([^_]+)_{3}/g, '$1')
-      .replace(/_{2}([^_]+)_{2}/g, '$1')
-      .replace(/_([^_]+)_/g, '$1')
+  return Object.values(MARKDOWN_PATTERNS).reduce(
+    (text, [pattern, replacement]) => text.replace(pattern, replacement),
+    content,
   );
 }
 
 /**
  * Unwraps the authored shortcodes to the text a reader sees.
+ *
+ * @remarks Unwraps measures last, because one whose unit the converter does not
+ * know is still markup.
  *
  * @param {string} content - Body content
  * @returns {string} Content with shortcodes reduced to their rendered text
@@ -142,8 +148,6 @@ function stripShortcodes(content: string): string {
 
   const withoutDice = stripDiceWrappers(toPlainMeasure(withoutKeywords));
 
-  /* A measure whose unit the converter does not know survives as markup, so
-     unwrap whatever is left to its inner text. */
   return withoutDice.replace(
     /\[=\s*(.*?)\s*=\]/g,
     (_whole: string, inner: string) => inner.split(';')[0].trim(),

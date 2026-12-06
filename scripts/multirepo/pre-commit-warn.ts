@@ -3,6 +3,9 @@
  * @fileoverview Pre-commit hook that warns when the other repo in the
  * multirepo setup has uncommitted changes.
  * @module scripts/multirepo/pre-commit-warn
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-02
  */
 import { spawnSync } from 'child_process';
 import { existsSync, statSync } from 'fs';
@@ -10,8 +13,8 @@ import { resolve } from 'path';
 
 /**
  * Runs `git` with the given arguments inside a repo directory.
- * @param repo - Absolute path to the repository root.
- * @param args - Git subcommand and flags.
+ * @param {string} repo - Absolute path to the repository root.
+ * @param {string[]} args - Git subcommand and flags.
  */
 function gitStatus(repo: string, args: string[]): number {
   const result = spawnSync('git', ['-C', repo, ...args], {
@@ -28,7 +31,7 @@ function gitStatus(repo: string, args: string[]): number {
 
 /**
  * Returns `true` if the given repository has any staged or unstaged changes.
- * @param repo - Absolute path to the repository root.
+ * @param {string} repo - Absolute path to the repository root.
  */
 function isDirty(repo: string): boolean {
   return (
@@ -40,7 +43,7 @@ function isDirty(repo: string): boolean {
 /**
  * Returns `true` if the working tree has staged changes (i.e., a commit is
  * being made).
- * @param repo - Absolute path to the repository root.
+ * @param {string} repo - Absolute path to the repository root.
  */
 function hasStaged(repo: string): boolean {
   return gitStatus(repo, ['diff', '--cached', '--quiet']) !== 0;
@@ -83,7 +86,7 @@ function main(): void {
   if (!hasStaged(currentRepo)) process.exit(0);
 
   if (isDirty(otherRepo)) {
-    console.log(`
+    process.stdout.write(`
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 💡 MULTIREPO TIP
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -97,6 +100,7 @@ Use \`ik\` to commit both repos together:
 To disable this warning, edit: .git/hooks/pre-commit
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 `);
   }
 

@@ -3,6 +3,9 @@
  * ASCII logo, and the `MenuOption` union type.
  *
  * @module scripts/multirepo/constants
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-03-23
  */
 
 import { dirname, resolve } from 'path';

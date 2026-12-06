@@ -1,6 +1,9 @@
 /**
  * @fileoverview `ik add` — Stage files in both repos.
  * @module scripts/multirepo/commands/add
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-04-11
  */
 
 import { log, spinner } from '@clack/prompts';
@@ -18,7 +21,7 @@ export const meta: CommandMeta = {
 
 /**
  * Stages files in both repos with a spinner.
- * @param files - Paths to stage; defaults to `['.']` when empty.
+ * @param {string[]} files - Paths to stage; defaults to `['.']` when empty.
  */
 export async function run(files: string[]): Promise<void> {
   ensureContentOnBranch();

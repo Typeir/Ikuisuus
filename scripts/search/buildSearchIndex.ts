@@ -21,6 +21,11 @@ const OUTPUT_ROOT = path.resolve(process.cwd(), 'public', 'pagefind');
 /**
  * Main entry point for build-time search index generation.
  *
+ * @remarks Removes the previous bundle first, because `writeFiles` leaves stale
+ * fragments in place.
+ * @remarks Writes the worker URL into pagefind.js in place of `import.meta.url`
+ * so that it runs as a classic script.
+ *
  * @returns {Promise<void>}
  */
 async function main(): Promise<void> {
@@ -65,15 +70,10 @@ async function main(): Promise<void> {
     }
 
     const outputPath = path.join(OUTPUT_ROOT, locale);
-    /* Remove the previous bundle first — writeFiles does not clean, so stale
-       fragments from earlier builds would otherwise accumulate. */
     await fs.rm(outputPath, { recursive: true, force: true });
     process.stdout.write(`[search:index] Writing index to: ${outputPath}\n`);
     await index.writeFiles({ outputPath });
 
-    /* Post-process: replace import.meta.url in pagefind.js so it runs as a
-       classic <script> tag. Pagefind uses import.meta.url to resolve its
-       Web Worker path. Hard-code the worker URL for our deployment. */
     const pagefindJs = path.join(outputPath, 'pagefind.js');
     const raw = await fs.readFile(pagefindJs, 'utf-8');
     const patched = raw.replace(
