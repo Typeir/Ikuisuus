@@ -1,91 +1,28 @@
 /**
- * @fileoverview PostgreSQL Database Initialisation Script
- * @description Synchronises all content and auth tables via MikroORM
- * SchemaGenerator, then applies supplementary indexes that cannot be expressed
- * via `@Index` decorators (COALESCE expressions
+ * @fileoverview Creates the full PostgreSQL schema in an empty database.
  *
  * @module scripts/db/pg/init-db
  * @author Typeir
- * @version 1.0.0
+ * @version 2.0.0
  * @since 1.0.0
- *
- * Usage
  */
 
 import { createLogger } from '@/lib/logging/logger';
-import { defineConfig, MikroORM } from '@mikro-orm/postgresql';
-import { TsMorphMetadataProvider } from '@mikro-orm/reflection';
+import { MikroORM } from '@mikro-orm/postgresql';
 import { readFileSync } from 'fs';
-import { dirname, resolve } from 'path';
+import { dirname, join, resolve } from 'path';
+import pg from 'pg';
 import { fileURLToPath } from 'url';
-import {
-   AuditRecordEntity,
-   BannedIpEntity,
-   BloodlineBoonEntity,
-   BloodlineEntity,
-   CorrectionsUserEntity,
-   DraftEntity,
-   HeirloomChargesEmbed,
-   HeirloomEntity,
-   MonsterDefenceEmbed,
-   MonsterEntity,
-   MonsterHPEmbed,
-   MonsterSaveEmbed,
-   MonsterScoreEmbed,
-   MonsterSenseEmbed,
-   MonsterSpeedEmbed,
-   SchemaMigrationEntity,
-   SpecializationEntity,
-   SpecializationFeatureEntity,
-   SpecializationPreparedSpellEntity,
-   SpecializationSpellcastingEmbed,
-   SpellComponentEmbed,
-   SpellEntity,
-   SpellListEntity,
-   TrinketEntity,
-   TrinketSavingThrowEmbed,
-   VocationEntity,
-   VocationFeatureEntity,
-   VocationSkillProficienciesEmbed,
-   VocationSpellcastingEmbed,
-} from '../../../src/lib/db/orm/entities/index';
 import { guardDeployWrites } from './deployGuard';
+import { createFreshSchema, listMigrations } from './freshSchema';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '../../../');
+const MIGRATIONS_DIR = join(__dirname, '..', 'migrations');
 const log = createLogger({ script: 'init-db' });
 
-/* ─────────────────────────  Env  ──────────────────────────────────── */
-
-try {
-  const raw = readFileSync(resolve(ROOT, '.env.local'), 'utf8');
-  for (const line of raw.split('\n')) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith('#')) continue;
-    const eqIdx = trimmed.indexOf('=');
-    if (eqIdx === -1) continue;
-    const key = trimmed.slice(0, eqIdx).trim();
-    const val = trimmed
-      .slice(eqIdx + 1)
-      .trim()
-      .replace(/^["']|["']$/g, '');
-    if (!process.env[key]) process.env[key] = val;
-  }
-} catch {
-  /* .env.local absent — rely on system env */
-}
-
-if (!process.env.DATABASE_URL) {
-  log.error('❌  DATABASE_URL is not set.');
-  process.exit(1);
-}
-
-/* ───────────────────  Supplementary Indexes  ─────────────────────── */
-
-/**
- * Supplementary indexes MikroORM `@Index` decorators cannot express
- */
-const SUPPLEMENTARY_INDEXES: string[] = [
+/** Schema parts the entity decorators do not express. */
+const SUPPLEMENTARY_STATEMENTS: string[] = [
   `CREATE UNIQUE INDEX IF NOT EXISTS monsters_locale_display_slug_uidx
      ON monsters (locale, COALESCE(sub_slug, slug))`,
   `CREATE INDEX IF NOT EXISTS monsters_tags_gin_idx
@@ -124,81 +61,88 @@ const SUPPLEMENTARY_INDEXES: string[] = [
      ON audit_logs (token_id)`,
   `CREATE INDEX IF NOT EXISTS banned_ips_range_idx
      ON banned_ips (range)`,
+  `CREATE INDEX IF NOT EXISTS feats_tags_gin_idx
+     ON feats USING GIN (tags)`,
+  `CREATE INDEX IF NOT EXISTS feat_features_feat_id_idx
+     ON feat_features (feat_id)`,
+  `CREATE TYPE draft_status AS ENUM ('active', 'pending', 'archived')`,
+  `ALTER TABLE drafts
+     ALTER COLUMN status DROP DEFAULT,
+     ALTER COLUMN status TYPE draft_status USING status::draft_status,
+     ALTER COLUMN status SET DEFAULT 'active'::draft_status`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS drafts_one_active_per_slug_idx
+     ON drafts (locale, slug) WHERE status = 'active'::draft_status`,
 ];
 
-/* ─────────────────────────  Main  ─────────────────────────── */
+/**
+ * Copies names missing from `process.env` out of `.env.local`.
+ *
+ * @returns {void}
+ */
+function loadEnv(): void {
+  try {
+    const raw = readFileSync(resolve(ROOT, '.env.local'), 'utf8');
+    for (const line of raw.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      const val = trimmed
+        .slice(eqIdx + 1)
+        .trim()
+        .replace(/^["']|["']$/g, '');
+      if (!process.env[key]) process.env[key] = val;
+    }
+  } catch {
+    log.message('.env.local not found, using the process environment.');
+  }
+}
 
 /**
- * Initialises the PostgreSQL schema using MikroORM SchemaGenerator, then
- * applies supplementary indexes that cannot be expressed via decorator.
+ * Renders the DDL of every entity registered in `ormConfig`.
  *
- * @returns Promise that resolves when schema and indexes are ready.
+ * @returns {Promise<string>} Create statements.
  */
-async function main(): Promise<void> {
-  const orm = await MikroORM.init(
-    defineConfig({
-      clientUrl: process.env.DATABASE_URL,
-      metadataProvider: TsMorphMetadataProvider,
-      driverOptions: {
-        connection: {
-          ssl:
-            process.env.DATABASE_SSL === 'false'
-              ? false
-              : { rejectUnauthorized: false },
-        },
-      },
-      entities: [
-        AuditRecordEntity,
-        BannedIpEntity,
-        BloodlineBoonEntity,
-        BloodlineEntity,
-        CorrectionsUserEntity,
-        DraftEntity,
-        HeirloomChargesEmbed,
-        HeirloomEntity,
-        MonsterDefenceEmbed,
-        MonsterEntity,
-        MonsterHPEmbed,
-        MonsterSaveEmbed,
-        MonsterScoreEmbed,
-        MonsterSenseEmbed,
-        MonsterSpeedEmbed,
-        SchemaMigrationEntity,
-        SpecializationEntity,
-        SpecializationFeatureEntity,
-        SpecializationPreparedSpellEntity,
-        SpecializationSpellcastingEmbed,
-        SpellComponentEmbed,
-        SpellEntity,
-        SpellListEntity,
-        TrinketEntity,
-        TrinketSavingThrowEmbed,
-        VocationEntity,
-        VocationFeatureEntity,
-        VocationSkillProficienciesEmbed,
-        VocationSpellcastingEmbed,
-      ],
-      debug: false,
-      forceEntityConstructor: true,
-    }),
-  );
+async function renderSchema(): Promise<string> {
+  const { ormConfig } = await import('../../../src/lib/db/orm/ormConfig');
+  const orm = await MikroORM.init({ ...ormConfig, connect: false, debug: false });
 
   try {
-    log.message('🔄  Synchronising schema via MikroORM SchemaGenerator…');
-    await orm.getSchemaGenerator().updateSchema({ safe: true, wrap: false });
-    log.message('✅  Schema synchronised.');
-
-    if (SUPPLEMENTARY_INDEXES.length > 0) {
-      log.message('🔄  Creating supplementary indexes…');
-      const conn = orm.em.getConnection('write');
-      for (const sql of SUPPLEMENTARY_INDEXES) {
-        await conn.execute(sql);
-      }
-      log.message('✅  Supplementary indexes created (or already existed.');
-    }
+    return await orm.schema.getCreateSchemaSQL({ wrap: false });
   } finally {
     await orm.close(true);
   }
+}
+
+/**
+ * Creates the schema in the database `DATABASE_URL` names.
+ *
+ * @returns {Promise<void>}
+ * @throws {Error} When `DATABASE_URL` is unset or the database already holds tables.
+ */
+async function main(): Promise<void> {
+  loadEnv();
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set');
+
+  const migrations = listMigrations(MIGRATIONS_DIR);
+  const ddl = await renderSchema();
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL,
+    connectionTimeoutMillis: 10_000,
+  });
+
+  await client.connect();
+  try {
+    await createFreshSchema(client, {
+      statements: [ddl, ...SUPPLEMENTARY_STATEMENTS],
+      migrations,
+    });
+  } finally {
+    await client.end();
+  }
+
+  log.message('✅  Schema created.', { migrationsRecorded: migrations.length });
 }
 
 guardDeployWrites('database initialisation');

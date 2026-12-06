@@ -54,6 +54,7 @@ import {
     VocationSkillProficienciesEmbed,
     VocationSpellcastingEmbed,
 } from '../../../src/lib/db/orm/entities/index';
+import { databaseSsl } from '../../../src/lib/db/orm/databaseSsl';
 import { syncTable, type SyncTarget } from '../../../src/lib/metadata/genericSync';
 import { SYNC_TARGETS } from '../../../src/lib/metadata/syncTargets';
 
@@ -134,10 +135,7 @@ async function main(): Promise<void> {
       metadataProvider: TsMorphMetadataProvider,
       driverOptions: {
         connection: {
-          ssl:
-            process.env.DATABASE_SSL === 'false'
-              ? false
-              : { rejectUnauthorized: false },
+          ssl: databaseSsl(),
         },
       },
       entities: [

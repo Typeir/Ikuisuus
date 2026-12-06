@@ -8,6 +8,7 @@
  * @since 5.0.0
  */
 
+import { databaseSsl } from '@/lib/db/orm/databaseSsl';
 import { toSchemas } from '@/lib/db/orm/schema';
 import { defineConfig } from '@mikro-orm/postgresql';
 import {
@@ -55,10 +56,7 @@ export const ormConfig = defineConfig({
   clientUrl: process.env.DATABASE_URL,
   driverOptions: {
     connection: {
-      ssl:
-        process.env.DATABASE_SSL === 'false'
-          ? false
-          : { rejectUnauthorized: false },
+      ssl: databaseSsl(),
     },
   },
   entities: toSchemas([
