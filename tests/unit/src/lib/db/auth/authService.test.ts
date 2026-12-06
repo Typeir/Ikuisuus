@@ -317,46 +317,46 @@ describe('authService', () => {
     });
   });
 
-  describe('real production credentials (admin user from corrections_users)', () => {
+  describe('admin login with a stored SHA-256 hash', () => {
     /**
-     * Verifies that the SHA-256 hash used by hashPassword matches the exact
-     * value stored in the production database row.
+     * Verifies that the SHA-256 hash used by hashPassword matches a
+     * precomputed digest.
      */
-    it('should produce the known production hash for the admin password', async () => {
+    it('should produce the known hash for the admin password', async () => {
       const { hashPassword } = await import('@/lib/db/auth/authService');
-      expect(hashPassword('JOHN_SUNSHINE')).toBe(
-        'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+      expect(hashPassword('fake-admin-password')).toBe(
+        '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
       );
     });
 
     /**
      * Verifies verifyPassword passes when given the plain-text password and
-     * the exact hash from the production row.
+     * its stored hash.
      */
-    it('should verify password against production hash', async () => {
+    it('should verify password against the stored hash', async () => {
       const { verifyPassword } = await import('@/lib/db/auth/authService');
       expect(
         verifyPassword(
-          'JOHN_SUNSHINE',
-          'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+          'fake-admin-password',
+          '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
         ),
       ).toBe(true);
     });
 
     /**
-     * Full login flow using the production row.
+     * Full login flow using the stored admin row.
      */
-    it('should successfully log in with production user data', async () => {
+    it('should successfully log in with the stored admin row', async () => {
       const { login, setUserAdapter } = await import('@/lib/db/auth/authService');
 
       setUserAdapter({
         findByUsername: vi.fn().mockResolvedValue({
-          id: '09ff29d0-2f9e-40d2-88f6-013a92990d16',
+          id: '00000000-0000-4000-8000-000000000001',
           username: 'admin',
           passwordHash:
-            'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+            '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
           role: 'admin' as const,
-          createdAt: '2026-03-08T22:56:09.688487Z',
+          createdAt: '2026-01-01T00:00:00.000Z',
           lastLoginAt: undefined,
         }),
         findById: vi.fn(),
@@ -366,12 +366,12 @@ describe('authService', () => {
         delete: vi.fn(),
       });
 
-      const result = await login({ username: 'admin', password: 'JOHN_SUNSHINE' });
+      const result = await login({ username: 'admin', password: 'fake-admin-password' });
 
       expect('error' in result).toBe(false);
       if ('token' in result) {
         expect(result.token).toHaveLength(64);
-        expect(result.user.id).toBe('09ff29d0-2f9e-40d2-88f6-013a92990d16');
+        expect(result.user.id).toBe('00000000-0000-4000-8000-000000000001');
         expect(result.user.username).toBe('admin');
         expect(result.user.role).toBe('admin');
       }
@@ -379,19 +379,19 @@ describe('authService', () => {
 
     /**
      * Ensures a wrong password still fails even when the username matches
-     * the production row.
+     * the stored row.
      */
-    it('should reject login with wrong password for production user', async () => {
+    it('should reject login with wrong password for the stored admin', async () => {
       const { login, setUserAdapter } = await import('@/lib/db/auth/authService');
 
       setUserAdapter({
         findByUsername: vi.fn().mockResolvedValue({
-          id: '09ff29d0-2f9e-40d2-88f6-013a92990d16',
+          id: '00000000-0000-4000-8000-000000000001',
           username: 'admin',
           passwordHash:
-            'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+            '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
           role: 'admin' as const,
-          createdAt: '2026-03-08T22:56:09.688487Z',
+          createdAt: '2026-01-01T00:00:00.000Z',
           lastLoginAt: undefined,
         }),
         findById: vi.fn(),

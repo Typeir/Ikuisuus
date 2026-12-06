@@ -5,11 +5,13 @@
  * @description Adds an admin user to the PostgreSQL corrections_users table.
  *
  * @module scripts/auth/seedAdminPg
+ * @author Typeir
  * @version 1.0.0
+ * @since 2026-03-16
  *
  * @example
  * ```bash
- * npm run seed-admin-pg -- --username admin --password JOHN_SUNSHINE
+ * npm run seed-admin-pg -- --username admin --password <password>
  * ```
  */
 
@@ -27,8 +29,8 @@ const { Pool } = pg;
 /**
  * Attempts to load an env var from .env.local when not in the environment.
  *
- * @param key - Environment variable name
- * @returns The value or undefined
+ * @param {string} key - Environment variable name
+ * @returns {string | undefined} The value or undefined
  */
 const loadFromEnvLocal = (key: string): string | undefined => {
   if (process.env[key]) return process.env[key];
@@ -53,7 +55,7 @@ const password = getArgValue('--password');
 if (!password) {
   log.error('❌ --password is required.');
   log.message(
-    '   Usage: npm run seed-admin-pg -- --username admin --password JOHN_SUNSHINE',
+    '   Usage: npm run seed-admin-pg -- --username admin --password <password>',
   );
   process.exit(1);
 }

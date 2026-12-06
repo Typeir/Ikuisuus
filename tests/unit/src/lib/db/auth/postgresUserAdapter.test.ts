@@ -28,16 +28,16 @@ vi.mock('@/lib/db/orm/orm', () => ({
 }));
 
 /**
- * Production row shape as returned by MikroORM after entity mapping.
+ * Invented row in the shape returned by MikroORM after entity mapping.
  *
  * @type {object}
  */
-const REAL_DB_ROW = {
-  id: '09ff29d0-2f9e-40d2-88f6-013a92990d16',
+const DB_ROW = {
+  id: '00000000-0000-4000-8000-000000000001',
   username: 'admin',
-  passwordHash: 'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+  passwordHash: '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
   role: 'admin',
-  createdAt: new Date('2026-03-08T22:56:09.688487Z'),
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
   lastLoginAt: null,
 };
 
@@ -61,21 +61,21 @@ afterEach(() => vi.clearAllMocks());
 
 describe('postgresUserAdapter', () => {
   describe('findByUsername', () => {
-    it('should return mapped user matching real production row', async () => {
-      mockEm.findOne.mockResolvedValue(REAL_DB_ROW);
+    it('should return mapped user matching the database row', async () => {
+      mockEm.findOne.mockResolvedValue(DB_ROW);
 
       const result = await postgresUserAdapter.findByUsername('admin');
 
-      expect(result?.id).toBe('09ff29d0-2f9e-40d2-88f6-013a92990d16');
+      expect(result?.id).toBe('00000000-0000-4000-8000-000000000001');
       expect(result?.username).toBe('admin');
       expect(result?.passwordHash).toBe(
-        'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+        '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
       );
       expect(result?.role).toBe('admin');
     });
 
     it('should use case-insensitive lookup ($ilike)', async () => {
-      mockEm.findOne.mockResolvedValue(REAL_DB_ROW);
+      mockEm.findOne.mockResolvedValue(DB_ROW);
 
       await postgresUserAdapter.findByUsername('ADMIN');
 
@@ -100,14 +100,14 @@ describe('postgresUserAdapter', () => {
 
   describe('findById', () => {
     it('should return mapped user', async () => {
-      mockEm.findOne.mockResolvedValue(REAL_DB_ROW);
+      mockEm.findOne.mockResolvedValue(DB_ROW);
 
       const result = await postgresUserAdapter.findById(
-        '09ff29d0-2f9e-40d2-88f6-013a92990d16',
+        '00000000-0000-4000-8000-000000000001',
       );
 
       expect(result?.username).toBe('admin');
-      expect(result?.id).toBe('09ff29d0-2f9e-40d2-88f6-013a92990d16');
+      expect(result?.id).toBe('00000000-0000-4000-8000-000000000001');
     });
 
     it('should return null when not found', async () => {
@@ -137,12 +137,12 @@ describe('postgresUserAdapter', () => {
 
   describe('update', () => {
     it('should merge lastLoginAt and flush', async () => {
-      const row = { ...REAL_DB_ROW };
+      const row = { ...DB_ROW };
       mockEm.findOneOrFail.mockResolvedValue(row);
       mockEm.flush.mockResolvedValue(undefined);
 
       await postgresUserAdapter.update(
-        '09ff29d0-2f9e-40d2-88f6-013a92990d16',
+        '00000000-0000-4000-8000-000000000001',
         { lastLoginAt: '2026-03-11T00:00:00.000Z' },
       );
 
@@ -153,14 +153,14 @@ describe('postgresUserAdapter', () => {
 
   describe('listAll', () => {
     it('should return all mapped users', async () => {
-      mockEm.find.mockResolvedValue([REAL_DB_ROW]);
+      mockEm.find.mockResolvedValue([DB_ROW]);
 
       const result = await postgresUserAdapter.listAll();
 
       expect(result).toHaveLength(1);
       expect(result[0].username).toBe('admin');
       expect(result[0].passwordHash).toBe(
-        'dd4046a6aca3cece1f069c9ca87b23d21b9038ebda60a7efbf2b67caded9719e',
+        '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
       );
     });
 
@@ -173,21 +173,21 @@ describe('postgresUserAdapter', () => {
 
   describe('delete', () => {
     it('should remove user and flush', async () => {
-      mockEm.findOne.mockResolvedValue(REAL_DB_ROW);
+      mockEm.findOne.mockResolvedValue(DB_ROW);
       mockEm.removeAndFlush.mockResolvedValue(undefined);
 
       await postgresUserAdapter.delete(
-        '09ff29d0-2f9e-40d2-88f6-013a92990d16',
+        '00000000-0000-4000-8000-000000000001',
       );
 
-      expect(mockEm.removeAndFlush).toHaveBeenCalledWith(REAL_DB_ROW);
+      expect(mockEm.removeAndFlush).toHaveBeenCalledWith(DB_ROW);
     });
 
     it('should throw if user not found', async () => {
       mockEm.findOne.mockResolvedValue(null);
 
       await expect(
-        postgresUserAdapter.delete('09ff29d0-2f9e-40d2-88f6-013a92990d16'),
+        postgresUserAdapter.delete('00000000-0000-4000-8000-000000000001'),
       ).rejects.toThrow('User not found');
     });
   });
