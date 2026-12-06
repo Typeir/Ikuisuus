@@ -232,7 +232,7 @@ export const TEMPLATES = {
  * @property {RegExp} accuracySlot - a block's own `accuracy="+12"`
  * @property {RegExp} reachSlot - a block's own `reach="[= 1 stride =]"`
  * @property {RegExp} rangeSlot - a block's own `range="[= 24 stride =]/[= 60 stride =]"`
- * @property {RegExp} spellAttack - "ranged spell attack", naming the kind
+ * @property {RegExp} namedAttack - "ranged attack", naming the kind
  * @property {RegExp} hitLine - the hit and its damage, in either grammar
  * @property {RegExp} multiattack - "multiattack"
  * @property {RegExp} attackSegment - "two claw attacks"
@@ -261,7 +261,7 @@ export const MONSTER = {
   reachSlot: /\breach\s*=\s*"\[=\s*(\d+)\s*stride[^"]*"/i,
   rangeSlot:
     /\brange\s*=\s*"\[=\s*(\d+)\s*stride[^\]]*\](?:\s*\/\s*\[=\s*(\d+)\s*stride[^\]]*\])?/i,
-  spellAttack: /\b(?:melee|ranged)\s+spell\s+attack\b/i,
+  namedAttack: /\b(melee|ranged)\s+attack\b/i,
   /* The hit is written `On a hit, 21 ([% 3d6 +10 slashing %])` or, where the
      average is left to the roller, `**Hit**: [% 4d12 +8 force %]`. The average
      is optional in both, and the dice sit inside the roll macro. */
@@ -479,7 +479,8 @@ export const SPELLCASTING = {
      emphasis is tolerated around either. */
   dc: /saveDc="(\d+)"|\bsave\s+DC\s*\*{0,2}(\d+)/i,
   attackBonus: /accuracy="\+?(\d+)"|\baccuracy\s*\*{0,2}\+(\d+)/i,
-  ability: /casting\s+ability\s+is\s+\*{0,2}(\w+)|\*{0,2}(\w+)\*{0,2}\s+is\s+its\s+casting\s+ability/i,
+  ability:
+    /casting\s+ability\s+is\s+\*{0,2}(\w+)|\*{0,2}(\w+)\*{0,2}\s+is\s+its\s+casting\s+ability/i,
 } as const;
 
 /**

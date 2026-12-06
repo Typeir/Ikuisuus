@@ -135,7 +135,7 @@ export const COVER = {
  * @property {RegExp} line - Line area
  * @property {RegExp} sphere - Sphere or radius area
  * @property {RegExp} zone - Persistent zone wording
- * @property {RegExp} attack - Spell attack roll
+ * @property {RegExp} attack - The effect makes its own melee or ranged attack
  * @property {RegExp} touch - Touch delivery
  * @property {RegExp} projectile - Ray, bolt, missile or similar
  * @property {RegExp} summon - Summoned creature or object
@@ -147,7 +147,7 @@ export const DELIVERY = {
   sphere: /\bsphere\b|\bradius\b/i,
   zone: /\bthe area (?:is|becomes)\b|\bfor the duration,? the\b|\bzone\b|\b(?:enters?|starts? its turn in) the (?:area|sphere|cloud|fog|wall)\b/i,
   attack:
-    /\b(?:ranged|melee)\s+spell attack\b|\bmake a spell attack\b|\bspell attack roll\b|\bwhen you hit\b.{0,50}\battack\b|\byour (?:melee |ranged )?attacks\b/i,
+    /\bmake (?:an?|one|two|three|up to \w+) (?:\*\*)?(?:melee|ranged) attacks?\b|\beach an? (?:melee|ranged) attack\b|\bwhen you hit\b.{0,50}\battack\b|\byour (?:melee |ranged )?attacks\b/i,
   touch: /\byou touch\b|\brange[:*_\s]+touch\b/i,
   projectile: /\bray\b|\bbolt\b|\bmissile\b|\bdart(?:s)? of\b|\bhurls?\b/i,
   summon: /\bsummons?\b|\bconjures?\b|\bappears? in an unoccupied space\b/i,

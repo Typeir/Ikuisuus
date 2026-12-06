@@ -1,7 +1,6 @@
 /**
  * @fileoverview Aspect Extractor Tests
- * @description Tests extractStrataTags, which maps damage, resistance, immunity,
- * and vulnerability types to their damage stratum aspect.
+ * @description Tests the strata and delivery aspect extractors.
  *
  * @module tests/unit/scripts/metadata/aspectExtractors.test
  * @version 1.0.0
@@ -11,12 +10,34 @@
  * @requires vitest Testing framework
  */
 
-import { extractStrataTags } from '@scripts/metadata/aspectExtractors';
+import {
+  extractDeliveryTags,
+  extractStrataTags,
+} from '@scripts/metadata/aspectExtractors';
 import {
   loadSharedData,
   type SharedData,
 } from '@scripts/metadata/sharedData';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+describe('extractDeliveryTags', () => {
+  it.each([
+    'Make a ranged attack against the target.',
+    'Make a **melee attack** that deals [% 3d4 dark %].',
+    'you can make up to two melee attacks with the blade.',
+    'you make one bite and two talon strikes, each a melee attack.',
+  ])('should tag an effect that makes its own attack: %s', (text) => {
+    expect(extractDeliveryTags(text)).toContain('delivery:attack');
+  });
+
+  it.each([
+    'Attack rolls against you have disadvantage.',
+    'When a creature hits you with a melee attack, it takes [% 1d6 holy %].',
+    'Creatures who make an attack against the warded creature must save WIS.',
+  ])('should not tag an effect that only mentions attacks: %s', (text) => {
+    expect(extractDeliveryTags(text)).not.toContain('delivery:attack');
+  });
+});
 
 describe('extractStrataTags', () => {
   let sharedData: SharedData;

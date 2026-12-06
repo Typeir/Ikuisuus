@@ -123,7 +123,7 @@ describe('the register is not stale', () => {
       'The target may [# kw:resist #] at the end of each of its turns.',
     ],
     ['a stride', 'Darkvision [= 12 stride =]'],
-    ['a recharge', 'charges="1/[# kw:Repose #]"'],
+    ['a recharge', 'charges="1 / [# kw:Repose #]"'],
     [
       'Major Action',
       'As a Major Action, you release a line of scorching wind.',

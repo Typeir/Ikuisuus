@@ -11,14 +11,14 @@
  */
 
 import {
-    recognizeAttackLine,
-    recognizeAutoFail,
-    recognizeChargeRecharge,
-    recognizeDeclareResolve,
-    recognizeDeedCost,
-    recognizeHitLine,
-    recognizeMultiattack,
-    recognizePhaseThreshold,
+  recognizeAttackLine,
+  recognizeAutoFail,
+  recognizeChargeRecharge,
+  recognizeDeclareResolve,
+  recognizeDeedCost,
+  recognizeHitLine,
+  recognizeMultiattack,
+  recognizePhaseThreshold,
 } from '@scripts/metadata/extraction/monsterTokens';
 import { describe, expect, it } from 'vitest';
 
@@ -45,12 +45,26 @@ describe('monster token recognizers', () => {
       expect(result?.range).toEqual({ normal: 80, long: 320 });
     });
 
-    it('should parse spell attack', () => {
+    it('should parse a legacy spell attack line', () => {
       const result = recognizeAttackLine(
         '_Ranged Spell Attack:_ +9 to hit, range 120 ft., one creature',
       );
       expect(result?.type).toBe('spell');
       expect(result?.bonus).toBe(9);
+    });
+
+    it('should take the named kind when a slot has no reach or range', () => {
+      const result = recognizeAttackLine(
+        '<Attack accuracy="+8">Ranged attack against one creature.</Attack>',
+      );
+      expect(result?.type).toBe('ranged');
+      expect(result?.bonus).toBe(8);
+    });
+
+    it('should ignore a caster accuracy that names no attack', () => {
+      expect(
+        recognizeAttackLine('<Spellcasting accuracy="+8">Casts spells.'),
+      ).toBeNull();
     });
 
     it('should return null for non-attack text', () => {

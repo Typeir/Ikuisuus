@@ -8,23 +8,23 @@
  * @module scripts/metadata/extraction/monsterTokens
  */
 
-import { plain } from '../textUtils';
 import type {
-    AttackToken,
-    AutoFailToken,
-    ChargeRechargeToken,
-    DeclareResolveToken,
-    DeedCostToken,
-    HitToken,
-    MultiattackToken,
-    PhaseToken,
+  AttackToken,
+  AutoFailToken,
+  ChargeRechargeToken,
+  DeclareResolveToken,
+  DeedCostToken,
+  HitToken,
+  MultiattackToken,
+  PhaseToken,
 } from '@/lib/types/feature';
+import { plain } from '../textUtils';
 import {
-    DAMAGE_TYPES,
-    DISTANCE,
-    MONSTER,
-    SAVES,
-    WORD_NUMBERS,
+  DAMAGE_TYPES,
+  DISTANCE,
+  MONSTER,
+  SAVES,
+  WORD_NUMBERS,
 } from './featurePatterns';
 
 /**
@@ -41,25 +41,26 @@ export function recognizeAttackLine(text: string): AttackToken | null {
 
   const reachSlot = text.match(MONSTER.reachSlot);
   const rangeSlot = text.match(MONSTER.rangeSlot);
+  const named = text.match(MONSTER.namedAttack);
 
   /* An accuracy alone is a caster's, not an attack's: a spellcasting block
      states what it hits with and never how far it reaches, so without a reach,
-     a range, or the words that name a spell attack there is no attack here. */
-  if (slot && !reachSlot && !rangeSlot && !MONSTER.spellAttack.test(text)) {
+     a range, or the words that name an attack there is no attack here. */
+  if (slot && !reachSlot && !rangeSlot && !named) {
     return null;
   }
 
-  /* A block that reaches is melee and one that ranges is ranged; a block that
-     says it casts is a spell attack whichever way it reaches. */
-  const type = MONSTER.spellAttack.test(text)
-    ? ('spell' as const)
-    : legacy
-      ? legacy[2].toLowerCase() === 'spell'
-        ? ('spell' as const)
-        : legacy[1].toLowerCase() === 'melee'
-          ? ('melee' as const)
-          : ('ranged' as const)
-      : rangeSlot && !reachSlot
+  /* A block that reaches is melee and one that ranges is ranged; a block with
+     neither takes the kind its words name. */
+  const type = legacy
+    ? legacy[2].toLowerCase() === 'spell'
+      ? ('spell' as const)
+      : legacy[1].toLowerCase() === 'melee'
+        ? ('melee' as const)
+        : ('ranged' as const)
+    : rangeSlot && !reachSlot
+      ? ('ranged' as const)
+      : !reachSlot && named?.[1].toLowerCase() === 'ranged'
         ? ('ranged' as const)
         : ('melee' as const);
 

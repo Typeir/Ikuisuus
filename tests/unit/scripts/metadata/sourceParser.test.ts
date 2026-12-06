@@ -39,7 +39,7 @@ const SPELL_SOURCE = [
   '> **Components**: V, S  ',
   '> **Duration**: Instantaneous  ',
   '>',
-  '> Make a ranged spell attack. On a hit, the target takes [% 1d8 fire %].',
+  '> Make a ranged attack. On a hit, the target takes [% 1d8 fire %].',
   '',
 ].join('\n');
 
@@ -54,9 +54,7 @@ describe('kindOfPath', () => {
     expect(
       kindOfPath('src/content/en/items/trinkets/lucky-coin.trinket.mdx'),
     ).toBe('trinket');
-    expect(kindOfPath('src/content/en/spells/magic-missile.mdx')).toBe(
-      'spell',
-    );
+    expect(kindOfPath('src/content/en/spells/magic-missile.mdx')).toBe('spell');
     expect(kindOfPath('src/content/en/rules/main.mdx')).toBe('generic');
   });
 
@@ -215,8 +213,9 @@ describe('authored aspects frontmatter', () => {
       '> The target takes [% 1d8 fire %].',
       '',
     ].join('\n');
-    const record = parseMetadataFromSource(raw, '', sharedData)
-      .records[0] as { tags: string[] };
+    const record = parseMetadataFromSource(raw, '', sharedData).records[0] as {
+      tags: string[];
+    };
     expect(record.tags).toContain('form:blade');
     expect(record.tags).toContain('myth:dreamcatcher');
     expect(record.tags).not.toContain('damage:fire');
@@ -235,8 +234,9 @@ describe('authored aspects frontmatter', () => {
       '',
       'Prose.',
     ].join('\n');
-    const record = parseMetadataFromSource(raw, '', sharedData)
-      .records[0] as { tags: string[] };
+    const record = parseMetadataFromSource(raw, '', sharedData).records[0] as {
+      tags: string[];
+    };
     expect(record.tags).toContain('myth:sun');
     expect(record.tags.some((t) => t.includes('not a tag'))).toBe(false);
   });
@@ -258,8 +258,9 @@ describe('authored aspects frontmatter', () => {
       '- **Lethality**: 1 (200 XP)',
       '',
     ].join('\n');
-    const record = parseMetadataFromSource(raw, '', sharedData)
-      .records[0] as { tags: string[] };
+    const record = parseMetadataFromSource(raw, '', sharedData).records[0] as {
+      tags: string[];
+    };
     expect(record.tags).toContain('myth:fold');
   });
 });
