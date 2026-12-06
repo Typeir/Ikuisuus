@@ -60,7 +60,7 @@ vi.mock('@/lib/logging/logger', () => ({
   }),
 }));
 
-const SECRET = 'integration-secret';
+const SECRET = 'fake-revalidation-secret';
 
 /**
  * Builds a signed revalidate request.

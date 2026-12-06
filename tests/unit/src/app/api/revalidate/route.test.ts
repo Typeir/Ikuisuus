@@ -144,7 +144,7 @@ describe('POST /api/revalidate', () => {
       makeRequest(
         { paths: ['/en/library/monsters'] },
         {
-          'x-revalidation-secret': 'wrong-secret-val',
+          'x-revalidation-secret': 'fake-wrong-secret',
         },
       ),
     );

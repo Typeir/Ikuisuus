@@ -77,14 +77,14 @@ describe('Auth Schemas', () => {
     it('should accept valid credentials', () => {
       const result = LoginRequestSchema.parse({
         username: 'admin',
-        password: 'secret',
+        password: 'fake-password',
       });
       expect(result.username).toBe('admin');
     });
 
     it('should reject empty username', () => {
       expect(() =>
-        LoginRequestSchema.parse({ username: '', password: 'secret' }),
+        LoginRequestSchema.parse({ username: '', password: 'fake-password' }),
       ).toThrow();
     });
 
@@ -109,7 +109,7 @@ describe('Auth Schemas', () => {
     it('should accept valid request with default role', () => {
       const result = CreateUserRequestSchema.parse({
         username: 'newuser',
-        password: 'password123',
+        password: 'fake-new-password',
       });
       expect(result.role).toBe('editor');
     });
@@ -117,7 +117,7 @@ describe('Auth Schemas', () => {
     it('should accept explicit admin role', () => {
       const result = CreateUserRequestSchema.parse({
         username: 'newadmin',
-        password: 'password123',
+        password: 'fake-new-password',
         role: 'admin',
       });
       expect(result.role).toBe('admin');

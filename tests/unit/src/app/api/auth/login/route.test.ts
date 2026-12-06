@@ -44,7 +44,7 @@ const makeRequest = (body: unknown) =>
 
 describe('POST /api/auth/login', () => {
   it('should return 200 with token on successful login', async () => {
-    const body = { username: 'editor', password: 'test1234' };
+    const body = { username: 'editor', password: 'fake-password' };
     mockSafeParse.mockReturnValue({ success: true, data: body });
     mockLogin.mockResolvedValue({
       token: 'abc',

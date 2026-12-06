@@ -19,14 +19,14 @@ describe('CorrectionsUserEntity', () => {
     const entity = new CorrectionsUserEntity();
     entity.id = 'user-1';
     entity.username = 'admin';
-    entity.passwordHash = 'hashed';
+    entity.passwordHash = 'fake-hash';
     entity.role = 'admin';
     entity.createdAt = new Date('2025-01-01');
     entity.lastLoginAt = new Date('2025-06-01');
 
     expect(entity.id).toBe('user-1');
     expect(entity.username).toBe('admin');
-    expect(entity.passwordHash).toBe('hashed');
+    expect(entity.passwordHash).toBe('fake-hash');
     expect(entity.role).toBe('admin');
     expect(entity.createdAt).toEqual(new Date('2025-01-01'));
     expect(entity.lastLoginAt).toEqual(new Date('2025-06-01'));

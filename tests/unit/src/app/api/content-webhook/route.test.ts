@@ -80,7 +80,7 @@ describe('POST /api/content-webhook', () => {
     const res = await POST(
       makeRequest(
         { action: 'ban-ip', ip: '1.2.3.4' },
-        { 'x-webhook-secret': 'wrong-secret-123' },
+        { 'x-webhook-secret': 'fake-wrong-secret' },
       ),
     );
 

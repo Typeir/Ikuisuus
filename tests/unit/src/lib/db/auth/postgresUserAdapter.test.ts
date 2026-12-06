@@ -35,7 +35,7 @@ vi.mock('@/lib/db/orm/orm', () => ({
 const DB_ROW = {
   id: '00000000-0000-4000-8000-000000000001',
   username: 'admin',
-  passwordHash: '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
+  passwordHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
   role: 'admin',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   lastLoginAt: null,
@@ -69,7 +69,7 @@ describe('postgresUserAdapter', () => {
       expect(result?.id).toBe('00000000-0000-4000-8000-000000000001');
       expect(result?.username).toBe('admin');
       expect(result?.passwordHash).toBe(
-        '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       );
       expect(result?.role).toBe('admin');
     });
@@ -160,7 +160,7 @@ describe('postgresUserAdapter', () => {
       expect(result).toHaveLength(1);
       expect(result[0].username).toBe('admin');
       expect(result[0].passwordHash).toBe(
-        '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       );
     });
 

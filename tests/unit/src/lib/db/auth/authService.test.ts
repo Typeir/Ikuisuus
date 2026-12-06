@@ -51,7 +51,7 @@ describe('authService', () => {
   describe('hashPassword / verifyPassword', () => {
     it('should hash password to 64 char hex', async () => {
       const { hashPassword } = await import('@/lib/db/auth/authService');
-      const hash = hashPassword('testpass');
+      const hash = hashPassword('fake-password');
       expect(hash).toHaveLength(64);
       expect(hash).toMatch(/^[a-f0-9]+$/);
     });
@@ -59,15 +59,15 @@ describe('authService', () => {
     it('should verify matching password', async () => {
       const { hashPassword, verifyPassword } =
         await import('@/lib/db/auth/authService');
-      const hash = hashPassword('mypassword');
-      expect(verifyPassword('mypassword', hash)).toBe(true);
+      const hash = hashPassword('fake-right-password');
+      expect(verifyPassword('fake-right-password', hash)).toBe(true);
     });
 
     it('should reject mismatched password', async () => {
       const { hashPassword, verifyPassword } =
         await import('@/lib/db/auth/authService');
-      const hash = hashPassword('mypassword');
-      expect(verifyPassword('wrongpassword', hash)).toBe(false);
+      const hash = hashPassword('fake-right-password');
+      expect(verifyPassword('fake-wrong-password', hash)).toBe(false);
     });
   });
 
@@ -148,7 +148,7 @@ describe('authService', () => {
       const { login, hashPassword, setUserAdapter } =
         await import('@/lib/db/auth/authService');
 
-      const hash = hashPassword('correct-password');
+      const hash = hashPassword('fake-login-password');
       const mockUser = {
         id: 'user-1',
         username: 'admin',
@@ -168,7 +168,7 @@ describe('authService', () => {
 
       const result = await login({
         username: 'admin',
-        password: 'correct-password',
+        password: 'fake-login-password',
       });
 
       expect('token' in result).toBe(true);
@@ -187,7 +187,7 @@ describe('authService', () => {
           id: 'user-1',
           username: 'admin',
           role: 'admin',
-          passwordHash: hashPassword('correct-password'),
+          passwordHash: hashPassword('fake-login-password'),
           createdAt: '2025-01-01T00:00:00.000Z',
         }),
         findById: vi.fn(),
@@ -199,7 +199,7 @@ describe('authService', () => {
 
       const result = await login({
         username: 'admin',
-        password: 'wrong-password',
+        password: 'fake-bad-password',
       });
 
       expect('error' in result).toBe(true);
@@ -220,7 +220,7 @@ describe('authService', () => {
 
       const result = await login({
         username: 'ghost',
-        password: 'nopass',
+        password: 'fake-any-password',
       });
 
       expect('error' in result).toBe(true);
@@ -244,7 +244,7 @@ describe('authService', () => {
 
       const user = await createUser({
         username: 'newuser',
-        password: 'password123',
+        password: 'fake-new-password',
         role: 'editor',
       });
 
@@ -319,14 +319,19 @@ describe('authService', () => {
 
   describe('admin login with a stored SHA-256 hash', () => {
     /**
+     * Precomputed SHA-256 digest of `fake-admin-password`.
+     */
+    const ADMIN_DIGEST =
+      /* paw:gate:secrets ignore-nextline */
+      '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3';
+
+    /**
      * Verifies that the SHA-256 hash used by hashPassword matches a
      * precomputed digest.
      */
     it('should produce the known hash for the admin password', async () => {
       const { hashPassword } = await import('@/lib/db/auth/authService');
-      expect(hashPassword('fake-admin-password')).toBe(
-        '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
-      );
+      expect(hashPassword('fake-admin-password')).toBe(ADMIN_DIGEST);
     });
 
     /**
@@ -335,12 +340,7 @@ describe('authService', () => {
      */
     it('should verify password against the stored hash', async () => {
       const { verifyPassword } = await import('@/lib/db/auth/authService');
-      expect(
-        verifyPassword(
-          'fake-admin-password',
-          '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
-        ),
-      ).toBe(true);
+      expect(verifyPassword('fake-admin-password', ADMIN_DIGEST)).toBe(true);
     });
 
     /**
@@ -353,8 +353,7 @@ describe('authService', () => {
         findByUsername: vi.fn().mockResolvedValue({
           id: '00000000-0000-4000-8000-000000000001',
           username: 'admin',
-          passwordHash:
-            '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
+          passwordHash: ADMIN_DIGEST,
           role: 'admin' as const,
           createdAt: '2026-01-01T00:00:00.000Z',
           lastLoginAt: undefined,
@@ -388,8 +387,7 @@ describe('authService', () => {
         findByUsername: vi.fn().mockResolvedValue({
           id: '00000000-0000-4000-8000-000000000001',
           username: 'admin',
-          passwordHash:
-            '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3',
+          passwordHash: ADMIN_DIGEST,
           role: 'admin' as const,
           createdAt: '2026-01-01T00:00:00.000Z',
           lastLoginAt: undefined,

@@ -91,7 +91,7 @@ describe('Drafts API (POST /api/drafts)', () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-revalidation-secret': 'wrong-secret',
+        'x-revalidation-secret': 'fake-wrong-secret',
       },
       body: JSON.stringify({
         slug: 'monsters/albedo',

@@ -76,7 +76,7 @@ describe('GET /api/auth/users', () => {
             id: '1',
             username: 'admin',
             role: 'admin',
-            passwordHash: 'HIDDEN',
+            passwordHash: 'fake-hash',
             createdAt: '2025-01-01',
           },
         ]),
@@ -121,7 +121,7 @@ describe('POST /api/auth/users', () => {
     mockExtractSession.mockResolvedValue({ role: 'admin' });
     mockSafeParse.mockReturnValue({
       success: true,
-      data: { username: 'newbie', password: 'pass1234' },
+      data: { username: 'newbie', password: 'fake-password' },
     });
     mockCreateUser.mockResolvedValue({
       id: '2',
@@ -131,7 +131,7 @@ describe('POST /api/auth/users', () => {
     });
 
     const res = await POST(
-      makeReq('Bearer admin', { username: 'newbie', password: 'pass1234' }),
+      makeReq('Bearer admin', { username: 'newbie', password: 'fake-password' }),
     );
     expect(res.status).toBe(201);
     const json = await res.json();
@@ -142,12 +142,12 @@ describe('POST /api/auth/users', () => {
     mockExtractSession.mockResolvedValue({ role: 'admin' });
     mockSafeParse.mockReturnValue({
       success: true,
-      data: { username: 'dup', password: 'pass1234' },
+      data: { username: 'dup', password: 'fake-password' },
     });
     mockCreateUser.mockRejectedValue(new Error('Username already exists'));
 
     const res = await POST(
-      makeReq('Bearer admin', { username: 'dup', password: 'pass1234' }),
+      makeReq('Bearer admin', { username: 'dup', password: 'fake-password' }),
     );
     expect(res.status).toBe(409);
   });

@@ -166,7 +166,7 @@ describe('POST /api/drafts', () => {
     const res = await POST(
       makePostRequest(
         { slug: 'monsters/goblin', content: '# Goblin' },
-        { 'x-revalidation-secret': 'wrong-secret' },
+        { 'x-revalidation-secret': 'fake-wrong-secret' },
       ),
     );
 
