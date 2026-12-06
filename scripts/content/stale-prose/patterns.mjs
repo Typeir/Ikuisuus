@@ -1,0 +1,245 @@
+/**
+ * @fileoverview Patterns of prose the corpus has moved past.
+ *
+ * @module scripts/content/stale-prose/patterns
+ * @version 1.0.0
+ * @author Typeir
+ * @since 2026-12-06
+ */
+
+import { CONDITION_PATTERNS } from './conditionPatterns.mjs';
+
+/**
+ * The patterns.
+ *
+ * @type {ReadonlyArray<{id: string, family: string, severity: 'legacy'|'review', label: string, regex: RegExp, hint: string}>}
+ */
+export const PATTERNS = [
+  {
+    id: 'legacy-save',
+    family: 'save',
+    severity: 'legacy',
+    label: 'must succeed on / must make … saving throw',
+    regex: /must (?:succeed on|make)[^.]{0,60}saving throw/i,
+    hint: '`X saves Y against DC N or Z`',
+  },
+  {
+    id: 'repeat-save',
+    family: 'save',
+    severity: 'legacy',
+    label: 'repeat the saving throw … ending the effect',
+    regex: /repeat the saving throw[^.]{0,80}ending the effect/i,
+    hint: '`may [# kw:resist #] at the end of each of its turns`',
+  },
+  {
+    id: 'bare-dc-save',
+    family: 'save',
+    severity: 'legacy',
+    label: 'DC N X saving throw',
+    regex:
+      /\bDC \d+ (?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw/i,
+    hint: '`saves X against DC N`',
+  },
+  {
+    id: 'immune-until',
+    family: 'save',
+    severity: 'review',
+    label: 'immune to this effect until …',
+    regex: /immune to (?:this|the) effect (?:for|until)/i,
+    hint: 'no keyword covers it; keep the meaning, decide the duration',
+  },
+  {
+    id: 'attack-block',
+    family: 'attack',
+    severity: 'legacy',
+    label: '_Melee/Ranged Weapon Attack:_',
+    regex: /_(?:Melee|Ranged)(?: or Ranged)? (?:Weapon|Spell) Attack:?_/i,
+    hint: '`Accuracy +N, reach R, one creature.`',
+  },
+  {
+    id: 'to-hit',
+    family: 'attack',
+    severity: 'legacy',
+    label: '+N to hit',
+    regex: /\+\d+ to hit\b/i,
+    hint: '`accuracy +N`',
+  },
+  {
+    id: 'hit-line',
+    family: 'attack',
+    severity: 'legacy',
+    label: '_Hit:_ average (dice)',
+    regex: /_Hit:?_\s*\d+\s*\(/i,
+    hint: '`On a hit, A (dice).`',
+  },
+  {
+    id: 'one-target',
+    family: 'attack',
+    severity: 'legacy',
+    label: 'reach R, one target',
+    regex: /reach [^,]+, one target\b/i,
+    hint: 'part of an attack block; converts with it',
+  },
+  {
+    id: 'spellcaster-level',
+    family: 'cast',
+    severity: 'legacy',
+    label: 'is a Nth-level spellcaster',
+    regex: /is an? \*{0,2}\d+(?:st|nd|rd|th)-level spellcaster/i,
+    hint: 'a spell list; the level is metadata',
+  },
+  {
+    id: 'spellcasting-ability',
+    family: 'cast',
+    severity: 'legacy',
+    label: 'casting ability is X (spell save DC …)',
+    regex: /casting ability is[^.]{0,40}\(spell save DC/i,
+    hint: '`saveDc` on the sheet',
+  },
+  {
+    id: 'no-components',
+    family: 'cast',
+    severity: 'legacy',
+    label: 'does not require material components',
+    regex: /(?:does not|doesn.t) require (?:any )?material components/i,
+    hint: 'drop; components are the spell’s to declare',
+  },
+  {
+    id: 'spells-prepared',
+    family: 'cast',
+    severity: 'legacy',
+    label: 'has the following spells prepared',
+    regex: /following spells (?:prepared|known)/i,
+    hint: 'a spell list needs no preamble',
+  },
+  {
+    id: 'slot-notation',
+    family: 'cast',
+    severity: 'legacy',
+    label: '(N slots) / (at will) / N/day',
+    regex: /\((?:\d+ slots?|at will|\d+\/day(?: each)?)\)/i,
+    hint: '`charges` and `recharge` on the block',
+  },
+  {
+    id: 'upcast',
+    family: 'cast',
+    severity: 'legacy',
+    label: 'upcast',
+    regex: /\bupcast\b/i,
+    hint: 'overcast',
+  },
+  {
+    id: 'magic-resistance',
+    family: 'trait',
+    severity: 'review',
+    label: 'Magic Resistance boilerplate',
+    regex:
+      /advantage on saving throws against spells and other magical effects/i,
+    hint: 'boilerplate; a trait keyword once one exists',
+  },
+  {
+    id: 'magic-weapons',
+    family: 'trait',
+    severity: 'review',
+    label: 'Magic Weapons boilerplate',
+    regex: /(?:weapon )?attacks are (?:considered )?magical/i,
+    hint: 'boilerplate; a trait keyword once one exists',
+  },
+  {
+    id: 'siege-monster',
+    family: 'trait',
+    severity: 'review',
+    label: 'Siege Monster boilerplate',
+    regex: /deals (?:double|triple|quadruple) damage to objects/i,
+    hint: 'boilerplate; a trait keyword once one exists',
+  },
+  {
+    id: 'no-action-required',
+    family: 'tempo',
+    severity: 'legacy',
+    label: 'no action required',
+    regex: /no action required/i,
+    hint: 'drop; a thing that costs nothing says nothing',
+  },
+  {
+    id: 'per-day',
+    family: 'tempo',
+    severity: 'legacy',
+    label: '(N/Day)',
+    regex: /\(\d+\/[Dd]ay\)/,
+    hint: '`1/[# kw:Recovery #]` or `1/[# kw:Repose #]`',
+  },
+  {
+    id: 'end-of-next-turn',
+    family: 'tempo',
+    severity: 'legacy',
+    label: 'until the end of its/their next turn',
+    regex: /until the end of (?:its|their) next turn/i,
+    hint: '`[# kw:briefly #]` — the subject is the sufferer',
+  },
+  {
+    id: 'end-of-your-next-turn',
+    family: 'tempo',
+    severity: 'review',
+    label: 'until your next turn ends',
+    regex: /until your next turn ends/i,
+    hint: 'the wielder’s turn, a different duration from briefly; usually stays',
+  },
+  {
+    id: 'next-dawn',
+    family: 'tempo',
+    severity: 'review',
+    label: 'until the next dawn',
+    regex: /until the next dawn/i,
+    hint: 'a real duration in Damocles; legacy only where it means “per day”',
+  },
+  {
+    id: 'bonus-action',
+    family: 'tempo',
+    severity: 'legacy',
+    label: 'Bonus Action',
+    regex: /\b[Bb]onus [Aa]ction\b/,
+    hint: 'Minor Action',
+  },
+  {
+    id: 'magic-action',
+    family: 'tempo',
+    severity: 'legacy',
+    label: 'Magic action',
+    regex: /\b[Mm]agic\*{0,2} [Aa]ction\b/,
+    hint: 'Major Action; the resource it spends is a separate cost',
+  },
+  {
+    id: 'feet',
+    family: 'units',
+    severity: 'legacy',
+    label: 'N feet / ft.',
+    regex: /\b\d+\s*(?:ft\.?|feet|foot)\b/i,
+    hint: '`[= N stride =]`',
+  },
+  ...CONDITION_PATTERNS,
+  {
+    id: 'proficiency-bonus',
+    family: 'misc',
+    severity: 'legacy',
+    label: 'Proficiency Bonus / PB',
+    regex: /\b(?:[Pp]roficiency [Bb]onus|PB)\b/,
+    hint: 'tier bonus',
+  },
+  {
+    id: 'heavy-weapon-property',
+    family: 'misc',
+    severity: 'legacy',
+    label: 'Heavy weapon property',
+    regex: /\b[Hh]eavy weapons?\b|\*\*[Hh]eavy\*\*(?!\s+armou?r)/,
+    hint: 'unwieldy; heavy armour and a heavy door are still heavy',
+  },
+  {
+    id: 'challenge-rating',
+    family: 'misc',
+    severity: 'legacy',
+    label: 'Challenge Rating / CR',
+    regex: /\b[Cc]hallenge [Rr]ating\b|(?<!\[)\bCR\b/,
+    hint: 'lethality',
+  },
+];
