@@ -102,9 +102,7 @@ function readStoredPercent(
 function writeStoredPercent(key: string, value: number): void {
   try {
     storePersistentDataFallbackOnly(key, String(value));
-  } catch {
-    /* storage unavailable — non-fatal */
-  }
+  } catch {}
 }
 
 /**
@@ -189,9 +187,7 @@ export const ResizablePane: React.FC<ResizablePaneProps> = ({
       draggingRef.current = false;
       try {
         event.currentTarget.releasePointerCapture(event.pointerId);
-      } catch {
-        /* ignore — pointer may already be released */
-      }
+      } catch {}
       writeStoredPercent(storageKey, leftPercent);
     },
     [storageKey, leftPercent],

@@ -6,6 +6,8 @@
  * @since 2.0.0
  */
 
+import { FetchError, fetcher } from '@/lib/fetch/fetcher';
+
 /**
  * Payload returned by read endpoint.
  *
@@ -28,12 +30,13 @@ export interface LoadContentResponse {
 /**
  * Loads content from corrections read endpoint.
  *
+ * @remarks Prefers the error text in the response body to the status.
+ *
  * @param {string} slug - Target content slug.
  * @param {string} locale - Active locale.
  * @returns {Promise<LoadContentResponse>} Resolved content payload.
  * @throws {Error} When request fails.
  */
-import { FetchError, fetcher } from '@/lib/fetch/fetcher';
 export async function loadContentForEditing(
   slug: string,
   locale: string,
@@ -43,7 +46,6 @@ export async function loadContentForEditing(
       `/api/corrections/read?slug=${encodeURIComponent(slug)}&locale=${encodeURIComponent(locale)}`,
     );
   } catch (err) {
-    /* The route explains itself in the body; surface that over the status. */
     if (err instanceof FetchError) {
       const body = err.body as { error?: string } | undefined;
       throw new Error(body?.error || `HTTP ${err.status}`);

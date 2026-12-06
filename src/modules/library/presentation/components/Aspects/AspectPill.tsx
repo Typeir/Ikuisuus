@@ -32,6 +32,9 @@ export type AspectSize = 'xs' | 's' | 'm' | 'l';
 /**
  * Aspect pill
  *
+ * @remarks A pill with a remove button is not a button itself because the HTML
+ * parser closes a nested button.
+ *
  * @param {object} props - Component properties
  * @param {ParsedAspect} props.aspect - The aspect to render
  * @param {string} props.locale - Active locale, for search link
@@ -135,9 +138,6 @@ export const AspectPill: React.FC<{
     return tip(<span {...shared}>{body}</span>);
   }
 
-  /* The remove control is a button, so the pill around it cannot be one too:
-     a nested button is closed by the HTML parser and the pill loses its
-     contents on hydration. */
   if (onRemove) {
     return tip(
       <span {...shared} className={`${shared.className} ${styles.removable}`}>

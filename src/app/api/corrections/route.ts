@@ -229,8 +229,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         .filter((route): route is string => route !== null)
         .forEach((route) => cacheInvalidator.invalidateRoute(route));
 
-      /* Pages hold a baked copy of any shard this file defines, so revalidating
-         the edited page alone leaves that prose stale wherever it landed. */
+      /**
+       * Pages with a baked copy of a shard from this file, stale until
+       * revalidated.
+       */
       const consumers = await consumerRoutesFor(result.locale, edited);
       for (const route of consumers) {
         cacheInvalidator.invalidateRoute(route);

@@ -1,6 +1,9 @@
 /**
  * @fileoverview Formats findings for a terminal and counts them.
  * @module adapters/cliReport
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { lineStarts, positionAt } from '../application/positions.ts';
 import { SEVERITY_ORDER, type Diagnostic, type Severity } from '../domain/diagnostic.ts';

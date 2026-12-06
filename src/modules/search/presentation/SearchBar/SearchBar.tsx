@@ -66,8 +66,9 @@ export function SearchBar({
   const searchParams = useSearchParams();
   const t = useTranslations('search');
 
-  /* Aspects already pinned on the search page, carried through every navigation
-     out of this bar. */
+  /**
+   * Current query string, whose aspects are kept in every link out of this bar.
+   */
   const paramString = searchParams.toString();
   const activeAspects = useMemo(
     () => new URLSearchParams(paramString).getAll('aspect'),
@@ -87,8 +88,7 @@ export function SearchBar({
   const barRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  /* The dropdown never shows more than its cap, so nothing past it is worth
-     a fetch. */
+  /** Search state, limited to the number of results the dropdown shows. */
   const { results, loading, debouncing } = useSearch(
     query,
     locale,

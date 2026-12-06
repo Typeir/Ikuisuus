@@ -65,8 +65,7 @@ export const SidebarItem = ({
     return item.children ?? [];
   }, [item.isStub, item.children, stubChildren]);
 
-  /* A folder's index is `main` or a child named after the folder; either way
-     the folder itself is the route that serves it. */
+  /** Child that is the index of the folder and is served at its route. */
   const index = effectiveChildren.findIndex((child) =>
     isIndexRoute(item.path, child.path),
   );

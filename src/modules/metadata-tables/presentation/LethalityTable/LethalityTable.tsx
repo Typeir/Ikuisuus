@@ -1,7 +1,7 @@
 /**
  * @fileoverview Lethality ladder table.
- * @description Every rung the domain knows, priced by the domain and counted
- * against whatever the bestiary currently holds, so the page never goes stale
+ * @description Every rung the domain knows, with its worth and its current
+ * number of creatures.
  *
  * @module src/modules/metadata-tables/presentation/LethalityTable/LethalityTable
  * @version 1.0.0

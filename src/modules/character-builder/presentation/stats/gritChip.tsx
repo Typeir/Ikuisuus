@@ -16,6 +16,19 @@ import { memo } from 'react';
 import styles from '../CharacterSheet/characterSheet.module.scss';
 import { LockBtn } from './lockBtn';
 
+/**
+ * Props for the grit chip.
+ *
+ * @interface GritChipProps
+ * @property {number} gritCurrent - Grit left
+ * @property {number} gritMax - Grit when full
+ * @property {(k: string) => boolean} isUnlocked - Tells whether a stat is in edit mode
+ * @property {(k: string) => void} toggle - Switches the edit mode of a stat
+ * @property {(gritCurrent: number) => void} onCurrentChange - Fires when the grit left is edited
+ * @property {(gritMax: number) => void} onMaxChange - Fires when the maximum is edited
+ * @property {() => void} spendGrit - Spends one grit
+ * @property {() => void} restoreGrit - Restores one grit
+ */
 export interface GritChipProps {
   gritCurrent: number;
   gritMax: number;
@@ -92,4 +105,5 @@ const GritChip = ({
   );
 };
 
+/** Memoized grit chip. */
 export const GritChipMemo = memo(GritChip);

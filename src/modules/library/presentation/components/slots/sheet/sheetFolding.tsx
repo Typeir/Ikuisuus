@@ -66,6 +66,9 @@ export function rebuild(division: Division, body: ReactNode): ReactNode {
 /**
  * Collapses everything on a page that holds divisions of its own.
  *
+ * @remarks Leaves nested sheets and cards whole; a card reads its heading out
+ * of these children and folds itself through context.
+ *
  * @description A block that nests deeply enough is a holder, and a holder is
  * worth a heading and nothing more until it is asked for.
  *
@@ -95,12 +98,7 @@ export function foldHolders(
 
     const node = part.node;
     if (!React.isValidElement<DivisionProps>(node)) return node;
-    /* A sheet nested in another keeps its own insides. */
     if (isSheet(node)) return node;
-    /* A card is left whole. Its heading has not been drawn yet — the block
-       that draws it reads it out of these same children — so rewriting them
-       would take the heading away from it. Collapsing a card is the card's
-       own to do, asked for through context. */
     if (node.props.children === undefined || isCard(node)) return node;
 
     return React.cloneElement(node, {

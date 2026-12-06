@@ -72,7 +72,10 @@ const rehypeAspects: Plugin<[RehypeAspectsOptions?], Root> = (options) => {
     return keys.has(slug) ? slug : null;
   };
 
-  /* Record scope: headings set for following siblings; blockquote scope is local. */
+  /**
+   * Tags elements with the record they belong to; a heading sets it for later
+   * siblings and a blockquote only inside itself.
+   */
   const walk = (
     node: Parent,
     initialRecord: string | undefined,

@@ -38,4 +38,5 @@ const EquipmentContext = createContext<EquipmentContextValue>({
 export const useEquipmentContext = (): EquipmentContextValue =>
   useContext(EquipmentContext);
 
+/** Provider of the equipment totals. */
 export const EquipmentProvider = EquipmentContext.Provider;

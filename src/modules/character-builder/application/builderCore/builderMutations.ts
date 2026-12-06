@@ -353,7 +353,8 @@ export function applyCharacterPatch(
 }
 
 /**
- * Runs the sheet's sync effects once: vocation base data, then hit dice and max HP.
+ * Runs the sheet's sync effects once, vocation base data before hit dice and
+ * max HP.
  *
  * @function settleCharacter
  * @param {CharacterSheet} character - Character to settle

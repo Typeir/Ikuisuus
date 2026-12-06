@@ -63,12 +63,9 @@ function close(): void {
 /**
  * Watches the viewport and runs a callback when something moved.
  *
- * @description Everyone watching shares one listener and one frame. Read on a
- * frame of its own, each watcher measures the page after the one before it has
- * finished with it, and the browser lays the page out again between every pair
- * of them; a page carrying a few of these pays that on every frame of scroll.
- * Read together, they measure once. The callback runs once at the start, since
- * a watcher that has never read is a watcher with nothing to say.
+ * @remarks All watchers share one listener and one frame, or the browser lays
+ * the page out again between them.
+ * @remarks The callback also runs once at the start.
  *
  * @param {() => void} run - What to do when something moved.
  * @param {readonly string[]} [events] - Further window events to listen for.

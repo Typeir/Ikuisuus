@@ -14,6 +14,15 @@
  */
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
+/**
+ * Places a tooltip beside its trigger, on the opposite side when it would leave the viewport.
+ *
+ * @param {DOMRect} triggerRect - Trigger bounds
+ * @param {DOMRect} tooltipRect - Tooltip bounds
+ * @param {TooltipPlacement} placement - Preferred side
+ * @param {number} [offset=8] - Gap to the trigger in px
+ * @returns {{ x: number; y: number; actualPlacement: TooltipPlacement }} Viewport position and the side used
+ */
 export function calculatePosition(
   triggerRect: DOMRect,
   tooltipRect: DOMRect,

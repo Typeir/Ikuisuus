@@ -104,6 +104,7 @@ export function slotElementOf(name: SlotName): SlotElement {
   return slotElements[SLOT_ELEMENT_NAMES[name]];
 }
 
+/** Slot elements by their authored names. */
 export const {
   Rarity,
   Attunement,

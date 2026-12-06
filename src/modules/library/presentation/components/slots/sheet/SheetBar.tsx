@@ -1,9 +1,7 @@
 /**
  * @fileoverview The row of tabs a sheet is turned by.
- * @description One row, set at whichever end the sheet is read from. Every
- * section is on the page at once, so this names the one the reader has
- * reached and takes them to any of the others; it is a way about the sheet
- * rather than a choice of what the sheet shows.
+ * @description Names the section the reader has reached and scrolls to any
+ * other; it hides none.
  *
  * @module modules/library/presentation/components/slots/sheet/SheetBar
  * @version 1.0.0

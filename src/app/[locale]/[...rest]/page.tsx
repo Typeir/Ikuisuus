@@ -7,6 +7,11 @@
  */
 import {notFound} from 'next/navigation';
  
+/**
+ * Answers every unmatched path with the localized not-found page.
+ *
+ * @returns {never} Always throws through `notFound()`
+ */
 export default function CatchAllPage() {
   notFound();
 }

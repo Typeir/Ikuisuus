@@ -101,9 +101,10 @@ export function parseHeading(headingNode: ReactNode): ParsedHeading {
     };
   }
 
-  /* The span's children are kept whole: flattening them to a string turned a
-     keyword written in a tag into `[object Object]`. A run of plain text is
-     still trimmed, so a tag reads the same as it always did. */
+  /**
+   * Children of the span, kept as nodes so that a keyword inside a tag
+   * survives.
+   */
   const costNodes = React.Children.toArray(lastNode.props.children);
   const allText = costNodes.every((node) => typeof node === 'string');
   const costText = allText ? costNodes.join('').trim() : '';

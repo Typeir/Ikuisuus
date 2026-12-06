@@ -16,6 +16,15 @@ type Props = {
   style?: React.CSSProperties;
 };
 
+/**
+ * Dot grid revealed around the pointer.
+ *
+ * @param {Props} props - Component props
+ * @param {number} [props.radius=200] - Reveal radius in px
+ * @param {boolean} [props.hidden=false] - Whether the grid is invisible
+ * @param {string} [props.className] - Extra class names
+ * @param {React.CSSProperties} [props.style] - Inline style overrides
+ */
 export default React.forwardRef<HTMLDivElement, Props>(
   function DotMatrixBackground(
     { radius = 200, hidden = false, className, style: styleOverride },

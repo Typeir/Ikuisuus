@@ -66,7 +66,9 @@ export const slotComponents: Record<string, unknown> = {
       (slotModule as Record<string, unknown>)[elementName],
     ]),
   ),
-  /* Overcast renders either as a row or as a titled block, so it replaces the
-     generated inline element rather than sitting beside it. */
+  /**
+   * Replaces the generated element, because it renders as a row or as a titled
+   * block.
+   */
   Overcast,
 };

@@ -22,8 +22,6 @@ import {
 } from '@/lib/db/orm/schema';
 import { Collection } from '@mikro-orm/core';
 
-/* ─────────────────────────  Embeddable VO  ─────────────────────────── */
-
 /**
  * Optional ability-score increase value object.
  */
@@ -46,8 +44,6 @@ export class FeatAbilityIncreaseEmbed {
   })
   maximum?: number | null;
 }
-
-/* ─────────────────────────  Child Entity  ──────────────────────────── */
 
 /**
  * Named feat mechanic from MDX.
@@ -95,8 +91,6 @@ export class FeatFeatureEntity {
   })
   endLine?: number | null;
 }
-
-/* ────────────────────────────  Entity  ─────────────────────────────── */
 
 /**
  * MikroORM entity for the `feats` table.

@@ -1,6 +1,9 @@
 /**
  * @fileoverview Diagnostic, span and fix shapes every rule and front end shares.
  * @module domain/diagnostic
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 
 /** How loud a finding is; only `error` fails the command line. */

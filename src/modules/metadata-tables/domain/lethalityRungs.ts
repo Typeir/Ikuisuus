@@ -1,7 +1,7 @@
 /**
  * @fileoverview The Lethality ladder, with how many creatures sit on each rung.
- * @description The ladder and what each rung is worth belong to the library
- * domain, so this only joins them to what the bestiary happens to hold
+ * @description Joins the ladder of the library domain to the creatures in the
+ * bestiary.
  *
  * @module src/modules/metadata-tables/domain/lethalityRungs
  * @version 1.0.0

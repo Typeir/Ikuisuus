@@ -33,8 +33,7 @@ function openNearestClosedDetails(element: Element): HTMLDetailsElement | null {
 }
 
 /**
- * Scrolls the viewport so that {@link element} sits on the line a reader
- * reads at, which is where the track already says they are.
+ * Scrolls the viewport so that {@link element} sits on the reading line.
  *
  * @param {Element} element - The scroll target element.
  * @returns {void}

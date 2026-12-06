@@ -30,7 +30,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 /**
- * Quiet time after the last state change before the builder counts as settled, in ms.
+ * Milliseconds without a state change after which the builder counts as
+ * settled.
  *
  * @constant SETTLE_QUIET_MS
  * @type {number}

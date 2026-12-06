@@ -118,9 +118,7 @@ export class MonsterSaveEmbed {
 }
 
 /**
- * Senses value object — maps to `sense_raw`, `sense_passive_descry`,
- * `sense_passive_discern`, `sense_darkvision`, `sense_blindsight`,
- * `sense_tremorsense`, `sense_truesight`.
+ * Senses value object, stored in the `sense_*` columns.
  */
 @OrmEmbeddable('MonsterSenseEmbed')
 export class MonsterSenseEmbed {

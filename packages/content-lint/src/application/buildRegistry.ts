@@ -1,6 +1,9 @@
 /**
  * @fileoverview Builds the keyword and route tables from every scanned file.
  * @module application/buildRegistry
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { ScannedDocument } from '../domain/document.ts';
 import { scoped, type KeywordEntry, type PageEntry, type Registry, type Vocabulary } from '../domain/registry.ts';

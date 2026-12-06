@@ -138,8 +138,10 @@ export const FilterSelect = forwardRef<HTMLButtonElement, FilterSelectProps>(
     const [highlightedIndex, setHighlightedIndex] = useState(-1);
     const [searchQuery, setSearchQuery] = useState('');
 
-    /* Sheet width gate; the anchored dropdown clips on phone viewports for
-       lists of any length, so the option-count threshold no longer applies. */
+    /**
+     * True on phone viewports, where the anchored dropdown clips for lists of
+     * any length.
+     */
     const useMobileModal = useMediaQuery(SHEET_VIEWPORT_QUERY) === true;
 
     const containerRef = useRef<HTMLDivElement>(null);

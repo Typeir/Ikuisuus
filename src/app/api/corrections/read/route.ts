@@ -85,6 +85,9 @@ async function fetchFileFromGitHub(
 /**
  * Reads content file by slug/locale and returns content with draft cursor.
  *
+ * @remarks Without a GitHub configuration the working tree answers with the
+ * same content and no sha.
+ *
  * @param {NextRequest} req - Incoming request.
  * @returns {Promise<NextResponse>} File payload or error.
  */
@@ -102,9 +105,6 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   const basePath = `${locale}/${slug}`;
 
-  /* Without a GitHub configuration (local dev, previews) the same slug is
-     served from the working tree through the filesystem adapter; the
-     content is identical, only the sha is absent. */
   if (!isGitHubConfigured()) {
     const local = await fsContentSource.fetch(locale, slug);
     if (!local) {

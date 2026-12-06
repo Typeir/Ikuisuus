@@ -14,6 +14,7 @@ import { defineConfig, devices } from '@playwright/test';
 /** Builder specs run on chromium only; other projects skip them. */
 const BUILDER_SPECS = '**/e2e/builder/**/*.spec.ts';
 
+/** Playwright projects for the end-to-end, visual and builder specs. */
 export default defineConfig({
   testDir: './tests',
   testMatch: ['**/e2e/**/*.spec.ts', '**/visual/**/*.spec.ts'],

@@ -85,7 +85,7 @@ export const FeatPicker: React.FC<FeatPickerProps> = ({
     selectedFeats.some((s) => s.sourceFile === toSourceFile(slug));
 
   const aspectFilter = useAspectFilter();
-  /* The bar summarises the current picks; pressing one narrows the list. */
+  /** Tags of the current picks, which the bar shows as filters for the list. */
   const featTagLists = useMemo(
     () => selectedFeats.map((s) => s.tags),
     [selectedFeats],

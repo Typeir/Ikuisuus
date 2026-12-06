@@ -56,6 +56,15 @@ const ABILITY_SIGIL_TYPE: Record<string, SearchContentType> = {
   Other: 'world',
 };
 
+/**
+ * Props for {@link AbilityCard}.
+ *
+ * @interface AbilityCardProps
+ * @property {CharacterAbility} ability - Ability to show
+ * @property {boolean} [editing=false] - Whether its editor is open
+ * @property {() => void} [onEdit] - Fires on the edit button
+ * @property {() => void} [onDelete] - Fires on the delete button
+ */
 export interface AbilityCardProps {
   ability: CharacterAbility;
   editing?: boolean;
@@ -63,6 +72,12 @@ export interface AbilityCardProps {
   onDelete?: () => void;
 }
 
+/**
+ * Compiles an MDX snippet to elements.
+ *
+ * @param {string} source - MDX source
+ * @returns {ReactNode} Elements, the raw text when it does not compile, null when blank
+ */
 function renderMdxBlock(source: string): ReactNode {
   if (!source.trim()) return null;
   try {
@@ -72,6 +87,17 @@ function renderMdxBlock(source: string): ReactNode {
   }
 }
 
+/**
+ * Card of one character ability.
+ *
+ * @component
+ * @param {AbilityCardProps} props - Component props
+ * @param {CharacterAbility} props.ability - Ability to show
+ * @param {boolean} [props.editing=false] - Whether its editor is open
+ * @param {() => void} [props.onEdit] - Fires on the edit button
+ * @param {() => void} [props.onDelete] - Fires on the delete button
+ * @returns {JSX.Element} Ability card
+ */
 export const AbilityCard: React.FC<AbilityCardProps> = ({
   ability,
   editing = false,

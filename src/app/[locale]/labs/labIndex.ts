@@ -33,6 +33,9 @@ const LABS_DIR = path.resolve(process.cwd(), 'src/app/[locale]/labs');
 /**
  * Collects lab routes by walking the segment for pages.
  *
+ * @remarks A private folder is not routed, and a route group adds no segment of
+ * its own.
+ *
  * @param {string} dir - Directory to walk
  * @param {string[]} trail - Segments walked so far
  * @returns {LabRoute[]} Routes found beneath `dir`
@@ -58,8 +61,6 @@ function walk(dir: string, trail: string[]): LabRoute[] {
   }
 
   for (const entry of entries) {
-    /* A private folder is not routed; a route group is routed but adds no
-       segment of its own. */
     if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
     const isGroup = /^\(.*\)$/.test(entry.name);
     found.push(

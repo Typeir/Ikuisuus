@@ -103,8 +103,10 @@ export function SearchDropdown({
   const { anchorName, cssAnchored } = useAnchorName(anchorRef);
   const maxHeight = useRoomBelow(anchorRef, { min: 160 });
 
-  /* Fallback geometry mirrors the CSS: the hero dropdown matches the bar, the
-     bar dropdown keeps its own width and slides back inside the viewport. */
+  /**
+   * Fallback position with the geometry of the CSS; the hero dropdown is as
+   * wide as the bar and the other slides into the viewport.
+   */
   const compute = useCallback(
     (rect: DOMRect, list: HTMLElement) => {
       const y = rect.bottom + ANCHOR_GAP;

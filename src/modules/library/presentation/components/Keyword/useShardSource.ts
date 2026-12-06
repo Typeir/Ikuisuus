@@ -41,8 +41,9 @@ async function fetchShard(
 
   const url = urlForKeywordShard(reference, locale);
 
-  /* A reference that resolves to nothing is a 404, which the fetcher throws on.
-     That is an answer, not a failure: the card stays closed either way. */
+  /**
+   * Request in flight; a 404 counts as an answer and leaves the card closed.
+   */
   const request = fetcher<ContentShardResponse>(url)
     .then((body) => {
       const shard = body.shards[0];

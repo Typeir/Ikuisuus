@@ -59,9 +59,10 @@ export function buildTrinketColumns(
       key: 'range',
       label: tColumns('range'),
       getValue: (row: MetadataRow) => row.range || '—',
-      /* Sorting and filtering still see the native string; only the drawn cell
-         converts, so a reader on metres does not get a column ordered by the
-         text of a unit they never see. */
+      /**
+       * Converts only the drawn cell, so sorting and filtering still see the
+       * native string.
+       */
       render: (value: unknown) => <Measure text={String(value ?? '')} />,
       sortable: false,
     },

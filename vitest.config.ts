@@ -24,7 +24,8 @@ import { defineConfig } from 'vitest/config';
  * @property {'node' | 'jsdom'} [environment] - Test environment, jsdom when absent
  * @property {number} [testTimeout] - Per-test limit in ms, the vitest default when absent
  * @property {number} [hookTimeout] - Per-hook limit in ms, the vitest default when absent
- * @property {boolean} [exclusive] - Read by the runner: run alone, after every other project
+ * @property {boolean} [exclusive] - Tells the runner to run it alone, after
+ * every other project
  */
 type TestProject = {
   name: string;
@@ -127,7 +128,7 @@ export default defineConfig({
         functions: 70,
         lines: 70,
       },
-    } as any,
+    },
     projects: TEST_PROJECTS.map((project) => ({
       extends: true as const,
       test: {

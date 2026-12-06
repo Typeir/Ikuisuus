@@ -1,6 +1,9 @@
 /**
  * @fileoverview Shape of a content file after scanning, before any rule runs.
  * @module domain/document
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { ParsedDiceExpression } from '../grammar/diceExpression.ts';
 import type { KeywordReference } from '../grammar/keywordExpression.ts';

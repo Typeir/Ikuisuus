@@ -90,6 +90,7 @@ const noRawSharp = {
   ],
 };
 
+/** ESLint flat configuration of the repo. */
 export default [
   { ignores },
   ...nextCoreWebVitals,

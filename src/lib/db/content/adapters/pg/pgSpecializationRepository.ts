@@ -27,8 +27,6 @@ import { PgMetadataRepository } from './PgMetadataRepository';
 
 const log = logger.child({ module: 'PGSpecializationRepo' });
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a MikroORM `SpecializationEntity` (with populated children) to a
  * `SpecializationMetadata` domain object.
@@ -92,8 +90,6 @@ const rowToSpecialization = (
 
 /** @property {string[]} populateFields - Relations to populate on queries. */
 const populateFields = ['features', 'preparedSpells'] as const;
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed specialization repository.

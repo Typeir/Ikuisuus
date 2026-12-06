@@ -82,8 +82,6 @@ export class Anchors {
 }
 
 
-/* ─────────────────────────  Pass 2: articles  ───────────────────────── */
-
 /** What an entry-shaped paragraph/list item resolves to. */
 interface Entry {
   label: string;
@@ -91,6 +89,9 @@ interface Entry {
 
 /**
  * Extract bold-led feature entry from paragraph or list item.
+ *
+ * @remarks A label alone in its block is an entry only when the list item
+ * continues after it.
  *
  * @param {Element} block - `<p>` or tight `<li>`
  * @param {boolean} colonEntries - Whether colon-labels count as entries here
@@ -113,7 +114,10 @@ function entryOf(
   const restTrimmed = restText.trim();
   const colon = restTrimmed.startsWith(':') || labelRaw.endsWith(':');
   const terminated = /[.—–-]$/.test(labelRaw);
-  /* Hard break or soft line break after label means it's on own line. */
+  /**
+   * Node after the label; a hard or soft break there puts the label on its own
+   * line.
+   */
   const afterLabel = block.children[block.children.indexOf(first) + 1];
   const breakNext =
     (afterLabel?.type === 'element' && afterLabel.tagName === 'br') ||
@@ -127,7 +131,6 @@ function entryOf(
   if (!label || STAT_LINE_LABELS.has(label.toLowerCase())) return null;
 
   if (colon) return colonEntries && hasProse ? { label } : null;
-  /* Label line with body in following blocks of same list item. */
   if (!hasProse) return hasFollowingBody ? { label } : null;
   if (!terminated && !breakNext) return null;
   return { label };
@@ -185,7 +188,10 @@ export function articleize(
         | Element
         | undefined;
       const group = heading ? ENTRY_GROUP_HEADINGS.test(textOf(heading).trim()) : false;
-      /* Group headings use enclosing feature's anchor for entries. */
+      /**
+       * Anchor entries belong to; below a group heading it is the enclosing
+       * feature's.
+       */
       const owner = group ? sectionAnchor : (anchor ?? sectionAnchor);
       articleize(c as unknown as Parent, anchors, owner, inQuote && group, inQuote, true);
       continue;

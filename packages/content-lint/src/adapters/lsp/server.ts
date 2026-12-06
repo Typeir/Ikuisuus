@@ -1,6 +1,10 @@
 /**
- * @fileoverview Language server: publishes findings and answers completion, hover, definition and quick-fix requests.
+ * @fileoverview Language server that publishes findings and answers completion,
+ * hover, definition and quick-fix requests.
  * @module adapters/lsp/server
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -13,8 +13,18 @@ import { toCssValue } from '@/lib/utils/toCssValue';
 import React, { CSSProperties } from 'react';
 import styles from './ClearFloats.module.scss';
 
+/** Values of the CSS `clear` property the component sets. */
 export type ClearSide = 'left' | 'right' | 'both' | 'none';
 
+/**
+ * Props for {@link ClearFloats}.
+ *
+ * @interface ClearFloatsProps
+ * @property {ClearSide} [side='both'] - Side to clear
+ * @property {string | number} [height] - CSS height of the element
+ * @property {string} [className] - Extra class names
+ * @property {CSSProperties} [style] - Extra inline styles
+ */
 export interface ClearFloatsProps {
   side?: ClearSide;
   height?: string | number;

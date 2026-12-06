@@ -69,6 +69,15 @@ const SheetRank = React.createContext(0);
 /**
  * Sheet component.
  *
+ * @remarks A node before the first page stays above the selector, and a later
+ * one belongs to the page before it unless it is a rule.
+ * @remarks Reads the header's resting line off the strip so that the breakpoint
+ * stays in the stylesheet.
+ * @remarks A footer bar lists the sheets of a page, rests at the bottom and is
+ * grounded from the start.
+ * @remarks The header and the pages share one box because a sticky element
+ * travels only inside its containing block.
+ *
  * @description The selector sticks to the top of the viewport and grows once it
  * does
  *
@@ -85,10 +94,10 @@ const Sheet: React.FC<SheetProps> = ({
   children,
 }) => {
   const outer = React.useContext(SheetRank);
-  /* Written in content the rank arrives as text, and a rank that never equals
-     any heading's would quietly page nothing. Left unwritten it is the rank
-     below the sheet around this one: a page's own creatures at two, and the
-     sections each of them holds at three. */
+  /**
+   * Heading rank that makes a page, as a number because content gives text; by
+   * default the rank below the sheet around this one.
+   */
   const rank = multi
     ? 2
     : level === undefined
@@ -96,13 +105,12 @@ const Sheet: React.FC<SheetProps> = ({
       : typeof level === 'number'
         ? level
         : Number(level) || 2;
-  /* Reading the pages means walking every node the sheet was given, and a
-     sheet is given a whole creature. What it is walking arrives once and does
-     not change, while what makes the sheet render again — a page turned, a
-     header taking its ground — changes often, so the walk is kept rather than
-     repeated. */
+  /**
+   * Pages of the sheet, memoized because reading them walks every node of a
+   * creature.
+   */
   const { lead, pages, labels } = React.useMemo(() => {
-    /* Naming the pages is an override; left alone, every subsection is one. */
+    /** Pages named by the author; without names every subsection is one. */
     const named = anchorsOf(wantedList);
     const wanted = named.size > 0 ? byAnchor(named) : byRank(rank);
     const read: ReactNode[] = [];
@@ -113,10 +121,6 @@ const Sheet: React.FC<SheetProps> = ({
         held.push(part.division);
         continue;
       }
-      /* Before the first page, a node introduces the sheet and stays above
-         the selector. After one, it belongs to the page it followed — except
-         a rule, which only separated divisions that no longer sit next to
-         each other. */
       if (held.length === 0) read.push(part.node);
       else if (!React.isValidElement(part.node) || part.node.type !== 'hr') {
         held[held.length - 1].body.push(part.node);
@@ -132,13 +136,12 @@ const Sheet: React.FC<SheetProps> = ({
   const rack = useRef<HTMLDivElement>(null);
   const [offset, setOffset] = useState(0);
   const { stuck } = useStuck(strip, offset);
-  /* Every section is written out, one after another, at whatever height it
-     needs. The bar says which one has been reached; it does not decide it. */
+  /**
+   * Section the reader has reached; every section is rendered at its full
+   * height.
+   */
   const active = useSheetSpy(rack, strip, shell, pages.length);
 
-  /* Where the header rests is the stylesheet's to say, and it says something
-     different once a title bar of the layout's own holds the top of the
-     screen. Reading it back off the strip keeps the breakpoint in one place. */
   useEffect(() => {
     const read = () => {
       const row = strip.current;
@@ -157,21 +160,20 @@ const Sheet: React.FC<SheetProps> = ({
 
   useResizeSignal(() => document.body, measure);
 
-  /* The bar names where the reader is, so asking for a section is asking to
-     be taken there. Nothing is set: the scroll arrives, the band it crosses
-     says so, and the bar follows. */
+  /**
+   * Scrolls to a section; the bar follows from the scroll position and is not
+   * set here.
+   */
   const turn = useCallback((index: number) => {
     const section = rack.current?.children[index];
     section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
 
 
-  /* A footer carries the sheets a page holds rather than the sections one
-     sheet holds, so it rests at the bottom and is grounded from the start:
-     there is nothing above it for it to rise out of. */
-  /* Every page is drawn, and only one of them is being read. Held by
-     reference, the pages nobody turned to are the same elements they were, and
-     what renders again stops at the wrapper around them. */
+  /**
+   * Page bodies, kept by reference so that a page nobody turned to does not
+   * render again.
+   */
   const bodies = React.useMemo(
     () =>
       pages.map((entry, index) => (
@@ -211,15 +213,11 @@ const Sheet: React.FC<SheetProps> = ({
         data-multi={multi ? 'true' : undefined}
 >
         {lead}
-        {/* A sticky box travels only inside its containing block, so the header
-          and the page it heads share one. */}
         <div
           ref={body}
           className={styles.body}
           data-foot={foot ? 'true' : undefined}>
           {!foot && bar}
-          {/* Both panels are keyed by their page, so turning mounts the one
-            arriving and keeps the one leaving until the seam has crossed. */}
           <div ref={rack} className={styles.stack}>
             {pages.map((entry, index) => (
               <div

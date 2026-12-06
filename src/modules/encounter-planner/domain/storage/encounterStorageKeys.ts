@@ -18,6 +18,7 @@
  * @module modules/encounter-planner/domain/storage/encounterStorageKeys
  */
 
+/** localStorage keys of the encounter planner. */
 export enum EncounterStorage {
   Encounters = 'encounter-planner-data',
   ActiveEncounterId = 'encounter-planner-active-id',

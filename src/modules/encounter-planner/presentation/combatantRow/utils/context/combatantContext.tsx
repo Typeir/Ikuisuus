@@ -43,10 +43,14 @@ interface CombatantContextValue {
   disableLocking: boolean;
 }
 
-const CombatantContext = createContext<CombatantContextValue | null>(null);
-
-/** @internal Exported for unit testing */
-export { CombatantContext };
+/**
+ * State and handlers of one combatant row, null outside its provider.
+ *
+ * @internal Exported for unit testing
+ */
+export const CombatantContext = createContext<CombatantContextValue | null>(
+  null,
+);
 
 /**
  * Props for CombatantProvider component.

@@ -127,16 +127,15 @@ export function titleOf(anchor: string): string {
 /**
  * What a heading says, when it says it in plain words.
  *
+ * @remarks Reads the stamp of the compiler because the children differ between
+ * server and browser and would break hydration.
+ *
  * @description The anchor is the safe name, but it is a slug
  *
  * @param {ReactNode} heading - The heading node
  * @returns {string | null} The words, or null when they cannot be trusted
  */
 export function wordsOf(heading: ReactNode): string | null {
-  /* The words are read off the stamp the compiler left, never out of the
-     heading's own children: those arrive whole on the server and in pieces in
-     the browser, and a label built from them differs between the two renders,
-     which is a hydration mismatch rather than a label. */
   if (!React.isValidElement<DivisionProps>(heading)) return null;
   const said = heading.props['data-title'];
   return typeof said === 'string' && said.trim() !== '' ? said.trim() : null;
@@ -334,18 +333,24 @@ export function isSheet(node: ReactNode): boolean {
   );
 }
 
+/**
+ * Counts the levels of divisions below some nodes.
+ *
+ * @remarks Skips a nested sheet, which pages its own divisions.
+ *
+ * @param {ReactNode} children - Nodes to read
+ * @returns {number} Deepest nesting, 0 without divisions
+ */
 export function nestDepth(children: ReactNode): number {
   let deepest = 0;
   for (const node of siblingsOf(children)) {
     if (!React.isValidElement<DivisionProps>(node)) continue;
-    /* A sheet inside a sheet pages its own divisions. They belong to its depth
-       and not to this one's, and counting them would fold a whole sheet away
-       behind a heading. */
     if (isSheet(node)) continue;
     const inner = nestDepth(node.props.children);
-    /* A card's own heading is not a level of its own, and the card that holds
-       it has not drawn it yet — the depth is read off the anchors the compiler
-       stamped, which are there either way. */
+    /**
+     * True for a division, read off the anchor because a card has not drawn its
+     * heading yet.
+     */
     const own =
       node.props['data-anchor'] !== undefined &&
       rankOf(node) !== null &&

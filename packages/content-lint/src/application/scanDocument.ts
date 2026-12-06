@@ -1,6 +1,9 @@
 /**
  * @fileoverview Turns the text of one content file into tokens, links, headings and prose runs.
  * @module application/scanDocument
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import matter from 'gray-matter';
 

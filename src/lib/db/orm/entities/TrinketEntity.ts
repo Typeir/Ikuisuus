@@ -18,8 +18,6 @@ import {
     OrmUnique,
 } from '@/lib/db/orm/schema';
 
-/* ─────────────────────────  Embeddable VOs  ─────────────────────────── */
-
 /**
  * Saving throw requirement — maps to `saving_throw_dc`, `saving_throw_ability`.
  */
@@ -31,8 +29,6 @@ export class TrinketSavingThrowEmbed {
   @OrmProperty({ type: 'string', nullable: true })
   ability?: string | null;
 }
-
-/* ────────────────────────────  Entity  ─────────────────────────────── */
 
 /**
  * MikroORM entity for the `trinkets` table.

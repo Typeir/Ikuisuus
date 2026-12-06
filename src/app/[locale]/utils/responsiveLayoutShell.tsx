@@ -61,6 +61,13 @@ type Item = {
 /**
  * Responsive layout shell wrapping the application content.
  *
+ * @remarks Below `lg` the mobile bar carries the logo, theme toggle, search and
+ * character badge instead of the sidebar.
+ * @remarks The scrim behind the open mobile menu stays mounted so that it fades
+ * in and out.
+ * @remarks Keep `min-w-0` on main, or a wide scroller inside it widens the
+ * page.
+ *
  * @param {Object} props - Component props
  * @param {React.ReactNode} props.children - The main content to render
  * @param {Item[]} props.tree - Navigation tree items for sidebar
@@ -127,8 +134,6 @@ function BaseResponsiveLayoutShell({
         onClose={() => setPreferencesOpen(false)}
       />
       <div className='sidebar-container flex flex-col lg:flex-row min-h-screen relative max-w-full'>
-        {/* The search bar lives in the title bar on mobile; the sidebar's
-            copy is desktop-only. */}
         <MobileTitleBar
           open={open}
           onToggle={toggleSidebar}
@@ -141,8 +146,6 @@ function BaseResponsiveLayoutShell({
           }
         />
 
-        {/* Scrim: dims the page behind the open mobile menu and closes it on
-            tap. Always mounted so it fades in and out. */}
         <button
           type='button'
           onClick={closeSidebar}
@@ -152,15 +155,12 @@ function BaseResponsiveLayoutShell({
           className={`${styles.scrim} ${open ? styles.isOpen : ''}`}
         />
 
-        {/* Sidebar: 3-Region Layout */}
         <aside
           className={`${styles.mobileMenu} ${
             open ? styles.isOpen : ''
           } lg:translate-x-0 lg:block w-full lg:w-80 border-r fixed lg:sticky top-0 solid bg-background z-30`}
           style={{ display: 'flex', flexDirection: 'column' }}
         >
-          {/* Header Region: desktop only — the mobile bar carries the
-              logo and theme toggle below lg */}
           <div
             className='sidebar-header hidden lg:block border-b px-3 lg:px-6 py-2 lg:py-3'
             style={{ flexShrink: 0 }}
@@ -194,7 +194,6 @@ function BaseResponsiveLayoutShell({
             </div>
           </div>
 
-          {/* Search Bar — desktop only; the mobile title bar owns it below lg */}
           <div
             className='sidebar-search hidden lg:block px-3 lg:px-6 pb-2'
             style={{ flexShrink: 0 }}
@@ -202,7 +201,6 @@ function BaseResponsiveLayoutShell({
             <SearchBar onNavigate={closeSidebar} />
           </div>
 
-          {/* Body Region: Scrollable Library Navigation */}
           <div
             className='sidebar-body px-3 lg:px-6 py-3 lg:py-4'
             style={{
@@ -220,7 +218,6 @@ function BaseResponsiveLayoutShell({
             />
           </div>
 
-          {/* Footer Region: Non-scrolling Tools + Selected Character */}
           <div
             className='sidebar-footer relative border-t px-3 lg:px-4 py-2'
             style={{ flexShrink: 0 }}
@@ -240,7 +237,6 @@ function BaseResponsiveLayoutShell({
                   }
                 />
               </div>
-              {/* Desktop only — the mobile bar carries the badge below lg */}
               <div className='hidden lg:block'>
                 <SelectedCharacterBadge />
               </div>
@@ -248,10 +244,6 @@ function BaseResponsiveLayoutShell({
           </div>
         </aside>
 
-        {/* Main Content */}
-        {/* `min-w-0`: a flex item's automatic minimum is its content's
-            min-content width, so a wide scroller inside (an unpacked aspect
-            carousel, a table) would otherwise widen main and shove the page. */}
         <main className={`flex-1 min-w-0 p-4 sm:p-10 ${styles.mainContent}`}>
           {children}
         </main>

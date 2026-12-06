@@ -71,6 +71,9 @@ function rarityWord(rarity: ReactNode): string | null {
 /**
  * The brief
  *
+ * @remarks Spells the ritual mark itself because content writes it both as
+ * `(Ritual)` and as `(ritual)`.
+ *
  * @param {ReactNode} level - Level slot
  * @param {ReactNode} rarity - Rarity slot
  * @param {ReactNode} ritual - Ritual slot
@@ -99,9 +102,6 @@ function briefLine(
           ? rareKind
           : [];
 
-  /* The corpus writes this as a parenthetical on the level line, and writes it
-     two ways — `(Ritual)` and `(ritual)`. The slot holds the fact and the card
-     spells it, so the casing cannot drift again. */
   if (parts.length > 0 && flagOf(ritual) !== false) {
     parts.push(` (${t('ritual')})`);
   }
@@ -130,8 +130,10 @@ const Spell: React.FC<SpellProps> = ({ name: given, children, ...slots }) => {
   const ownPage =
     metadata?.contentType === 'spells' ? metadata?.title : undefined;
   const name = (given ?? ownPage ?? '').trim();
-  /* The cost heads a named card, and falls back to a row on one with no head
-     to carry it, so it is never dropped. */
+  /**
+   * Slots shown as rows; the cost is one only on a card without a heading to
+   * carry it.
+   */
   const rows = ROW_SLOTS.filter(
     (slot) =>
       values[slot] !== undefined && !(slot === 'cost' && name !== ''),

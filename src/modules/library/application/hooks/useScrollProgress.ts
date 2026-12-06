@@ -53,18 +53,15 @@ const WATCHED = [DETAILS_OPENED_EVENT];
  * Returns current scroll position, viewport height, document height,
  * and normalized scroll percentage (readScrollState).
  *
+ * @remarks Reads once per shared frame and reports only a changed number
+ * because an update per commit can chain until React stops it.
+ *
  * @returns {ScrollProgress} Current scroll state.
  */
 export function useScrollProgress(): ScrollProgress {
   const [state, setState] = useState<ScrollProgress>(readScrollState);
   const prevRef = useRef<ScrollProgress>(state);
 
-  /* Read on the frame every watcher shares, so this runs once a frame however
-     many things moved, and reports only when one of the numbers it carries has
-     actually changed. It once held a lock it released after every commit,
-     which let a scroll long enough to span many of them chain one update onto
-     the next until React called a halt. A frame cannot happen inside a commit,
-     so the frame is the whole of the guard. */
   useViewportSignal(() => {
     const next = readScrollState();
     const p = prevRef.current;

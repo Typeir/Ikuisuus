@@ -16,6 +16,7 @@ import { routing } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
+/** Runs the middleware on page paths only, not on API routes, Next.js internals or files. */
 export const config = {
   matcher: '/((?!api|trpc|_next|_vercel|.*\\..*).*)',
 };

@@ -73,10 +73,10 @@ async function fetchFullTree(): Promise<GitTreeEntry[] | null> {
 
   const url = `https://api.github.com/repos/${encodeURIComponent(CONTENT_REPO_OWNER)}/${encodeURIComponent(CONTENT_REPO_NAME)}/git/trees/${encodeURIComponent(CONTENT_REPO_BRANCH)}?recursive=1`;
 
-  /* Tagged so a content push busts the Data Cache entry immediately; the
-     timer is the fallback for a missed webhook and for warm instances other
-     than the one that handled the revalidation, whose in-memory copy can
-     only age out. */
+  /**
+   * Tagged so that a content push busts it; the timer covers a missed webhook
+   * and other warm instances.
+   */
   const res = await fetch(url, {
     headers: {
       Authorization: `Bearer ${GITHUB_PAT}`,

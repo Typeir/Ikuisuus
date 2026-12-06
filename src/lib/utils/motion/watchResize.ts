@@ -11,9 +11,9 @@ import { frameLoop } from './frameLoop';
 /**
  * Watches one element and runs a callback when its size changes.
  *
- * @description The callback runs once at the start, and every change after is
- * coalesced to one frame. Watching nothing is allowed and does nothing, so a
- * caller holding a element that may not be there need not guard the call.
+ * @remarks The callback runs once at the start, and every change after is
+ * coalesced to one frame.
+ * @remarks A null target is allowed and does nothing.
  *
  * @param {Element | null} target - The element to watch.
  * @param {() => void} run - What to do when it changed.

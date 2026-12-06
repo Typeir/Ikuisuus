@@ -9,6 +9,7 @@ import { hasLocale } from 'next-intl';
 import { getRequestConfig } from 'next-intl/server';
 import { routing } from './routing';
 
+/** Loads the messages of the requested locale, or of the default one when it is unknown. */
 export default getRequestConfig(async (fullRequest) => {
   const { requestLocale: requested } = await fullRequest;
   const locale = hasLocale(routing.locales, requested)

@@ -15,6 +15,7 @@ import { resolveModuleName, type ButtonClassUse } from './buttonInventory';
 import { baseDeclarations, compileScss } from './scssCompiler';
 
 const SRC = path.join(process.cwd(), 'src');
+/** Absolute path of the shared button stylesheet, with forward slashes. */
 export const CANONICAL_STYLESHEET = path
   .join(SRC, 'styles', 'buttons.module.scss')
   .split(path.sep)

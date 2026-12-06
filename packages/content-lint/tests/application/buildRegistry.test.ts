@@ -1,5 +1,6 @@
 /**
- * @fileoverview Tests the registry: routes, keyword entries and parity with the produced-key extractor.
+ * @fileoverview Tests routes and keyword entries of the registry and its parity
+ * with the produced-key extractor.
  * @module tests/application/buildRegistry.test
  */
 import { describe, expect, it } from 'vitest';

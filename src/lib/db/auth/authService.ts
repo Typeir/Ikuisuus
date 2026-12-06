@@ -24,8 +24,6 @@ import type { UserAdapter } from './userAdapter';
 
 const log = logger.child({ module: 'AuthService' });
 
-/* ────────────────────────  Adapter wiring  ─────────────────────────── */
-
 /** Active adapter — resolved from factory based on `METADATA_BACKEND`. */
 let adapter: UserAdapter = initialAdapter;
 
@@ -44,8 +42,6 @@ export const setUserAdapter = (newAdapter: UserAdapter): void => {
  * @returns {UserAdapter} Current adapter
  */
 export const getUserAdapter = (): UserAdapter => adapter;
-
-/* ──────────────────────  Hashing helpers  ──────────────────────────── */
 
 /**
  * Hashes a plain-text password with SHA-256.
@@ -68,8 +64,6 @@ export const verifyPassword = (password: string, storedHash: string): boolean =>
     Buffer.from(hashPassword(password)),
     Buffer.from(storedHash),
   );
-
-/* ─────────────────────  Session token helpers  ────────────────────── */
 
 /**
  * Derives a non-expiring session token for a user.
@@ -118,8 +112,6 @@ export const validateSessionToken = async (
   return { valid: false, error: 'Invalid session token' };
 };
 
-/* ──────────────────────────  Login  ────────────────────────────────── */
-
 /**
  * Authenticates a user by username + password.
  *
@@ -166,8 +158,6 @@ export const login = async (
     },
   };
 };
-
-/* ────────────────────────  User management  ──────────────────────── */
 
 /**
  * Creates a new user.

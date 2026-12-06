@@ -18,8 +18,6 @@ import {
     OrmUnique,
 } from '@/lib/db/orm/schema';
 
-/* ─────────────────────────  Embeddable VOs  ─────────────────────────── */
-
 /**
  * Charge economy value object — maps to `charges_initial`,
  * `charges_recharge`, `charges_depletes`.
@@ -35,8 +33,6 @@ export class HeirloomChargesEmbed {
   @OrmProperty({ type: 'boolean', nullable: true })
   depletes?: boolean | null;
 }
-
-/* ────────────────────────────  Entity  ─────────────────────────────── */
 
 /**
  * MikroORM entity for the `heirlooms` table.

@@ -9,6 +9,7 @@
 import type { Config } from 'tailwindcss';
 import { proseTheme } from './src/styles/prose-theme';
 
+/** Tailwind content paths, theme extensions and plugins. */
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',

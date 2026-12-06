@@ -1,5 +1,6 @@
 /**
- * @fileoverview Tests scanning: tokens, links, headings, prose runs and anchors.
+ * @fileoverview Tests scanning of tokens, links, headings, prose runs and
+ * anchors.
  * @module tests/application/scanDocument.test
  */
 import { describe, expect, it } from 'vitest';

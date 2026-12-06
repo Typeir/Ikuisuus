@@ -16,6 +16,7 @@
  * @module lib/constants/persistentData
  */
 
+/** Keys shared by localStorage and HTML data attributes. */
 export enum PersistentData {
   Theme = 'data-theme',
 }

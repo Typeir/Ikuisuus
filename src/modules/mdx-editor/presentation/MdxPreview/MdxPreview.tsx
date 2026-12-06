@@ -122,13 +122,14 @@ export function MdxPreview({ source }: MdxPreviewProps): JSX.Element {
 
     debounceRef.current = setTimeout(async () => {
       try {
-        /* Loaded on first compile: the compiler and its plugin graph (~280 KB)
-           stay out of every page that only imports this module's barrel.
-           skipCache: every keystroke is a new source, so caching by hash would
-           only accumulate dead entries for the session. */
+        /**
+         * Compiler (about 280 KB), loaded on first use to keep it out of pages
+         * that only import this barrel.
+         */
         const { compileRuntime } = await import(
           '@/modules/library/infrastructure/compile/compileRuntime'
         );
+        /** Compiled without the cache, because every keystroke is a new source. */
         const compiled = await compileRuntime({
           source: body,
           components: previewComponents,

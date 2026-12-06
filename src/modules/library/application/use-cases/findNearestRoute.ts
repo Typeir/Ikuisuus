@@ -38,6 +38,9 @@ export interface RouteMatch {
 /**
  * Recursively scans a content directory and returns normalized library routes.
  *
+ * @remarks A file named after its folder is the folder's index and is served at
+ * the folder's route.
+ *
  * @param {string} dir - Absolute directory path to scan.
  * @param {string} [basePath=''] - Relative route path accumulator.
  * @returns {string[]} Route paths without locale prefix.
@@ -63,8 +66,6 @@ function collectRoutes(dir: string, basePath = ''): string[] {
       }
 
       if (entry.name.endsWith('.mdx')) {
-        /* A file named after its folder is the folder's index and is served at
-           the folder's own route. */
         if (isNamedIndexFile(entry.name, path.basename(dir))) {
           routes.push(`/library/${basePath.replace(/\\/g, '/')}`);
           continue;

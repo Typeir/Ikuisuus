@@ -16,10 +16,9 @@ import type { SearchContentType } from '@/modules/search/domain/contentTypes';
  * @typedef {Object} MetadataRow
  * @property {*} [key] - Any property with any value type
  */
-/* health:check-ignore-nextline antipatterns.no-explicit-any */
 export type MetadataRow = Record<string, any>;
 
-/* health:check-ignore-nextline antipatterns.no-explicit-any */
+/** Current filter values by column key. */
 export type FilterState = Record<string, any>;
 
 /**

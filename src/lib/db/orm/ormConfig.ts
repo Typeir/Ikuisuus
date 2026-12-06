@@ -50,6 +50,7 @@ import {
     WorldEntity,
 } from './entities';
 
+/** MikroORM configuration, read from `DATABASE_URL` and `DATABASE_SSL`. */
 export const ormConfig = defineConfig({
   clientUrl: process.env.DATABASE_URL,
   driverOptions: {

@@ -96,6 +96,9 @@ export function SectionTrack(): JSX.Element | null {
 /**
  * Track body that scans headings and lays out the bars.
  *
+ * @remarks Bars are keyed by position and anchor because several creatures on a
+ * page share anchors such as Traits.
+ *
  * @returns {JSX.Element | null} The track element, or null when no headings are found.
  */
 function SectionTrackWidget(): JSX.Element | null {
@@ -115,9 +118,6 @@ function SectionTrackWidget(): JSX.Element | null {
       className={styles.track}
       aria-label='Page sections'
       data-visible={!menuOpen}>
-      {/* A page holding several creatures gives each the same anchors — every
-          one of them has Traits — so a bar is identified by where it stands as
-          well as by what it points at. */}
       <div className={styles.inner}>
         {items.map((item, i) => (
           <SectionTrackBar

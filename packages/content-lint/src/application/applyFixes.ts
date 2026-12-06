@@ -1,6 +1,9 @@
 /**
  * @fileoverview Applies the fixes of a set of findings to the text of one file.
  * @module application/applyFixes
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic, TextEdit } from '../domain/diagnostic.ts';
 

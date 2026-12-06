@@ -49,9 +49,10 @@ const resolveContentSource = (): ContentSourceAdapter => {
 
 /**
  * @function fetchContent
- * @description Fetches MDX content via the environment-appropriate adapter,
- * falling back to the same path in the locale's quarantine mirror, wrapped
- * with React `cache()` to deduplicate calls in one server request.
+ * @description Fetches MDX content via the environment's adapter, then from the
+ * same path in the locale's quarantine mirror.
+ * @remarks Wrapped with React `cache()`, so calls in one server request are
+ * deduplicated.
  *
  * @param {string} locale - Content locale (e.g. "en")
  * @param {string} slugPath - Slash-separated content path (e.g. "monsters/albedo")

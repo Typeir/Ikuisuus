@@ -1,6 +1,9 @@
 /**
  * @fileoverview Converts findings, spans and proposals into Language Server Protocol shapes.
  * @module adapters/lsp/convert
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { CompletionItemKind, DiagnosticSeverity, type CompletionItem, type Diagnostic as LspDiagnostic, type Range, type TextEdit as LspTextEdit } from 'vscode-languageserver/node';
 

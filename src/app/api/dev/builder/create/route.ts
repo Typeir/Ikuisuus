@@ -1,5 +1,7 @@
 /**
- * @fileoverview Dev builder create route; builds a character from a structured payload. 404 unless enabled.
+ * @fileoverview Dev builder create route; builds a character from a structured
+ * payload.
+ * @remarks Every request is a 404 unless `IK_DEV_BUILDER=1` outside production.
  *
  * @module src/app/api/dev/builder/create/route
  * @version 1.0.0

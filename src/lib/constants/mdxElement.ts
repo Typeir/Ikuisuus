@@ -12,9 +12,7 @@
 /**
  * Attribute holding the authored name of an MDX component.
  *
- * @description A parent cannot recognise its children by component once those
- * children are client components: on the server the element's type is a client
- * reference and carries no name. The compiler writes the name into the element
- * instead.
+ * @remarks The compiler writes the name into the element because a client
+ * component carries none on the server.
  */
 export const ELEMENT_NAME_ATTRIBUTE = 'data-element';

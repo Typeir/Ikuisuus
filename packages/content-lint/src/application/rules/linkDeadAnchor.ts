@@ -1,6 +1,9 @@
 /**
  * @fileoverview Warns about a link whose fragment matches no anchor on the page it reaches.
  * @module application/rules/linkDeadAnchor
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic } from '../../domain/diagnostic.ts';
 import type { Rule } from '../../domain/rule.ts';

@@ -49,10 +49,6 @@ import styles from './pushNotification.module.scss';
 
 const log = logger.child({ module: 'PushNotification' });
 
-/* ============================================
-   TIMING CONSTANTS (Named, Documented)
-============================================ */
-
 /**
  * Exit animation duration in milliseconds.
  *
@@ -409,7 +405,6 @@ export const NotificationProvider = memo(function NotificationProvider({
             className={`${styles.container} ${styles[position.replace('-', '')]}`}
             role='region'
             aria-label='Notifications'>
-            {/* ARIA live region for screen readers */}
             <div
               role='status'
               aria-live='polite'

@@ -15,6 +15,16 @@ import { memo } from 'react';
 import styles from '../CharacterSheet/characterSheet.module.scss';
 import { LockBtn } from './lockBtn';
 
+/**
+ * Props for the tier chip.
+ *
+ * @interface TierChipProps
+ * @property {number} tierBonus - Tier bonus
+ * @property {string} tierStr - Tier bonus as displayed
+ * @property {(k: string) => boolean} isUnlocked - Tells whether a stat is in edit mode
+ * @property {(k: string) => void} toggle - Switches the edit mode of a stat
+ * @property {(tierBonus: number) => void} onChange - Fires when the bonus is edited
+ */
 export interface TierChipProps {
   tierBonus: number;
   tierStr: string;
@@ -53,4 +63,5 @@ const TierChip = ({
   );
 };
 
+/** Memoized tier chip. */
 export const TierChipMemo = memo(TierChip);

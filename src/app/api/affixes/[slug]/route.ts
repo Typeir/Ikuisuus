@@ -33,6 +33,13 @@ const HEROIC_AFFIXES_MAP: Record<string, { slug: string; title: string }> =
     }),
   );
 
+/**
+ * Returns one heroic awakening affix.
+ *
+ * @param {Request} req - Request with an optional `locale` query param
+ * @param {{ params: Promise<{ slug: string }> }} context - Route params
+ * @returns {Promise<NextResponse>} The affix, 404 when the slug is unknown, 500 on failure
+ */
 export async function GET(
   req: Request,
   context: { params: Promise<{ slug: string }> },

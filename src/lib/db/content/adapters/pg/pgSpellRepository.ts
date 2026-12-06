@@ -27,8 +27,6 @@ import type {
 import { PgMetadataRepository } from './PgMetadataRepository';
 const log = logger.child({ module: 'PGSpellRepo' });
 
-/* ─────────────────────  Sub-object builders  ─────────────────────────── */
-
 /**
  * Maps loaded SpellList entities to domain `SpellListRef` objects.
  *
@@ -47,8 +45,6 @@ const buildSpellLists = (
     }),
   );
 };
-
-/* ─────────────────────────────  Row mapper  ──────────────────────────── */
 
 /**
  * Maps a MikroORM `Spell` entity (with loaded spellLists) to `SpellMetadata`.
@@ -82,8 +78,6 @@ const rowToSpell = (row: SpellEntity): SpellMetadata => ({
   spellLists: buildSpellLists(row.spellLists.getItems()),
   source: orUndef(row.source),
 });
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed spell repository.

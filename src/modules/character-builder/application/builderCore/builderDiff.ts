@@ -86,7 +86,7 @@ export function diffJson(before: unknown, after: unknown): StateChange[] {
 }
 
 /**
- * Identity of a flag: its code.
+ * Identity of a flag, which is its code.
  *
  * @function flagIdentity
  * @param {BuilderFlag} flag - Flag

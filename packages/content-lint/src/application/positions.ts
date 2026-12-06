@@ -1,6 +1,9 @@
 /**
  * @fileoverview Converts between character offsets and line and column positions.
  * @module application/positions
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 
 /**

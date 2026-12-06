@@ -20,8 +20,6 @@ import type {
 } from '../../schemas/heirloomMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ─────────────────────  Embed → Domain mappers  ─────────────────────── */
-
 /**
  * Maps the Charges embed to a domain `HeirloomCharges`.
  *
@@ -38,8 +36,6 @@ const mapCharges = (row: HeirloomEntity): HeirloomCharges | undefined => {
     depletes: c.depletes ?? false,
   };
 };
-
-/* ─────────────────────────────  Row mapper  ──────────────────────────── */
 
 /**
  * Maps a MikroORM `Heirloom` entity to a typed `HeirloomMetadata` domain object.
@@ -73,8 +69,6 @@ const rowToHeirloom = (row: HeirloomEntity): HeirloomMetadata => ({
   description: orUndef(row.description),
   indexVersion: orUndef(row.indexVersion),
 });
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed heirloom repository.

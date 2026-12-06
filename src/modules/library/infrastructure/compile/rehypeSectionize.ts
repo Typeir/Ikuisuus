@@ -105,12 +105,6 @@ function leadHeadingOf(container: Parent): Element | null {
 }
 
 /**
- * Slug of heading text without trailing inline JSX.
- *
- * @param {Element} heading - Heading element
- * @returns {string} Anchor slug
- */
-/**
  * The words a heading says, kept for whoever labels it later.
  *
  * @description The anchor is a slug and has lost the heading's punctuation and
@@ -126,6 +120,12 @@ export function headingTitle(heading: Element): string {
   return toPlainMeasure(own.map((c) => textOf(c)).join('')).trim();
 }
 
+/**
+ * Slug of heading text without trailing inline JSX.
+ *
+ * @param {Element} heading - Heading element
+ * @returns {string} Anchor slug
+ */
 export function headingAnchor(heading: Element): string {
   const own = heading.children.filter(
     (c) => (c.type as unknown as string) !== 'mdxJsxTextElement',
@@ -133,12 +133,15 @@ export function headingAnchor(heading: Element): string {
   return anchorSlug(toPlainMeasure(own.map((c) => textOf(c)).join('')));
 }
 
-/* ─────────────────────────  Pass 1: sections  ───────────────────────── */
-
 type StackItem = { level: number; section: Element; anchor: string };
 
 /**
  * Sections one list of siblings in place, recursing into containers.
+ *
+ * @remarks Claims a component's lead heading here, except an entry's, which is
+ * claimed where the entry is read.
+ * @remarks With `wrap: false` a heading is anchored but not moved, and what
+ * follows it stays its sibling.
  *
  * @param {RootContent[]} nodes - Sibling nodes to section
  * @param {RehypeSectionizeOptions | undefined} opts - Plugin options
@@ -159,9 +162,10 @@ function sectionize(
   const result: RootContent[] = [];
   const stack: StackItem[] = [];
   let pendingAnonymousSection = false;
-  /* A heading that opens an MDX component is its summary and stays a direct
-     child. Once any other content has come first, the component is a wrapper
-     and its headings section normally. */
+  /**
+   * True until content comes first; a heading that opens a component is its
+   * summary and stays a direct child.
+   */
   let leadHeadingPending = ownerHeading;
 
   const attach = (section: Element) => {
@@ -201,9 +205,10 @@ function sectionize(
 
       const lead = isEntry ? leadHeadingOf(node) : null;
       if (lead) {
-        /* An entry sections like a heading of its own level, beside its
-           siblings; the heading stays its first child so the component still
-           finds it, and both carry the claimed anchor. */
+        /**
+         * Level of the entry, which is sectioned like a heading and keeps its
+         * own heading as first child.
+         */
         const level = headingLevel(lead);
         pendingAnonymousSection = false;
         while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
@@ -233,10 +238,6 @@ function sectionize(
     if (isHeading(node) && leadHeadingPending) {
       leadHeadingPending = false;
       const slug = headingAnchor(node);
-      /* An entry's lead heading is claimed where the entry is read, and
-         claiming it here as well would collide with that claim. Every other
-         component's lead heading is claimed here or nowhere, and nowhere
-         leaves a sheet's pages sharing one anchor between them. */
       node.properties = {
         ...node.properties,
         'data-anchor': ownerIsEntry ? slug : anchors.claim(slug, parentAnchor),
@@ -258,8 +259,6 @@ function sectionize(
         'data-anchor': anchor,
         'data-title': headingTitle(node),
       };
-      /* Anchored but left where it stands: the heading opens its division by
-         being one, and what follows it are its siblings. */
       if (opts?.wrap === false) {
         append(node);
         continue;
@@ -299,8 +298,6 @@ function sectionize(
 
   return result;
 }
-
-/* ─────────────────────────  Pass 3: stream rails  ───────────────────── */
 
 /**
  * Rail element the stream text scrolls inside.
@@ -353,8 +350,6 @@ function addStreamRails(node: Parent): void {
     addStreamRails(c as unknown as Parent);
   }
 }
-
-/* ────────────────────────────  Plugin  ─────────────────────────────── */
 
 /**
  * Plugin

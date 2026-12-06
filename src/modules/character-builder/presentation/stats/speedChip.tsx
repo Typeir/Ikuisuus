@@ -17,6 +17,17 @@ import { memo } from 'react';
 import styles from '../CharacterSheet/characterSheet.module.scss';
 import { LockBtn } from './lockBtn';
 
+/**
+ * Props for the speed chip.
+ *
+ * @interface SpeedChipProps
+ * @property {number | null} speedOverride - Speed entered by hand, or null
+ * @property {string[]} bloodlineSpeeds - Speeds the bloodline grants
+ * @property {string} speedDisplay - Speed as displayed
+ * @property {(k: string) => boolean} isUnlocked - Tells whether a stat is in edit mode
+ * @property {(k: string) => void} toggle - Switches the edit mode of a stat
+ * @property {(speedOverride: number | null) => void} onChange - Fires when the override is edited
+ */
 export interface SpeedChipProps {
   speedOverride: number | null;
   bloodlineSpeeds: string[];
@@ -60,4 +71,5 @@ const SpeedChip = ({
   );
 };
 
+/** Memoized speed chip. */
 export const SpeedChipMemo = memo(SpeedChip);

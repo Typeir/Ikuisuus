@@ -9,4 +9,11 @@
  * @version 1.0.0
  * @since 2.0.0
  */
+
+/**
+ * Tells whether a path names a Markdown file.
+ *
+ * @param {string} filePath - Path to test
+ * @returns {boolean} True for `.md`, false for `.mdx`
+ */
 export const isMdFile = (filePath: string): boolean => filePath.endsWith('.md');

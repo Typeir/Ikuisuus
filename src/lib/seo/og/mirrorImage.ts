@@ -19,7 +19,8 @@ export const BACKGROUND_LABEL = 'background';
 /**
  * Builds the public path of the image that mirrors a content file.
  *
- * @param {string} file - Content file path: absolute, repo-relative, locale-relative or content-relative.
+ * @param {string} file - Content file path, absolute or relative to the repo,
+ * the content folder or the locale
  * @param {string} [label] - Extra image label, e.g. `background`; omitted for the primary image.
  * @returns {string} Root-relative `.webp` path; empty when `file` is empty.
  *

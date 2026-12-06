@@ -11,13 +11,12 @@ import { scrollParentOf } from '../scrollParentOf';
 /**
  * Watches a sticky element and says when it reaches its resting line.
  *
- * @description The element itself is observed against a root pulled in past
- * where it rests, so a pinned element is no longer wholly inside and the ratio
- * leaves 1 at the moment it sticks. The rect check keeps an element still
- * arriving from below, also partly outside, from counting. Zero sits beside one
- * in the thresholds because arriving by a jump rather than a scroll takes the
- * element from outside the root straight to pinned, never passing through
- * wholly-inside.
+ * @remarks The root is pulled in past the resting line, so the ratio leaves 1
+ * when the element sticks.
+ * @remarks The rect check leaves out an element that still arrives from below
+ * and is also partly outside.
+ * @remarks The threshold 0 is there for a jump, which takes the element from
+ * outside the root straight to pinned.
  *
  * @param {HTMLElement | null} el - The sticky element.
  * @param {number} offset - Where it comes to rest, in pixels from the top.
@@ -34,9 +33,10 @@ export function watchStuck(
   const edge = offset + 1;
   const observer = new IntersectionObserver(
     ([entry]) => {
-      /* The element pins to the top of whatever it scrolls in, which is the
-         viewport on a page and a container in a frame. `rootBounds` already
-         carries the margin below, so it is the pin line in both. */
+      /**
+       * Pin line of the viewport or the scrolling frame; `rootBounds` includes
+       * the margin below.
+       */
       const line = entry.rootBounds?.top ?? edge;
       told(
         entry.intersectionRatio < 1 && entry.boundingClientRect.top <= line,

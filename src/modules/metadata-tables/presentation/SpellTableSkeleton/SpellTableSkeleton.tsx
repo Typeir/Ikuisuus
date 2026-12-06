@@ -95,7 +95,7 @@ export function SpellTableSkeleton({
                   className={styles.filterComboboxSkeleton}
                   type='button'
                   disabled
-                  style={{ color: 'transparent' }}>
+                  style={{ color: 'var(--color-transparent)' }}>
                   All
                 </button>
                 <div
@@ -134,7 +134,7 @@ export function SpellTableSkeleton({
                   className={styles.filterComboboxSkeleton}
                   type='button'
                   disabled
-                  style={{ color: 'transparent' }}>
+                  style={{ color: 'var(--color-transparent)' }}>
                   All
                 </button>
                 <div
@@ -172,7 +172,7 @@ export function SpellTableSkeleton({
                     type='button'
                     disabled
                     style={{ position: 'relative' }}>
-                    <span style={{ color: 'transparent' }}>Level {index}</span>
+                    <span style={{ color: 'var(--color-transparent)' }}>Level {index}</span>
                     <div
                       style={{
                         position: 'absolute',

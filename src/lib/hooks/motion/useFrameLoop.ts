@@ -14,14 +14,15 @@ import { useEffect, useMemo, useRef } from 'react';
 /**
  * Runs a callback at most once per frame, and drops a booked frame on unmount.
  *
+ * @remarks The callback is held in a ref, so a fresh closure on each render
+ * does not rewire the listeners.
+ *
  * @param {() => void} run - What to do on the frame.
  * @returns {() => void} Asks for a frame, ignored if one is already booked.
  */
 export function useFrameLoop(run: () => void): () => void {
   const latest = useRef(run);
 
-  /* Held in a ref so a call site may pass a fresh closure each render without
-     tearing down the listeners that were wired to the previous one. */
   latest.current = run;
 
   const loop = useMemo(() => frameLoop(() => latest.current()), []);

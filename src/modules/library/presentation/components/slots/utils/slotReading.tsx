@@ -26,8 +26,10 @@ import React, { type ReactNode } from 'react';
 export function slotNameOf(node: ReactNode): SlotName | null {
   if (!React.isValidElement(node)) return null;
 
-  /* The compile step stamps the slot name, because a client reference hides
-     the component's identity from a server render. */
+  /**
+   * Slot name from the compiler, because a client reference hides the component
+   * on the server.
+   */
   const stamped = (node.props as Record<string, unknown>)?.[
     SLOT_NAME_ATTRIBUTE
   ];

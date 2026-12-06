@@ -102,6 +102,12 @@ const AbilitiesBody: React.FC = () => {
   );
 };
 
+/**
+ * Abilities tab with its own state provider.
+ *
+ * @component
+ * @returns {JSX.Element} Tab body
+ */
 export const AbilitiesTab: React.FC = () => (
   <AbilitiesProvider>
     <AbilitiesBody />

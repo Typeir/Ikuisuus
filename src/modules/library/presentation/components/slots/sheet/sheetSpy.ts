@@ -17,22 +17,11 @@ import type { RefObject } from 'react';
 /**
  * Says which section of a sheet the reader has reached, and how far through.
  *
- * @description Nothing here moves the page or holds it still. The sections sit
- * where they were written, at whatever height they need, and the scroll is the
- * reader's — this only watches, so the bar can say where they are and draw how
- * far they have come. Both answers come from one reading of the page, on the
- * frame every watcher shares: which section last passed the line a reader
- * reads at, and how far through the sheet they have come. How far is measured
- * across the scroll the page allows, so the bar is empty at the top of the
- * page and full at its foot. It is written as a property rather than kept as
- * state, since it changes with every frame of scroll and only a gradient
- * reads it.
- *
- * The last section of a sheet at the foot of the page is one the reader can
- * never bring up to that line, because the page runs out first; reaching the
- * end of the page is reaching the end of the sheet. A sheet the reader has
- * scrolled clean past has every section behind the line already, so the same
- * answer is the right one there too.
+ * @remarks Only watches the page, once per shared frame, and never moves it.
+ * @remarks Progress is measured over what the page can scroll and is written as
+ * a property because only a gradient reads it.
+ * @remarks At the end of the page, or past the sheet, the last section counts
+ * as reached.
  *
  * @param {RefObject<HTMLElement | null>} rack - The element holding the sections.
  * @param {RefObject<HTMLElement | null>} strip - The bar, which draws the progress.
@@ -72,11 +61,10 @@ export function useSheetSpy(
       const box = sheet.getBoundingClientRect();
       if (box.height <= 0) return;
 
-      /* How much of the sheet is behind the line now, and how much would be at
-         the top and the foot of the page. The page runs out before a sheet at
-         its end can pass the line, and a sheet at its start is already partly
-         behind it, so the bar is drawn across what the reader can actually
-         scroll: empty at the top, full at the foot, and even between. */
+      /**
+       * Height behind the line, drawn as a share of what can be scrolled so
+       * that the bar is empty at the top of the page and full at its foot.
+       */
       const behind = line - box.top;
       const remaining = Math.max(
         0,

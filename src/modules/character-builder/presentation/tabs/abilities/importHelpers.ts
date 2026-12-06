@@ -17,6 +17,12 @@ import type { TrinketMetadata } from '@/lib/db/content/schemas/trinketMetadata';
 import type { CharacterAbility } from '@/lib/types/character';
 import { generateId } from '@/modules/encounter-planner/domain/shared/utils';
 
+/**
+ * Converts a spell to a character ability with a new id.
+ *
+ * @param {SpellMetadata} spell - Metadata to convert
+ * @returns {CharacterAbility} Ability whose mechanics are Markdown
+ */
 export function spellToAbility(spell: SpellMetadata): CharacterAbility {
   const parts: string[] = [];
   parts.push(`> **${spell.title}**`);
@@ -58,6 +64,12 @@ export function spellToAbility(spell: SpellMetadata): CharacterAbility {
   };
 }
 
+/**
+ * Converts an heirloom to a character ability with a new id.
+ *
+ * @param {HeirloomMetadata} item - Metadata to convert
+ * @returns {CharacterAbility} Ability whose mechanics are Markdown
+ */
 export function heirloomToAbility(item: HeirloomMetadata): CharacterAbility {
   const p: string[] = [];
   if (item.rarity) p.push(`**Rarity**: ${item.rarity}`);
@@ -82,6 +94,12 @@ export function heirloomToAbility(item: HeirloomMetadata): CharacterAbility {
   };
 }
 
+/**
+ * Converts a trinket to a character ability with a new id.
+ *
+ * @param {TrinketMetadata} item - Metadata to convert
+ * @returns {CharacterAbility} Ability whose mechanics are Markdown
+ */
 export function trinketToAbility(item: TrinketMetadata): CharacterAbility {
   const p: string[] = [];
   if (item.itemType) p.push(`**Type**: ${item.itemType}`);
@@ -104,6 +122,12 @@ export function trinketToAbility(item: TrinketMetadata): CharacterAbility {
   };
 }
 
+/**
+ * Converts a feat to a character ability with a new id.
+ *
+ * @param {FeatMetadata} feat - Metadata to convert
+ * @returns {CharacterAbility} Ability whose mechanics are Markdown
+ */
 export function featToAbility(feat: FeatMetadata): CharacterAbility {
   return {
     id: generateId(),
@@ -118,6 +142,14 @@ export function featToAbility(feat: FeatMetadata): CharacterAbility {
   };
 }
 
+/**
+ * Fetches the MDX source of a content page.
+ *
+ * @param {string} type - Content type
+ * @param {string} slug - Page slug
+ * @param {string} locale - Locale code
+ * @returns {Promise<string | undefined>} Source, or undefined when the request fails
+ */
 export async function fetchRawSource(
   type: string,
   slug: string,

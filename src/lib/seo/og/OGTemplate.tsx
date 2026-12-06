@@ -48,6 +48,21 @@ function buildTagLine(data: OGCardData): string {
 /**
  * Satori-compatible JSX card template for OG image generation.
  *
+ * @remarks The entity image covers about 60% of the canvas.
+ * @remarks The title is baseline-aligned word spans because satori cannot flow
+ * mixed fonts inside one text run.
+ * @remarks Keep the drop cap at `lineHeight` 1.24 or more ((asc - desc) / upem
+ * of Empyrean) because satori clips ink outside the line box.
+ * @remarks The drop cap's negative margins trim the side bearing and the
+ * descender reserve around its ink.
+ * @remarks Concentric circles at element opacity stand in for the site's
+ * blurred radial because satori composites gradient alpha and shadow edges too
+ * dark.
+ * @remarks The title column's `paddingTop` of 51 puts its first baseline (48px
+ * down at Junicode 62px/1.1) on the drop cap's ink bottom (99px down).
+ * @remarks `lineClamp` keeps a long description off the attribution whatever
+ * the line count of the title.
+ *
  * @param {OGTemplateProps} props - Template data and optional image URL
  * @returns {React.ReactElement} JSX element tree for satori
  */
@@ -74,7 +89,6 @@ export function OGTemplate({
         position: 'relative',
         overflow: 'hidden',
       }}>
-      {/* Full-bleed background image at low opacity */}
       {backgroundImageUrl ? (
         <img
           src={backgroundImageUrl}
@@ -91,7 +105,6 @@ export function OGTemplate({
         />
       ) : null}
 
-      {/* Radial glow behind entity image */}
       <div
         style={{
           position: 'absolute',
@@ -99,11 +112,10 @@ export function OGTemplate({
           top: -95,
           width: 820,
           height: 820,
-          background: `radial-gradient(ellipse 70% 60% at 55% 50%, ${OG_TOKENS.emphasis}26 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse 70% 60% at 55% 50%, ${OG_TOKENS.emphasis}26 0%, ${OG_TOKENS.transparent} 70%)`,
         }}
       />
 
-      {/* Entity image — 820×820 at right:-96 top:-95 covers ~60% canvas area */}
       {imageUrl ? (
         <img
           src={imageUrl}
@@ -115,7 +127,7 @@ export function OGTemplate({
             right: -56,
             top: -95,
             objectFit: 'contain',
-            filter: 'drop-shadow(0 8px 32px rgba(0,0,0,0.7))',
+            filter: `drop-shadow(0 8px 32px ${OG_TOKENS.imageShadow})`,
           }}
         />
       ) : (
@@ -143,7 +155,6 @@ export function OGTemplate({
         </div>
       )}
 
-      {/* Left text panel */}
       <div
         style={{
           display: 'flex',
@@ -153,19 +164,7 @@ export function OGTemplate({
           padding: '56px 48px',
           gap: 20,
         }}>
-        {/* Title — Junicode heading face with the site's Empyrean Initialem
-            drop cap (gradient-clipped, sub-shifted), laid out as
-            baseline-aligned word spans because satori cannot flow mixed fonts
-            inside one text run. */}
         <div style={{ display: 'flex', alignItems: 'flex-start', columnGap: 6 }}>
-          {/* Drop cap column. Computed from font metrics, not eyeballed:
-              Empyrean is 1000upem, asc 800 / desc -440, and the A's ink spans
-              y 37..769 — all above the baseline, 95px tall at 130px. satori
-              clips ink outside the line box, and lineHeight below
-              (asc-desc)/upem = 1.24 puts the ink top outside it, so 1.24 is
-              the minimum uncut line height. Ink bottom then sits 99px from
-              the column top; Junicode 62px/1.1 puts its first baseline 48px
-              from the text column top, hence its paddingTop of 51. */}
           <span
             style={{
               display: 'flex',
@@ -174,15 +173,9 @@ export function OGTemplate({
               fontWeight: 400,
               fontSize: 130,
               lineHeight: 1.24,
-              /* The glyph's right side bearing and the line box's descender
-                 reserve pad the cap beyond its ink; both trimmed. */
               marginRight: -12,
               marginBottom: -12,
             }}>
-            {/* CRT glow dot behind the glyph. Concentric circles at element
-                opacity stand in for the site's blurred radial: satori
-                composites gradient-alpha and shadow edges too dark, but
-                plain element opacity stays clean. */}
             {[
               [84, 0.05],
               [68, 0.08],
@@ -211,13 +204,12 @@ export function OGTemplate({
               style={{
                 backgroundImage: `linear-gradient(to bottom, ${OG_TOKENS.accent}, ${OG_TOKENS.actionable}, ${OG_TOKENS.accent})`,
                 backgroundClip: 'text',
-                color: 'transparent',
+                color: OG_TOKENS.transparent,
               }}>
               {data.title.slice(0, 1)}
             </span>
           </span>
 
-          {/* Remaining title text wraps beside the drop cap. */}
           <div
             style={{
               display: 'flex',
@@ -242,7 +234,6 @@ export function OGTemplate({
           </div>
         </div>
 
-        {/* Tag line (rarity, type, level…) */}
         {tagLine ? (
           <div
             style={{
@@ -257,9 +248,6 @@ export function OGTemplate({
           </div>
         ) : null}
 
-        {/* Description, faint over the artwork's edge. lineClamp keeps a long
-            blurb from colliding with the attribution whatever the title's
-            line count. */}
         {watermarkText ? (
           <div
             style={{
@@ -275,7 +263,6 @@ export function OGTemplate({
           </div>
         ) : null}
 
-        {/* Site attribution */}
         <div
           style={{
             display: 'flex',

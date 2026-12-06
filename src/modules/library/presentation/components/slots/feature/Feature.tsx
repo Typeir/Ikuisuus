@@ -70,6 +70,9 @@ export type FeatureMark = CostMark;
 /**
  * Feature block component.
  *
+ * @remarks The far edge of the heading shows the aspects and then the kind of
+ * the block.
+ *
  * @description Given `collapsible`, the block's own heading becomes the
  * summary of a details element and the slot grid folds away with the prose
  *
@@ -107,9 +110,10 @@ const Feature: React.FC<FeatureProps> = ({
   const slotNames = SLOT_NAMES_BY_KIND[kind];
   const { values, kept: body } = readSlots(bodyNodes, slotNames, slots, true);
 
-  /* A block that states an accuracy also states the save it sets, since the two
-     are the same number: printing the sum on every such block is what teaches
-     the rule. A block that writes its own save keeps it. */
+  /**
+   * Slot values, with the save derived from the accuracy unless the block
+   * writes its own.
+   */
   const printed = { ...values };
   if (printed.saveDc === undefined && typeof printed.accuracy === 'string') {
     const derived = saveDcFrom(printed.accuracy);
@@ -128,9 +132,7 @@ const Feature: React.FC<FeatureProps> = ({
   const entries = slotNames
     .filter((name) => printed[name] !== undefined)
     .map((name) => ({ name, value: constructed(name, printed[name], t) }));
-  /* What a block costs and how it comes back are one statement, read beside
-     the name: "Giant Hammer — 1 Major Action (Recharge 5–6)". Neither takes a
-     row of its own in the grid. */
+  /** Cost, shown beside the name with the recharge and not as a row. */
   const spend = entries.find((entry) => entry.name === 'cost')?.value;
   const recharge = entries.find((entry) => entry.name === 'recharge')?.value;
   const cost =
@@ -141,8 +143,10 @@ const Feature: React.FC<FeatureProps> = ({
         {spend !== undefined && <>{spend} </>}({t('slots.recharge')} {recharge})
       </>
     );
-  /* The level a feature arrives at reads beside the name, in the heading or
-     the folded summary, so a list of features is scanned without opening one. */
+  /**
+   * Level the feature arrives at, shown beside the name so that a folded list
+   * can be scanned.
+   */
   const atLevel = entries.find((entry) => entry.name === 'level')?.value;
   const rows = entries.filter(
     (entry) =>
@@ -171,8 +175,6 @@ const Feature: React.FC<FeatureProps> = ({
           {cost}
         </span>
       )}
-      {/* The far edge of the heading: what the block is made of, read at a
-          glance the way a card reads its colours, and then what it is. */}
       <span className={styles.headingMeta}>
         {anchor && <Aspects section={anchor} size='xs' inline />}
         {parsed.cost && (
@@ -192,8 +194,9 @@ const Feature: React.FC<FeatureProps> = ({
       })}
     </p>
   );
-  /* A deed names its own currency, and a block that states no cost takes the
-     mark of the block around it. */
+  /**
+   * Cost mark of the block, or of the block around it when it states no cost.
+   */
   const resolvedMark =
     mark ??
     (spend !== undefined
@@ -216,9 +219,10 @@ const Feature: React.FC<FeatureProps> = ({
     </>
   );
 
-  /* A card holding cards of its own opens on its heading when the sheet around
-     it is read that way; one holding none is already a heading and a few
-     lines, and would collapse to nothing but a repeat of its own title. */
+  /**
+   * True for a card with cards inside, because any other would fold to a repeat
+   * of its title.
+   */
   const folds = useCardFold() && !collapsible && holdsCards(body);
 
   return (

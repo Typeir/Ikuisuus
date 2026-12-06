@@ -23,13 +23,14 @@ export type CostMark =
 
 /**
  * Marks read off a cost, in the order they are tested.
+ *
+ * @remarks A reflex costs the creature nothing, so it has a mark of its own and
+ * never an action's.
  */
 const COST_MARKS: ReadonlyArray<readonly [RegExp, CostMark]> = [
   [/\bmajor\s+actions?\b/i, 'major'],
   [/\bminor\s+actions?\b/i, 'minor'],
   [/\breactions?\b/i, 'reaction'],
-  /* A reflex is asked of a creature and costs it nothing, so it is not an
-     action and never wears an action's pip. */
   [/\breflexe?s?\b/i, 'reflex'],
   [/\bdeeds?\b/i, 'deed'],
 ];

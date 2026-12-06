@@ -22,8 +22,6 @@ import {
 } from '@/lib/db/orm/schema';
 import { Collection } from '@mikro-orm/core';
 
-/* ─────────────────────────  Embeddable VOs  ─────────────────────────── */
-
 /**
  * Spellcasting summary
  */
@@ -35,8 +33,6 @@ export class SpecializationSpellcastingEmbed {
   @OrmProperty({ type: 'string', nullable: true })
   progression?: string | null;
 }
-
-/* ─────────────────────  Child Entities  ─────────────────────────────── */
 
 /**
  * MikroORM entity for the `specialization_features` child table.
@@ -125,8 +121,6 @@ export class SpecializationPreparedSpellEntity {
   @OrmProperty({ type: 'number', fieldName: 'sort_order', columnType: 'smallint' })
   sortOrder!: number;
 }
-
-/* ────────────────────────────  Entity  ─────────────────────────────── */
 
 /**
  * MikroORM entity for the `specializations` table.

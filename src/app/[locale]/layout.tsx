@@ -25,6 +25,14 @@ import { fonts } from '../fonts/';
 import ClientProviders from './ClientProviders';
 import './globals.scss';
 
+/**
+ * Document shell with fonts, messages, theme script and client providers.
+ *
+ * @param {object} props - Layout props
+ * @param {React.ReactNode} props.children - Page content
+ * @param {Promise<{ locale: string }>} props.params - Route params; an unknown locale is a 404
+ * @returns {Promise<JSX.Element>} HTML document
+ */
 export default async function RootLayout({
   children,
   params,
@@ -66,6 +74,7 @@ export default async function RootLayout({
   );
 }
 
+/** Renders the route at build time or on its first request, then serves it from the cache. */
 export const dynamic = 'force-static';
 
 /**

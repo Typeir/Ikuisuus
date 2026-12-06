@@ -1,6 +1,9 @@
 /**
  * @fileoverview Quarantine mirror of the locale folders, whose pages answer the same routes as the live tree.
  * @module grammar/quarantine
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-12-02
  */
 
 /** Content-root folder that mirrors the locale folders. */

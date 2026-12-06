@@ -21,6 +21,14 @@ type Props = {
   slug: string;
 };
 
+/**
+ * Loads an MDX page in the browser and renders it.
+ *
+ * @param {Props} props - Component props
+ * @param {string} props.locale - Current locale
+ * @param {string} props.slug - Path below the locale folder, without extension
+ * @returns {JSX.Element | null} The page, or null until it has loaded
+ */
 export default function ClientRenderer({ locale, slug }: Props) {
   const [Component, setComponent] = useState<React.ComponentType | null>(null);
 

@@ -106,6 +106,9 @@ export interface ShardTarget {
 /**
  * Resolves a target's shards from its one file.
  *
+ * @remarks A target whose key list is empty resolves to nothing, because the
+ * extractor reads an empty list as every entry.
+ *
  * @param {ShardTarget} target - Address to resolve
  * @param {string} locale - Content locale
  * @param {string[]} [requestedKeys] - Keys to resolve when the target fixes none; all when omitted
@@ -127,8 +130,6 @@ export async function resolveTargetShards(
   const keys =
     typeof target.keys === 'function' ? target.keys(entries) : target.keys;
 
-  /* A target that names its keys and comes up empty resolves to nothing; the
-     extractor reads an empty list as "every entry" and would return the body. */
   if (keys && keys.length === 0) return [];
 
   const prose = resolveShards(file.content, entries, keys ?? requestedKeys);

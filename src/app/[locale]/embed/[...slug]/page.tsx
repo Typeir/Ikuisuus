@@ -80,4 +80,5 @@ const Page = async ({ params }: PageProps): Promise<JSX.Element> => {
 
 export default Page;
 
+/** Renders the route at build time or on its first request, then serves it from the cache. */
 export const dynamic = 'force-static';

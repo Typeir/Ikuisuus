@@ -17,11 +17,8 @@ const SLACK = 2;
 /**
  * Whether the page can be scrolled no further.
  *
- * @description The last thing on a page is one a reader can never bring up to
- * the line they read at, because the page runs out before it gets there. Where
- * a reader is taken to be is answered against that line everywhere else, so
- * everywhere else has to answer this the same way: a reader who cannot scroll
- * further has reached whatever is last.
+ * @remarks At the end of the page the last item counts as reached because it
+ * can never be scrolled up to the reading line.
  *
  * @param {number} scrolled - How far the page has been scrolled.
  * @param {number} screen - Height of the screen, in pixels.

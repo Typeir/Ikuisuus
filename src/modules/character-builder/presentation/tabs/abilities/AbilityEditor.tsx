@@ -166,7 +166,6 @@ export const AbilityEditor: React.FC<AbilityEditorProps> = ({
       <div className={styles.editorPanel}>
         <h3 className={styles.editorTitle}>{titleLabel}</h3>
 
-        {/* Name */}
         <label className={styles.fieldLabel} htmlFor='ability-editor-name'>
           {tCommon('name')}
         </label>
@@ -181,7 +180,6 @@ export const AbilityEditor: React.FC<AbilityEditorProps> = ({
           autoFocus
         />
 
-        {/* Type */}
         <span className={styles.fieldLabel}>{t('abilityType')}</span>
         <FilterSelect
           id='ability-editor-type'
@@ -197,7 +195,6 @@ export const AbilityEditor: React.FC<AbilityEditorProps> = ({
           ariaLabel={t('abilityType')}
         />
 
-        {/* Mechanics */}
         <label className={styles.fieldLabel} htmlFor='ability-editor-mechanics'>
           {t('abilityMechanics')}
         </label>
@@ -219,7 +216,6 @@ export const AbilityEditor: React.FC<AbilityEditorProps> = ({
           <div className={styles.previewBox}>{mechanicsPreview}</div>
         )}
 
-        {/* Description */}
         <label
           className={styles.fieldLabel}
           htmlFor='ability-editor-description'>
@@ -243,7 +239,6 @@ export const AbilityEditor: React.FC<AbilityEditorProps> = ({
           <div className={styles.previewBox}>{descriptionPreview}</div>
         )}
 
-        {/* Actions */}
         <div className={styles.editorActions}>
           <button
             type='button'

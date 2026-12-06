@@ -38,6 +38,9 @@ function headingLabel(el: HTMLElement): string | null {
 /**
  * Extracts H1–H6 `[data-anchor]` elements from the DOM, sorted by document position.
  *
+ * @remarks Skips a page that is fading out, whose headings belong to the page
+ * replacing it.
+ *
  * @returns {SectionTrackItem[]} Ordered heading items.
  */
 function scanHeadings(): SectionTrackItem[] {
@@ -50,8 +53,6 @@ function scanHeadings(): SectionTrackItem[] {
   for (const el of headings) {
     const anchor = el.getAttribute('data-anchor');
     if (!anchor) continue;
-    /* A page on its way out is still on screen while it fades, and its
-       headings are already spoken for by the page replacing it. */
     if (el.closest('[aria-hidden="true"]')) continue;
     const level = parseInt(el.tagName[1], 10) as SectionTrackItem['level'];
     const rect = el.getBoundingClientRect();
@@ -107,6 +108,9 @@ interface SectionTrackState {
 
 /**
  * Tracks `[data-anchor]` headings
+ *
+ * @remarks At the end of the page the last heading is active because the page
+ * runs out before it reaches the line.
  *
  * @returns {SectionTrackState} Heading items, active anchor, center proximity function.
  */
@@ -171,9 +175,6 @@ export function useSectionTrack(): SectionTrackState {
       }
     }
 
-    /* The last heading on a page is one the reader can never bring up to the
-       line, because the page runs out before it gets there. Scrolled as far as
-       they can go, they have reached it. */
     if (atPageEnd(scrollY, viewportH, docH)) {
       active = items[items.length - 1].anchor;
     }

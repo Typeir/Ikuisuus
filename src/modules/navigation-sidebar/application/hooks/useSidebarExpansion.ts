@@ -68,6 +68,11 @@ export function useSidebarExpansionDispatch(): SidebarExpansionDispatch {
   return useMemo(() => ({ setExpanded, togglePath }), [setExpanded, togglePath]);
 }
 
+/**
+ * Reads and changes which sidebar folders are open.
+ *
+ * @returns {SidebarExpansionActions} Stable setters, and a test that changes with the open folders
+ */
 export function useSidebarExpansion(): SidebarExpansionActions {
   const { setExpanded, togglePath } = useSidebarExpansionDispatch();
   const { expandedPaths } = useSidebarMenu();
@@ -85,4 +90,5 @@ export function useSidebarExpansion(): SidebarExpansionActions {
   );
 }
 
+/** Alias of {@link useSidebarExpansion}. */
 export const useSidebarExpansionActions = useSidebarExpansion;

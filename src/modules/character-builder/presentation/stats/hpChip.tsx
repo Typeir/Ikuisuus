@@ -23,6 +23,14 @@ import { memo } from 'react';
 import styles from '../CharacterSheet/characterSheet.module.scss';
 import { LockBtn } from './lockBtn';
 
+/**
+ * Props for the hit point chip.
+ *
+ * @interface HpChipProps
+ * @property {(k: string) => boolean} isUnlocked - Tells whether a stat is in edit mode
+ * @property {(k: string) => void} toggle - Switches the edit mode of a stat
+ * @property {(log: HitDieRollEntry[]) => void} onHitDiceCommit - Fires with the rolls of a finished hit dice panel
+ */
 export interface HpChipProps {
   isUnlocked: (k: string) => boolean;
   toggle: (k: string) => void;
@@ -81,4 +89,5 @@ const HpChip = ({ isUnlocked, toggle, onHitDiceCommit }: HpChipProps) => {
   );
 };
 
+/** Memoized hit point chip. */
 export const HpChipMemo = memo(HpChip);

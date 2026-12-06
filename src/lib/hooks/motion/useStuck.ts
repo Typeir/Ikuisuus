@@ -26,9 +26,8 @@ export interface Stuck {
 /**
  * Says whether a sticky element has reached its resting line.
  *
- * @description The answer arrives as state so it may be rendered, and beside it
- * as a ref, since an effect running in the same commit would otherwise read the
- * state it is about to replace.
+ * @remarks The ref is for effects of the same commit, which would read the
+ * state before it changes.
  *
  * @param {RefObject<HTMLElement | null>} row - The sticky element.
  * @param {number} offset - Where it comes to rest, in pixels from the top.

@@ -1,5 +1,7 @@
 /**
- * @fileoverview Dev builder patch route; applies a raw patch and/or payload and returns the diff. 404 unless enabled.
+ * @fileoverview Dev builder patch route; applies a raw patch and/or payload and
+ * returns the diff.
+ * @remarks Every request is a 404 unless `IK_DEV_BUILDER=1` outside production.
  *
  * @module src/app/api/dev/builder/patch/route
  * @version 1.0.0
@@ -49,7 +51,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 /**
  * POST /api/dev/builder/patch
  *
- * Applies `patch` (raw merge through the sheet reducer), then `payload` (additive build), then settles.
+ * Applies `patch` and then the additive `payload` through the sheet reducer.
  *
  * @param {Request} req - Request with `{ character, patch?, payload?, locale?, threshold?, carry? }`
  * @returns {Promise<NextResponse>} JSON snapshot with resolution, notes, and diff

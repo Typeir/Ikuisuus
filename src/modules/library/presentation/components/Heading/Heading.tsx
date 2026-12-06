@@ -175,10 +175,10 @@ export function Heading({
   const headingAnchor = anchor || stampedAnchor || textToSlug(headingText);
   const wrappedChildren = wrapFirstLetterInHeading(children);
 
-  /* The compiler stamps the heading's own words beside its anchor, because
-     the anchor is a slug and has lost them. Rebuilding the props here would
-     drop the stamp, and whatever labels this heading later would have only
-     the slug to unpick. */
+  /**
+   * Attributes with the compiler's stamp of the heading's words, which the
+   * anchor slug has lost.
+   */
   const props = {
     'data-anchor': headingAnchor,
     'data-title': stampedTitle,

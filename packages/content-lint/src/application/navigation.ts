@@ -1,6 +1,9 @@
 /**
  * @fileoverview Finds what the token or link under a cursor points at, and the text to show for it.
  * @module application/navigation
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Span } from '../domain/diagnostic.ts';
 import type { LinkToken, ScannedDocument, Token } from '../domain/document.ts';

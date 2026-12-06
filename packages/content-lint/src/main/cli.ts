@@ -1,7 +1,11 @@
 #!/usr/bin/env -S npx tsx
 /**
- * @fileoverview Command line entry: lints the content tree and exits non-zero on any error.
+ * @fileoverview Command line entry that lints the content tree and exits
+ * non-zero on any error.
  * @module main/cli
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -98,11 +102,11 @@ export function run(argv: readonly string[]): number {
       workspace.update(workspace.toContentPath(report.path) ?? '', result.text);
       fixed += result.applied;
     }
-    console.log(`Applied ${fixed} fixes.`);
+    process.stdout.write(`Applied ${fixed} fixes.\n`);
     reports = collect(workspace, options);
   }
-  if (!options.quiet) for (const report of reports) console.log(formatFile(report).join('\n'));
-  console.log(formatSummary(reports).join('\n'));
+  if (!options.quiet) for (const report of reports) process.stdout.write(`${formatFile(report).join('\n')}\n`);
+  process.stdout.write(`${formatSummary(reports).join('\n')}\n`);
   return reports.some((report) => report.diagnostics.some((diagnostic) => diagnostic.severity === 'error')) ? 1 : 0;
 }
 

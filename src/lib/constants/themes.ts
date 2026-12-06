@@ -16,6 +16,7 @@
  * @module lib/constants/themes
  */
 
+/** Values of the `data-theme` attribute. */
 export enum Theme {
   Dark = 'dark',
   Light = 'light',

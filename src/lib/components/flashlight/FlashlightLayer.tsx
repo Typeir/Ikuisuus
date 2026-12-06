@@ -16,6 +16,13 @@ type Props = {
   radius?: number;
 };
 
+/**
+ * Dot grid with a pointer tracker, hidden until the first mouse move.
+ *
+ * @param {Props} props - Component props
+ * @param {number} [props.radius=220] - Reveal radius in px
+ * @returns {JSX.Element} Background layer
+ */
 export default function FlashlightLayer({ radius = 220 }: Props) {
   const bgRef = React.useRef<HTMLDivElement | null>(null);
   const [hasMouseMoved, setHasMouseMoved] = React.useState(false);

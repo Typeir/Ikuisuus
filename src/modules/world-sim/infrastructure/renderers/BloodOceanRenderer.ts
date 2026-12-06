@@ -142,7 +142,6 @@ export class BloodOceanRenderer implements ICelestialRenderer {
     const coreRadiusRatio = config.coreRadiusRatio ?? DEFAULT_CORE_RADIUS_RATIO;
     const coreRadius = data.radius * coreRadiusRatio;
 
-    /* --- Layer 1: Dark opaque core --- */
     this.coreLOD = createSphereLODSet(coreRadius);
     const coreMaterial = new MeshStandardMaterial({
       color: new Color(config.coreColor ?? '#0d0002'),
@@ -154,7 +153,6 @@ export class BloodOceanRenderer implements ICelestialRenderer {
     this.coreMesh.frustumCulled = false;
     group.add(this.coreMesh);
 
-    /* --- Layer 2: Semi-transparent blood ocean shell --- */
     this.oceanLOD = createSphereLODSet(data.radius);
     this.oceanMaterial = createDisplacedShaderMaterial({
       vertexShader: bloodOceanVert,
@@ -190,7 +188,6 @@ export class BloodOceanRenderer implements ICelestialRenderer {
     this.oceanMesh.frustumCulled = false;
     group.add(this.oceanMesh);
 
-    /* --- Layer 3: Corona atmosphere shell (reuses atmosphere shaders) --- */
     const coronaColor = new Color(config.coronaColor ?? '#660000');
     this.coronaLOD = createSphereLODSet(
       data.radius * CORONA_SCALE,
@@ -216,7 +213,6 @@ export class BloodOceanRenderer implements ICelestialRenderer {
     this.coronaMesh.frustumCulled = true;
     group.add(this.coronaMesh);
 
-    /* --- Layer 4: Outer glow sprite --- */
     const glowColor = config.coronaColor ?? '#660000';
     const glow = createCelestialGlow(data.radius, glowColor);
     group.add(glow);

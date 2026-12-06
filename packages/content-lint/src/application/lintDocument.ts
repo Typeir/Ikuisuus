@@ -1,6 +1,9 @@
 /**
  * @fileoverview Runs the rule set over one scanned file.
  * @module application/lintDocument
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { SEVERITY_ORDER, type Diagnostic } from '../domain/diagnostic.ts';
 import type { ScannedDocument } from '../domain/document.ts';

@@ -105,8 +105,7 @@ export function EditorPathSection({
           .replace(REGEX_CONTENT_SUFFIX, '');
         setSlug(stripped);
       } else {
-        /* Keep whatever filename the flat path already holds; only the
-           destination folder changes. */
+        /** File name of the current path, which a new folder keeps. */
         const fileName = filePath.slice(filePath.lastIndexOf('/') + 1);
         setFilePath(folderPath + fileName);
       }

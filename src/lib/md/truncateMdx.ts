@@ -97,6 +97,9 @@ function componentOffset(tree: Root, name: string): number | null {
 /**
  * Offset at which the rendered text budget runs out.
  *
+ * @remarks Cuts before the block that passes the budget, or inside the first
+ * block when it alone does.
+ *
  * @param {Root} tree - Parsed document
  * @param {string} source - Original source, for the word-boundary search
  * @param {number} maxChars - Rendered character budget
@@ -117,10 +120,8 @@ function budgetOffset(
       continue;
     }
 
-    /* A later block tipped the budget: stop cleanly before it. */
     if (used > 0) return node.position?.start.offset ?? null;
 
-    /* The first block alone is too long, so cut within it. */
     const start = node.position?.start.offset ?? 0;
     const end = node.position?.end.offset ?? source.length;
     const limit = Math.min(start + maxChars, end);

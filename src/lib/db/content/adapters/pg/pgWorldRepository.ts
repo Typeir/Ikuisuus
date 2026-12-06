@@ -17,8 +17,6 @@ import type { WorldRepository } from '../../repositories/worldRepository';
 import type { WorldMetadata } from '../../schemas/worldMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a MikroORM `WorldEntity` row to the `WorldMetadata` domain object.
  *
@@ -42,8 +40,6 @@ const rowToWorld = (row: WorldEntity): WorldMetadata => ({
   readingTime: orUndef(row.readingTime),
   versionHash: orUndef(row.versionHash),
 });
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed world repository.

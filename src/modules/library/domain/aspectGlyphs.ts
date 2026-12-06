@@ -77,7 +77,7 @@ export const FALLBACK_ICON: LucideIcon = Cog;
 
 /** Glyph per group, used when a value has no glyph of its own. */
 export const GROUP_ICON: Record<string, LucideIcon> = {
-  /* Crossed swords for damage in general; a single sword is slashing. */
+  /** Crossed swords, because a single sword is slashing. */
   damage: Swords,
   defense: Shield,
   resistance: Shield,

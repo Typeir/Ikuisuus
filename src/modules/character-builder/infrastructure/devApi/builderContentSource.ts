@@ -1,5 +1,6 @@
 /**
- * @fileoverview Server-side builder content: the same repository records the builder APIs serve, plus shard prose.
+ * @fileoverview Server-side builder content from the repositories the builder
+ * APIs serve, plus shard prose.
  *
  * @module modules/character-builder/infrastructure/devApi/builderContentSource
  * @version 1.0.0

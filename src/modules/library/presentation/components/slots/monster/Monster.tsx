@@ -1,8 +1,8 @@
 /**
  * @fileoverview Monster stat block.
- * @description Size, type and alignment read as the italic line a sheet opens
- * with; defences, hit points and ability scores print as three tables;
- * the rest print as labelled rows.
+ * @description Prints size, type and alignment as the italic opening line.
+ * @remarks Defences, hit points and ability scores are three tables; the rest
+ * are labelled rows.
  *
  * @module modules/library/presentation/components/slots/monster/Monster
  * @version 0.2.0

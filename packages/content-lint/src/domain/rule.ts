@@ -1,6 +1,9 @@
 /**
  * @fileoverview Contract every lint rule implements, and the settings rules read.
  * @module domain/rule
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic, Severity } from './diagnostic.ts';
 import type { ScannedDocument } from './document.ts';

@@ -50,11 +50,10 @@ function registryFor(margin: string): Registry {
 /**
  * Watches one element and says when it comes near the screen.
  *
- * @description Every element watched at the same margin shares one observer.
- * A page holds a stat block for each thing a creature can do, and each of them
- * asks this question of itself; one observer per asker is a construction cost
- * paid while the page is still arriving, and it is the same question every
- * time.
+ * @remarks Without `IntersectionObserver` everything counts as near.
+ *
+ * @remarks Elements watched at the same margin share one observer because a
+ * page holds a stat block for each thing a creature can do.
  *
  * @param {Element | null} el - The element to watch.
  * @param {(near: boolean) => void} told - Given the answer on every change.
@@ -68,8 +67,6 @@ export function watchVisible(
 ): () => void {
   if (!el) return () => {};
 
-  /* Without an observer to ask, everything counts as near: content nobody can
-     defer is better than content nobody can see. */
   if (typeof IntersectionObserver === 'undefined') {
     told(true);
     return () => {};

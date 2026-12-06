@@ -43,6 +43,9 @@ export function disclosure(
 /**
  * Rebuilds one division as a disclosure.
  *
+ * @remarks A wrapped division keeps its section, on which styling keys, and a
+ * bare one gets a wrapper.
+ *
  * @param {Division} division - The division to fold
  * @param {ReactNode} body - The division's body, already walked
  * @param {boolean} closed - Whether it starts folded
@@ -55,8 +58,6 @@ export function foldDivision(
 ): ReactNode {
   const control = disclosure(division.heading, body, closed);
 
-  /* A division that arrived wrapped keeps its own section, so the styling that
-     keys on it still applies; a bare one is given the wrapper it lacked. */
   if (division.section) {
     return React.cloneElement(
       division.section,

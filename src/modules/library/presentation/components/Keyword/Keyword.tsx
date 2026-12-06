@@ -145,6 +145,9 @@ interface KeywordCardProps {
 /**
  * The card
  *
+ * @remarks Loads the MDX compiler when the card opens, so pages with a keyword
+ * do not import it.
+ *
  * @param {KeywordCardProps} props - Component props
  * @returns {React.ReactElement | null} The card, or null until it resolves
  */
@@ -168,8 +171,6 @@ const KeywordCard: React.FC<KeywordCardProps> = ({
     if (shard) onResolved(shard.source.length);
   }, [shard, onResolved]);
 
-  /* Loaded here rather than imported: this mounts when a card opens, so the MDX
-     compiler stays out of the graph of every page that has a keyword in it. */
   useEffect(() => {
     let active = true;
     void import('@/modules/library/infrastructure/compile/compileRuntime').then(
@@ -235,13 +236,13 @@ export const Keyword: React.FC<KeywordProps> = ({
   const [fetchedChars, setFetchedChars] = useState(0);
   const label = display ?? term;
 
-  /* A nested keyword carries no compile-time resolution, so its card is the
-     only thing that can find one. Elsewhere a missing shard id means the index
-     resolved nothing, and the term stays plain text. */
+  /**
+   * False for a term the index did not resolve; only a nested keyword resolves
+   * in its card.
+   */
   const hasCard = Boolean(templateId) || nested;
 
-  /* The page's baked shard answers immediately; a card that fetches its prose
-     reports back and widens on the same render that fills it. */
+  /** Length of the baked shard, or of the prose the card has fetched. */
   const chars = baked?.source.length ?? fetchedChars;
   const maxWidth =
     chars >= WIDE_SHARD_CHARS ? WIDE_CARD_MAX_WIDTH : CARD_MAX_WIDTH;

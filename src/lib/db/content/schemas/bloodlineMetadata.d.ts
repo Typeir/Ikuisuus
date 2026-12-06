@@ -102,6 +102,16 @@ export interface BloodlineFeature {
   source?: { start: number; end: number };
 }
 
+/**
+ * Metadata of one bloodline page.
+ *
+ * @interface BloodlineMetadata
+ * @property {BloodlineCoreFeatures} coreFeatures - Traits every member has
+ * @property {number} [boonBudget] - Points a character may spend on boons
+ * @property {BloodlineBoon[]} boons - Boons on offer
+ * @property {BloodlineFeature[]} [features] - Core features with their anchors
+ * @property {number} [indexVersion] - Version of the index shape
+ */
 export interface BloodlineMetadata extends BaseMetadata {
   coreFeatures: BloodlineCoreFeatures;
   boonBudget?: number;

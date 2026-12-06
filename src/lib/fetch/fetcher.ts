@@ -63,10 +63,10 @@ export class FetchError extends Error {
  * @returns {Promise<unknown>} Parsed body content
  */
 async function parseErrorBody(res: Response): Promise<unknown> {
-  /* Cloning first leaves the original body readable; a response that cannot be
-     cloned is read directly, since a rejected request is not consumed again.
-     A body that cannot be read at all yields nothing rather than throwing — the
-     caller needs the status, and a read failure would replace it. */
+  /**
+   * Reads in order; a clone keeps the original body readable, and an unreadable
+   * body yields undefined instead of hiding the status.
+   */
   const attempts = [
     () => res.clone().json(),
     () => res.json(),

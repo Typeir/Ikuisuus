@@ -35,6 +35,7 @@ import type { OgCardParams } from '@/lib/seo/og/ogPath';
 import { getPageCardData } from '@/lib/seo/og/pageCard';
 import { renderOgCard } from '@/lib/seo/og/renderer';
 
+/** Renders the route at build time or on its first request, then serves it from the cache. */
 export const dynamic = 'force-static';
 
 /** Cache-Control header value. */
@@ -115,7 +116,8 @@ function cardResponse(
  * @param {Request} _req - Incoming request, unused.
  * @param {{ params: Promise<OgCardParams> }} context - Next.js route context.
  * @returns {Promise<Response>} JPEG image, or a JSON 404 when the page does not exist.
- * @throws {Error} When the page has neither a picture nor a placeholder, or the render fails, so the failure is never cached.
+ * @throws {Error} When there is no picture or placeholder or the render fails;
+ * a throw is never cached
  */
 export async function GET(
   _req: Request,

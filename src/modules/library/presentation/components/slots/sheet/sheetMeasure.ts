@@ -22,9 +22,12 @@ const EDGES: ReadonlyArray<readonly [string, string]> = [
 /**
  * Writes the lengths a sheet cannot know from a stylesheet.
  *
- * @description How far the header's ground has to reach to meet the edges of
- * the page, and how tall the layout's own bars are, are the layout's to say
- * and nothing a stylesheet can be told. They are read off the page instead.
+ * @remarks The ground of the header ends at the page edges because any surplus
+ * width lets a narrow screen pan sideways.
+ * @remarks Lengths are rounded up because a fraction too short shows a hairline
+ * of the page.
+ * @remarks Reads the height of the layout's bars and never sets it because a
+ * set height makes the menu below them stutter.
  *
  * @param {HTMLElement} box - The run holding the page.
  * @param {HTMLElement} shelf - The sheet root the properties are written on.
@@ -33,18 +36,10 @@ const EDGES: ReadonlyArray<readonly [string, string]> = [
 export function measureSheet(box: HTMLElement, shelf: HTMLElement): void {
   const root = document.documentElement;
 
-  /* The header's ground reaches the edges of the page and no further. Told to
-     run a viewport past each side it would clear them, but the surplus is real
-     width the page then has to hold, and a narrow screen ends up able to pan
-     sideways over it. */
-  /* Measured off the run rather than the bar: a footer is positioned from
-     these very numbers, and reading them back off it would be reading its own
-     answer. The run holds the same column either way. */
-  /* Rounded up rather than to the nearest. These lengths are how far a
-     background has to reach to meet an edge, and an edge does not land on a
-     whole pixel. Reaching a fraction too far is behind the edge and cannot be
-     seen; falling a fraction short is a hairline of the page showing through
-     where two surfaces were meant to meet. */
+  /**
+   * Bounds of the run and not of the bar, because a footer is positioned from
+   * these numbers.
+   */
   const edges = box.getBoundingClientRect();
   setPx(shelf, '--sheet-bleed-start', Math.ceil(Math.max(0, edges.left)));
   setPx(
@@ -53,12 +48,6 @@ export function measureSheet(box: HTMLElement, shelf: HTMLElement): void {
     Math.ceil(Math.max(0, root.clientWidth - edges.right)),
   );
 
-  /* The rule across the top of the page is the layout's, not the sheet's. Its
-     height is read rather than imposed: holding the layout's header to a
-     number the sheet chose is what makes it grow and the menu beneath it
-     stutter. */
-  /* One reading for both bars, so the header cannot come out level with the
-     layout's title while the footer drifts off its rule. */
   for (const [selector, prop] of EDGES) {
     const edge = document.querySelector(selector);
     const tall = edge ? edge.getBoundingClientRect().height : null;

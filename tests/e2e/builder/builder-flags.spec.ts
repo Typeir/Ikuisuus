@@ -1,5 +1,6 @@
 /**
- * @fileoverview Builder flag specs: builds through the UI and asserts flags on the hook and the warning surfaces.
+ * @fileoverview Builds characters through the UI and asserts flags on the hook
+ * and the warning surfaces.
  *
  * @module tests/e2e/builder/builder-flags.spec
  * @version 1.0.0

@@ -32,8 +32,6 @@ import {
 
 export * from './MonsterEmbeds';
 
-/* ────────────────────────────  Entity  ─────────────────────────────── */
-
 /**
  * Single monster stat block.
  */
@@ -214,8 +212,6 @@ export class MonsterEntity {
     });
   }
 }
-
-/* ─────────────────────────  Child Entity  ──────────────────────────── */
 
 /**
  * MikroORM entity for the `monster_features` child table.

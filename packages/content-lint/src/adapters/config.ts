@@ -1,6 +1,9 @@
 /**
  * @fileoverview Reads the project configuration file and the vocabulary it points at.
  * @module adapters/config
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

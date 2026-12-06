@@ -1,5 +1,6 @@
 /**
- * @fileoverview Tests the disk workspace: listing, path mapping and registry refresh.
+ * @fileoverview Tests listing, path mapping and registry refresh of the disk
+ * workspace.
  * @module tests/adapters/workspace.test
  */
 import { join } from 'node:path';

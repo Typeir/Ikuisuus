@@ -27,6 +27,12 @@ import { NextRequest, NextResponse } from 'next/server';
 
 const log = logger.child({ module: 'API:Affixes:Index' });
 
+/**
+ * Returns every heroic awakening affix.
+ *
+ * @param {NextRequest} request - Request with an optional `locale` query param
+ * @returns {Promise<NextResponse>} Affix list, or 500 on failure
+ */
 export async function GET(request: NextRequest) {
   try {
     const locale = request.nextUrl.searchParams.get('locale') || 'en';

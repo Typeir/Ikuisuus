@@ -21,6 +21,9 @@ const log = createLogger({ component: 'MetadataSync' });
 /**
  * Syncs metadata for a locale into PostgreSQL.
  *
+ * @remarks Clears the server caches, which were built from the metadata it
+ * rewrites.
+ *
  * @param {object} [options] - Sync options
  * @param {string} [options.locale] - Locale code, defaults to `en`
  * @param {string[]} [options.contentTypes] - Content types to sync, defaults to all
@@ -81,7 +84,6 @@ export async function syncMetadata(
 
   log.message('Metadata sync complete', { locale, results });
 
-  /* The sync rewrote metadata, so every server cache built from it is stale. */
   clearServerCaches();
 
   return results;

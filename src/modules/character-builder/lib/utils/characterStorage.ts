@@ -67,10 +67,7 @@ export const TIER_LABELS: Record<
 /**
  * The 19 standard Damocles skills with their linked ability.
  *
- * @description Wisdom is the mind stat: the knowledge skills sit on it, Descry
- * (noticing a thing before it hurts) is Dexterity, Discern (the minutiae of a
- * thing) is Wisdom, Insight is social, so Charisma, and Survival is the one
- * Constitution skill
+ * @remarks Wisdom is the mind stat and carries the knowledge skills.
  * @constant SKILL_DEFAULTS
  * @type {CharacterSkill[]}
  */
@@ -127,6 +124,7 @@ export const TOOL_DEFAULTS: CharacterTool[] = [
   { name: 'tools.vehicles', tier: 'none' },
   { name: 'tools.weaving', tier: 'none' },
 ];
+/** Spell slots of levels 1 to 9, all empty. */
 export const SPELL_SLOT_DEFAULTS: CharacterSpellSlot[] = Array.from(
   { length: 9 },
   (_, i) => ({ level: i + 1, total: 0, used: 0 }),
@@ -155,7 +153,7 @@ const DEFAULT_SAVES: Record<AbilityKey, 'none'> = {
 export const DEFENCE_BASE = 10;
 
 /**
- * Defence of a sheet: the base plus its Deflect and its Dodge.
+ * Defence of a sheet, the sum of the base, its Deflect and its Dodge.
  *
  * @function computeDefence
  * @param {Pick<CharacterSheet, 'deflect' | 'dodge'>} sheet - Sheet carrying the two parts

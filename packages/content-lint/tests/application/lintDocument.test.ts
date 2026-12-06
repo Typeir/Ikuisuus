@@ -1,5 +1,6 @@
 /**
- * @fileoverview Tests the rule runner: order, severity overrides and clean input.
+ * @fileoverview Tests order, severity overrides and clean input of the rule
+ * runner.
  * @module tests/application/lintDocument.test
  */
 import { describe, expect, it } from 'vitest';

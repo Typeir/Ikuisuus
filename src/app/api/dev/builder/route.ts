@@ -1,5 +1,6 @@
 /**
- * @fileoverview Dev builder API index; lists endpoints, slots, and flag codes. 404 unless `IK_DEV_BUILDER=1` outside production.
+ * @fileoverview Dev builder API index; lists endpoints, slots, and flag codes.
+ * @remarks Every request is a 404 unless `IK_DEV_BUILDER=1` outside production.
  *
  * @module src/app/api/dev/builder/route
  * @version 1.0.0

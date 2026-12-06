@@ -9,6 +9,9 @@
 /**
  * The nearest ancestor that scrolls, or null when the document does.
  *
+ * @remarks Returns null for the document itself because an observer rooted at
+ * the document element reports nothing useful.
+ *
  * @description A page embedded in a frame scrolls inside a container rather
  * than the viewport
  *
@@ -25,8 +28,5 @@ export function scrollParentOf(node: HTMLElement | null): HTMLElement | null {
     const { overflowY } = getComputedStyle(el);
     if (overflowY === 'auto' || overflowY === 'scroll') return el;
   }
-  /* The document scrolling is the viewport scrolling, and the two are not the
-     same to an observer: rooted at the document element it reports nothing a
-     page can use. Null is what asks for the viewport. */
   return null;
 }

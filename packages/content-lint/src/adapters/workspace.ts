@@ -1,6 +1,9 @@
 /**
  * @fileoverview Reads the content tree from disk and keeps its scanned files and registry current.
  * @module adapters/workspace
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';

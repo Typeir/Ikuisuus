@@ -19,7 +19,8 @@ import { visit } from 'unist-util-visit';
 export const PROSE_CHARS = 40;
 
 /**
- * Attribute groups that carry the display text of a childless inline component, first match wins.
+ * Attribute groups with the display text of a childless inline component, first
+ * match wins.
  *
  * @constant
  */

@@ -135,10 +135,10 @@ export async function searchPagefind(
   results: PagefindResult[];
   filters?: Record<string, Record<string, number>>;
 } | null> {
-  /* A filter carries a query on its own: "everything with elemental
-     resistance" is a complete question with no words in it. Pagefind takes a
-     null term for exactly that, so the length guard applies only when there is
-     nothing else to search by. */
+  /**
+   * Filters, with which Pagefind takes a null term, so the minimum length does
+   * not apply.
+   */
   const filters = (options as { filters?: Record<string, string[]> } | undefined)
     ?.filters;
   const hasFilters = Boolean(

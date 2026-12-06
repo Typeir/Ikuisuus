@@ -1,6 +1,9 @@
 /**
  * @fileoverview Lookups and builders the rules share.
  * @module application/rules/support
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic, Fix, Severity, Span } from '../../domain/diagnostic.ts';
 import { scoped, type KeywordEntry, type PageEntry, type Registry } from '../../domain/registry.ts';

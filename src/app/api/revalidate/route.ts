@@ -46,6 +46,13 @@ const log = logger.child({ module: 'API:Revalidate' });
 /**
  * POST /api/revalidate
  *
+ * @remarks Busts the tree listing and the in-memory caches before the loop,
+ * which classifies paths by that listing.
+ * @remarks Also revalidates the pages that hold a copy of a shard from the
+ * changed file.
+ * @remarks Clears the caches again after the sync, or consumer pages are
+ * revalidated against the old keyword graph.
+ *
  * @description Revalidates one or more library paths via ISR.
  */
 export async function POST(req: NextRequest) {
@@ -92,10 +99,6 @@ export async function POST(req: NextRequest) {
   const results: { path: string; status: 'ok' | 'error'; error?: string }[] =
     [];
 
-  /* Any push can add or rename files, so the repo tree listing goes stale
-     with the content. Busted — and the in-memory caches cleared — before the
-     loop, because this same request classifies paths by directory listing and
-     must not classify against the tree cached before the push. */
   cacheInvalidator.invalidateTag(CONTENT_TREE_CACHE_TAG);
   clearServerCaches();
 
@@ -136,8 +139,9 @@ export async function POST(req: NextRequest) {
       const locale = extractLocale(p);
       const slugPath = extractSlugPath(p);
 
-      /* The fetch registers its tag under the suffix-stripped slug `getFile`
-         normalises to, so the tag busted here must drop the suffix too. */
+      /**
+       * Slug without its suffix, the form under which `getFile` tags the fetch.
+       */
       const slugSegments = slugPath.split('/').filter(Boolean);
       if (slugSegments.length > 0) {
         slugSegments[slugSegments.length - 1] = stripContentSuffix(
@@ -161,10 +165,10 @@ export async function POST(req: NextRequest) {
         log.message('Invalidated fetch cache tag', { tag: fetchTag });
       }
 
-      /* A folder-named index (`scion/scion.vocation.mdx`) and `main.mdx` both
-         answer for their folder's route, and the fetch for that route is
-         tagged under the folder slug, so the folder page outlives the push
-         unless its tag and route are busted as well. */
+      /**
+       * Last segment; the folder's own route is busted too when this file is
+       * the folder's index.
+       */
       const leaf = slugSegments[slugSegments.length - 1];
       const folderSegments = slugSegments.slice(0, -1);
       const isFolderIndex =
@@ -205,8 +209,6 @@ export async function POST(req: NextRequest) {
         log.message('Revalidated OG card', { route: ogRoute });
       }
 
-      /* A shard is copied into every consuming page at compile, so the pages
-         holding this file's prose go stale with it. */
       if (locale) {
         try {
           const consumers = await consumerRoutesFor(locale, p);
@@ -251,9 +253,6 @@ export async function POST(req: NextRequest) {
 
   const metadata = await syncMetadataForLocales(pendingSync);
 
-  /* The sync rewrote metadata, so every cache built from it — the keyword
-     graph above all — is now stale. Without this, consumer-page revalidation
-     reads a graph frozen at the first request of the process's life. */
   clearServerCaches();
 
   log.message('ISR revalidation completed', {

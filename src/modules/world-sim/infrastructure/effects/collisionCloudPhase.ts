@@ -34,6 +34,10 @@ function smoothstep01(x: number): number {
 /**
  * Compute the phase envelope at a given elapsed phase time.
  *
+ * @remarks Before the apex the opacity is 1 from the first frame, with no alpha
+ * ramp-in. After it the opacity is the concave ease-out (1 - fadeT)^2, which
+ * drops fast right after the apex and tapers.
+ *
  * @param {number} phaseTime - Seconds since the phase was triggered
  * @param {number} apexTime - Seconds from trigger to opacity peak
  * @param {number} fadeDuration - Seconds from apex to fully faded
@@ -55,12 +59,9 @@ export function computePhaseEnvelope(
   if (safeT <= 0) {
     opacity = 0;
   } else if (safeT < apexTime) {
-    /* Pre-apex: fully opaque from the first frame. No alpha ramp-in. */
     opacity = 1;
   } else {
     const fadeT = (safeT - apexTime) / fadeDuration;
-    /* Concave ease-out (1 - fadeT)^2: alpha drops fast right after apex
-       and tapers. */
     opacity = fadeT >= 1 ? 0 : (1 - fadeT) * (1 - fadeT);
   }
 
@@ -90,6 +91,8 @@ export function computeLinearTaper(
  * Compute a high-frequency capped sinusoidal jitter scaled by the live
  * envelope (typically opacity).
  *
+ * @remarks Returns 0 in place of -0.
+ *
  * @param {number} time - Global elapsed seconds (drives the oscillation)
  * @param {number} envelope - Live amplitude scalar in [0,1]
  * @param {number} freqHz - Oscillations per second
@@ -106,6 +109,5 @@ export function computeJitter(
 ): number {
   const raw = Math.sin(time * freqHz * Math.PI * 2) * envelope * amplitude;
   const clamped = Math.sign(raw) * Math.min(Math.abs(raw), cap);
-  /* Normalize away signed-zero so callers never see -0. */
   return clamped === 0 ? 0 : clamped;
 }

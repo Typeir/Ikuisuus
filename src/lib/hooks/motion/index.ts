@@ -5,10 +5,8 @@
  * @author Typeir
  * @since 8.0.0
  *
- * @description Each of these is a few lines around a watcher from
- * `lib/utils/motion`, and carries the one thing React is actually needed for:
- * knowing when the subscription should stop. The logic itself lives there, and
- * runs without React.
+ * @remarks Each hook only ends the subscription of a watcher in
+ * `lib/utils/motion` with its component.
  */
 
 export { useFrameLoop } from './useFrameLoop';

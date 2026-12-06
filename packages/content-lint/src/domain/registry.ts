@@ -1,6 +1,9 @@
 /**
  * @fileoverview Everything a rule may look up about the content tree as a whole.
  * @module domain/registry
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Span } from './diagnostic.ts';
 

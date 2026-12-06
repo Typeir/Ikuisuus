@@ -20,8 +20,6 @@ import type {
 } from '../../schemas/bloodlineMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a MikroORM `BloodlineEntity` (with populated boons) to a
  * `BloodlineMetadata` domain object.
@@ -98,8 +96,6 @@ const rowToBloodline = (row: BloodlineEntity): BloodlineMetadata => {
     indexVersion: orUndef(row.indexVersion),
   };
 };
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed bloodline repository.

@@ -1,5 +1,6 @@
 /**
- * @fileoverview Parity spec: the UI path and the dev API path produce identical character, state, and flags.
+ * @fileoverview Checks that the UI and the dev API agree on character, state
+ * and flags.
  *
  * @module tests/e2e/builder/builder-parity.spec
  * @version 1.0.0

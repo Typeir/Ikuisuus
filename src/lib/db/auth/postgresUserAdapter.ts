@@ -17,8 +17,6 @@ import type { UserAdapter } from './userAdapter';
 
 const log = logger.child({ module: 'PostgresUser' });
 
-/* ────────────────────────  Row mapper  ─────────────────────────────── */
-
 /**
  * Maps a MikroORM `CorrectionsUser` entity to a `StoredUser` domain object.
  *
@@ -33,8 +31,6 @@ const rowToUser = (row: CorrectionsUserEntity): StoredUser => ({
   createdAt: formatDate(row.createdAt) ?? new Date().toISOString(),
   lastLoginAt: formatDate(row.lastLoginAt),
 });
-
-/* ───────────────────────────  Adapter  ─────────────────────────────── */
 
 /**
  * MikroORM-backed user adapter for the `corrections_users` table.

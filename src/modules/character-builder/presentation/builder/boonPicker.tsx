@@ -84,7 +84,9 @@ export const BoonPicker: React.FC<BoonPickerProps> = ({
     () => new Set(),
   );
 
-  /* Top-level boons only; `parentName` children are picked via sub-options. */
+  /**
+   * Top-level boons; children with a `parentName` are picked as sub-options.
+   */
   const boons: BloodlineBoon[] = useMemo(
     () =>
       (bloodlines.find((b) => b.slug === bloodlineSlug)?.boons ?? []).filter(
@@ -103,7 +105,7 @@ export const BoonPicker: React.FC<BoonPickerProps> = ({
   }, []);
 
   const aspectFilter = useAspectFilter();
-  /* The bar summarises the current picks; pressing one narrows the list. */
+  /** Tags of the current picks, which the bar shows as filters for the list. */
   const boonTagLists = useMemo(
     () => selectedBoons.map((s) => s.tags),
     [selectedBoons],

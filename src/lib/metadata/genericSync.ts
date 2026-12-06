@@ -73,6 +73,10 @@ function childContext(em: EntityManager): ChildSyncContext {
 /**
  * Syncs one content table for a locale, diffing on `versionHash`.
  *
+ * @remarks Flushes once for the whole table before it recreates children, or
+ * old and new child rows collide on a unique key.
+ * @remarks A flush per record instead makes a remote seed take minutes.
+ *
  * @param {EntityManager} em - Transaction-scoped entity manager
  * @param {string} locale - Locale code
  * @param {SyncTarget} target - Table to sync
@@ -148,11 +152,6 @@ export async function syncTable(
     }
   }
 
-  /* One flush for the whole table before recreating updated rows' children:
-     the old child rows must be deleted before their replacements insert, or a
-     unique key on the child table collides. Flushing per record here instead
-     turned a remote-database seed from seconds into minutes — every updated
-     row paid its own network round trips. */
   if (pendingChildren.length > 0) {
     await em.flush();
     for (const { entity, record } of pendingChildren) {

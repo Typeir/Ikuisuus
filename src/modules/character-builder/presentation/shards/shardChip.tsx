@@ -171,5 +171,6 @@ const PREVIEW_CHARS = 150;
   );
 };
 
+/** Memoized shard chip. */
 export const ShardChip = memo(ShardChipImpl);
 ShardChip.displayName = 'ShardChip';

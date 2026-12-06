@@ -40,6 +40,7 @@ import Tooltip from './Tooltip';
 import Unit from './Unit';
 import UnitSwitcher from './UnitSwitcher';
 
+/** Components an MDX page may use by name. */
 export const components = {
   ...slotComponents,
   Aspect,

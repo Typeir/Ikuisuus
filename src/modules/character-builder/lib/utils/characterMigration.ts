@@ -1,8 +1,7 @@
 /**
  * @fileoverview Upgrades a persisted character to the current entity shape.
- * @description A sheet saved before the Damocles 2.0 migrations carries six
- * ability scores, the old skill list and a flat armour class; this maps them
- * onto five scores, the current skills, and Deflect plus Dodge
+ * @remarks Maps six ability scores to five, the old skills to the current ones
+ * and a flat armour class to Deflect plus Dodge.
  *
  * @module modules/character-builder/lib/utils/characterMigration
  * @version 1.0.0

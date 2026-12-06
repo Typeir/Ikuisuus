@@ -1,6 +1,9 @@
 /**
  * @fileoverview Rejects a library link that reaches no page.
  * @module application/rules/linkDead
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic } from '../../domain/diagnostic.ts';
 import type { LinkToken } from '../../domain/document.ts';

@@ -26,6 +26,7 @@ import {
 import { ButtonSample } from './ButtonSample';
 import styles from './page.module.scss';
 
+/** Renders the route on every request. */
 export const dynamic = 'force-dynamic';
 
 const BARE_VARIANT: ButtonVariant = {

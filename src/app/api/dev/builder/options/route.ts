@@ -1,5 +1,6 @@
 /**
- * @fileoverview Dev builder options route; lists valid options for one slot. 404 unless enabled.
+ * @fileoverview Dev builder options route; lists valid options for one slot.
+ * @remarks Every request is a 404 unless `IK_DEV_BUILDER=1` outside production.
  *
  * @module src/app/api/dev/builder/options/route
  * @version 1.0.0

@@ -11,8 +11,6 @@
 
 import { z } from 'zod';
 
-/* ────────────────────────────  User Role  ──────────────────────────── */
-
 /**
  * Allowed user roles.
  *
@@ -23,8 +21,6 @@ export const UserRole = z.enum(['admin', 'editor']);
 
 /** Inferred TypeScript type for user roles. */
 export type UserRole = z.infer<typeof UserRole>;
-
-/* ────────────────────────────  Stored User  ─────────────────────────── */
 
 /**
  * User record as persisted in the storage backend.
@@ -55,8 +51,6 @@ export const StoredUserSchema = z.object({
 /** Inferred TypeScript type for a stored user. */
 export type StoredUser = z.infer<typeof StoredUserSchema>;
 
-/* ─────────────────────────  Login Request  ──────────────────────────── */
-
 /**
  * Payload sent by the client to log in.
  *
@@ -70,8 +64,6 @@ export const LoginRequestSchema = z.object({
 
 /** Inferred TypeScript type for a login request body. */
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
-
-/* ─────────────────────────  Login Response  ─────────────────────────── */
 
 /**
  * Successful login response returned to the client.
@@ -93,8 +85,6 @@ export const LoginResponseSchema = z.object({
 
 /** Inferred TypeScript type for a login response body. */
 export type LoginResponse = z.infer<typeof LoginResponseSchema>;
-
-/* ────────────────────────  Create User Request  ─────────────────────── */
 
 /**
  * Payload for creating a new user (admin-only operation).
@@ -122,8 +112,6 @@ export const CreateUserRequestSchema = z.object({
 /** Inferred TypeScript type for a create-user request body. */
 export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;
 
-/* ────────────────────────  Session Payload  ──────────────────────────── */
-
 /**
  * Decoded information from a session token.
  *
@@ -139,8 +127,6 @@ export const SessionPayloadSchema = z.object({
 
 /** Inferred TypeScript type for a decoded session payload. */
 export type SessionPayload = z.infer<typeof SessionPayloadSchema>;
-
-/* ──────────────────────────  Validate Response  ─────────────────────── */
 
 /**
  * Response from the /api/auth/validate endpoint.

@@ -1,6 +1,10 @@
 /**
- * @fileoverview VS Code client: starts the content lint language server for markdown content files.
+ * @fileoverview VS Code client that starts the content lint language server for
+ * markdown content files.
  * @module extension
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import { commands, workspace, type ExtensionContext } from 'vscode';
 import { LanguageClient, TransportKind, type LanguageClientOptions, type ServerOptions } from 'vscode-languageclient/node';

@@ -21,8 +21,6 @@ import type {
 } from '../../schemas/vocationMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a MikroORM `VocationEntity` (with populated features) to a
  * `VocationMetadata` domain object.
@@ -78,8 +76,6 @@ const rowToVocation = (row: VocationEntity): VocationMetadata => {
     indexVersion: orUndef(row.indexVersion),
   };
 };
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed vocation repository.

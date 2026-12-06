@@ -119,8 +119,10 @@ const Statlet: React.FC<StatletProps> = ({
 }) => {
   const { values, kept } = readSlots(children, MONSTER_SLOT_NAMES, slots, true);
 
-  /* The heading is the thing's name, and it opens the block rather than
-     following the numbers, so it is taken out of the body first. */
+  /**
+   * Body nodes, from which the heading is taken to open the block above the
+   * numbers.
+   */
   const nodes = React.Children.toArray(kept);
   const at = nodes.findIndex((node) => isHeadingNode(node));
   const heading = at === -1 ? null : nodes[at];

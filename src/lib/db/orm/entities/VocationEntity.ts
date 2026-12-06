@@ -22,8 +22,6 @@ import {
 } from '@/lib/db/orm/schema';
 import { Collection } from '@mikro-orm/core';
 
-/* ─────────────────────────  Embeddable VOs  ─────────────────────────── */
-
 /**
  * Skill proficiency grant — maps to `skill_count`, `skill_choices`.
  */
@@ -47,8 +45,6 @@ export class VocationSpellcastingEmbed {
   @OrmProperty({ type: 'string', nullable: true })
   progression?: string | null;
 }
-
-/* ─────────────────────  Child Entity  ──────────────────────────────── */
 
 /**
  * MikroORM entity for the `vocation_features` child table.
@@ -108,8 +104,6 @@ export class VocationFeatureEntity {
   @OrmProperty({ type: 'string[]', nullable: true })
   grants?: string[] | null;
 }
-
-/* ────────────────────────────  Entity  ─────────────────────────────── */
 
 /**
  * MikroORM entity for the `vocations` table.

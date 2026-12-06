@@ -1,6 +1,9 @@
 /**
  * @fileoverview Proposes keywords, damage types, units, routes and anchors at a cursor.
  * @module application/completions
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Span } from '../domain/diagnostic.ts';
 import type { Registry } from '../domain/registry.ts';

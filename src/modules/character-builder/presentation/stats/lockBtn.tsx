@@ -14,6 +14,7 @@ import { useTranslations } from 'next-intl';
 import { memo } from 'react';
 import styles from '../CharacterSheet/characterSheet.module.scss';
 
+/** Props for the lock button. */
 export interface LockBtnProps {
   /** Predicate */
   isUnlocked: (k: string) => boolean;

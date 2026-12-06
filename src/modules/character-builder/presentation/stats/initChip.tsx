@@ -15,6 +15,16 @@ import { memo } from 'react';
 import styles from '../CharacterSheet/characterSheet.module.scss';
 import { LockBtn } from './lockBtn';
 
+/**
+ * Props for the initiative chip.
+ *
+ * @interface InitChipProps
+ * @property {number} initBonus - Initiative bonus
+ * @property {string} initStr - Initiative as displayed
+ * @property {(k: string) => boolean} isUnlocked - Tells whether a stat is in edit mode
+ * @property {(k: string) => void} toggle - Switches the edit mode of a stat
+ * @property {(initiativeBonus: number) => void} onChange - Fires when the bonus is edited
+ */
 export interface InitChipProps {
   initBonus: number;
   initStr: string;
@@ -53,4 +63,5 @@ const InitChip = ({
   );
 };
 
+/** Memoized initiative chip. */
 export const InitChipMemo = memo(InitChip);

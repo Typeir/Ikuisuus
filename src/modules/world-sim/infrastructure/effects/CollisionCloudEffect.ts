@@ -112,6 +112,9 @@ export class CollisionCloudEffect {
    * Builds the four-layer scene graph: debris points, opaque grey core,
    * russian-doll additive shells, and the corona shell.
    *
+   * @remarks All child mesh scales start at zero so that even an accidental
+   * visible frame before the first valid update renders nothing.
+   *
    * @param {string} pairId - Collision pair identifier.
    */
   constructor(pairId: string) {
@@ -151,8 +154,6 @@ export class CollisionCloudEffect {
     this.group.add(this.coronaFarMesh);
     this.group.add(this.coronaNearMesh);
 
-    /* Pre-zero all child mesh scales so even an accidental visible frame
-       before the first valid update renders nothing. */
     this.debrisMesh.scale.setScalar(0);
     this.coreMesh.scale.setScalar(0);
     this.coronaNearMesh.scale.setScalar(0);
@@ -183,6 +184,20 @@ export class CollisionCloudEffect {
   /**
    * Updates the cloud each frame.
    *
+   * @remarks The planets have to separate between explosions, otherwise a
+   * single sustained overlap would respawn the effect the moment the previous
+   * one finishes fading.
+   * @remarks Each axis rotates at a constant rate (a fraction of
+   * ROTATION_BASE_SPIN) so that the explosion tumbles steadily, and accumulates
+   * via deltaTime so that framerate does not change the visual rate.
+   * @remarks While the core is mostly opaque it anchors depth so that additive
+   * shells do not z-fight each other. Once it has faded below 0.5 it stops
+   * writing depth, so the shells behind it are not clipped by a near-invisible
+   * plane.
+   * @remarks The corona intensity multiplier is 3.2. The inward fade (uFadeT)
+   * erases the outermost rim first, and noise-driven colour and alpha jitter
+   * keeps it from looking uniform.
+   *
    * @param {CollisionCloudUpdateParams} params - Per-frame inputs.
    */
   update(params: CollisionCloudUpdateParams): void {
@@ -197,16 +212,15 @@ export class CollisionCloudEffect {
     const dist = lansPos.distanceTo(itaPos);
     const avgRadius = (lansRadius + itaRadius) * 0.5;
     const surfaceGap = Math.max(0, dist - lansRadius - itaRadius);
-    /* Require real positional separation (dist > 0). Both meshes reading
-       (0,0,0) would otherwise spawn the cloud at world origin — right on
-       top of Kultharja — producing a phantom "glow behind the sun". */
+    /**
+     * True when the planets are really apart (dist > 0). Both meshes reading
+     * (0,0,0) would otherwise spawn the cloud at world origin, right on top of
+     * Kultharja, producing a phantom "glow behind the sun".
+     */
     const validPositions = dist > 1e-3;
     const inProximity =
       validPositions && surfaceGap < avgRadius * TRIGGER_GAP_SCALE;
 
-    /* Require the planets to actually separate between explosions, otherwise
-       a single sustained overlap would respawn the effect the moment the
-       previous one finishes fading. */
     if (!inProximity) {
       this.wasOutOfProximity = true;
     }
@@ -237,10 +251,6 @@ export class CollisionCloudEffect {
     this.group.visible = true;
     this.group.position.lerpVectors(lansPos, itaPos, 0.5);
 
-    /* Smooth rotation: each axis advances at a constant rate (a fraction of
-       ROTATION_BASE_SPIN) so the explosion tumbles steadily without the
-       jittery speed-up/slow-down that the |sin|-driven term used to add.
-       Accumulate via deltaTime so framerate doesn't change the visual rate. */
     this.group.rotation.x +=
       ROTATION_BASE_SPIN * COLLISION_ROTATION_AXIS_DAMPING.x * deltaTime;
     this.group.rotation.y +=
@@ -248,25 +258,27 @@ export class CollisionCloudEffect {
     this.group.rotation.z +=
       ROTATION_BASE_SPIN * COLLISION_ROTATION_AXIS_DAMPING.z * deltaTime;
 
-    /* Displacement is full at the start (jagged debris) and collapses to a
-       smooth sphere over the fade. Pre-apex: 100%. Post-apex: linear ramp
-       to 0. The core fades through alpha (uOpacity), not displacement. */
+    /**
+     * Progress from apex to the end of the fade. Displacement is full at the
+     * start (jagged debris) and collapses to a smooth sphere over the fade.
+     * Pre-apex: 100%. Post-apex: linear ramp to 0. The core fades through alpha
+     * (uOpacity), not displacement.
+     */
     const postApexT =
       this.phaseTime <= APEX_TIME
         ? 0
         : Math.min(1, (this.phaseTime - APEX_TIME) / FADE_DURATION);
     const displacementEnvelope = 1 - postApexT;
-    /* Boost shader-time so all noise-driven vertex displacement scrolls
-       faster than wall-clock without affecting the phase clock. */
+    /**
+     * Shader time, boosted so that all noise-driven vertex displacement scrolls
+     * faster than wall-clock without affecting the phase clock.
+     */
     const shaderTime = time * NOISE_TIME_SCALE;
     this.coreMesh.scale.setScalar(sizeNorm * avgRadius * CORE_RADIUS_SCALE);
     this.coreMaterial.uniforms.uTime.value = shaderTime;
     this.coreMaterial.uniforms.uDisplacementScale.value =
       CORE_BASE_DISPLACEMENT * displacementEnvelope;
     this.coreMaterial.uniforms.uOpacity.value = opacity;
-    /* While the core is mostly opaque it anchors depth so additive shells
-       don't z-fight each other. Once it's faded below ~0.5, stop writing
-       depth so the shells behind it aren't clipped by a near-invisible plane. */
     this.coreMaterial.depthWrite = opacity > 0.5;
 
     this.debrisMesh.scale.setScalar(sizeNorm * avgRadius * DEBRIS_RADIUS_SCALE);
@@ -282,10 +294,12 @@ export class CollisionCloudEffect {
     this.coronaFarMesh.scale.setScalar(
       sizeNorm * avgRadius * CORONA_RADIUS_SCALE,
     );
-    /* Corona uses a shorter fade window than the rest of the explosion so it
-       fully dissipates ~CORONA_FADE_LEAD seconds earlier. Recomputing the
-       phase envelope with the smaller window gives an independent opacity
-       curve without disturbing the master timing used by core/shells. */
+    /**
+     * Envelope with a shorter fade window than the rest of the explosion, so
+     * that the corona dissipates CORONA_FADE_LEAD seconds earlier. Recomputing
+     * it gives an independent opacity curve without disturbing the master
+     * timing used by core and shells.
+     */
     const coronaPhase = computePhaseEnvelope(
       this.phaseTime,
       APEX_TIME,
@@ -296,9 +310,6 @@ export class CollisionCloudEffect {
       this.phaseTime <= APEX_TIME
         ? 0
         : Math.min(1, (this.phaseTime - APEX_TIME) / CORONA_FADE_DURATION);
-    /* Intensity multiplier bumped 2.4 → 3.2 so the corona reads as slightly
-       more opaque. The inward fade (uFadeT) erases the outermost rim first,
-       and noise-driven colour/alpha jitter keeps it from looking uniform. */
     this.coronaNearMaterial.uniforms.uIntensity.value =
       coronaPhase.opacity * 3.2;
     this.coronaFarMaterial.uniforms.uIntensity.value =

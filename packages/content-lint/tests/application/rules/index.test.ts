@@ -1,5 +1,5 @@
 /**
- * @fileoverview Tests the rule set as a whole: identifiers, order and summaries.
+ * @fileoverview Tests identifiers, order and summaries of the whole rule set.
  * @module tests/application/rules/index.test
  */
 import { describe, expect, it } from 'vitest';

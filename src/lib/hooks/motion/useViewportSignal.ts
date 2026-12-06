@@ -25,8 +25,7 @@ export function useViewportSignal(
   const latest = useRef(run);
   latest.current = run;
 
-  /* Joined so a call site may pass a fresh array each render without the
-     listeners being torn down and rebuilt on every commit. */
+  /** Joined, so a fresh array on each render does not rebuild the listeners. */
   const names = events.join(' ');
 
   useEffect(

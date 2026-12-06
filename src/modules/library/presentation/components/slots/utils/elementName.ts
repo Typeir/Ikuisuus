@@ -1,7 +1,7 @@
 /**
  * @fileoverview Reads the authored name of an MDX element.
- * @description The compile step stamps the name on every component; this reads
- * it back, so a parent can recognise its children without their component
+ * @description Reads the name the compile step stamps on every component so
+ * that a parent recognises its children.
  *
  * @module modules/library/presentation/components/slots/utils/elementName
  * @version 1.0.0
@@ -15,10 +15,10 @@ import React, { type ReactNode } from 'react';
 /**
  * The authored name of a node.
  *
- * @description Read from the attribute the compile step stamped, or from the
- * component itself for an element built in code rather than written in MDX. A
- * client component carries no name on the server, so the stamp is the only
- * answer there.
+ * @remarks Reads the stamp of the compile step, or the component itself for an
+ * element built in code.
+ * @remarks On the server only the stamp answers because a client component
+ * carries no name there.
  *
  * @param {ReactNode} node - Node to read
  * @returns {string} Authored name, or an empty string for anything else

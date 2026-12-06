@@ -14,10 +14,13 @@ import type { ScannedDocument } from '../../src/domain/document.ts';
 import type { Registry } from '../../src/domain/registry.ts';
 import { DEFAULT_SETTINGS, type LintSettings, type Rule } from '../../src/domain/rule.ts';
 
-/** Conditions page: a namespace index with a title and three sections. */
+/** Conditions page, a namespace index with a title and three sections. */
 export const CONDITIONS = ['---', 'keywordIndex: condition', '---', '', '# Conditions', '', '## Blinded', '', '- Cannot see.', '', '---', '', '## Stunned', '', '- Cannot act.', '', '## Banishment', '', '- Gone.', ''].join('\n');
 
-/** Movement page: one declared bare term, and one declared term with no heading. */
+/**
+ * Movement page with one declared bare term, and one declared term with no
+ * heading.
+ */
 export const MOVEMENT = ['---', 'keywords:', '  - difficult terrain', '  - ghost term', '---', '', '# Movement', '', '## Difficult Terrain', '', 'Movement costs double.', ''].join('\n');
 
 /** Files every fixture tree starts with. */

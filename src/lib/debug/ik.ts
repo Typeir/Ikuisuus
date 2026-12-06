@@ -83,9 +83,9 @@ export interface IkModules {
  * @property {() => import('@/lib/types/character').CharacterSheet} getCharacter - Displayed character (draft while editing)
  * @property {(carry?: import('@/modules/character-builder/application/builderCore/types').CarryOptions) => import('@/modules/character-builder/application/builderCore/builderState').BuilderState} getState - Computed state
  * @property {(carry?: import('@/modules/character-builder/application/builderCore/types').CarryOptions) => import('@/modules/character-builder/application/builderCore/types').BuilderFlag[]} getFlags - Advisory flags
- * @property {(patch: Partial<import('@/lib/types/character').CharacterSheet>) => Promise<import('@/modules/character-builder/application/builderCore/types').BuilderSnapshot & { diff: unknown }>} patch - Merges a patch through the sheet mutators, waits for settle, returns snapshot and diff
+ * @property {(patch: Partial<import('@/lib/types/character').CharacterSheet>) => Promise<import('@/modules/character-builder/application/builderCore/types').BuilderSnapshot & { diff: unknown }>} patch - Merges a patch through the sheet mutators and returns the settled snapshot with its diff
  * @property {(character: import('@/lib/types/character').CharacterSheet) => Promise<import('@/modules/character-builder/application/builderCore/types').BuilderSnapshot>} load - Upserts and activates a character, waits for settle
- * @property {(payload: import('@/modules/character-builder/application/builderCore/types').BuilderPayload, options?: { locale?: string; threshold?: number }) => Promise<unknown>} create - Builds via the dev API, loads the result, waits for settle
+ * @property {(payload: import('@/modules/character-builder/application/builderCore/types').BuilderPayload, options?: { locale?: string; threshold?: number }) => Promise<unknown>} create - Builds via the dev API, then loads the result and waits for settle
  * @property {(slot: import('@/modules/character-builder/application/builderCore/types').BuilderSlot, vocationIndex?: number) => Promise<unknown>} options - Lists slot options for the displayed character via the dev API
  * @property {() => void} edit - Enters edit mode
  * @property {() => void} save - Saves and leaves edit mode

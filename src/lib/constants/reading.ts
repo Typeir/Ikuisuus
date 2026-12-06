@@ -7,12 +7,9 @@
  */
 
 /**
- * How far down the screen the line a reader reads at sits, as a share of it.
+ * Share of the screen height at which the reading line sits.
  *
- * @description One number for three things that would otherwise disagree:
- * which section the track calls the one you are on, where a heading is put
- * when you ask to be taken to it, and how far through a sheet its bar says you
- * have come. Asking for a section should leave it where the track already
- * says you are, and the middle is where the eye goes.
+ * @remarks The section track, the jump to a heading and the progress bar of a
+ * sheet all use this line.
  */
 export const READING_LINE = 0.5;

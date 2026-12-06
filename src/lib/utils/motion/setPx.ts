@@ -14,11 +14,8 @@ const SLACK = 2;
 /**
  * Writes a measured length to a custom property, unless it barely moved.
  *
- * @description A property that feeds the layout it was measured from closes a
- * loop: writing it resizes the thing measured, the observer runs again, and
- * the two answers differ by a rounding error rather than settling. Ignoring a
- * change smaller than anyone can see ends the loop where the arithmetic will
- * not.
+ * @remarks Ignoring small changes ends the loop of a property that feeds the
+ * layout it was measured from.
  *
  * @param {HTMLElement} el - The element carrying the property.
  * @param {string} prop - The custom property's name, `--` and all.
@@ -44,8 +41,8 @@ export function setPx(
 /**
  * Writes a measured length, or takes the property away when there is none.
  *
- * @description A property left behind at its last value is worse than absent,
- * since the stylesheet's own fallback never gets its turn.
+ * @remarks Without a measurement the property is removed so that the fallback
+ * in the stylesheet applies.
  *
  * @param {HTMLElement} el - The element carrying the property.
  * @param {string} prop - The custom property's name, `--` and all.

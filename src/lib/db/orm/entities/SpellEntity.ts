@@ -23,8 +23,6 @@ import {
 } from '@/lib/db/orm/schema';
 import { Collection } from '@mikro-orm/core';
 
-/* ─────────────────────────  Embeddable VOs  ─────────────────────────── */
-
 /**
  * Spell component requirements — maps to `component_verbal`,
  * `component_somatic`, `component_material`, `component_material_description`.
@@ -47,8 +45,6 @@ export class SpellComponentEmbed {
   })
   materialDescription?: string | null;
 }
-
-/* ────────────────────────────  Entities  ───────────────────────────── */
 
 /**
  * MikroORM entity for the `spell_lists` table.

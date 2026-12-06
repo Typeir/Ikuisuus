@@ -9,6 +9,7 @@
 
 type Callback = (path: string | null) => void;
 
+/** Holds the active sidebar path outside React and tells subscribers when it changes. */
 class SidebarActivePathStore {
   private subscribers: Set<Callback> = new Set();
   private _value: string | null = null;

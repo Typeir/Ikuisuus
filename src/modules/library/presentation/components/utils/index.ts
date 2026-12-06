@@ -165,6 +165,8 @@ function fromFallback(rawContent: string): string {
 /**
  * Resolves a deterministic single stream segment for a given page.
  *
+ * @remarks A repository error is not fatal and leads to the hash fallback.
+ *
  * @param {string} locale - Content locale (e.g. "en", "es")
  * @param {string[]} slugSegments - Decoded slug path segments
  * @param {string} rawContent - Raw MDX source used as fallback seed
@@ -214,9 +216,7 @@ export async function resolveStreamSegment(
       default:
         break;
     }
-  } catch (_err) {
-    /* Repository errors are non-fatal — fall through to the hash fallback */
-  }
+  } catch {}
 
   return fromFallback(rawContent);
 }

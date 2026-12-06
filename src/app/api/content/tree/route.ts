@@ -13,6 +13,12 @@ import {
 } from '@/modules/navigation-sidebar/infrastructure/server/treeHandler';
 import { NextRequest, NextResponse } from 'next/server';
 
+/**
+ * Returns one page of a content directory listing.
+ *
+ * @param {NextRequest} req - Request with locale, path, paging, filter and sort query params
+ * @returns {Promise<NextResponse>} Listing, or 500 on failure
+ */
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const params = req.nextUrl.searchParams;
 

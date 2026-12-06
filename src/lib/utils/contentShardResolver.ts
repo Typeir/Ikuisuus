@@ -58,7 +58,7 @@ export function resolveShards(
       continue;
     }
 
-    /* Try anchor, then name (fallback for legacy saved characters). */
+    /** Match by anchor, then by name for characters saved before anchors. */
     const entry =
       entries.find((e) => e.anchor === key) ??
       entries.find((e) => e.name === key) ??
@@ -157,6 +157,11 @@ function clampToElementBoundary(block: string): string {
 /**
  * Find a heading by case-insensitive text match and extract its block.
  *
+ * @remarks An exact heading anywhere on the page wins over a longer one that
+ * ends in the same words.
+ * @remarks Stops at a closing JSX tag without its opener, counted per tag
+ * because a close and a reopen on one line net zero.
+ *
  * @function extractByHeadingText
  * @param {string[]} lines - File lines array
  * @param {string} heading - Heading text to search for
@@ -167,8 +172,6 @@ function extractByHeadingText(lines: string[], heading: string): string | null {
   let startIdx = -1;
   let headingLevel = 0;
 
-  /* Strict pass first: an exact heading anywhere on the page wins over a
-     suffix match, which would otherwise grab a containing heading. */
   for (const exact of [true, false]) {
     for (let i = 0; i < lines.length; i++) {
       const match = /^(#{1,6})\s+(.+)$/.exec(lines[i]);
@@ -208,11 +211,6 @@ function extractByHeadingText(lines: string[], heading: string): string | null {
       break;
     }
 
-    /* A close with no matching open inside the block means the heading sat
-       inside an element that ends here. Carrying on would take that stray
-       closing tag along and the extracted source would not compile. Checked
-       per tag, not per line: a close followed by a reopen on one line nets
-       zero and would slip past a line-level check. */
     for (const tag of line.matchAll(JSX_TAG)) {
       if (tag[1]) depth--;
       else if (!tag[2]) depth++;

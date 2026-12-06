@@ -23,7 +23,9 @@ const withBundleAnalyzerConfig = withBundleAnalyzer({
   enabled: process.env.ANALYZE === "true",
 });
 
-/* Turbopack requires loader names as strings, not functions; bundled in pre-init. */
+/**
+ * MDX loader with plugins given by name, because Turbopack takes no functions.
+ */
 const withMdx = withMDX({
   extension: /\.mdx?$/,
   options: {
@@ -89,7 +91,9 @@ const nextConfig: NextConfig = {
   env: {
     OG_SOURCE_VERSION: ogSourceVersion(),
   },
-  /* Sass 16 uses loadPaths; charset: false prevents BOM in output. */
+  /**
+   * Sass 16 reads `loadPaths`; `charset: false` keeps a BOM out of the output.
+   */
   sassOptions: {
     loadPaths: [path.join(__dirname, "src/styles")],
     charset: false,
@@ -101,7 +105,7 @@ const nextConfig: NextConfig = {
     "@resvg/resvg-js",
   ],
   pageExtensions: ["ts", "tsx", "mdx"],
-  /* Exclude test/build/Foundry paths; content traced via outputFileTracingIncludes. */
+  /** Leaves test, build and Foundry paths out of the function bundles. */
   outputFileTracingExcludes: {
     "**/*": [
       "./tests/**",
@@ -111,7 +115,10 @@ const nextConfig: NextConfig = {
       "./.ignore/**",
     ],
   },
-  /* Requires src/content and the .meta mirror tree in bundles for content routes. */
+  /**
+   * Adds the content and its .meta mirror tree, which content routes read at
+   * runtime.
+   */
   outputFileTracingIncludes: {
     "**/*": ["./src/content/**", "./.meta/**"],
   },
@@ -132,7 +139,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  /* SVG and GLSL loaders; path aliases removed (use tsconfig paths). */
+  /** SVG and GLSL loaders; path aliases come from tsconfig. */
   turbopack: {
     rules: {
       "*.svg": {

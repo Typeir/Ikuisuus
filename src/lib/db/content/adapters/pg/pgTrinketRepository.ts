@@ -17,8 +17,6 @@ import type { TrinketRepository } from '../../repositories/trinketRepository';
 import type { TrinketMetadata } from '../../schemas/trinketMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a MikroORM `Trinket` entity to a `TrinketMetadata` domain object.
  *
@@ -46,8 +44,6 @@ const rowToTrinket = (row: TrinketEntity): TrinketMetadata => ({
   tags: nonEmpty(row.tags),
   description: orUndef(row.description),
 });
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed trinket repository.

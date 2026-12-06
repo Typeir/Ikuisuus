@@ -20,6 +20,8 @@
  * @property {string} text - Primary text colour (`--color-text`)
  * @property {string} textMuted - Muted text colour (`--color-text-secondary`)
  * @property {string} border - Border colour (`--color-border`)
+ * @property {string} transparent - No colour (`--color-transparent`)
+ * @property {string} imageShadow - Shadow under the entity image
  */
 export const OG_TOKENS = {
   bg: '#111217',
@@ -32,6 +34,8 @@ export const OG_TOKENS = {
   text: '#c8ccc7',
   textMuted: '#a1a1aa',
   border: '#2a2c35',
+  transparent: 'transparent',
+  imageShadow: 'rgba(0,0,0,0.7)',
 } as const;
 
 /** Canvas width in pixels. */

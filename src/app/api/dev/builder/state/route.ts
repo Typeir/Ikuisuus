@@ -1,5 +1,7 @@
 /**
- * @fileoverview Dev builder state route; returns computed state and flags for a character. 404 unless enabled.
+ * @fileoverview Dev builder state route; returns computed state and flags for a
+ * character.
+ * @remarks Every request is a 404 unless `IK_DEV_BUILDER=1` outside production.
  *
  * @module src/app/api/dev/builder/state/route
  * @version 1.0.0

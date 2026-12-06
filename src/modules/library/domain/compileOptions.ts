@@ -8,6 +8,7 @@
 
 import type { EvaluateOptions } from 'next-mdx-remote-client/rsc';
 
+/** Plugin options of the MDX evaluator. */
 type EvaluateMdxOptions = EvaluateOptions['mdxOptions'];
 
 /**

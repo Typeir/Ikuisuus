@@ -24,8 +24,6 @@ import type {
 } from '../../schemas/featMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a `FeatFeatureEntity` row to the `FeatFeature` domain type.
  *
@@ -91,8 +89,6 @@ const rowToFeat = (row: FeatEntity): FeatMetadata => {
     indexVersion: orUndef(row.indexVersion),
   };
 };
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /** @property {string[]} populateFields - Relations to populate on every feat query. */
 const populateFields = ['features'] as const;

@@ -1,6 +1,9 @@
 /**
  * @fileoverview Suggests a keyword where prose names a keyword term in plain words.
  * @module application/rules/keywordBareTerm
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic, Severity } from '../../domain/diagnostic.ts';
 import type { ProseRun } from '../../domain/document.ts';

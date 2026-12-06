@@ -35,7 +35,7 @@ export interface DefenceChipProps {
   onDodge: (dodge: number) => void;
 }
 
-/** Defence chip: the total always, the two parts as inputs when unlocked. */
+/** Defence chip that shows the total, and its two parts as inputs when unlocked. */
 const DefenceChip = ({
   deflect,
   dodge,
@@ -81,4 +81,5 @@ const DefenceChip = ({
   );
 };
 
+/** Memoized defence chip. */
 export const DefenceChipMemo = memo(DefenceChip);

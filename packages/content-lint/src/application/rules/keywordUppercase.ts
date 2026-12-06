@@ -1,6 +1,9 @@
 /**
  * @fileoverview Rejects capital letters in the value of a keyword from a lowercase namespace.
  * @module application/rules/keywordUppercase
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic } from '../../domain/diagnostic.ts';
 import type { Rule } from '../../domain/rule.ts';

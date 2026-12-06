@@ -70,6 +70,8 @@ async function resolveHits(
 /**
  * Debounced search hook using the client-side Pagefind bundle.
  *
+ * @remarks The minimum query length applies only without a filter.
+ *
  * @param {string} term - Raw search term, debounced internally
  * @param {string} locale - Locale code
  * @param {number} [debounceMs=300] - Debounce delay
@@ -91,16 +93,18 @@ export function useSearch(
   const [error, setError] = useState<Error | null>(null);
   const requestIdRef = useRef(0);
 
-  /* Unresolved hits for the current request, and how far into them the
-     resolved results reach. Held in refs so `loadMore` stays stable and does
-     not re-arm the caller's observer on every batch. */
+  /**
+   * Unresolved hits of the current request, in a ref so that `loadMore` stays
+   * stable.
+   */
   const hitsRef = useRef<PagefindResult[]>([]);
   const hitLocaleRef = useRef(locale);
   const resolvedRef = useRef(0);
   const loadingMoreRef = useRef(false);
 
-  /* Serialized so a caller building the object inline does not retrigger the
-     search on every render. */
+  /**
+   * Serialized, so a fresh filter object on each render does not search again.
+   */
   const filterKey = JSON.stringify(filters ?? {});
 
   const doSearch = useCallback(
@@ -117,8 +121,6 @@ export function useSearch(
       resolvedRef.current = 0;
       loadingMoreRef.current = false;
 
-      /* A filter is a query in its own right, so the minimum length applies
-         only when there is nothing else to search by. */
       if (q.length < MIN_QUERY_LENGTH && !filtered) {
         setResults([]);
         setTotal(0);

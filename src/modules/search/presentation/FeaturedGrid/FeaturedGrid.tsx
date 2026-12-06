@@ -49,6 +49,8 @@ interface FeaturedGridProps {
 /**
  * Renders the "featured" discovery section
  *
+ * @remarks The skeleton has the grid and the card anatomy of the loaded data.
+ *
  * @param {FeaturedGridProps} props - Component props
  * @param {string} props.locale - Current locale code
  * @returns {JSX.Element} The featured section
@@ -93,9 +95,6 @@ export function FeaturedGrid({ locale }: FeaturedGridProps): JSX.Element {
           <p className='sr-only' role='status'>
             {t('featuredLoading')}
           </p>
-          {/* One skeleton card per content type — same grid as the data.
-              Mirrors the card anatomy: 24px sigil inline with the type label,
-              over a full-width column of title and description lines. */}
           <div
             className={cn(styles.featuredGrid, 'not-prose')}
             aria-hidden='true'>

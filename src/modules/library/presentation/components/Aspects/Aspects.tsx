@@ -114,9 +114,10 @@ const AspectCarousel: React.FC<{
     const node = ref.current;
     if (!node) return;
 
-    /* Every carousel on the page shares one observer, and lets go of it as
-       soon as it has been seen once. A sheet carries a stat block for each
-       thing a creature can do, and all of them ask this at the same moment. */
+    /**
+     * Leaves the observer that every carousel shares, as soon as this one was
+     * seen.
+     */
     let stop = () => {};
     stop = watchVisible(
       node,
@@ -207,8 +208,9 @@ export const Aspects: React.FC<AspectsProps> = ({
 
   if (!parsed.length) return null;
 
-  /* Set into a heading there is far less room, so the run folds into the
-     carousel sooner than it would given a row to itself. */
+  /**
+   * Count above which the run folds into the carousel, lower inside a heading.
+   */
   const crowded = inline ? INLINE_CAROUSEL_THRESHOLD : CAROUSEL_THRESHOLD;
 
   return (

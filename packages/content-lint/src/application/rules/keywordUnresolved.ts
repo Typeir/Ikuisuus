@@ -1,6 +1,9 @@
 /**
  * @fileoverview Rejects a keyword reference that no file defines, and repairs a missing namespace.
  * @module application/rules/keywordUnresolved
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic } from '../../domain/diagnostic.ts';
 import type { KeywordToken } from '../../domain/document.ts';

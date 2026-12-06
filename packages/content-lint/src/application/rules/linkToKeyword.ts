@@ -1,6 +1,9 @@
 /**
  * @fileoverview Suggests a keyword for a link that points at a section a keyword already names.
  * @module application/rules/linkToKeyword
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Diagnostic } from '../../domain/diagnostic.ts';
 import type { LinkToken } from '../../domain/document.ts';

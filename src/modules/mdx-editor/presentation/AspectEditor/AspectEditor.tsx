@@ -82,9 +82,10 @@ export function AspectEditor({
   const [staged, setStaged] = useState<string[]>(initial);
   const [groups, setGroups] = useState<AspectVocabularyGroup[] | null>(null);
   const [failed, setFailed] = useState(false);
-  /* Progressive mount: the vocabulary is ~600 pills with SVG glyphs; painting
-     them all in one commit stalls low-end devices. Groups mount in idle-time
-     slices after the first paint. */
+  /**
+   * Number of groups mounted, raised in idle time because painting all 600
+   * pills at once stalls low-end devices.
+   */
   const [mounted, setMounted] = useState(INITIAL_GROUPS);
 
   useEffect(() => {

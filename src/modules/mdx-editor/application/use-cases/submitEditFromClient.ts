@@ -8,6 +8,8 @@
  * @since 2.0.0
  */
 
+import { FetchError, fetcher } from '@/lib/fetch/fetcher';
+
 /**
  * Client submission payload.
  *
@@ -51,10 +53,14 @@ export interface SubmitEditResult {
 /**
  * Submits edited content to the corrections API.
  *
+ * @remarks Reports 200 for every success because `fetcher` does not hand out
+ * the status.
+ * @remarks Passes on the status and error text of a rejection, which tell a
+ * conflict from a stale draft.
+ *
  * @param {SubmitEditPayload} payload - Submission payload.
  * @returns {Promise<SubmitEditResult>} Submit result.
  */
-import { FetchError, fetcher } from '@/lib/fetch/fetcher';
 export async function submitEditFromClient(
   payload: SubmitEditPayload,
 ): Promise<SubmitEditResult> {
@@ -77,12 +83,8 @@ export async function submitEditFromClient(
       }),
     });
 
-    /* `status` is only read on the failure path, where it comes from the
-       rejection. A success reports 200 rather than claim a code it cannot see. */
     return { ok: true, status: 200, prUrl: data.prUrl };
   } catch (err) {
-    /* A conflict or a stale draft is reported in the body, and the caller
-       branches on the status, so both are carried through. */
     if (err instanceof FetchError) {
       const body = err.body as { error?: string } | undefined;
       return {

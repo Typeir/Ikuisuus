@@ -1,5 +1,6 @@
 /**
- * @fileoverview Playwright fixture for the character builder: checkpointed actions, settle waits, and hook/API access.
+ * @fileoverview Playwright fixture for the character builder with checkpointed
+ * actions, settle waits, and hook/API access.
  *
  * @module tests/e2e/builder/builderFixture
  * @version 1.0.0

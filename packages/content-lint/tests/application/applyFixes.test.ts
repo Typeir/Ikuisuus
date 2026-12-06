@@ -1,5 +1,6 @@
 /**
- * @fileoverview Tests fix application: one pass, overlap and fixed point.
+ * @fileoverview Tests fix application over one pass, with overlaps and at its
+ * fixed point.
  * @module tests/application/applyFixes.test
  */
 import { describe, expect, it } from 'vitest';

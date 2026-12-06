@@ -1,6 +1,9 @@
 /**
  * @fileoverview Paints every offset of a file with the region it sits in.
  * @module application/regions
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Span } from '../domain/diagnostic.ts';
 import type { Region } from '../domain/document.ts';

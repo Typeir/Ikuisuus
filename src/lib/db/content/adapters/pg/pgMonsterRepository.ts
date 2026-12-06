@@ -30,8 +30,6 @@ import type {
 import { PgMetadataRepository } from './PgMetadataRepository';
 const log = logger.child({ module: 'PGMonsterRepo' });
 
-/* ─────────────────────  Embed → Domain mappers  ─────────────────────── */
-
 /**
  * Maps the Defence embed to a domain `MonsterDefence`.
  *
@@ -148,8 +146,6 @@ const mapFeatures = (
     }));
 };
 
-/* ─────────────────────────────  Row mapper  ──────────────────────────── */
-
 /**
  * Maps a MikroORM `Monster` entity to a typed `MonsterMetadata` domain object.
  *
@@ -190,8 +186,6 @@ const rowToMonster = (row: MonsterEntity): MonsterMetadata => ({
   description: orUndef(row.description),
   indexVersion: orUndef(row.indexVersion),
 });
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed monster repository.

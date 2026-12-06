@@ -15,8 +15,15 @@ import hamburger from './icons/hamburger.svg';
 
 import type { FC, SVGProps } from 'react';
 
+/** Names of the icons in the sprite map. */
 export type IconType = 'arrow' | 'hamburger';
 
+/**
+ * Props for {@link Icon}; every other SVG prop is passed on.
+ *
+ * @interface IconProps
+ * @property {IconType} type - Icon to render
+ */
 export interface IconProps extends SVGProps<SVGSVGElement> {
   type: IconType;
 }
@@ -26,6 +33,15 @@ const iconMap: Record<IconType, FC<SVGProps<SVGSVGElement>>> = {
   hamburger,
 };
 
+/**
+ * Renders one named SVG icon.
+ *
+ * @component
+ * @param {IconProps} props - Component props
+ * @param {IconType} props.type - Icon to render
+ * @param {string} [props.className=''] - Class names of the SVG
+ * @returns {JSX.Element | null} The icon, or null and a warning when the name is unknown
+ */
 const Icon: FC<IconProps> = ({ type, className = '', ...rest }) => {
   const SvgIcon = iconMap[type];
 

@@ -36,7 +36,10 @@ function SearchPageInner(): JSX.Element {
   const q = searchParams.get('q') || '';
   const t = useTranslations('search');
 
-  /* Aspect pills link here via repeated `?aspect=damage:fire` params. */
+  /**
+   * Aspects from repeated `?aspect=damage:fire` params, as aspect pills link
+   * here.
+   */
   const aspectKey = searchParams.getAll('aspect').join('\u0000');
   const filters = useMemo(() => aspectsToFilters(aspectKey ? aspectKey.split('\u0000') : []), [
     aspectKey,
@@ -77,7 +80,6 @@ function SearchPageInner(): JSX.Element {
         )}
       </h1>
 
-      {/* Search bar prefilled from ?q=. */}
       <section className='not-prose mb-6'>
         <SearchBar variant='hero' defaultQuery={q} />
       </section>

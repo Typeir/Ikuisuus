@@ -61,6 +61,9 @@ interface AbilityImportPanelProps {
 /**
  * Segmented import panel for spells, heirlooms, trinkets, and feats.
  *
+ * @remarks Casters can look past their vocation list because a GM may grant any
+ * spell; other characters see every spell anyway.
+ *
  * @component
  * @param {AbilityImportPanelProps} props - Component props
  * @param {boolean} [props.collapsed=false] - Whether the panel is collapsed.
@@ -190,7 +193,6 @@ export const AbilityImportPanel: React.FC<AbilityImportPanelProps> = ({
         </Tooltip>
       </div>
 
-      {/* Segmented tabs */}
       <div className={styles.importTabs} role='tablist'>
         {importTabs.map((tab) => (
           <button
@@ -205,9 +207,6 @@ export const AbilityImportPanel: React.FC<AbilityImportPanelProps> = ({
         ))}
       </div>
 
-      {/* Show-all-spells scope toggle — a GM may grant any spell, so casters
-          can look past their vocation list. Hidden when the list is already
-          unscoped (non-casters see every spell by default). */}
       {activeTab === 'spells' && !!vocationSources?.length && (
         <div className={styles.spellScopeRow}>
           <PipCheckbox
@@ -218,7 +217,6 @@ export const AbilityImportPanel: React.FC<AbilityImportPanelProps> = ({
         </div>
       )}
 
-      {/* Spell level sub-tabs — chevron-scrollable strip */}
       {activeTab === 'spells' && spellLevels.length > 0 && (
         <ChevronScroll
           className={styles.importTabs}
@@ -248,7 +246,6 @@ export const AbilityImportPanel: React.FC<AbilityImportPanelProps> = ({
         </ChevronScroll>
       )}
 
-      {/* Item table (scrolls vertically within the height-capped panel) */}
       <div className={styles.importScroll}>
         {current.loading && (
         <SkeletonGroup>

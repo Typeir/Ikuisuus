@@ -161,7 +161,11 @@ export async function getMonsterBySlug(
   }
 }
 
-/** Internal fetch for single monster by slug. */
+/**
+ * Internal fetch for single monster by slug.
+ *
+ * @remarks A 404 is an answer and is not logged.
+ */
 async function fetchMonsterBySlug(
   slug: string,
   locale: string,
@@ -169,7 +173,6 @@ async function fetchMonsterBySlug(
   try {
     return await fetcher<MonsterData>(`/api/monsters/${slug}?locale=${locale}`);
   } catch (error) {
-    /* A missing monster is an answer, not a fault worth logging. */
     if (error instanceof FetchError && error.status === 404) return null;
 
     logger.error('Error fetching monster', {

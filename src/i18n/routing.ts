@@ -8,6 +8,7 @@
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/lib/constants/locales';
 import { defineRouting } from 'next-intl/routing';
 
+/** Locales next-intl routes. */
 export const routing = defineRouting({
   /** All supported locales */
   locales: [...SUPPORTED_LOCALES],

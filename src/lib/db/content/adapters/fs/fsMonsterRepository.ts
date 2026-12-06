@@ -74,14 +74,15 @@ class FsMonsterRepository
   /**
    * Returns a lightweight index of all monsters for use in dropdowns and search.
    *
+   * @remarks Leaves out object statlets such as plating, because the index
+   * feeds encounter imports.
+   *
    * @param {string} locale - Locale code
    * @returns {Promise<MonsterIndexEntry[]>} Index entries, or `[]` on error
    */
   async listIndex(locale: string): Promise<MonsterIndexEntry[]> {
     try {
       const all = await readMetadataFiles<MonsterMetadata>(locale, SUBDIR);
-      /* Object statlets (plating, blades) are not creatures; the index feeds
-         encounter imports and dropdowns. */
       return all.filter((m) => m.kind !== 'object').map((m) => ({
         slug: m.subSlug || m.slug,
         title: m.title,

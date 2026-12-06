@@ -17,8 +17,6 @@ import type { RuleRepository } from '../../repositories/ruleRepository';
 import type { RuleMetadata } from '../../schemas/ruleMetadata';
 import { PgMetadataRepository } from './PgMetadataRepository';
 
-/* ──────────────────────────────  Row mapper  ─────────────────────────── */
-
 /**
  * Maps a MikroORM `RuleEntity` row to the `RuleMetadata` domain object.
  *
@@ -39,8 +37,6 @@ const rowToRule = (row: RuleEntity): RuleMetadata => ({
   readingTime: orUndef(row.readingTime),
   versionHash: orUndef(row.versionHash),
 });
-
-/* ──────────────────────────────  Repository  ─────────────────────────── */
 
 /**
  * MikroORM-backed rule repository.

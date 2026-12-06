@@ -1,6 +1,9 @@
 /**
  * @fileoverview Rejects a dice block the grammar cannot parse.
  * @module application/rules/diceMalformed
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Rule } from '../../domain/rule.ts';
 import { finding } from './support.ts';

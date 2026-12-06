@@ -1,6 +1,9 @@
 /**
  * @fileoverview Rejects a shortcode opener with no closer on its line.
  * @module application/rules/tokenUnterminated
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Rule } from '../../domain/rule.ts';
 import { finding } from './support.ts';

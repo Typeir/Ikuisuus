@@ -1,6 +1,9 @@
 /**
  * @fileoverview The rule set, in the order findings are produced.
  * @module application/rules/index
+ * @author Typeir
+ * @version 1.0.0
+ * @since 2026-11-29
  */
 import type { Rule } from '../../domain/rule.ts';
 import { diceDamageType } from './diceDamageType.ts';
