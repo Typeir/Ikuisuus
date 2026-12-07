@@ -53,6 +53,16 @@ describe('fetchStubChildren', () => {
     );
   });
 
+  it('should ask for the mounted folders', async () => {
+    mockFetcher.mockResolvedValueOnce([] as never);
+
+    await fetchStubChildren('monsters', 'en', ['quarantine']);
+
+    expect(mockFetcher).toHaveBeenCalledWith(
+      expect.stringContaining('mount=quarantine'),
+    );
+  });
+
   it('should return parsed JSON array on successful fetch', async () => {
     const mockData = [
       { name: 'child1', path: '/child1' },

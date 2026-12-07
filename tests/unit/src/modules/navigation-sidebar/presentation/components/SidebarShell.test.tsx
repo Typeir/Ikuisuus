@@ -10,9 +10,14 @@ import {
     useSidebarExpansionActions,
 } from '@/lib/context/PersistentUiContext';
 import { SidebarShell } from '@/modules/navigation-sidebar/presentation/components/SidebarShell';
+import { PERSISTENT_UI_STORAGE_KEY } from '@/lib/types/persistentUiState';
+import {
+    removePersistentData,
+    storePersistentData,
+} from '@/lib/utils/storePersistentData';
 import { render } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
   useParams: () => ({ locale: 'en' }),
@@ -44,6 +49,34 @@ const ExpansionProbe = ({ path }: { path: string }): JSX.Element => {
 };
 
 describe('SidebarShell', () => {
+  afterEach(() => {
+    removePersistentData(PERSISTENT_UI_STORAGE_KEY);
+    vi.unstubAllGlobals();
+  });
+
+  it('should render the merged tree for a reader who lists quarantined pages', async () => {
+    storePersistentData(
+      PERSISTENT_UI_STORAGE_KEY,
+      JSON.stringify({ showQuarantine: true }),
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json([
+          { name: 'Albedo', path: 'albedo' },
+          { name: 'Test', path: 'test' },
+        ]),
+      ),
+    );
+
+    const { findByText, getAllByText } = renderWithProvider(
+      <SidebarShell items={[{ name: 'Test', path: 'test' }]} />,
+    );
+
+    expect(await findByText('Albedo')).toBeTruthy();
+    expect(getAllByText('Test')).toHaveLength(1);
+  });
+
   it('should render fallback on initial mount', () => {
     const items = [{ name: 'Test', path: 'test', expandedHeight: 52 }];
 

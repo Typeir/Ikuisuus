@@ -10,9 +10,12 @@
 
 'use client';
 
+import type { MountableFolder } from '@/lib/constants/content';
 import { useDebounce } from '@/lib/hooks/useDebounce';
+import { useMountedFolders } from '@/lib/hooks/useMountedFolders';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { hasFilters, type PagefindFilters } from '../domain/aspectFilters';
+import { rootFilter } from '../domain/rootFilter';
 import type { SearchResponse } from '../domain/types';
 import { mapPagefindResult } from '../infrastructure/mapRecord';
 import {
@@ -71,6 +74,7 @@ async function resolveHits(
  * Debounced search hook using the client-side Pagefind bundle.
  *
  * @remarks The minimum query length applies only without a filter.
+ * @remarks Finds pages of a mirror folder only while the reader mounts it.
  *
  * @param {string} term - Raw search term, debounced internally
  * @param {string} locale - Locale code
@@ -86,6 +90,7 @@ export function useSearch(
   filters?: PagefindFilters,
   pageSize: number = DEFAULT_PAGE_SIZE,
 ): UseSearchState {
+  const mounts = useMountedFolders();
   const debouncedTerm = useDebounce(term, debounceMs);
   const [results, setResults] = useState<SearchResponse['results']>([]);
   const [total, setTotal] = useState(0);
@@ -114,6 +119,7 @@ export function useSearch(
       reqId: number,
       active: PagefindFilters,
       size: number,
+      folders: readonly MountableFolder[],
     ): Promise<void> => {
       const filtered = hasFilters(active);
 
@@ -130,11 +136,9 @@ export function useSearch(
 
       setLoading(true);
 
-      const response = await searchPagefind(
-        loc,
-        q,
-        filtered ? { filters: active } : undefined,
-      );
+      const response = await searchPagefind(loc, q, {
+        filters: { ...active, ...rootFilter(folders) },
+      });
 
       if (requestIdRef.current !== reqId) return;
 
@@ -196,13 +200,14 @@ export function useSearch(
       reqId,
       JSON.parse(filterKey) as PagefindFilters,
       pageSize,
+      mounts,
     ).catch(() => {
       if (requestIdRef.current === reqId) {
         setError(new Error('Search failed'));
         setLoading(false);
       }
     });
-  }, [debouncedTerm, locale, doSearch, filterKey, pageSize]);
+  }, [debouncedTerm, locale, doSearch, filterKey, pageSize, mounts]);
 
   return {
     results,

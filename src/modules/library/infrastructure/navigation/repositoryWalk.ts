@@ -31,6 +31,7 @@
  * ```
  */
 
+import type { MountableFolder } from '@/lib/constants/content';
 import type { DirectorySourceAdapter } from '@/lib/db/content/directorySourceAdapter';
 import { resolveDirectorySource } from '@/lib/db/content/directorySourceResolver';
 import { listDirectory } from '@/lib/db/content/fileTreeService';
@@ -43,9 +44,13 @@ import { SHALLOW_WALK_DEPTH, shallowWalk } from './walkShallow';
  * {@link shallowWalk}.
  *
  * @param {string} locale - Locale code captured from the calling context
+ * @param {readonly MountableFolder[]} mounts - Mirror folders merged into every listing
  * @returns {DirectorySourceAdapter} Adapter backed by the cached `listDirectory`
  */
-const makeFileTreeAdapter = (locale: string): DirectorySourceAdapter => ({
+const makeFileTreeAdapter = (
+  locale: string,
+  mounts: readonly MountableFolder[],
+): DirectorySourceAdapter => ({
   /**
    * Lists directory entries via the LRU-cached `listDirectory` service.
    *
@@ -56,6 +61,7 @@ const makeFileTreeAdapter = (locale: string): DirectorySourceAdapter => ({
   async listEntries(_locale: string, relativePath: string) {
     const { entries } = await listDirectory(locale, relativePath, {
       limit: 10000,
+      mounts,
     });
     return entries;
   },
@@ -82,13 +88,15 @@ export const repositoryWalk = async (
  * @param {string} locale - Locale code (e.g. "en", "es")
  * @param {string} [relativePath=''] - Starting path relative to the content root
  * @param {number} [maxDepth=SHALLOW_WALK_DEPTH] - Maximum recursion depth
+ * @param {readonly MountableFolder[]} [mounts=[]] - Mirror folders merged into the tree
  * @returns {Promise<WalkNode[]>} Shallow navigation tree nodes
  */
 export const repositoryShallowWalk = async (
   locale: string,
   relativePath = '',
   maxDepth = SHALLOW_WALK_DEPTH,
+  mounts: readonly MountableFolder[] = [],
 ): Promise<WalkNode[]> => {
-  const adapter = makeFileTreeAdapter(locale);
+  const adapter = makeFileTreeAdapter(locale, mounts);
   return shallowWalk(adapter, locale, relativePath, relativePath, maxDepth);
 };

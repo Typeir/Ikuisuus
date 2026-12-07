@@ -21,6 +21,7 @@ import type {
     Item,
     LayoutItem,
 } from '@/modules/navigation-sidebar/domain/types';
+import { useNavigationTree } from '@/modules/navigation-sidebar/application/hooks/useNavigationTree';
 import { calculateHeights } from '@/modules/navigation-sidebar/infrastructure/tree-walk/calculateHeights';
 import dynamic from 'next/dynamic';
 import { useParams, usePathname } from 'next/navigation';
@@ -253,6 +254,7 @@ export function SidebarShell({
   const locale = (params?.locale as string) ?? 'en';
   const pathname = usePathname() ?? '';
   const layoutItems = useMemo(() => calculateHeights(items ?? []), [items]);
+  const tree = useNavigationTree(items, locale);
   const { close: closeSidebar } = useSidebarMenuActions();
   const dispatch = usePersistentUiDispatch();
   const expandedPaths = useMemo(
@@ -289,7 +291,8 @@ export function SidebarShell({
 
   return (
     <SidebarClient
-      items={items}
+      key={tree.id}
+      items={tree.items}
       onNavigate={handleNavigate}
       collapseSiblings={collapseSiblings}
     />

@@ -109,6 +109,25 @@ describe('persistentUiStorage', () => {
       expect(readPersistedState([]).textScale).toBe(0.5);
     });
 
+    it('should hide quarantined pages unless a boolean is stored', () => {
+      expect(readPersistedState([]).showQuarantine).toBe(false);
+
+      localStorage.setItem(
+        PERSISTENT_UI_STORAGE_KEY,
+        JSON.stringify({ showQuarantine: 'yes' }),
+      );
+      expect(readPersistedState([]).showQuarantine).toBe(false);
+    });
+
+    it('should round-trip the quarantine preference', () => {
+      writePersistedState({
+        ...DEFAULT_PERSISTENT_UI_STATE,
+        showQuarantine: true,
+      });
+
+      expect(readPersistedState([]).showQuarantine).toBe(true);
+    });
+
     it('should survive a corrupt payload', () => {
       localStorage.setItem(PERSISTENT_UI_STORAGE_KEY, '{ not json');
 

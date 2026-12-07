@@ -48,6 +48,7 @@ vi.mock('./mdxEditor.module.scss', () => ({
   },
 }));
 
+import { PersistentUiProvider } from '@/lib/context/PersistentUiContext';
 import { MdxEditor } from '@/modules/mdx-editor/presentation/MdxEditor/MdxEditor';
 
 afterEach(() => cleanup());
@@ -62,14 +63,22 @@ vi.stubGlobal('fetch', mockFetch);
 describe('MdxEditor', () => {
   it('should render without crashing', async () => {
     await act(async () => {
-      render(<MdxEditor locale='en' />);
+      render(
+        <PersistentUiProvider initialExpandedPaths={[]}>
+          <MdxEditor locale='en' />
+        </PersistentUiProvider>,
+      );
     });
     expect(document.body.innerHTML).toBeTruthy();
   });
 
   it('should show login form when not authenticated', async () => {
     await act(async () => {
-      render(<MdxEditor locale='en' />);
+      render(
+        <PersistentUiProvider initialExpandedPaths={[]}>
+          <MdxEditor locale='en' />
+        </PersistentUiProvider>,
+      );
     });
     const inputs = screen.queryAllByRole('textbox');
     expect(inputs.length).toBeGreaterThanOrEqual(0);

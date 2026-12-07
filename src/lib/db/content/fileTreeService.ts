@@ -19,6 +19,7 @@ import {
 import {
     FILE_EXT_MDX,
     IGNORED_FOLDERS,
+    type MountableFolder,
     stripContentSuffix,
 } from '@/lib/constants/content';
 
@@ -29,9 +30,12 @@ import type {
     DirectorySourceAdapter,
 } from './directorySourceAdapter';
 import { resolveDirectorySource } from './directorySourceResolver';
+import { mountDirectorySource } from './mountedDirectorySource';
 
 /**
  * Options for paginated directory listings.
+ *
+ * @property {readonly MountableFolder[]} [mounts] - Mirror folders merged into the listing
  */
 export interface ListDirectoryOptions {
   limit?: number;
@@ -40,6 +44,7 @@ export interface ListDirectoryOptions {
   pageSize?: number;
   filter?: string;
   sort?: 'name' | 'type';
+  mounts?: readonly MountableFolder[];
 }
 
 /**
@@ -158,9 +163,10 @@ export const listDirectory = async (
 ): Promise<ListDirectoryResult> => {
   await ensureCachesFresh();
 
-  const adapter: DirectorySourceAdapter = resolveDirectorySource();
+  const mounts = opts.mounts ?? [];
+  const adapter = mountDirectorySource(resolveDirectorySource(), mounts);
   const normalized = normalizeRelativePath(relativePath);
-  const cacheKey = `${locale}:${normalized}`;
+  const cacheKey = [locale, ...mounts, normalized].join(':');
 
   let entries = lru.get(cacheKey);
   if (!entries) {

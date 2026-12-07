@@ -6,6 +6,7 @@
  * @module tests/unit/src/modules/search/application/useSearch.test
  */
 
+import { useMountedFolders } from '@/lib/hooks/useMountedFolders';
 import { useSearch } from '@/modules/search/application/useSearch';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +14,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { searchPagefindMock, mapPagefindResultMock } = vi.hoisted(() => ({
   searchPagefindMock: vi.fn(),
   mapPagefindResultMock: vi.fn(),
+}));
+
+const { NO_MOUNTS } = vi.hoisted(() => ({ NO_MOUNTS: [] }));
+
+vi.mock('@/lib/hooks/useMountedFolders', () => ({
+  useMountedFolders: vi.fn(() => NO_MOUNTS),
 }));
 
 vi.mock('@/modules/search/infrastructure/pagefindClient', () => ({
@@ -49,7 +56,26 @@ describe('useSearch', () => {
     await waitFor(() => expect(result.current.total).toBe(1));
     expect(result.current.results[0]).toBe(mapped);
     expect(result.current.error).toBeNull();
-    expect(searchPagefindMock).toHaveBeenCalledWith('en', 'dragon', undefined);
+    expect(searchPagefindMock).toHaveBeenCalledWith('en', 'dragon', {
+      filters: { root: { any: ['live'] } },
+    });
+  });
+
+  it('should search again with the mirror folders the reader mounts', async () => {
+    searchPagefindMock.mockResolvedValue({ results: [] });
+    const { rerender } = renderHook(() => useSearch('dragon', 'en', 0));
+    await waitFor(() => expect(searchPagefindMock).toHaveBeenCalledTimes(1));
+
+    const mounts = ['quarantine'] as const;
+    vi.mocked(useMountedFolders).mockReturnValue(mounts);
+    rerender();
+
+    await waitFor(() =>
+      expect(searchPagefindMock).toHaveBeenLastCalledWith('en', 'dragon', {
+        filters: { root: { any: ['live', 'quarantine'] } },
+      }),
+    );
+    vi.mocked(useMountedFolders).mockReturnValue(NO_MOUNTS);
   });
 
   it('should pass aspect filters through to the search', async () => {
@@ -61,7 +87,7 @@ describe('useSearch', () => {
 
     await waitFor(() =>
       expect(searchPagefindMock).toHaveBeenCalledWith('en', '', {
-        filters: { damage: ['fire'] },
+        filters: { damage: ['fire'], root: { any: ['live'] } },
       }),
     );
   });

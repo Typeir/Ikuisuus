@@ -20,6 +20,7 @@ const mockRepositoryShallowWalk =
       locale: string,
       relativePath?: string,
       maxDepth?: number,
+      mounts?: readonly string[],
     ) => Promise<WalkNode[]>
   >();
 
@@ -76,6 +77,7 @@ describe('GET /api/content/walk', () => {
       'en',
       'character-creation/vocations',
       2,
+      [],
     );
   });
 
@@ -85,8 +87,29 @@ describe('GET /api/content/walk', () => {
     const res = await GET(makeRequest({}));
 
     expect(res.status).toBe(200);
-    expect(mockRepositoryShallowWalk).toHaveBeenCalledWith('en', '', 2);
+    expect(mockRepositoryShallowWalk).toHaveBeenCalledWith('en', '', 2, []);
   });
+
+  it('merges a mountable folder on request', async () => {
+    mockRepositoryShallowWalk.mockResolvedValue([]);
+
+    const res = await GET(makeRequest({ locale: 'en', mount: 'quarantine' }));
+
+    expect(res.status).toBe(200);
+    expect(mockRepositoryShallowWalk).toHaveBeenCalledWith('en', '', 2, [
+      'quarantine',
+    ]);
+  });
+
+  it.each(['../quarantine', 'en', ''])(
+    'answers 400 for the unknown mount "%s"',
+    async (mount) => {
+      const res = await GET(makeRequest({ locale: 'en', mount }));
+
+      expect(res.status).toBe(400);
+      expect(mockRepositoryShallowWalk).not.toHaveBeenCalled();
+    },
+  );
 
   it('returns 500 when repositoryShallowWalk throws', async () => {
     mockRepositoryShallowWalk.mockRejectedValue(new Error('fs error'));

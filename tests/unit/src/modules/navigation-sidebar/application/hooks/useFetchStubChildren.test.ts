@@ -4,8 +4,15 @@
  */
 
 import { useFetchStubChildren } from '@/modules/navigation-sidebar/application/hooks/useFetchStubChildren';
+import { fetchStubChildren } from '@/modules/navigation-sidebar/application/api-clients/fetchStubChildren';
+import { useMountedFolders } from '@/lib/hooks/useMountedFolders';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock(
+  '@/lib/hooks/useMountedFolders',
+  () => ({ useMountedFolders: vi.fn(() => []) }),
+);
 
 vi.mock(
   '@/modules/navigation-sidebar/application/api-clients/fetchStubChildren',
@@ -41,6 +48,16 @@ describe('useFetchStubChildren', () => {
     expect(result.current.stubChildren).toBeNull();
     expect(result.current.isFetchingChildren).toBe(false);
     expect(result.current.localExpandedHeight).toBeNull();
+  });
+
+  it('should fetch children with the mounted folders', async () => {
+    const mounts = ['quarantine'] as const;
+    vi.mocked(useMountedFolders).mockReturnValue(mounts);
+
+    renderHook(() => useFetchStubChildren(true, true, 'monsters', 'en'));
+    await act(async () => {});
+
+    expect(fetchStubChildren).toHaveBeenCalledWith('monsters', 'en', mounts);
   });
 
   it('should handle fetch errors gracefully', async () => {

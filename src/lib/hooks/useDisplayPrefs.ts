@@ -27,6 +27,7 @@ import { PERSISTED_UI_ACTION_TYPES } from '../types/persistentUiState';
  * @property {boolean} constrainedHue - Whether aspect colour collapses to the theme hue
  * @property {boolean} streamText - Whether sections draw their ticker
  * @property {boolean} sectionDecor - Whether sections draw their knotwork frame
+ * @property {boolean} showQuarantine - Whether the navigation tree lists quarantined pages
  * @property {boolean} isHydrated - Whether state has been hydrated
  */
 export interface DisplayPrefsState {
@@ -35,6 +36,7 @@ export interface DisplayPrefsState {
   constrainedHue: boolean;
   streamText: boolean;
   sectionDecor: boolean;
+  showQuarantine: boolean;
   isHydrated: boolean;
 }
 
@@ -52,6 +54,7 @@ export function useDisplayPrefsState(): DisplayPrefsState {
     constrainedHue: state.constrainedHue,
     streamText: state.streamText,
     sectionDecor: state.sectionDecor,
+    showQuarantine: state.showQuarantine,
     isHydrated: state.isHydrated,
   };
 }
@@ -65,6 +68,7 @@ export function useDisplayPrefsState(): DisplayPrefsState {
  * @property {(constrained: boolean) => void} setConstrainedHue - Set constrained-hue mode
  * @property {(enabled: boolean) => void} setStreamText - Draw or drop the section ticker
  * @property {(enabled: boolean) => void} setSectionDecor - Draw or drop the section frames
+ * @property {(enabled: boolean) => void} setShowQuarantine - List or hide quarantined pages
  */
 export interface DisplayPrefsActions {
   setTextScale: (scale: number) => void;
@@ -72,6 +76,7 @@ export interface DisplayPrefsActions {
   setConstrainedHue: (constrained: boolean) => void;
   setStreamText: (enabled: boolean) => void;
   setSectionDecor: (enabled: boolean) => void;
+  setShowQuarantine: (enabled: boolean) => void;
 }
 
 /**
@@ -133,6 +138,16 @@ export function useDisplayPrefsActions(): DisplayPrefsActions {
     [dispatch],
   );
 
+  const setShowQuarantine = useCallback(
+    (enabled: boolean) => {
+      dispatch({
+        type: PERSISTED_UI_ACTION_TYPES.SET_SHOW_QUARANTINE,
+        payload: { enabled },
+      });
+    },
+    [dispatch],
+  );
+
   return useMemo(
     () => ({
       setTextScale,
@@ -140,6 +155,7 @@ export function useDisplayPrefsActions(): DisplayPrefsActions {
       setConstrainedHue,
       setStreamText,
       setSectionDecor,
+      setShowQuarantine,
     }),
     [
       setTextScale,
@@ -147,6 +163,7 @@ export function useDisplayPrefsActions(): DisplayPrefsActions {
       setConstrainedHue,
       setStreamText,
       setSectionDecor,
+      setShowQuarantine,
     ],
   );
 }

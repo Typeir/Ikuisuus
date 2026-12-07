@@ -18,6 +18,7 @@ import {
     featsKey,
     heirloomsKey,
     monstersIndexKey,
+    mountedTreeKey,
     nearestRouteKey,
     specializationsKey,
     spellSourcesKey,
@@ -25,6 +26,7 @@ import {
     trinketsKey,
     urlForBloodlines,
     urlForContentShard,
+    urlForContentWalk,
     urlForFeats,
     urlForSpecializations,
     urlForVocations,
@@ -33,6 +35,32 @@ import {
 import { describe, expect, it } from 'vitest';
 
 describe('swrKeys', () => {
+  describe('mountedTreeKey', () => {
+    it('names the mounted folders', () => {
+      expect(mountedTreeKey('en', ['quarantine'])).toEqual([
+        'mounted-tree',
+        'en',
+        'quarantine',
+      ]);
+    });
+    it('returns null when nothing is mounted', () => {
+      expect(mountedTreeKey('en', [])).toBeNull();
+    });
+  });
+
+  describe('urlForContentWalk', () => {
+    it('omits the mount parameter when nothing is mounted', () => {
+      expect(urlForContentWalk('en', 'items/trinkets')).toBe(
+        '/api/content/walk?locale=en&path=items%2Ftrinkets',
+      );
+    });
+    it('names each mounted folder', () => {
+      expect(urlForContentWalk('en', '', ['quarantine'])).toBe(
+        '/api/content/walk?locale=en&path=&mount=quarantine',
+      );
+    });
+  });
+
   describe('bloodlinesKey', () => {
     it('returns tuple when enabled', () => {
       expect(bloodlinesKey('en', true)).toEqual(['bloodlines', 'en']);

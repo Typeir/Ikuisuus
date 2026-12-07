@@ -122,6 +122,17 @@ describe('persistentUiReducer', () => {
     });
   });
 
+  describe('SET_SHOW_QUARANTINE', () => {
+    it('should ship quarantined pages hidden and list them on request', () => {
+      expect(DEFAULT_PERSISTENT_UI_STATE.showQuarantine).toBe(false);
+      const result = persistentUiReducer(DEFAULT_PERSISTENT_UI_STATE, {
+        type: PERSISTED_UI_ACTION_TYPES.SET_SHOW_QUARANTINE,
+        payload: { enabled: true },
+      });
+      expect(result.showQuarantine).toBe(true);
+    });
+  });
+
   describe('TOGGLE_SIDEBAR', () => {
     it('should toggle sidebar from closed to open', () => {
       const result = persistentUiReducer(DEFAULT_PERSISTENT_UI_STATE, {

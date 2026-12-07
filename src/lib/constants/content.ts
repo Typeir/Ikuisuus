@@ -148,6 +148,33 @@ export function stripContentSuffix(slug: string): string {
  */
 export const QUARANTINE_FOLDER = 'quarantine';
 
+/** Mirror folders a reader can overlay on the locale tree. */
+export const MOUNTABLE_FOLDERS = [QUARANTINE_FOLDER] as const;
+
+/** Name of a mirror folder that can be overlaid on the locale tree. */
+export type MountableFolder = (typeof MOUNTABLE_FOLDERS)[number];
+
+/**
+ * Whether a value names a folder that can be overlaid on the locale tree.
+ *
+ * @param {string} value - Candidate folder name
+ * @returns {value is MountableFolder} True for a member of {@link MOUNTABLE_FOLDERS}
+ */
+export function isMountableFolder(value: string): value is MountableFolder {
+  return MOUNTABLE_FOLDERS.some((folder) => folder === value);
+}
+
+/**
+ * Root of a locale inside a mirror folder, in the shape content sources take as a locale.
+ *
+ * @param {MountableFolder} folder - Mirror folder
+ * @param {string} locale - Content locale
+ * @returns {string} Slash-separated root, e.g. `quarantine/en`
+ */
+export function mirrorRoot(folder: MountableFolder, locale: string): string {
+  return `${folder}/${locale}`;
+}
+
 /**
  * Root of a locale's quarantine mirror, in the shape content sources take as a locale.
  *
@@ -157,7 +184,7 @@ export const QUARANTINE_FOLDER = 'quarantine';
  * quarantineRoot('en') // 'quarantine/en'
  */
 export function quarantineRoot(locale: string): string {
-  return `${QUARANTINE_FOLDER}/${locale}`;
+  return mirrorRoot(QUARANTINE_FOLDER, locale);
 }
 
 /**

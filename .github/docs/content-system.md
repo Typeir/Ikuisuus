@@ -211,6 +211,21 @@ export const resolveContentFilePath = async (
 
 **Note**: Locale handling is done via `getContentFolder(locale)` helper which returns the appropriate content directory path.
 
+### Quarantine Mirror
+
+`src/content/quarantine/<locale>/` mirrors the locale folder and holds the pages that wait for their V2 rewrite.
+
+| Part | Behaviour |
+| ---- | --------- |
+| Pages | `fetchContent` reads the live root, then the mirror, so a quarantined page always answers its old URL |
+| Navigation | Hidden by default. The `showQuarantine` preference merges the mirror into the sidebar tree |
+| Search | One index holds both. Each record has a `root` filter, `live` or the mirror folder, and `useSearch` asks for the roots the reader mounts. Metadata tables rank their own rows and ask for all roots |
+| Sitemap, metadata generation | Read the live root only |
+
+The merge is `mountDirectorySource` in `src/lib/db/content/mountedDirectorySource.ts`. `listDirectory` applies it to the adapter's listings before it filters, sorts and caches, so walks and the sidebar see one tree. Folders merge by name. A live file wins over a mirrored one on the same route.
+
+The prerendered tree is the same for every reader. With the preference on, `useNavigationTree` loads `/api/content/walk?mount=quarantine` and replaces it. To make another mirror folder mountable, add it to `MOUNTABLE_FOLDERS`.
+
 ## MDX Component System
 
 ### Component Registration

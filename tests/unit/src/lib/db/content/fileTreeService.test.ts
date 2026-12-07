@@ -90,6 +90,33 @@ describe('fileTreeService.listDirectory', () => {
   });
 });
 
+describe('fileTreeService.listDirectory with mounts', () => {
+  beforeEach(() => {
+    adapter.listEntries.mockImplementation(async (root: string) =>
+      root === 'en'
+        ? [{ name: 'spells', isDirectory: true }]
+        : [{ name: 'monsters', isDirectory: true }],
+    );
+  });
+
+  it('merges the mirror folder into the sorted listing', async () => {
+    const res = await listDirectory('en', '', { mounts: ['quarantine'] });
+
+    expect(res.entries.map((entry) => entry.name)).toEqual([
+      'monsters',
+      'spells',
+    ]);
+    expect(res.total).toBe(2);
+  });
+
+  it('caches mounted and plain listings apart', async () => {
+    await listDirectory('en', '', { mounts: ['quarantine'] });
+    const plain = await listDirectory('en', '');
+
+    expect(plain.entries.map((entry) => entry.name)).toEqual(['spells']);
+  });
+});
+
 describe('fileTreeService.getFile', () => {
   it('normalizes path and delegates to fetchContent', async () => {
     fetchContentMock.mockResolvedValue({

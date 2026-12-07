@@ -8,6 +8,7 @@
 
 'use client';
 
+import { useMountedFolders } from '@/lib/hooks/useMountedFolders';
 import { fetchStubChildren } from '@/modules/navigation-sidebar/application/api-clients/fetchStubChildren';
 import { BASE_HEIGHT } from '@/modules/navigation-sidebar/domain/constants';
 import type { Item } from '@/modules/navigation-sidebar/domain/types';
@@ -44,6 +45,7 @@ export function useFetchStubChildren(
   itemPath: string,
   locale: string,
 ): UseFetchStubChildrenReturn {
+  const mounts = useMountedFolders();
   const [stubChildren, setStubChildren] = useState<Item[] | null>(null);
   const [isFetchingChildren, setIsFetchingChildren] = useState(false);
   const [localExpandedHeight, setLocalExpandedHeight] = useState<number | null>(
@@ -61,7 +63,7 @@ export function useFetchStubChildren(
     }
 
     setIsFetchingChildren(true);
-    fetchStubChildren(itemPath, locale)
+    fetchStubChildren(itemPath, locale, mounts)
       .then((nodes: Item[]) => {
         const layoutNodes = calculateHeights(nodes);
         const real =
@@ -70,7 +72,15 @@ export function useFetchStubChildren(
         setStubChildren(nodes);
       })
       .finally(() => setIsFetchingChildren(false));
-  }, [shouldFetch, isStub, itemPath, locale, stubChildren, isFetchingChildren]);
+  }, [
+    shouldFetch,
+    isStub,
+    itemPath,
+    locale,
+    mounts,
+    stubChildren,
+    isFetchingChildren,
+  ]);
 
   return {
     stubChildren,

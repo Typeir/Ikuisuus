@@ -15,6 +15,7 @@
   "streamTextHint": "Vertical ticker beside sections.",
   "sectionDecor": "Section frames",
   "sectionDecorHint": "Knotwork borders around sections.",
+  "showQuarantine": "List WIP or Deprecated pages",
   "units": "Measures",
   "unitsHint": "System each kind of measure renders in.",
   "open": "Preferences"

@@ -155,6 +155,13 @@ export function persistentUiReducer(
       };
     }
 
+    case PERSISTED_UI_ACTION_TYPES.SET_SHOW_QUARANTINE: {
+      return {
+        ...state,
+        showQuarantine: action.payload.enabled,
+      };
+    }
+
     case PERSISTED_UI_ACTION_TYPES.SET_SIDEBAR_EXPANSION: {
       const { path, expanded } = action.payload;
       const currentPaths = state.sidebarMenu.expandedPaths ?? [];

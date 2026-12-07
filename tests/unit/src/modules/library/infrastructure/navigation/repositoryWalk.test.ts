@@ -118,6 +118,16 @@ describe('repositoryWalk', () => {
       expect(result[0].path).toBe('fireball');
     });
 
+    it('should pass the mounted folders to every listing', async () => {
+      mockListDirectory.mockResolvedValue(makeListResult([]));
+      await repositoryShallowWalk('en', 'items', 2, ['quarantine']);
+      expect(mockListDirectory).toHaveBeenCalledWith(
+        'en',
+        'items',
+        expect.objectContaining({ mounts: ['quarantine'] }),
+      );
+    });
+
     it('should stub directories beyond maxDepth', async () => {
       mockListDirectory.mockImplementation(async (_locale, relativePath) => {
         if (!relativePath) {

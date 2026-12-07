@@ -108,6 +108,20 @@ describe('PreferencesModal', () => {
     ).toHaveAttribute('aria-checked', 'false');
   });
 
+  it('should store the quarantine preference when the pip is toggled', async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    const pip = screen.getByRole('checkbox', { name: 'showQuarantine' });
+    expect(pip).toHaveAttribute('aria-checked', 'false');
+    await user.click(pip);
+
+    const stored = JSON.parse(
+      localStorage.getItem(PERSISTENT_UI_STORAGE_KEY) as string,
+    );
+    expect(stored.showQuarantine).toBe(true);
+  });
+
   it('should carry the unit switcher, headed by the panel itself', () => {
     renderModal();
 

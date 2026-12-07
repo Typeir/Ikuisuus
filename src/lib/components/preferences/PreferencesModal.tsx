@@ -63,14 +63,21 @@ export function PreferencesModal({
   onClose,
 }: PreferencesModalProps): JSX.Element {
   const t = useTranslations('preferences');
-  const { textScale, proseMeasure, constrainedHue, streamText, sectionDecor } =
-    useDisplayPrefsState();
+  const {
+    textScale,
+    proseMeasure,
+    constrainedHue,
+    streamText,
+    sectionDecor,
+    showQuarantine,
+  } = useDisplayPrefsState();
   const {
     setTextScale,
     setProseMeasure,
     setConstrainedHue,
     setStreamText,
     setSectionDecor,
+    setShowQuarantine,
   } = useDisplayPrefsActions();
   const immersive = useImmersiveMode();
 
@@ -169,6 +176,18 @@ export function PreferencesModal({
               checked={sectionDecor}
               onChange={setSectionDecor}
               ariaLabel={t('sectionDecor')}
+              size='lg'
+            />
+          </div>
+        </div>
+
+        <div className={styles.field}>
+          <span className={styles.fieldLabel}>{t('showQuarantine')}</span>
+          <div className={styles.control}>
+            <PipCheckbox
+              checked={showQuarantine}
+              onChange={setShowQuarantine}
+              ariaLabel={t('showQuarantine')}
               size='lg'
             />
           </div>

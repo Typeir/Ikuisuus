@@ -9,10 +9,19 @@
  * @since 8.0.0
  */
 
-import { stripContentSuffix } from '@/lib/constants/content';
+import {
+  mirrorRoot,
+  MOUNTABLE_FOLDERS,
+  stripContentSuffix,
+} from '@/lib/constants/content';
 import { getContentFolder } from '@/lib/utils/getContentFolder';
 import { CONTENT_SUBDIR } from '@/modules/search/domain/contentTypes';
 import { localizeLink } from '@/modules/search/domain/localizeLink';
+import {
+  LIVE_ROOT,
+  ROOT_FILTER,
+  type SearchRoot,
+} from '@/modules/search/domain/rootFilter';
 import { getMatchingFiles } from '@/lib/utils/getMatchingFiles';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -98,13 +107,13 @@ function humanizeFolderName(folderName: string): string {
  * Derives a display title for a record
  *
  * @param {string} filePath - Absolute path to the source MDX file
- * @param {string} contentType - Content type key
+ * @param {string} raw - Page source, whose first heading names a page without a sidecar
  * @param {Record<string, unknown> | null} sidecar - Parsed metadata sidecar
  * @returns {string} Display title
  */
 function deriveTitle(
   filePath: string,
-  contentType: string,
+  raw: string,
   sidecar: Record<string, unknown> | null,
 ): string {
   const sidecarTitle = sidecar?.title;
@@ -117,34 +126,24 @@ function deriveTitle(
     return humanizeFolderName(path.basename(path.dirname(filePath)));
   }
 
-  return slug;
+  return raw.match(/^#\s+(.+)$/m)?.[1].trim() ?? slug;
 }
 
 /**
- * Derives a page-level URL path from a file path and content type.
+ * Derives a page-level URL path from a file's place under its root.
  *
  * @param {string} filePath - Absolute path to the MDX file
- * @param {string} contentType - Content type key
+ * @param {string} contentRoot - Locale folder that holds the file, live or mirrored
  * @param {string} locale - Locale code
  * @returns {string} URL path (e.g. `/en/library/monsters/aboleth`)
  */
 function deriveUrl(
   filePath: string,
-  _contentType: string,
+  contentRoot: string,
   locale: string,
 ): string {
-  const normalized = filePath.replace(/\\/g, '/');
-  const contentIdx = normalized.indexOf(`/content/${locale}/`);
-
-  if (contentIdx !== -1) {
-    let relative = normalized.slice(contentIdx + `/content/${locale}/`.length);
-
-    relative = stripContentSuffix(relative.replace(/\.(?:md|mdx)$/, ''));
-
-    return `/${locale}/library/${relative}`;
-  }
-
-  return `/${locale}/library/${deriveSlug(path.basename(filePath))}`;
+  const relative = path.relative(contentRoot, filePath).replace(/\\/g, '/');
+  return `/${locale}/library/${deriveSlug(relative)}`;
 }
 
 /**
@@ -241,13 +240,18 @@ async function readSidecar(
 }
 
 /**
- * Collects all index records for a given locale across all content types.
+ * Collects the records of one root across all content types.
  *
+ * @param {string} contentRoot - Absolute locale folder, live or mirrored
  * @param {string} locale - Locale code (e.g. 'en')
- * @returns {Promise<IndexRecord[]>} Flattened array of records ready for Pagefind
+ * @param {SearchRoot} root - Root every record is filtered by
+ * @returns {Promise<IndexRecord[]>} Records of the root
  */
-export async function collectRecords(locale: string): Promise<IndexRecord[]> {
-  const contentRoot = getContentFolder(locale);
+async function collectRoot(
+  contentRoot: string,
+  locale: string,
+  root: SearchRoot,
+): Promise<IndexRecord[]> {
   const allRecords: IndexRecord[] = [];
 
   for (const [contentType, relativeDir] of Object.entries(CONTENT_SUBDIR)) {
@@ -257,13 +261,8 @@ export async function collectRecords(locale: string): Promise<IndexRecord[]> {
 
     if (!pattern) continue;
 
-    let stat;
-    try {
-      stat = await fs.stat(dirPath);
-    } catch {
-      continue;
-    }
-    if (!stat.isDirectory()) continue;
+    const stat = await fs.stat(dirPath).catch(() => null);
+    if (!stat?.isDirectory()) continue;
 
     const files = await scanDir(dirPath, pattern, exclusions);
 
@@ -291,8 +290,8 @@ export async function collectRecords(locale: string): Promise<IndexRecord[]> {
 
       const url = sidecar?.link
         ? localizeLink(sidecar.link as string, locale)
-        : deriveUrl(filePath, contentType, locale);
-      const title = deriveTitle(filePath, contentType, sidecar);
+        : deriveUrl(filePath, contentRoot, locale);
+      const title = deriveTitle(filePath, raw, sidecar);
 
       const meta: Record<string, string> = { title, type: contentType };
       const filters: Record<string, string[]> = { type: [contentType] };
@@ -308,6 +307,8 @@ export async function collectRecords(locale: string): Promise<IndexRecord[]> {
         }
       }
 
+      filters[ROOT_FILTER] = [root];
+
       allRecords.push({
         url,
         content: prose,
@@ -319,4 +320,28 @@ export async function collectRecords(locale: string): Promise<IndexRecord[]> {
   }
 
   return allRecords;
+}
+
+/**
+ * Collects all index records for a given locale, live pages first.
+ *
+ * @remarks A mirrored page is left out when a live page answers its URL.
+ *
+ * @param {string} locale - Locale code (e.g. 'en')
+ * @returns {Promise<IndexRecord[]>} Flattened array of records ready for Pagefind
+ */
+export async function collectRecords(locale: string): Promise<IndexRecord[]> {
+  const records = await collectRoot(getContentFolder(locale), locale, LIVE_ROOT);
+
+  for (const folder of MOUNTABLE_FOLDERS) {
+    const taken = new Set(records.map((record) => record.url));
+    const mirrored = await collectRoot(
+      getContentFolder(mirrorRoot(folder, locale)),
+      locale,
+      folder,
+    );
+    records.push(...mirrored.filter((record) => !taken.has(record.url)));
+  }
+
+  return records;
 }

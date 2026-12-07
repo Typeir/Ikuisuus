@@ -27,7 +27,7 @@ describe('handleWalkRequest', () => {
 
     await handleWalkRequest(params);
 
-    expect(mockWalk).toHaveBeenCalledWith('en', 'monsters', 2);
+    expect(mockWalk).toHaveBeenCalledWith('en', 'monsters', 2, []);
   });
 
   it('should use custom depth parameter when provided', async () => {
@@ -44,7 +44,18 @@ describe('handleWalkRequest', () => {
 
     await handleWalkRequest(params);
 
-    expect(mockWalk).toHaveBeenCalledWith('es', 'spells', 3);
+    expect(mockWalk).toHaveBeenCalledWith('es', 'spells', 3, []);
+  });
+
+  it('should forward the mounted folders', async () => {
+    const { repositoryShallowWalk } =
+      await import('@/modules/library/infrastructure/navigation/repositoryWalk');
+    const mockWalk = vi.mocked(repositoryShallowWalk);
+    mockWalk.mockResolvedValueOnce([]);
+
+    await handleWalkRequest({ locale: 'en', path: '', mounts: ['quarantine'] });
+
+    expect(mockWalk).toHaveBeenCalledWith('en', '', 2, ['quarantine']);
   });
 
   it('should return array of walk nodes on success', async () => {
@@ -94,6 +105,6 @@ describe('handleWalkRequest', () => {
 
     await handleWalkRequest(params);
 
-    expect(mockWalk).toHaveBeenCalledWith('en', 'items', 2);
+    expect(mockWalk).toHaveBeenCalledWith('en', 'items', 2, []);
   });
 });

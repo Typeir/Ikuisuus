@@ -18,6 +18,7 @@ import {
   clampTextScale,
   DEFAULT_PROSE_MEASURE,
   DEFAULT_SECTION_DECOR,
+  DEFAULT_SHOW_QUARANTINE,
   DEFAULT_STREAM_TEXT,
   DEFAULT_TEXT_SCALE,
   DEFAULT_UNIT_SYSTEM,
@@ -111,6 +112,7 @@ export function readPersistedState(
   let constrainedHue = false;
   let streamText = DEFAULT_STREAM_TEXT;
   let sectionDecor = DEFAULT_SECTION_DECOR;
+  let showQuarantine = DEFAULT_SHOW_QUARANTINE;
   const stored = fetchPersistentData(PERSISTENT_UI_STORAGE_KEY);
 
   if (stored) {
@@ -151,6 +153,9 @@ export function readPersistedState(
       if (typeof parsed.sectionDecor === 'boolean') {
         sectionDecor = parsed.sectionDecor;
       }
+      if (typeof parsed.showQuarantine === 'boolean') {
+        showQuarantine = parsed.showQuarantine;
+      }
     } catch {
       const legacyTheme = fetchPersistentData(LEGACY_THEME_KEY);
       if (legacyTheme === 'dark' || legacyTheme === 'light') {
@@ -175,6 +180,7 @@ export function readPersistedState(
     constrainedHue,
     streamText,
     sectionDecor,
+    showQuarantine,
     sidebarMenu: { expandedPaths, isOpen: false },
   };
 }
@@ -201,6 +207,7 @@ export function writePersistedState(state: PersistentUiState): void {
     constrainedHue: state.constrainedHue,
     streamText: state.streamText,
     sectionDecor: state.sectionDecor,
+    showQuarantine: state.showQuarantine,
   };
 
   storePersistentData(PERSISTENT_UI_STORAGE_KEY, JSON.stringify(serialized));

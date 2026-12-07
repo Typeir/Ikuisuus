@@ -25,7 +25,10 @@ import {
   RegexPatterns,
   isIndexFile,
   isIndexRoute,
+  isMountableFolder,
   isNamedIndexFile,
+  MOUNTABLE_FOLDERS,
+  mirrorRoot,
   quarantineRoot,
   resolveIndexFile,
   stripContentSuffix,
@@ -40,6 +43,20 @@ describe('quarantineRoot', () => {
   it('is a sibling of the locale folders, not inside one', () => {
     expect(QUARANTINE_FOLDER).toBe('quarantine');
     expect(quarantineRoot('en').startsWith('en/')).toBe(false);
+  });
+});
+
+describe('mountable folders', () => {
+  it('holds the quarantine folder', () => {
+    expect(MOUNTABLE_FOLDERS).toEqual([QUARANTINE_FOLDER]);
+    expect(mirrorRoot(QUARANTINE_FOLDER, 'en')).toBe(quarantineRoot('en'));
+  });
+
+  it('rejects any other folder name', () => {
+    expect(isMountableFolder('quarantine')).toBe(true);
+    expect(isMountableFolder('en')).toBe(false);
+    expect(isMountableFolder('../quarantine')).toBe(false);
+    expect(isMountableFolder('')).toBe(false);
   });
 });
 

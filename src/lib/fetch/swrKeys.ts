@@ -17,6 +17,8 @@
  * const { data } = useSWR(key, () => fetcher(urlForBloodlines(locale)));
  */
 
+import type { MountableFolder } from '@/lib/constants/content';
+
 /**
  * Builds the SWR cache key for the bloodlines index.
  *
@@ -307,6 +309,43 @@ export function urlForContentShardSingle(
   const params = new URLSearchParams({ locale });
   params.append('keys[]', key);
   return `/api/content-shards/${contentType}/${slug}?${params.toString()}`;
+}
+
+/**
+ * Builds the SWR cache key for the navigation tree with mirror folders merged in.
+ *
+ * @param {string} locale - Content locale
+ * @param {readonly MountableFolder[]} mounts - Mirror folders; none skips the fetch
+ * @returns {readonly ['mounted-tree', string, string] | null} Cache key or null
+ */
+export function mountedTreeKey(
+  locale: string,
+  mounts: readonly MountableFolder[],
+): readonly ['mounted-tree', string, string] | null {
+  return mounts.length > 0
+    ? (['mounted-tree', locale, mounts.join(',')] as const)
+    : null;
+}
+
+/**
+ * Builds the API URL for a navigation tree walk.
+ *
+ * @param {string} locale - Content locale
+ * @param {string} path - Folder to walk, empty for the root
+ * @param {readonly MountableFolder[]} [mounts=[]] - Mirror folders merged into the tree
+ * @returns {string} API URL
+ */
+export function urlForContentWalk(
+  locale: string,
+  path: string,
+  mounts: readonly MountableFolder[] = [],
+): string {
+  const query = [
+    `locale=${encodeURIComponent(locale)}`,
+    `path=${encodeURIComponent(path)}`,
+    ...mounts.map((folder) => `mount=${encodeURIComponent(folder)}`),
+  ];
+  return `/api/content/walk?${query.join('&')}`;
 }
 
 /**

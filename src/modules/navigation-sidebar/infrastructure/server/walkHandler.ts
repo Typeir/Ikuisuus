@@ -6,6 +6,7 @@
  * @since 1.0.0
  */
 
+import type { MountableFolder } from '@/lib/constants/content';
 import { logger } from '@/lib/logging/logger';
 import { repositoryShallowWalk } from '@/modules/library/infrastructure/navigation/repositoryWalk';
 import type { Item } from '@/modules/navigation-sidebar/domain/types';
@@ -19,11 +20,13 @@ const log = logger.child({ module: 'WalkHandler' });
  * @property {string} locale - Locale code (default "en")
  * @property {string} path - Relative path (default "")
  * @property {number} [depth] - Walk depth (default SHALLOW_WALK_DEPTH=2)
+ * @property {readonly MountableFolder[]} [mounts] - Mirror folders merged into the tree
  */
 export interface WalkQueryParams {
   locale: string;
   path: string;
   depth?: number;
+  mounts?: readonly MountableFolder[];
 }
 
 /**
@@ -41,6 +44,7 @@ export async function handleWalkRequest(
       params.locale,
       params.path,
       depth,
+      params.mounts ?? [],
     );
     return nodes;
   } catch (err) {

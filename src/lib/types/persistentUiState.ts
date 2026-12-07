@@ -46,6 +46,7 @@ export const PERSISTED_UI_ACTION_TYPES = {
   SET_CONSTRAINED_HUE: 'PERSISTED_UI/SET_CONSTRAINED_HUE',
   SET_STREAM_TEXT: 'PERSISTED_UI/SET_STREAM_TEXT',
   SET_SECTION_DECOR: 'PERSISTED_UI/SET_SECTION_DECOR',
+  SET_SHOW_QUARANTINE: 'PERSISTED_UI/SET_SHOW_QUARANTINE',
   RESET: 'PERSISTED_UI/RESET',
 } as const;
 
@@ -122,6 +123,7 @@ export const DEFAULT_UNIT_SYSTEM: UnitSystemPreferences = {
  * @property {boolean} constrainedHue - Collapse aspect colour to the theme hue
  * @property {boolean} streamText - Render the vertical ticker beside sections
  * @property {boolean} sectionDecor - Render the knotwork nine-slice frames
+ * @property {boolean} showQuarantine - Merge quarantined pages into the navigation tree
  * @property {boolean} isHydrated - Whether state has been hydrated from storage
  */
 export interface PersistentUiState {
@@ -136,6 +138,7 @@ export interface PersistentUiState {
   constrainedHue: boolean;
   streamText: boolean;
   sectionDecor: boolean;
+  showQuarantine: boolean;
   isHydrated: boolean;
 }
 
@@ -168,6 +171,7 @@ export const ASPECT_DISPLAY_MODES: readonly AspectDisplayMode[] = [
  * @property {boolean} [constrainedHue] - Optional constrained-hue flag
  * @property {boolean} [streamText] - Optional stream ticker flag
  * @property {boolean} [sectionDecor] - Optional section decorator flag
+ * @property {boolean} [showQuarantine] - Optional quarantined-pages flag
  */
 export interface SerializedPersistentUiState {
   sidebarMenu?: SidebarMenuState;
@@ -181,6 +185,7 @@ export interface SerializedPersistentUiState {
   constrainedHue?: boolean;
   streamText?: boolean;
   sectionDecor?: boolean;
+  showQuarantine?: boolean;
 }
 
 /**
@@ -372,6 +377,18 @@ export interface SetSectionDecorAction {
 }
 
 /**
+ * Action to merge quarantined pages into the navigation tree.
+ *
+ * @interface SetShowQuarantineAction
+ * @property {typeof PERSISTED_UI_ACTION_TYPES.SET_SHOW_QUARANTINE} type - Action type identifier
+ * @property {{ enabled: boolean }} payload - Whether the tree lists quarantined pages
+ */
+export interface SetShowQuarantineAction {
+  type: typeof PERSISTED_UI_ACTION_TYPES.SET_SHOW_QUARANTINE;
+  payload: { enabled: boolean };
+}
+
+/**
  * Action to reset state to defaults
  *
  * @interface ResetAction
@@ -402,6 +419,7 @@ export type PersistentUiAction =
   | SetConstrainedHueAction
   | SetStreamTextAction
   | SetSectionDecorAction
+  | SetShowQuarantineAction
   | ResetAction;
 
 /**
@@ -453,6 +471,13 @@ export const DEFAULT_STREAM_TEXT = true;
 export const DEFAULT_SECTION_DECOR = false;
 
 /**
+ * The navigation tree ships without quarantined pages.
+ *
+ * @constant
+ */
+export const DEFAULT_SHOW_QUARANTINE = false;
+
+/**
  * Narrows a stored preference to a usable positive number.
  *
  * @function readPositiveNumber
@@ -486,6 +511,7 @@ export const DEFAULT_PERSISTENT_UI_STATE: PersistentUiState = {
   constrainedHue: false,
   streamText: DEFAULT_STREAM_TEXT,
   sectionDecor: DEFAULT_SECTION_DECOR,
+  showQuarantine: DEFAULT_SHOW_QUARANTINE,
   isHydrated: false,
 };
 
