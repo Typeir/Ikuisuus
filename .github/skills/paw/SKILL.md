@@ -124,7 +124,6 @@ Do not add a pattern to unblock a file. Ask the user first.
 
 - `id`, `name`, `port`, `severity` (critical|warning), `appliesTo` (extensions), `check(context)`
 - Every finding sets its own `severity`; the type requires it. `critical`: must block an agent and a commit, for rules AGENTS.md or a linked doc states as hard. `warning`: worth telling, work goes on. The gate's own `severity` is the highest its findings use.
-- A warning beside a critical finding of the same gate blocks too.
 - Findings with `indirectFix: true` don't block when sole violations remain.
 - `secrets.gate.ts`: see [Secrets Gate](#secrets-gate)
 - `adaptResult.ts` turns a `.github/scripts/` check result into a gate result. It drops `info` failures.
