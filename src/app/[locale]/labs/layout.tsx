@@ -10,6 +10,9 @@
 
 import { LogoutButton } from '@/lib/auth/client/LogoutButton';
 import { requireLabsAdmin } from '@/lib/auth/requireAdmin';
+import { labsTree } from '@/modules/labs/domain/labsTree';
+import { listLabPages } from '@/modules/labs/infrastructure/labsContent';
+import { LabsTree } from '@/modules/labs/presentation/navigation/LabsTree';
 import type { Metadata } from 'next';
 
 /**
@@ -43,7 +46,7 @@ interface LabsLayoutProps {
  * Labs segment layout.
  *
  * @param {LabsLayoutProps} props - Layout props
- * @returns {Promise<React.ReactElement>} The children under a logout control
+ * @returns {Promise<React.ReactElement>} The children under a logout control, with the labs tree sent to the shell's slot
  */
 export default async function LabsLayout({
   children,
@@ -55,6 +58,7 @@ export default async function LabsLayout({
   return (
     <>
       <LogoutButton locale={locale} />
+      <LabsTree items={labsTree(listLabPages())} />
       {children}
     </>
   );

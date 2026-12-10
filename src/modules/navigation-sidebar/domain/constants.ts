@@ -7,6 +7,14 @@
  */
 
 /**
+ * Route section the sidebar links into when a tree sets none.
+ *
+ * @constant
+ * @type {string}
+ */
+export const LIBRARY_SECTION = 'library';
+
+/**
  * Base height per sidebar item in pixels
  * @constant
  * @type {number}

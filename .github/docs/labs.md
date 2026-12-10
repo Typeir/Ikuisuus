@@ -21,7 +21,9 @@ Admin-only MDX pages outside the content tree. Each page is one file in the `src
 | `/[locale]/labs` | Index; lists every file |
 | `/[locale]/labs/a/b` | `src/labs/a/b.mdx`, else `src/labs/a/b/index.mdx` |
 
-A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. Every route calls `requireLabsAdmin`; see [Auth](./auth.md).
+A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. A file or folder whose name does not match is data, not a route: `trees/spells/_data` holds the spell files the corpus reads.
+
+The labs layout builds the navigation tree from the routes with `labsTree` and renders `LabsTree`, which portals the site `SidebarShell` with `section='labs'` into the right aside of the layout shell. The page list travels only in the admin-gated payload. Every route calls `requireLabsAdmin`; see [Auth](./auth.md).
 
 ## Authoring
 
@@ -36,6 +38,8 @@ A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. Ev
 ## Trees Data
 
 `loadTreesCorpus()` parses the syntax tree of `src/labs/trees/**` and is the only data source of the trees tables and pickers. Change a number in the MDX, not in code.
+
+`loadTreesCopy()` reads `src/labs/trees/copy.json`, the interface text of the trees widgets. Server components pass it to client components as the `copy` prop. `presentation/copy/treesCopy.ts` holds its shape and no text; a new string goes in the JSON and the interface.
 
 ## Stopgaps
 

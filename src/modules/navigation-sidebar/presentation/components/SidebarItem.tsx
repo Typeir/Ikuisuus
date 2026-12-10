@@ -16,13 +16,14 @@ import { useSidebarExpansionDispatch } from '@/modules/navigation-sidebar/applic
 import { isIndexRoute } from '@/lib/constants/content';
 import { SIDEBAR_CLOSE_ANIMATION_MS } from '@/modules/navigation-sidebar/domain/constants';
 import type {
-    LayoutItem,
-    SidebarItemProps,
+  LayoutItem,
+  SidebarItemProps,
 } from '@/modules/navigation-sidebar/domain/types';
 import { useParams } from 'next/navigation';
 import type { JSX } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from './sidebar';
+import { useSidebarSection } from './SidebarSection';
 import styles from './sidebar.module.scss';
 import { SkeletonSidebarItems } from './SkeletonSidebarItems';
 import VirtualizedSidebar, { VIRTUALIZE_THRESHOLD } from './VirtualizedSidebar';
@@ -51,6 +52,7 @@ export const SidebarItem = ({
   const openRef = useRef(expanded);
   const params = useParams();
   const locale = params?.locale as string;
+  const section = useSidebarSection();
 
   const { stubChildren, localExpandedHeight } = useFetchStubChildren(
     open,
@@ -163,7 +165,7 @@ export const SidebarItem = ({
       <li className={cn(styles.accordion, open && styles.open)}>
         {hasIndex ? (
           <LazyPrefetchLink
-            href={`/${locale}/library/${folderChildren.mainPath}`}
+            href={`/${locale}/${section}/${folderChildren.mainPath}`}
             onClick={(event: React.MouseEvent) => {
               if (open && !event.defaultPrevented) onNavigate?.();
             }}
@@ -204,7 +206,7 @@ export const SidebarItem = ({
   return (
     <li className={styles.leaf}>
       <LazyPrefetchLink
-        href={`/${locale}/library/${item.path}`}
+        href={`/${locale}/${section}/${item.path}`}
         onClick={onNavigate}
         title={item.name}
         className={styles['link-item']}>

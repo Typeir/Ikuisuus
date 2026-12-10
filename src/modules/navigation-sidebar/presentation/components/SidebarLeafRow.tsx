@@ -16,6 +16,7 @@ import type { LayoutItem } from '@/modules/navigation-sidebar/domain/types';
 import type { JSX } from 'react';
 import { memo } from 'react';
 import styles from './sidebar.module.scss';
+import { useSidebarSection } from './SidebarSection';
 
 /**
  * Props for SidebarLeafRow.
@@ -42,10 +43,11 @@ export const SidebarLeafRow = memo(function SidebarLeafRow({
   locale,
   onNavigate,
 }: SidebarLeafRowProps): JSX.Element {
+  const section = useSidebarSection();
   return (
     <li className={cn(styles.leaf, styles.leafFade)}>
       <LazyPrefetchLink
-        href={`/${locale}/library/${item.path}`}
+        href={`/${locale}/${section}/${item.path}`}
         onClick={onNavigate}
         title={item.name}
         className={styles['link-item']}>

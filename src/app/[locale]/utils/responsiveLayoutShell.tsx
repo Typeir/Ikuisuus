@@ -26,6 +26,7 @@ import {
   useSidebarMenuState,
 } from '@/lib/context/PersistentUiContext';
 import { SelectedCharacterBadge } from '@/modules/character-builder/presentation/SelectedCharacter/selectedCharacterBadge';
+import { LABS_TREE_SLOT_ID } from '@/modules/labs/domain/labsTree';
 import { SidebarShell } from '@/modules/navigation-sidebar';
 import { SearchBar } from '@/modules/search/presentation/SearchBar/SearchBar';
 import {
@@ -272,6 +273,7 @@ function BaseResponsiveLayoutShell({
               )}
               style={{ display: 'flex', flexDirection: 'column' }}>
               <div
+                id={LABS_TREE_SLOT_ID}
                 className={cn('sidebar-body', frame.sidebarBody)}
                 style={SCROLL_BODY_STYLE}
               />

@@ -34,13 +34,16 @@ export interface NavigationTree {
  *
  * @param {Item[]} prerendered - Tree shipped with the page, which is the same for every reader
  * @param {string} locale - Content locale
+ * @param {boolean} [merge=true] - False for a tree that is not the library, which mounted folders do not change
  * @returns {NavigationTree} Tree to render; the prerendered one while loading and after a failure
  */
 export function useNavigationTree(
   prerendered: Item[],
   locale: string,
+  merge: boolean = true,
 ): NavigationTree {
-  const mounts = useMountedFolders();
+  const mounted = useMountedFolders();
+  const mounts = merge ? mounted : [];
   const { data } = useSWR<Item[], Error>(mountedTreeKey(locale, mounts), () =>
     fetcher<Item[]>(urlForContentWalk(locale, '', mounts)),
   );

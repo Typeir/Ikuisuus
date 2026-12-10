@@ -6,14 +6,14 @@
  */
 
 import {
-    PersistentUiProvider,
-    useSidebarExpansionActions,
+  PersistentUiProvider,
+  useSidebarExpansionActions,
 } from '@/lib/context/PersistentUiContext';
 import { SidebarShell } from '@/modules/navigation-sidebar/presentation/components/SidebarShell';
 import { PERSISTENT_UI_STORAGE_KEY } from '@/lib/types/persistentUiState';
 import {
-    removePersistentData,
-    storePersistentData,
+  removePersistentData,
+  storePersistentData,
 } from '@/lib/utils/storePersistentData';
 import { render } from '@testing-library/react';
 import type { JSX, ReactNode } from 'react';
@@ -75,6 +75,34 @@ describe('SidebarShell', () => {
 
     expect(await findByText('Albedo')).toBeTruthy();
     expect(getAllByText('Test')).toHaveLength(1);
+  });
+
+  it('links into its section and leaves the library tree out of it', async () => {
+    storePersistentData(
+      PERSISTENT_UI_STORAGE_KEY,
+      JSON.stringify({ showQuarantine: true }),
+    );
+    const fetchSpy = vi.fn(async () => Response.json([]));
+    vi.stubGlobal('fetch', fetchSpy);
+
+    const { findByRole } = renderWithProvider(
+      <>
+        <SidebarShell
+          items={[{ name: 'Parent', path: 'parent' }]}
+          section='labs'
+        />
+        <ExpansionProbe path='parent' />
+      </>,
+    );
+
+    expect(await findByRole('link', { name: 'Parent' })).toHaveAttribute(
+      'href',
+      '/en/labs/parent',
+    );
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(
+      document.querySelector('[data-testid="probe-parent"]'),
+    ).toHaveTextContent('false');
   });
 
   it('should render fallback on initial mount', () => {

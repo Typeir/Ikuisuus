@@ -12,22 +12,24 @@ import Icon from '@/lib/components/icon/icon';
 import { LazyPrefetchLink } from '@/lib/components/lazyPrefetchLink';
 import { isIndexRoute } from '@/lib/constants/content';
 import {
-    usePersistentUiDispatch,
-    useSidebarMenuActions,
+  usePersistentUiDispatch,
+  useSidebarMenuActions,
 } from '@/lib/context/PersistentUiContext';
 import { PERSISTED_UI_ACTION_TYPES } from '@/lib/types/persistentUiState';
 import { cn } from '@/lib/utils/classNameMerge';
 import type {
-    Item,
-    LayoutItem,
+  Item,
+  LayoutItem,
 } from '@/modules/navigation-sidebar/domain/types';
 import { useNavigationTree } from '@/modules/navigation-sidebar/application/hooks/useNavigationTree';
+import { LIBRARY_SECTION } from '@/modules/navigation-sidebar/domain/constants';
 import { calculateHeights } from '@/modules/navigation-sidebar/infrastructure/tree-walk/calculateHeights';
 import dynamic from 'next/dynamic';
 import { useParams, usePathname } from 'next/navigation';
 import type { JSX } from 'react';
 import { useEffect, useMemo } from 'react';
 import styles from './sidebar.module.scss';
+import { SidebarSectionProvider, useSidebarSection } from './SidebarSection';
 import { stripContentSuffix } from '@/lib/constants/content';
 import { useMounted } from '@/lib/hooks/useMounted';
 
@@ -43,11 +45,13 @@ const SidebarClient = dynamic(
  * @property {Item[]} items - Root navigation items to render
  * @property {() => void} [onNavigate] - Callback when a navigation link is clicked.
  * @property {boolean} [collapseSiblings=false] - If true, opening one folder collapses siblings
+ * @property {string} [section='library'] - Route segment after the locale that the items link into
  */
 interface SidebarShellProps {
   items: Item[];
   onNavigate?: () => void;
   collapseSiblings?: boolean;
+  section?: string;
 }
 
 /**
@@ -105,6 +109,7 @@ function StaticItem({
   locale,
   isExpanded,
 }: StaticItemProps): JSX.Element | null {
+  const section = useSidebarSection();
   const open = isExpanded(item.path);
   const index = item?.children?.findIndex((child) =>
     isIndexRoute(item.path, child.path),
@@ -121,8 +126,7 @@ function StaticItem({
       : { items: item.children as LayoutItem[], mainPath: null };
 
     const labelEl = (
-      <div
-        className={cn(styles.label, open && styles.open)}>
+      <div className={cn(styles.label, open && styles.open)}>
         <p>{item.name}</p>
         <Icon type='arrow' className={cn(styles.arrow, open && styles.open)} />
       </div>
@@ -132,7 +136,7 @@ function StaticItem({
       <li className={cn(styles.accordion, open && styles.open)}>
         {hasIndex ? (
           <LazyPrefetchLink
-            href={`/${locale}/library/${folderChildren.mainPath}`}
+            href={`/${locale}/${section}/${folderChildren.mainPath}`}
             onClick={() => onNavigate?.()}
             title={item.name}
             className={styles['link-item']}>
@@ -161,7 +165,7 @@ function StaticItem({
   return (
     <li className={styles.leaf}>
       <LazyPrefetchLink
-        href={`/${locale}/library/${item.path}`}
+        href={`/${locale}/${section}/${item.path}`}
         onClick={onNavigate}
         title={item.name}
         className={styles['link-item']}>
@@ -210,13 +214,16 @@ function SidebarStaticTree({
  * Derives expanded sidebar paths from a pathname string.
  *
  * @param {string} pathname - Current route pathname
+ * @param {string} section - Route segment after the locale that the tree links into
  * @returns {Set<string>} Set of path strings that should be expanded
  */
-function expandedPathsFromPathname(pathname: string): Set<string> {
-  const match = pathname.match(/^\/[^/]+\/library\/(.+)$/);
-  if (!match) return new Set();
-  const contentPath = stripContentSuffix(match[1]);
-  const segments = contentPath.split('/');
+function expandedPathsFromPathname(
+  pathname: string,
+  section: string,
+): Set<string> {
+  const [, , at, ...rest] = pathname.split('/');
+  if (at !== section || !rest[0]) return new Set();
+  const segments = stripContentSuffix(rest.join('/')).split('/');
   const paths = new Set<string>();
   for (let i = 0; i < segments.length; i++) {
     paths.add(segments.slice(0, i + 1).join('/'));
@@ -233,23 +240,25 @@ function expandedPathsFromPathname(pathname: string): Set<string> {
  * @param {Item[]} props.items - Root navigation items.
  * @param {() => void} [props.onNavigate] - Callback when a link is clicked.
  * @param {boolean} [props.collapseSiblings=false] - If true, opening one folder collapses siblings.
+ * @param {string} [props.section='library'] - Route segment after the locale that the items link into.
  * @returns {JSX.Element} The sidebar with deferred interactive layer.
  */
 export function SidebarShell({
   items,
   onNavigate,
   collapseSiblings = false,
+  section = LIBRARY_SECTION,
 }: SidebarShellProps): JSX.Element {
   const params = useParams();
   const locale = (params?.locale as string) ?? 'en';
   const pathname = usePathname() ?? '';
   const layoutItems = useMemo(() => calculateHeights(items ?? []), [items]);
-  const tree = useNavigationTree(items, locale);
+  const tree = useNavigationTree(items, locale, section === LIBRARY_SECTION);
   const { close: closeSidebar } = useSidebarMenuActions();
   const dispatch = usePersistentUiDispatch();
   const expandedPaths = useMemo(
-    () => expandedPathsFromPathname(pathname),
-    [pathname],
+    () => expandedPathsFromPathname(pathname, section),
+    [pathname, section],
   );
   const isExpanded = useMemo(
     () => (path: string) => expandedPaths.has(path),
@@ -269,22 +278,26 @@ export function SidebarShell({
 
   if (!mounted) {
     return (
-      <SidebarStaticTree
-        items={layoutItems}
-        onNavigate={handleNavigate}
-        collapseSiblings={collapseSiblings}
-        locale={locale}
-        isExpanded={isExpanded}
-      />
+      <SidebarSectionProvider value={section}>
+        <SidebarStaticTree
+          items={layoutItems}
+          onNavigate={handleNavigate}
+          collapseSiblings={collapseSiblings}
+          locale={locale}
+          isExpanded={isExpanded}
+        />
+      </SidebarSectionProvider>
     );
   }
 
   return (
-    <SidebarClient
-      key={tree.id}
-      items={tree.items}
-      onNavigate={handleNavigate}
-      collapseSiblings={collapseSiblings}
-    />
+    <SidebarSectionProvider value={section}>
+      <SidebarClient
+        key={tree.id}
+        items={tree.items}
+        onNavigate={handleNavigate}
+        collapseSiblings={collapseSiblings}
+      />
+    </SidebarSectionProvider>
   );
 }
