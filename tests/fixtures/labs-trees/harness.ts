@@ -41,6 +41,7 @@ import {
   vocationFlags,
   vocationHeader,
 } from '@/modules/labs-trees/domain/trees/vocation';
+import { VOCATION_COPY as C } from './copy';
 import type {
   DraftCost,
   PointBuildCount,
@@ -79,7 +80,7 @@ function lede(v: Vocation): string {
 
 function summaryCards(v: Vocation): { cards: string[]; bars: string[][][] } {
   const aspects = v.aspects.length
-    ? v.aspects.map((a) => `Claude${a.group} ${a.why}`).join('')
+    ? v.aspects.map((a) => `${C.claude}${a.group} ${a.why}`).join('')
     : 'No candidate yet.';
   const dmg = damageBars(v);
   const forms = formBars(v);
@@ -150,9 +151,9 @@ export function buildVocationView(
       : null;
   const boxCards = box
     ? [
-        `Budget${box.levels.map((l) => `Level ${l.level}+${l.gain}`).join('')}Total${box.total}`,
-        `[labs copy]${box.fits.map((f) => `${f.name}: ${f.label}`).join('')}`,
-        `[labs copy]Any tree${box.anyTree}Ribbons${box.tiers[0]}Features${box.tiers[1]}Heavy${box.tiers[2]}`,
+        `${C.budget}${box.levels.map((l) => `${C.level} ${l.level}+${l.gain}`).join('')}${C.total}${box.total}`,
+        `${C.ownPath}${box.fits.map((f) => `${f.name}: ${f.label}`).join('')}`,
+        `${C.buildsWithPoints}${C.anyTree}${box.anyTree}${C.tiers[0]}${box.tiers[0]}${C.tiers[1]}${box.tiers[1]}${C.tiers[2]}${box.tiers[2]}`,
       ]
     : [];
   if (full) {
@@ -163,18 +164,11 @@ export function buildVocationView(
   }
   const nerfed =
     box && box.nerfed.length
-      ? [
-          [
-            'flag',
-            `[labs copy] ${box.nerfed.join(', ')} [labs copy]`,
-          ],
-        ]
+      ? [['flag', `${C.nerfed} ${box.nerfed.join(', ')}${C.nerfedTail}`]]
       : [];
   out.flags = v.specs.length ? [...flags(v), ...nerfed] : [];
   out.claude = box
-    ? [
-        `Claude[labs copy] ${state.budget === 'median' ? '[labs copy]' : '[labs copy]'}.`,
-      ]
+    ? [`${C.claude}${C.pointsNote}${C.budgetWhy[state.budget]}.`]
     : [];
   out.pointsCards = boxCards;
   out.pointsCardShort = box
@@ -226,7 +220,7 @@ export function buildVocationView(
           lv: s.levelLabel,
           text: s.text,
           disabled: false,
-          title: button ? '[labs copy]' : null,
+          title: button ? C.undo : null,
           undo: button ? String(s.index) : null,
           lvl: null,
         };
@@ -241,9 +235,7 @@ export function buildVocationView(
     name: t.name,
     meta: t.meta.text,
     metaShort: t.meta.short,
-    autos: t.autos.length
-      ? `[labs copy] ${t.autos.join(', ')}`
-      : null,
+    autos: t.autos.length ? `${C.granted} ${t.autos.join(', ')}` : null,
     nodes: t.nodes.map((n) =>
       [
         n.id,
@@ -260,7 +252,7 @@ export function buildVocationView(
   }));
   if (points) {
     const mine = changedCostIds(state.costs, draft).length;
-    out.pricesNote = `[labs copy]${mine ? ' ' + mine + ' [labs copy]' : ''}`;
+    out.pricesNote = `${C.pricesNote}${mine ? ' ' + mine + C.changedTail : ''}`;
     out.priceButtons = [
       ['copyCosts', !mine],
       ['resetCosts', !mine],
@@ -275,7 +267,9 @@ export function buildVocationView(
         r.spec,
         String(r.level),
         r.name,
-        r.changed ? `Yours (draft was ${r.draftCost})` : `Claude: ${r.why}`,
+        r.changed
+          ? `${C.yours} (${C.draftWas} ${r.draftCost})`
+          : `${C.claudeSays} ${r.why}`,
       ].join('|'),
     );
   }

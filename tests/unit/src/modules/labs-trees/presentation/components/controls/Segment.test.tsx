@@ -22,24 +22,22 @@ describe('Segment', () => {
         name='Budget mode'
         label='Budget'
         choices={[
-          ['median', 'median tree'],
-          ['max', '[labs copy]'],
+          ['median', 'middle'],
+          ['max', 'widest'],
         ]}
         value='max'
         onChange={onChange}
       />,
     );
-    expect(container.textContent).toBe('Budgetmedian tree[labs copy]');
+    expect(container.textContent).toBe('Budgetmiddlewidest');
     expect(
       screen
-        .getByRole('button', { name: '[labs copy]' })
+        .getByRole('button', { name: 'widest' })
         .getAttribute('aria-pressed'),
     ).toBe('true');
-    await userEvent.click(
-      screen.getByRole('button', { name: '[labs copy]' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: 'widest' }));
     expect(onChange).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'median tree' }));
+    await userEvent.click(screen.getByRole('button', { name: 'middle' }));
     expect(onChange).toHaveBeenCalledWith('median');
   });
 

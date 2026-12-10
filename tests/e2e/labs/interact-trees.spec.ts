@@ -10,6 +10,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/fixtures';
 import { ADMIN_STATE } from './support/labsEnv';
+import { choiceLabel, TREES_COPY } from './support/treesCopy';
 
 test.use({ storageState: ADMIN_STATE });
 
@@ -26,6 +27,20 @@ const BARD = '/en/labs/trees/bard';
  * @type {string}
  */
 const SPELLS = '/en/labs/trees/spells';
+
+/**
+ * Text of the vocation workbench.
+ *
+ * @type {typeof TREES_COPY.vocation}
+ */
+const V = TREES_COPY.vocation;
+
+/**
+ * Text of the spell-tier workbench.
+ *
+ * @type {typeof TREES_COPY.spells}
+ */
+const S = TREES_COPY.spells;
 
 /**
  * Presses one button of a labelled toggle group.
@@ -51,7 +66,7 @@ async function press(page: Page, group: string, choice: string): Promise<void> {
  */
 async function spellsShown(page: Page): Promise<number> {
   const text = await page
-    .getByText(/^\d+ shown/)
+    .getByText(new RegExp(`^\\d+ ${S.shown}`))
     .first()
     .innerText();
   return Number(text.split(' ')[0]);
@@ -78,12 +93,10 @@ test.describe('trees controls', () => {
 
   test('one-tree mode shows the specialisation picker', async ({ page }) => {
     await page.goto(BARD);
-    await expect(page.getByText('[labs copy]')).toBeVisible();
-    await press(page, 'Trees a talent may be taken from', '[labs copy]');
-    await expect(
-      page.getByRole('combobox', { name: 'Specialisation' }),
-    ).toBeVisible();
-    await expect(page.getByText('[labs copy]')).toHaveCount(0);
+    await expect(page.getByText(V.everyOpen)).toBeVisible();
+    await press(page, V.modeLabel, choiceLabel(V.mode, 'own'));
+    await expect(page.getByRole('combobox', { name: V.spec })).toBeVisible();
+    await expect(page.getByText(V.everyOpen)).toHaveCount(0);
   });
 
   test('taking a talent fills a slot, and undo and reset empty it', async ({
@@ -93,14 +106,14 @@ test.describe('trees controls', () => {
     const open = page.locator('[data-id][class*="open"]').first();
     const name = await open.locator('[class*="nm"]').innerText();
     await open.click();
-    const slots = page.getByTitle('[labs copy]');
+    const slots = page.getByTitle(V.undo);
     await expect(slots.filter({ hasText: name })).toHaveCount(1);
     await slots.filter({ hasText: name }).click();
     await expect(slots).toHaveCount(0);
 
     await page.locator('[data-id][class*="open"]').first().click();
     await expect(slots).toHaveCount(1);
-    await page.getByRole('button', { name: 'Reset' }).click();
+    await page.getByRole('button', { name: V.reset }).click();
     await expect(slots).toHaveCount(0);
   });
 
@@ -118,15 +131,15 @@ test.describe('trees controls', () => {
     page,
   }) => {
     await page.goto(BARD);
-    await press(page, 'Pricing rule of talents', 'points');
-    await expect(page.getByRole('toolbar', { name: 'Budget' })).toBeVisible();
-    await expect(
-      page.getByRole('heading', { name: 'Price list' }),
-    ).toBeVisible();
-    const copyButton = page.getByRole('button', { name: '[labs copy]' });
+    await press(page, V.pricingLabel, choiceLabel(V.pricing, 'points'));
+    await expect(page.getByRole('toolbar', { name: V.budget })).toBeVisible();
+    await expect(page.getByRole('heading', { name: V.prices })).toBeVisible();
+    const copyButton = page.getByRole('button', { name: V.copyChanges });
     await expect(copyButton).toBeDisabled();
 
-    const cost = page.getByRole('combobox', { name: /^Cost of / }).first();
+    const cost = page
+      .getByRole('combobox', { name: new RegExp(`^${V.costOf} `) })
+      .first();
     const before = await cost.innerText();
     await cost.click();
     await page
@@ -134,7 +147,7 @@ test.describe('trees controls', () => {
       .filter({ hasNotText: before })
       .first()
       .click();
-    await expect(page.getByText('Yours').first()).toBeVisible();
+    await expect(page.getByText(V.yours).first()).toBeVisible();
     await expect(copyButton).toBeEnabled();
     expect(
       await page.evaluate(() => localStorage.getItem('trees-costs')),
@@ -142,8 +155,8 @@ test.describe('trees controls', () => {
 
     await copyButton.click();
     await expect(page.locator('textarea')).toBeVisible();
-    await page.getByRole('button', { name: "[labs copy]" }).click();
-    await expect(page.getByText('Yours')).toHaveCount(0);
+    await page.getByRole('button', { name: V.resetCosts }).click();
+    await expect(page.getByText(V.yours)).toHaveCount(0);
   });
 
   test('the budget switch on Findings recomputes the points table', async ({
@@ -152,9 +165,13 @@ test.describe('trees controls', () => {
     await page.goto('/en/labs/trees/findings');
     const table = page
       .locator('main table')
-      .filter({ hasText: '[labs copy]' });
+      .filter({ hasText: TREES_COPY.points.heads[1] });
     const median = await table.locator('tbody').innerText();
-    await press(page, 'Budget', '[labs copy]');
+    await press(
+      page,
+      TREES_COPY.points.budget,
+      choiceLabel(TREES_COPY.points.budgets, 'max'),
+    );
     await expect(table.locator('tbody')).not.toHaveText(median);
   });
 
@@ -163,15 +180,15 @@ test.describe('trees controls', () => {
   }) => {
     await page.goto(SPELLS);
     const total = await spellsShown(page);
-    await press(page, 'Show', 'moved');
+    await press(page, S.show, choiceLabel(S.shows, 'moved'));
     await expect.poll(() => spellsShown(page)).toBeLessThan(total);
-    await press(page, 'Show', 'all');
+    await press(page, S.show, choiceLabel(S.shows, 'all'));
     await expect.poll(() => spellsShown(page)).toBe(total);
 
     const first = (
       await page.locator('main table tbody tr td').first().innerText()
     ).split('\n')[0];
-    await page.getByRole('searchbox', { name: '[labs copy]' }).fill(first);
+    await page.getByRole('searchbox', { name: S.find }).fill(first);
     await expect.poll(() => spellsShown(page)).toBeLessThan(total);
     await expect(page.locator('main table tbody')).toContainText(first);
   });
@@ -181,8 +198,10 @@ test.describe('trees controls', () => {
     const firstRow = async (): Promise<string> =>
       page.locator('main table tbody tr').first().innerText();
     const byLevel = await firstRow();
-    await page.getByRole('combobox', { name: 'Sort' }).click();
-    await page.getByRole('option', { name: '[labs copy]' }).click();
+    await page.getByRole('combobox', { name: S.sortLabel }).click();
+    await page
+      .getByRole('option', { name: choiceLabel(S.sorts, 'move') })
+      .click();
     await expect.poll(firstRow).not.toBe(byLevel);
   });
 
@@ -190,24 +209,20 @@ test.describe('trees controls', () => {
     page,
   }) => {
     await page.goto(SPELLS);
-    await expect(
-      page.getByText('[labs copy]'),
-    ).toBeVisible();
-    await press(page, 'Placement', '[labs copy]');
-    await expect(page.getByText('[labs copy]')).toHaveCount(
-      0,
-    );
+    await expect(page.getByText(S.card.switchHint.trim())).toBeVisible();
+    await press(page, S.placement, choiceLabel(S.places, 'drop'));
+    await expect(page.getByText(S.card.switchHint.trim())).toHaveCount(0);
 
     const summary = page.locator('dl').first();
     const withSide = await summary.innerText();
-    await press(page, 'Side effects', 'damage only');
+    await press(page, S.side, choiceLabel(S.sides, 'false'));
     await expect(summary).not.toHaveText(withSide);
 
     const fit = page
-      .locator('dt', { hasText: 'Damage fit' })
+      .locator('dt', { hasText: S.card.fit })
       .locator('xpath=following-sibling::dd[1]');
     const fitBefore = await fit.innerText();
-    await page.getByLabel('Accuracy').fill('95');
+    await page.getByLabel(S.knobs[0][1]).fill('95');
     await expect(fit).not.toHaveText(fitBefore);
   });
 
@@ -223,7 +238,7 @@ test.describe('trees controls', () => {
     await tag.click();
     await expect(tag).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => spellsShown(page)).toBeLessThan(total);
-    await page.getByRole('button', { name: 'clear', exact: true }).click();
+    await page.getByRole('button', { name: S.clear, exact: true }).click();
     await expect.poll(() => spellsShown(page)).toBe(total);
   });
 });

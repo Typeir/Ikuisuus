@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { readFixture } from '@tests/fixtures/labs-trees/harness';
+import { SPELLS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { PAGE_DATA } from '@tests/fixtures/labs-trees/corpus';
 import {
   DEFAULT_KNOBS,
@@ -145,20 +146,22 @@ describe('spellSummary', () => {
     const card = Object.fromEntries(
       table.summaries.default.card.map(([k, v]) => [k, v]),
     );
-    expect(sum.fitLine).toBe(card['Damage fit']);
-    expect(`${sum.spells}, plus ${sum.cantrips} [labs copy]`).toBe(
-      card.Spells,
-    );
-    expect(String(sum.capped)).toBe(card['[labs copy]']);
-    expect(String(sum.up)).toBe(card['Read higher']);
-    expect(String(sum.down)).toBe(card['Read lower']);
-    expect(String(sum.big)).toBe(card['[labs copy]']);
-    expect(sum.highPlaced).toBe(card['[labs copy]']);
-    expect(String(sum.listDoubts)).toBe(card['List doubts']);
+    expect(sum.fitLine).toBe(card[SPELLS_COPY.card.fit]);
     expect(
-      `${sum.sideChanged} spells (${sum.sideFewer} fewer, ${sum.sideMore} more)`,
-    ).toBe(card['[labs copy]']);
-    expect(String(sum.dropped)).toBe(card['[labs copy]'].split(' ')[0]);
+      `${sum.spells}, ${SPELLS_COPY.card.plus} ${sum.cantrips} ${SPELLS_COPY.card.cantrips}`,
+    ).toBe(card[SPELLS_COPY.card.spells]);
+    expect(String(sum.capped)).toBe(card[SPELLS_COPY.card.capped]);
+    expect(String(sum.up)).toBe(card[SPELLS_COPY.card.up]);
+    expect(String(sum.down)).toBe(card[SPELLS_COPY.card.down]);
+    expect(String(sum.big)).toBe(card[SPELLS_COPY.card.big]);
+    expect(sum.highPlaced).toBe(card[SPELLS_COPY.card.high]);
+    expect(String(sum.listDoubts)).toBe(card[SPELLS_COPY.card.lists]);
+    expect(
+      `${sum.sideChanged} ${SPELLS_COPY.card.sideCount} (${sum.sideFewer} ${SPELLS_COPY.card.fewer}, ${sum.sideMore} ${SPELLS_COPY.card.more})`,
+    ).toBe(card[SPELLS_COPY.card.side]);
+    expect(String(sum.dropped)).toBe(
+      card[SPELLS_COPY.card.dropped].split(' ')[0],
+    );
   });
 
   it('returns an empty fit line and zero widths without rows', () => {
