@@ -33,6 +33,7 @@ export type GatePort =
  * @property {boolean} [deletions] - `changedFiles` also holds deleted paths
  * @property {boolean} [noDirectives] - `paw:gate:` directives do not silence this gate
  * @property {boolean} [approvable] - The user may approve a failing commit in the PAW console
+ * @property {(path: string) => readonly string[]} [related] - Files whose findings an edit to `path` can fix
  */
 export interface QualityGate {
   readonly id: string;
@@ -45,6 +46,7 @@ export interface QualityGate {
   readonly deletions?: boolean;
   readonly noDirectives?: boolean;
   readonly approvable?: boolean;
+  related?(path: string): readonly string[];
   check(context: GateContext): Promise<GateResult>;
 }
 
