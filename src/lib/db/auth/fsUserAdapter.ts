@@ -1,108 +1,88 @@
 /**
- * @fileoverview Filesystem User Adapter
- * @description Implements the `UserAdapter` interface using a local JSON file.
+ * @fileoverview User storage on the filesystem backend.
  *
  * @module lib/db/auth/fsUserAdapter
- * @version 1.0.0
+ * @version 3.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 3.0.0
  */
 
-import { logger } from '@/lib/logging/logger';
-import fs from 'fs/promises';
-import path from 'path';
+import { createFsJsonStore } from './fsJsonStore';
 import type { StoredUser } from './schemas';
-import type { UserAdapter } from './userAdapter';
-
-const log = logger.child({ module: 'FSUser' });
-
-/** Resolved path to the users JSON file. */
-const DATA_PATH = path.resolve(process.cwd(), '.meta/runtime/users.json');
-
-/**
- * Ensures the parent directory for the data file exists.
- */
-const ensureDir = async (): Promise<void> => {
-  const dir = path.dirname(DATA_PATH);
-  try {
-    await fs.mkdir(dir, { recursive: true });
-  } catch (err) {}
-};
+import {
+  DuplicateUserError,
+  normalizeUsername,
+  type UserAdapter,
+} from './userAdapter';
 
 /**
- * Reads user records from the JSON file.
+ * File of users inside the runtime directory.
  *
- * @returns {StoredUser[]} Stored users or empty array
+ * @type {ReturnType<typeof createFsJsonStore<StoredUser>>}
  */
-const readUsers = async (): Promise<StoredUser[]> => {
-  try {
-    const raw = await fs.readFile(DATA_PATH, 'utf-8');
-    const data: unknown = JSON.parse(raw);
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-    log.debug('FS user read failed — returning empty', {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return [];
-  }
-};
+const store = createFsJsonStore<StoredUser>('users.json');
 
 /**
- * Writes user records to the JSON file.
+ * Finds the position of a user in a list.
  *
- * @param {StoredUser[]} users - Full user array to persist
+ * @param {StoredUser[]} users - Users to search
+ * @param {string} username - Login name in any case
+ * @returns {number} Index, or -1 when absent
  */
-const writeUsers = async (users: StoredUser[]): Promise<void> => {
-  await ensureDir();
-  await fs.writeFile(DATA_PATH, JSON.stringify(users, null, 2), 'utf-8');
-};
+function indexOfUser(users: StoredUser[], username: string): number {
+  const key = normalizeUsername(username);
+  return users.findIndex((user) => normalizeUsername(user.username) === key);
+}
 
 /**
- * Filesystem-backed user adapter.
+ * Finds the position of a user that must exist.
+ *
+ * @param {StoredUser[]} users - Users to search
+ * @param {string} username - Login name in any case
+ * @returns {number} Index
+ * @throws {Error} When the user is absent
+ */
+function indexOfKnown(users: StoredUser[], username: string): number {
+  const index = indexOfUser(users, username);
+  if (index === -1) throw new Error(`User not found: ${username}`);
+  return index;
+}
+
+/**
+ * User adapter over `.meta/runtime/users.json`.
+ *
+ * @type {UserAdapter}
  */
 export const fsUserAdapter: UserAdapter = {
-  findByUsername: async (username: string): Promise<StoredUser | null> => {
-    const users = await readUsers();
-    const lower = username.toLowerCase();
-    return users.find((u) => u.username.toLowerCase() === lower) ?? null;
+  findByUsername: async (username) => {
+    const users = await store.read();
+    return users[indexOfUser(users, username)] ?? null;
   },
 
-  findById: async (id: string): Promise<StoredUser | null> => {
-    const users = await readUsers();
-    return users.find((u) => u.id === id) ?? null;
-  },
+  create: (user) =>
+    store.update((users) => {
+      if (indexOfUser(users, user.username) !== -1) {
+        throw new DuplicateUserError(user.username);
+      }
+      return { rows: [...users, user], result: undefined };
+    }),
 
-  create: async (user: StoredUser): Promise<void> => {
-    const users = await readUsers();
-    const existing = users.find(
-      (u) => u.username.toLowerCase() === user.username.toLowerCase(),
-    );
-    if (existing) {
-      throw new Error(`Username already exists: ${user.username}`);
-    }
-    users.push(user);
-    await writeUsers(users);
-  },
+  update: (username, changes) =>
+    store.update((users) => {
+      const index = indexOfKnown(users, username);
+      const updatedAt = new Date().toISOString();
+      const rows = users.map((user, position) =>
+        position === index ? { ...user, ...changes, updatedAt } : user,
+      );
+      return { rows, result: undefined };
+    }),
 
-  update: async (id: string, fields: Partial<StoredUser>): Promise<void> => {
-    const users = await readUsers();
-    const idx = users.findIndex((u) => u.id === id);
-    if (idx === -1) throw new Error(`User not found: ${id}`);
-    users[idx] = { ...users[idx], ...fields };
-    await writeUsers(users);
-  },
+  listAll: () => store.read(),
 
-  listAll: async (): Promise<StoredUser[]> => {
-    return await readUsers();
-  },
-
-  delete: async (id: string): Promise<void> => {
-    const users = await readUsers();
-    const filtered = users.filter((u) => u.id !== id);
-    if (filtered.length === users.length) {
-      throw new Error(`User not found: ${id}`);
-    }
-    await writeUsers(filtered);
-  },
+  delete: (username) =>
+    store.update((users) => {
+      const index = indexOfKnown(users, username);
+      const rows = users.filter((_, position) => position !== index);
+      return { rows, result: undefined };
+    }),
 };

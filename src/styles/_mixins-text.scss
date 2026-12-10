@@ -23,6 +23,23 @@
   white-space: nowrap;
 }
 
+/**
+ * Hides the element from sight and keeps it for screen readers.
+ *
+ * @mixin sr-only
+ */
+@mixin sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
 @mixin label-uppercase {
   font-size: 0.625rem;
   font-weight: 600;
@@ -42,4 +59,12 @@
     color: var(--color-secondary);
     opacity: $opacity;
   }
+}
+
+@mixin page-heading {
+  margin: 0;
+  font-family: var(--font-headings), var(--font-default);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--color-accent);
 }

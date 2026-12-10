@@ -49,6 +49,8 @@ Read the row before changing that area. Full list: [.github/docs](.github/docs/R
 | Other debug handles on `window.ik` | [src/lib/debug/ik.ts](src/lib/debug/ik.ts) |
 | `src/lib/raster`, image output | [Raster](.github/docs/raster-module.md) |
 | `foundry` | [Foundry](.github/docs/foundry-module.md) |
+| `src/lib/auth`, `src/lib/db/auth`, `labs` routes | [Auth](.github/docs/auth.md) |
+| `labs`, `src/modules/labs*` | [Labs](.github/docs/labs.md) |
 | CI, deploy | [GitHub Actions](.github/docs/github-actions.md), [Hetzner](.github/docs/deploy-hetzner.md) |
 
 Skills are in `.github/skills/`. Claude Code reads copies in `.claude/skills/`, which is git-ignored: edit the original, then run `npm run skills:sync`. `npm install` runs it too.

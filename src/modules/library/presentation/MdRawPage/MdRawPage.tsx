@@ -28,8 +28,8 @@ export const MdRawPage = async ({
   const htmlContent = await renderMarkdownToHtml(content);
 
   return (
-    <div className='prose prose-invert mx-auto'>
-      <h1 className='text-4xl font-mono font-black mb-6'>
+    <div className={`prose ${styles.frame}`}>
+      <h1 className={styles.fallbackTitle}>
         {data.title ?? slugPath}
       </h1>
       <article

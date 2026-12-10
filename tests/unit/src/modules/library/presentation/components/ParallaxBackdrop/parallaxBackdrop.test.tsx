@@ -61,7 +61,7 @@ const tick = (): void => {
 };
 
 /**
- * Renders the backdrop and returns its image.
+ * Renders the backdrop and returns its image, queried as decorative unless the props expose it.
  *
  * @param {Partial<ComponentProps<typeof ParallaxBackdrop>>} props - Overrides.
  * @returns {HTMLElement} The image element.
@@ -70,7 +70,8 @@ const mount = (
   props: Partial<ComponentProps<typeof ParallaxBackdrop>> = {},
 ): HTMLElement => {
   render(<ParallaxBackdrop src='/library/images/fog.webp' {...props} />);
-  return screen.getByRole('img', { hidden: true });
+  const role = props.ariaHidden === false ? 'img' : 'presentation';
+  return screen.getByRole(role, { hidden: true });
 };
 
 beforeEach(() => {

@@ -17,6 +17,7 @@ import { calculateHeights } from '@/modules/navigation-sidebar/infrastructure/tr
 import type { JSX } from 'react';
 import { useMemo, useState } from 'react';
 import { SidebarItem } from './SidebarItem';
+import styles from './sidebar.module.scss';
 
 /**
  * Renders a recursive sidebar menu with optional sibling-collapsing behavior.
@@ -37,7 +38,7 @@ export const Sidebar = ({
   const layoutItems = useMemo(() => calculateHeights(items), [items]);
 
   return (
-    <ul className='space-y-1 text-sm'>
+    <ul className={styles.tree}>
       {layoutItems.map((item) => (
         <SidebarItem
           key={item.path}

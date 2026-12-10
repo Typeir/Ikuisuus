@@ -18,6 +18,7 @@ import {
 import { SearchAspectFilters } from '@/modules/search/presentation/AspectFilters/SearchAspectFilters';
 import { SearchBar } from '@/modules/search/presentation/SearchBar/SearchBar';
 import { SearchResultList } from '@/modules/search/presentation/SearchResultList/SearchResultList';
+import cn from '@/lib/utils/classNameMerge';
 import { useTranslations } from 'next-intl';
 import { useParams, useSearchParams } from 'next/navigation';
 import type { JSX } from 'react';
@@ -57,8 +58,8 @@ function SearchPageInner(): JSX.Element {
   const hasQuery = q.length >= 2 || filtering;
 
   return (
-    <div className='max-w-3xl px-4 py-8 prose'>
-      <h1 className='text-2xl font-semibold mb-6'>
+    <div className={cn(styles.page, 'prose')}>
+      <h1 className={styles.title}>
         {hasQuery ? (
           <>
             {q ? (
@@ -71,7 +72,7 @@ function SearchPageInner(): JSX.Element {
             ) : (
               <>{t('results')} </>
             )}
-            <span className={`text-sm ${styles.resultTextSecondary}`}>
+            <span className={cn(styles.smallText, styles.resultTextSecondary)}>
               ({total} {t('found')})
             </span>
           </>
@@ -80,7 +81,7 @@ function SearchPageInner(): JSX.Element {
         )}
       </h1>
 
-      <section className='not-prose mb-6'>
+      <section className={cn('not-prose', styles.searchSection)}>
         <SearchBar variant='hero' defaultQuery={q} />
       </section>
 
@@ -89,26 +90,43 @@ function SearchPageInner(): JSX.Element {
       </div>
 
       {loading && (
-        <p className={`italic text-sm py-4 ${styles.resultTextSecondary}`}>
+        <p
+          className={cn(
+            styles.note,
+            styles.smallText,
+            styles.statusPad,
+            styles.resultTextSecondary,
+          )}>
           {t('searching')}
         </p>
       )}
 
       {error && (
-        <p className={`text-sm py-4 ${styles.resultError}`}>
+        <p className={cn(styles.smallText, styles.statusPad, styles.resultError)}>
           {t('unavailable')}
         </p>
       )}
 
       {!loading && !error && hasQuery && results.length === 0 && (
         <p
-          className={`italic text-sm py-8 text-center ${styles.resultTextSecondary}`}>
+          className={cn(
+            styles.note,
+            styles.smallText,
+            styles.emptyPad,
+            styles.resultTextSecondary,
+          )}>
           {t('noResults')}
         </p>
       )}
 
       {!hasQuery && (
-        <p className={`italic text-sm py-4 ${styles.resultTextSecondary}`}>
+        <p
+          className={cn(
+            styles.note,
+            styles.smallText,
+            styles.statusPad,
+            styles.resultTextSecondary,
+          )}>
           {t('noQuery')}
         </p>
       )}
@@ -134,8 +152,13 @@ export default function SearchPage(): JSX.Element {
   return (
     <Suspense
       fallback={
-        <div className='max-w-3xl px-4 py-8 prose'>
-          <p className={`italic text-sm ${styles.resultTextSecondary}`}>
+        <div className={cn(styles.page, 'prose')}>
+          <p
+            className={cn(
+              styles.note,
+              styles.smallText,
+              styles.resultTextSecondary,
+            )}>
             {t('loading')}
           </p>
         </div>

@@ -283,19 +283,9 @@ grep -rnE "(^|[[:space:];{])outline(-width)?\s*:\s*[0-9.]+(px|rem|em)" src/ --in
 
 ---
 
-## Tailwind Integration
+## No Utility Classes
 
-The project uses Tailwind with CSS variable integration. Use:
-
-```tsx
-// ✅ Tailwind classes that reference theme tokens
-<div className="text-[var(--color-text)] bg-[var(--color-bg)]">
-
-// ❌ Tailwind arbitrary values with literals
-<div className="text-[#333] bg-[red]">
-```
-
-Prose typography is configured in `src/styles/prose-theme.ts` to use theme variables.
+The project has no Tailwind. Layout goes in CSS modules; prose typography is `src/styles/globals/_prose.scss`. The layer order is in [Theme System](./theme-system.md).
 
 ---
 

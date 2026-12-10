@@ -49,6 +49,7 @@ const reactCompilerBacklog = {
  */
 const rawFetchAllowed = [
   'src/lib/fetch/**',
+  'src/lib/auth/client/csrfClient.ts',
   'src/lib/db/content/adapters/**',
   'src/lib/seo/og/**',
   'src/modules/mdx-editor/infrastructure/github/**',

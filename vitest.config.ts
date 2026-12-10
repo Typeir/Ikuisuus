@@ -9,7 +9,7 @@
 
 /** @ts-expect-error — react-oxc plugin types are incomplete */
 import react from '@vitejs/plugin-react-oxc';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { defineConfig } from 'vitest/config';
@@ -36,6 +36,54 @@ type TestProject = {
   hookTimeout?: number;
   exclusive?: boolean;
 };
+
+/**
+ * Globs of the labs and login sources, which must stay fully covered.
+ *
+ * @type {string[]}
+ */
+const FULLY_COVERED = [
+  'src/modules/labs/**',
+  'src/lib/auth/**',
+  'src/lib/db/auth/**',
+  'src/app/api/auth/**',
+  'src/app/*/labs/**',
+  'src/app/*/login/**',
+  'src/middleware.ts',
+  'src/lib/security/getClientIp.ts',
+  'scripts/auth/seedAdmin.ts',
+  'scripts/db/migrations/032*.ts',
+];
+
+/**
+ * Globs of the lab sources that only the labs pages can cover.
+ *
+ * @type {string[]}
+ */
+const COVERED_WITH_LABS = [
+  'src/modules/labs-economy/**',
+  'src/modules/labs-trees/**',
+];
+
+/**
+ * Globs of the tests that read the labs pages or their golden records.
+ *
+ * @type {string[]}
+ */
+const LABS_CONTENT_TESTS = [
+  'tests/unit/src/modules/labs-trees/**',
+  'tests/unit/src/modules/labs-economy/domain/lib/scale.test.ts',
+  'tests/unit/src/modules/labs-economy/presentation/economyComponents.test.ts',
+  'tests/integration/src/modules/labs-economy/**',
+  'tests/integration/src/modules/labs-trees/**',
+];
+
+/**
+ * True when the labs folder, a private checkout, is present.
+ *
+ * @type {boolean}
+ */
+const HAS_LABS = existsSync(path.resolve(__dirname, './labs'));
 
 /** Project definitions, shared with the runner and the CI matrix. */
 const TEST_PROJECTS = JSON.parse(
@@ -83,6 +131,20 @@ const glslSourcePlugin = {
   },
 };
 
+/**
+ * Returns the exclude setting of a project, with the labs content tests added when the labs folder is absent.
+ *
+ * @param {TestProject} project - Project definition
+ * @returns {{ exclude?: string[] }} The setting, empty when nothing is excluded
+ */
+function excludeOf(project: TestProject): { exclude?: string[] } {
+  const exclude = [
+    ...(project.exclude ?? []),
+    ...(HAS_LABS ? [] : LABS_CONTENT_TESTS),
+  ];
+  return exclude.length ? { exclude } : {};
+}
+
 /** Shared test settings inherited by all projects via `extends: true` */
 export default defineConfig({
   plugins: [react(), glslSourcePlugin],
@@ -116,8 +178,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
-      include: ['src/**/*.{ts,tsx}'],
+      include: [
+        'src/**/*.{ts,tsx}',
+        'scripts/auth/seedAdmin.ts',
+        'scripts/db/migrations/032*.ts',
+      ],
       exclude: [
+        'tests/**',
         'src/**/*.d.ts',
         'src/**/*.config.{ts,js}',
         'src/**/index.{ts,tsx}',
@@ -127,6 +194,11 @@ export default defineConfig({
         branches: 60,
         functions: 70,
         lines: 70,
+        ...Object.fromEntries(
+          [...FULLY_COVERED, ...(HAS_LABS ? COVERED_WITH_LABS : [])].map(
+            (glob) => [glob, { 100: true }],
+          ),
+        ),
       },
     },
     projects: TEST_PROJECTS.map((project) => ({
@@ -134,7 +206,7 @@ export default defineConfig({
       test: {
         name: project.name,
         include: project.include,
-        ...(project.exclude ? { exclude: project.exclude } : {}),
+        ...excludeOf(project),
         ...(project.environment ? { environment: project.environment } : {}),
         ...(project.testTimeout ? { testTimeout: project.testTimeout } : {}),
         ...(project.hookTimeout ? { hookTimeout: project.hookTimeout } : {}),

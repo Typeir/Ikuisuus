@@ -1,54 +1,73 @@
 /**
- * Auth Barrel Export Unit Tests
- *
- * @fileoverview Tests that the auth barrel re-exports all expected symbols.
+ * @fileoverview Tests for the public surface of the auth module.
+ * @description Checks that the barrel re-exports the service, hasher and schemas unchanged.
  *
  * @module tests/unit/src/lib/db/auth/index.test
+ * @version 2.0.0
+ * @author Typeir
+ * @since 2026-12-09
  */
 
+import * as barrel from '@/lib/db/auth';
+import * as service from '@/lib/db/auth/authService';
+import * as hasher from '@/lib/db/auth/passwordHasher';
+import * as schemas from '@/lib/db/auth/schemas';
+import * as accounts from '@/lib/db/auth/userAccounts';
+import * as userAdapter from '@/lib/db/auth/userAdapter';
 import { describe, expect, it, vi } from 'vitest';
 
-const mockAdapter = {
-  findByUsername: vi.fn(),
-  findById: vi.fn(),
-  create: vi.fn(),
-  update: vi.fn(),
-  listAll: vi.fn(),
-  delete: vi.fn(),
-};
+vi.mock('@/lib/db/orm/orm', () => ({ getEM: vi.fn() }));
 
-vi.mock('@/lib/db/auth/authAdapterFactory', () => ({
-  userAdapter: mockAdapter,
-}));
-vi.mock('@/lib/logging/logger', () => ({
-  logger: {
-    child: () => ({ error: vi.fn(), debug: vi.fn(), message: vi.fn() }),
-  },
-}));
-
-describe('auth/index barrel', () => {
-  it('should re-export service functions', async () => {
-    const barrel = await import('@/lib/db/auth');
-
-    expect(typeof barrel.login).toBe('function');
-    expect(typeof barrel.createUser).toBe('function');
-    expect(typeof barrel.extractSession).toBe('function');
-    expect(typeof barrel.hashPassword).toBe('function');
-    expect(typeof barrel.verifyPassword).toBe('function');
-    expect(typeof barrel.createSessionToken).toBe('function');
-    expect(typeof barrel.validateSessionToken).toBe('function');
-    expect(typeof barrel.setUserAdapter).toBe('function');
-    expect(typeof barrel.getUserAdapter).toBe('function');
+describe('auth barrel', () => {
+  it('re-exports the service functions and messages', () => {
+    for (const name of [
+      'extractSession',
+      'getAuthAdapters',
+      'getUserAdapter',
+      'INVALID_CREDENTIALS',
+      'login',
+      'logout',
+      'readBearerToken',
+      'sessionFromToken',
+      'setAuthAdapters',
+      'setUserAdapter',
+      'TOO_MANY_ATTEMPTS',
+      'validateSessionToken',
+    ] as const) {
+      expect(barrel[name]).toBe(service[name]);
+    }
   });
 
-  it('should re-export Zod schemas', async () => {
-    const barrel = await import('@/lib/db/auth');
+  it('re-exports the account functions and the duplicate error', () => {
+    for (const name of ['changePassword', 'createUser', 'deleteUser'] as const) {
+      expect(barrel[name]).toBe(accounts[name]);
+    }
+    expect(barrel.DuplicateUserError).toBe(userAdapter.DuplicateUserError);
+  });
 
-    expect(barrel.LoginRequestSchema).toBeDefined();
-    expect(barrel.LoginResponseSchema).toBeDefined();
-    expect(barrel.StoredUserSchema).toBeDefined();
-    expect(barrel.CreateUserRequestSchema).toBeDefined();
-    expect(barrel.SessionPayloadSchema).toBeDefined();
-    expect(barrel.ValidateResponseSchema).toBeDefined();
+  it('re-exports the hasher entry points', () => {
+    expect(barrel.hashPassword).toBe(hasher.hashPassword);
+    expect(barrel.verifyPassword).toBe(hasher.verifyPassword);
+  });
+
+  it('re-exports the schemas and role helpers', () => {
+    for (const name of [
+      'CreateUserRequestSchema',
+      'isAdmin',
+      'LoginRequestSchema',
+      'LoginResponseSchema',
+      'ROLE_ADMIN',
+      'ROLE_GUY',
+      'SessionPayloadSchema',
+      'StoredUserSchema',
+      'ValidateResponseSchema',
+    ] as const) {
+      expect(barrel[name]).toBe(schemas[name]);
+    }
+  });
+
+  it('does not expose the decoy or the session internals', () => {
+    expect(Object.keys(barrel)).not.toContain('verifyAgainstDecoy');
+    expect(Object.keys(barrel)).not.toContain('issueSession');
   });
 });

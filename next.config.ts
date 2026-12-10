@@ -48,6 +48,8 @@ const withNextIntl = createNextIntlPlugin({
 const OG_SOURCE_PATHS = [
   "src/lib/seo/og",
   "src/lib/seo/extractDescription.ts",
+  "src/lib/md",
+  "src/lib/units",
   "src/lib/raster",
   "src/lib/images",
   "src/lib/metadata/contentTypes.ts",
@@ -120,7 +122,7 @@ const nextConfig: NextConfig = {
    * runtime.
    */
   outputFileTracingIncludes: {
-    "**/*": ["./src/content/**", "./.meta/**"],
+    "**/*": ["./src/content/**", "./.meta/**", "./labs/**"],
   },
   generateBuildId: async () => {
     const run = process.env.GITHUB_RUN_ID;

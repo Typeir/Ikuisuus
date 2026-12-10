@@ -14,68 +14,70 @@
    SITE-WIDE CLASSES
 ============================================ */
 
-@media print {
-  * {
-    *::before,
-    *::after {
-      content: none !important;
+@layer app {
+  @media print {
+    * {
+      *::before,
+      *::after {
+        content: none !important;
+        display: none !important;
+        visibility: hidden !important;
+      }
+    }
+    .mdxContent section[data-heading-level] {
       display: none !important;
-      visibility: hidden !important;
+    }
+
+    /* Hide all scrollbars in print mode */
+    * {
+      overflow: visible !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+
+      &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+    }
+
+    .sidebar-container {
+      > aside {
+        display: none !important;
+      }
+      > .hamburger {
+        display: none !important;
+      }
+      > .mobile-title-bar {
+        display: none !important;
+      }
     }
   }
-  .mdxContent section[data-heading-level] {
-    display: none !important;
-  }
 
-  /* Hide all scrollbars in print mode */
-  * {
-    overflow: visible !important;
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-
-    &::-webkit-scrollbar {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
+  @media (prefers-reduced-motion: reduce) {
+    .prose {
+      transition: none;
     }
   }
 
-  .sidebar-container {
-    > aside {
-      display: none;
-    }
-    > .hamburger {
-      display: none;
-    }
-    > .mobile-title-bar {
-      display: none;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
+  /* Responsive prose margin-left */
   .prose {
-    transition: none;
+    margin-left: 8vw;
+    /* The article arrives on its own, with no click to answer, so the curve
+       that makes a menu feel responsive only makes this one flash */
+    transition: opacity var(--dur-5) var(--ease-in-out-cubic);
+
+    @media (max-width: 1023px) {
+      margin-left: auto;
+      max-width: 90%;
+    }
   }
-}
 
-/* Responsive prose margin-left */
-.prose {
-  margin-left: 8vw;
-  /* The article arrives on its own, with no click to answer, so the curve
-     that makes a menu feel responsive only makes this one flash */
-  transition: opacity var(--dur-5) var(--ease-in-out-cubic);
-
-  @media (max-width: 1023px) {
-    @apply ml-auto;
-    max-width: 90%;
+  /* Diamond control for TSX that has no module of its own; see the mixin. */
+  .rhombus {
+    @include rhombus;
   }
-}
 
-/* Diamond control for TSX that has no module of its own; see the mixin. */
-.rhombus {
-  @include rhombus;
+  /* near the mdx-first-letter include in mdxContent.module.scss */
+  @include mdx-first-letter-title;
 }
-
-/* near the mdx-first-letter include in mdxContent.module.scss */
-@include mdx-first-letter-title;

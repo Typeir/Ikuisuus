@@ -33,46 +33,21 @@ export const getPersistentUiInitScript = () => {
 </html>
 ```
 
-**`src/app/[locale]/globals.scss`** - CSS variable definitions:
+**`src/app/[locale]/globals.scss`** - entry point. `globals/_layers.scss` comes first and fixes the cascade layer order:
+
 ```scss
-// 1. Theme variables BEFORE Tailwind
-:root { --color-bg: #111217; /* dark defaults */ }
-html[data-theme="light"] { --color-bg: #ffffff; /* ... */ }
-html[data-theme="dark"] { --color-bg: #111217; /* ... */ }
-
-// 2. Tailwind imports
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-// 3. Overrides in @layer base
-@layer base {
-  strong, b { font-weight: 700; }
-}
+@layer reset, base, arkhe, app;
 ```
 
-**`src/styles/prose-theme.ts`** - Tailwind typography integration:
-```typescript
-export const proseTheme = {
-  DEFAULT: {
-    css: {
-      '--tw-prose-body': 'var(--color-text)',
-      '--tw-prose-links': 'var(--color-accent)',
-      // Maps all --tw-prose-* vars to --color-* vars
-      'blockquote strong': { color: 'var(--color-emphasis)' }, // Fix inheritance
-    },
-  },
-};
-```
+| Layer | Holds |
+| ----- | ----- |
+| `reset` | `globals/_reset.scss`: the element reset, ported from Tailwind's preflight |
+| `base` | Element rules: `_base-elements`, `_prose` (the `.prose` typography), `_document`, `_fouc` |
+| `arkhe` | `@arkhe/core/arkhe.css`, imported in `layout.tsx` after `globals.scss` |
+| `app` | App-wide component globals: `_component-overrides`, `_site-classes` |
+| unlayered | Palette and token custom properties, CSS modules, and the hover, focus, disabled and autofill rules of `_base-elements` and `_document`, which skip Arkhé subtrees with `:not(:where(.arkhe, .arkhe *))` |
 
-**`tailwind.config.ts`**
-```typescript
-import { proseTheme } from './src/styles/prose-theme';
-export default {
-  theme: { extend: { typography: proseTheme } },
-  plugins: [require('@tailwindcss/typography')],
-};
-```
+Unlayered rules beat every layer, so module classes and palette tokens win over Arkhé. Tailwind is gone: write layout in CSS modules.
 
 **`src/lib/components/themeSelector/themeSelector.tsx`** - UI component:
 ```tsx
@@ -116,7 +91,7 @@ setCurrentTheme(newTheme);                                      // 3. State
 - **Theme flash**: Script must be in `<body>` before React components
 - **Hydration warning**: Add `suppressHydrationWarning` to `<html>` and `<body>`
 - **Colors not updating**: Use `html[data-theme="..."]` (not `[data-theme]`)
-- **Prose colors wrong**: Override in `@layer base` after Tailwind imports
+- **Prose colors wrong**: Edit `src/styles/globals/_prose.scss` (layer `base`)
 
 ## Related Documentation
 

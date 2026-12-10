@@ -16,9 +16,34 @@ import {
     usePersistentUiState,
 } from '@/lib/context/PersistentUiContext';
 import { PERSISTED_UI_ACTION_TYPES } from '@/lib/types/persistentUiState';
+import { isAdmin } from '@/lib/db/auth/schemas';
 import { FetchError, fetcher } from '@/lib/fetch/fetcher';
 import type { AuthUser } from '@/modules/mdx-editor/domain/types';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+
+/**
+ * User as the auth API returns it.
+ * @interface ServerUser
+ * @property {string} username - Login name
+ * @property {number} role - Integer role
+ */
+interface ServerUser {
+  username: string;
+  role: number;
+}
+
+/**
+ * Maps the API's user to the editor's user.
+ * @param {ServerUser} user - User from the auth API
+ * @returns {AuthUser} User in the editor's vocabulary
+ */
+function toAuthUser(user: ServerUser): AuthUser {
+  return {
+    id: user.username,
+    username: user.username,
+    role: isAdmin(user.role) ? 'admin' : 'editor',
+  };
+}
 
 /**
  * Body of `/api/auth/validate`.
@@ -29,7 +54,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
  */
 interface ValidateResponse {
   valid?: boolean;
-  session?: { userId: string; username: string; role: AuthUser['role'] };
+  session?: ServerUser;
 }
 
 /**
@@ -37,11 +62,11 @@ interface ValidateResponse {
  *
  * @interface LoginResponse
  * @property {string} token - Bearer token to persist
- * @property {AuthUser} user - The signed-in user
+ * @property {ServerUser} user - The signed-in user
  */
 interface LoginResponse {
   token: string;
-  user: AuthUser;
+  user: ServerUser;
 }
 
 /**
@@ -137,11 +162,7 @@ export function useCorrectionsAuth(): CorrectionsAuthState &
     })
       .then((data) => {
         if (data.valid && data.session) {
-          setUser({
-            id: data.session.userId,
-            username: data.session.username,
-            role: data.session.role,
-          });
+          setUser(toAuthUser(data.session));
           return;
         }
 
@@ -172,7 +193,7 @@ export function useCorrectionsAuth(): CorrectionsAuthState &
         });
 
         persistToken(data.token);
-        setUser(data.user);
+        setUser(toAuthUser(data.user));
         return true;
       } catch (err) {
         setError(loginErrorOf(err));
@@ -186,11 +207,17 @@ export function useCorrectionsAuth(): CorrectionsAuthState &
 
   /** Logout action. */
   const logout = useCallback(() => {
+    if (storedToken) {
+      fetcher('/api/auth/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${storedToken}` },
+      }).catch(() => undefined);
+    }
     persistToken(null);
     setUser(null);
     setError(null);
     setValidated(false);
-  }, [persistToken]);
+  }, [persistToken, storedToken]);
 
   /** Clear error. */
   const clearError = useCallback(() => setError(null), []);

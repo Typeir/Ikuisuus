@@ -95,6 +95,9 @@ jobs:
         run: bash scripts/deploy/cards.sh pull
 
       - name: Wake the database and migrate
+        env:
+          ADMIN_NAME: ${{ secrets.ADMIN_NAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           for attempt in 1 2 3; do
             if npm run db:migrate; then

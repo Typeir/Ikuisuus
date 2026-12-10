@@ -4,6 +4,11 @@
   "libraryTitle": "Library of Ikuisuus",
   "libraryTitleSmall": "The",
   "libraryTitleLarge": "Library of Ikuisuus",
+  "labsSidebar": {
+    "label": "Labs",
+    "showLabs": "Show the labs sidebar",
+    "showNavigation": "Show the navigation"
+  },
   "tools": {
     "title": "Tools",
     "label": "Tools",

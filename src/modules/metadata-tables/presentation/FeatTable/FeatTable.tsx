@@ -28,6 +28,7 @@ import { compileRuntimeSync } from '@/modules/library/infrastructure/compile/com
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useMemo, type ReactNode } from 'react';
+import tableStatus from '../tableStatus.module.scss';
 
 /**
  * Rendered characters a summary cell shows before it is cut.
@@ -211,14 +212,14 @@ export default function FeatTable({ locale: localeProp }: FeatTableProps = {}) {
 
   if (error) {
     return (
-      <div className='text-center py-8 text-red-500'>
+      <div className={`${tableStatus.status} ${tableStatus.error}`}>
         {tCommon('error')}: {error.message}
       </div>
     );
   }
 
   if (feats.length === 0) {
-    return <div className='text-center py-8'>{t('noFeats')}</div>;
+    return <div className={tableStatus.status}>{t('noFeats')}</div>;
   }
 
   return (

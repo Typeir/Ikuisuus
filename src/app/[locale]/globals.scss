@@ -1,5 +1,6 @@
 // Global stylesheet entry point.
 
+@use 'globals/layers';
 @use 'globals/tokens';
 @use 'globals/fouc';
 @use 'globals/palette-root';
@@ -8,8 +9,9 @@
 @use 'globals/palette-aspects';
 @use 'globals/constrained-hue';
 @use 'globals/section-decorators';
-@use 'globals/tailwind';
+@use 'globals/reset';
 @use 'globals/base-elements';
+@use 'globals/prose';
 @use 'globals/document';
 @use 'globals/component-overrides';
 @use 'globals/site-classes';

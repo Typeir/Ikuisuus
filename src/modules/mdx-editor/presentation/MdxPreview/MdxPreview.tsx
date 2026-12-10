@@ -83,7 +83,6 @@ function PreviewContent({
       key={renderKey}
       className={cn(
         'prose',
-        'prose-invert',
         contentStyles.mdxContent,
         styles.previewContainer,
         styles.previewFadeIn,

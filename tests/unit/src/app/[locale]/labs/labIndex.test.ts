@@ -2,35 +2,62 @@
  * @fileoverview Tests for lab route discovery.
  *
  * @module tests/unit/src/app/[locale]/labs/labIndex.test
- * @version 0.1.0
+ * @version 0.3.0
  * @author Typeir
  * @since 2026-09-04
  */
 
-import { describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import path from 'path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { labRoutes } from '@/app/[locale]/labs/labIndex';
 
+let root: string;
+
+const addFile = (...segments: string[]) => {
+  const file = path.join(root, ...segments);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, '');
+};
+
+beforeAll(() => {
+  root = mkdtempSync(path.join(tmpdir(), 'labs-'));
+  addFile('index.mdx');
+  addFile('sheets', 'index.mdx');
+  addFile('sheets', 'monster.mdx');
+  addFile('trees.mdx');
+  addFile('sheets', 'notes.txt');
+  mkdirSync(path.join(root, 'empty'));
+});
+
+afterAll(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
 describe('labRoutes', () => {
-  it('finds every lab that has a page', () => {
-    const hrefs = labRoutes().map((route) => route.href);
-    expect(hrefs).toContain('labs/dev');
-    expect(hrefs).toContain('labs/dev/slots');
-    expect(hrefs).toContain('labs/dev/buttons');
-    expect(hrefs).toContain('labs/dev/deeds');
+  it('finds every lab that has an MDX file', () => {
+    const hrefs = labRoutes(root).map((route) => route.href);
+    expect(hrefs).toEqual(['labs/sheets', 'labs/sheets/monster', 'labs/trees']);
   });
 
   it('leaves the index itself out of its own list', () => {
-    expect(labRoutes().map((route) => route.href)).not.toContain('labs');
+    expect(labRoutes(root).map((route) => route.href)).not.toContain('labs');
   });
 
   it('names a lab by its last segment', () => {
-    const slots = labRoutes().find((route) => route.href === 'labs/dev/slots');
-    expect(slots?.name).toBe('slots');
-    expect(slots?.segments).toEqual(['dev', 'slots']);
+    const lab = labRoutes(root).find(
+      (route) => route.href === 'labs/sheets/monster',
+    );
+    expect(lab?.name).toBe('monster');
+    expect(lab?.segments).toEqual(['sheets', 'monster']);
   });
 
-  it('sorts by route, so the list reads as a tree', () => {
-    const hrefs = labRoutes().map((route) => route.href);
-    expect(hrefs).toEqual([...hrefs].sort((a, b) => a.localeCompare(b)));
+  it('returns nothing for a missing directory', () => {
+    expect(labRoutes(path.join(root, 'missing'))).toEqual([]);
+  });
+
+  it('reads the real labs folder by default', () => {
+    expect(Array.isArray(labRoutes())).toBe(true);
   });
 });

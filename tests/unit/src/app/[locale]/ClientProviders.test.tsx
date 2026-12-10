@@ -13,8 +13,30 @@
  */
 
 import ClientProviders from '@/app/[locale]/ClientProviders';
+import { ArkheLink } from '@/lib/components/arkhe/ArkheLink';
+import { ARKHE_ICONS } from '@/lib/components/arkhe/arkheIcons';
+import { useArkhe } from '@arkhe/react';
 import { render, screen } from '@testing-library/react';
+import type { JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
+/**
+ * Writes what the nearest Arkhé provider supplies onto data attributes.
+ *
+ * @returns {JSX.Element} Probe element.
+ */
+const ArkheProbe = (): JSX.Element => {
+  const arkhe = useArkhe();
+  return (
+    <span
+      data-testid='arkhe-probe'
+      data-locale={arkhe.locale}
+      data-close={arkhe.labels.close}
+      data-link={String(arkhe.link === ArkheLink)}
+      data-arrow={String(arkhe.icons.some((set) => set.arrow === ARKHE_ICONS.arrow))}
+    />
+  );
+};
 
 // Mock ResponsiveLayoutShell
 vi.mock('@/app/[locale]/utils/responsiveLayoutShell', () => ({
@@ -146,6 +168,41 @@ describe('ClientProviders', () => {
 
     expect(screen.getByText('Child 1')).toBeInTheDocument();
     expect(screen.getByText('Child 2')).toBeInTheDocument();
+  });
+
+  it('supplies the Arkhé adapters from the locale and the arkhe namespace', () => {
+    render(
+      <ClientProviders
+        locale='fi'
+        tree={mockTree}
+        messages={{ ...mockMessages, arkhe: { close: 'Sulje' } }}
+        initialExpandedPaths={[]}>
+        <ArkheProbe />
+      </ClientProviders>
+    );
+
+    const probe = screen.getByTestId('arkhe-probe');
+    expect(probe).toHaveAttribute('data-locale', 'fi');
+    expect(probe).toHaveAttribute('data-close', 'Sulje');
+    expect(probe).toHaveAttribute('data-link', 'true');
+    expect(probe).toHaveAttribute('data-arrow', 'true');
+  });
+
+  it('keeps Arkhé English labels when the locale has no arkhe namespace', () => {
+    render(
+      <ClientProviders
+        locale='en'
+        tree={mockTree}
+        messages={mockMessages}
+        initialExpandedPaths={[]}>
+        <ArkheProbe />
+      </ClientProviders>
+    );
+
+    expect(screen.getByTestId('arkhe-probe')).toHaveAttribute(
+      'data-close',
+      'Close'
+    );
   });
 
   it('should handle empty initialExpandedPaths', () => {

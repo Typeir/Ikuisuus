@@ -1,19 +1,22 @@
 /**
- * PostgreSQL User Adapter Unit Tests
- *
- * @fileoverview Tests for the MikroORM-backed PostgreSQL user adapter.
+ * @fileoverview Tests for user storage on the PostgreSQL backend.
+ * @description Drives the adapter through a hoisted fake EntityManager.
  *
  * @module tests/unit/src/lib/db/auth/postgresUserAdapter.test
+ * @version 2.0.0
+ * @author Typeir
+ * @since 2026-12-09
  */
 
+import { UserEntity } from '@/lib/db/orm/entities/UserEntity';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/logging/logger', () => ({
-  logger: {
-    child: () => ({ error: vi.fn(), debug: vi.fn(), message: vi.fn() }),
-  },
-}));
-
+/**
+ * Fake EntityManager the adapter receives.
+ *
+ * @type {object}
+ */
 const mockEm = vi.hoisted(() => ({
   findOne: vi.fn(),
   find: vi.fn(),
@@ -24,171 +27,186 @@ const mockEm = vi.hoisted(() => ({
 }));
 
 vi.mock('@/lib/db/orm/orm', () => ({
-  getEM: vi.fn().mockResolvedValue(mockEm),
+  getEM: vi.fn(async () => mockEm),
 }));
 
 /**
- * Invented row in the shape returned by MikroORM after entity mapping.
+ * Builds a row in the shape MikroORM returns.
+ *
+ * @returns {object} A fresh row
+ */
+function row() {
+  return {
+    user: 'example-a',
+    passwordHash: 'fake-hash',
+    role: 1,
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2026-01-02T00:00:00.000Z'),
+  };
+}
+
+/**
+ * The stored user that row maps to.
  *
  * @type {object}
  */
-const DB_ROW = {
-  id: '00000000-0000-4000-8000-000000000001',
-  username: 'admin',
-  passwordHash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-  role: 'admin',
-  createdAt: new Date('2026-01-01T00:00:00.000Z'),
-  lastLoginAt: null,
+const MAPPED = {
+  username: 'example-a',
+  passwordHash: 'fake-hash',
+  role: 1,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-02T00:00:00.000Z',
 };
 
-let postgresUserAdapter: typeof import('@/lib/db/auth/postgresUserAdapter').postgresUserAdapter;
+/**
+ * Adapter under test.
+ *
+ * @type {typeof import('@/lib/db/auth/postgresUserAdapter').postgresUserAdapter}
+ */
+let adapter: typeof import('@/lib/db/auth/postgresUserAdapter').postgresUserAdapter;
 
 beforeEach(async () => {
-  vi.resetModules();
-  vi.clearAllMocks();
-  mockEm.findOne.mockReset();
-  mockEm.find.mockReset();
-  mockEm.create.mockReset();
-  mockEm.flush.mockReset();
-  mockEm.findOneOrFail.mockReset();
-  mockEm.removeAndFlush.mockReset();
-
-  const mod = await import('@/lib/db/auth/postgresUserAdapter');
-  postgresUserAdapter = mod.postgresUserAdapter;
+  for (const fn of Object.values(mockEm)) fn.mockReset();
+  ({ postgresUserAdapter: adapter } =
+    await import('@/lib/db/auth/postgresUserAdapter'));
 });
 
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+});
 
-describe('postgresUserAdapter', () => {
-  describe('findByUsername', () => {
-    it('should return mapped user matching the database row', async () => {
-      mockEm.findOne.mockResolvedValue(DB_ROW);
+describe('postgresUserAdapter.findByUsername', () => {
+  it('maps a row to a stored user', async () => {
+    mockEm.findOne.mockResolvedValue(row());
 
-      const result = await postgresUserAdapter.findByUsername('admin');
+    await expect(adapter.findByUsername('example-a')).resolves.toEqual(MAPPED);
+  });
 
-      expect(result?.id).toBe('00000000-0000-4000-8000-000000000001');
-      expect(result?.username).toBe('admin');
-      expect(result?.passwordHash).toBe(
-        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      );
-      expect(result?.role).toBe('admin');
-    });
+  it('looks the name up in its folded form', async () => {
+    mockEm.findOne.mockResolvedValue(row());
 
-    it('should use case-insensitive lookup ($ilike)', async () => {
-      mockEm.findOne.mockResolvedValue(DB_ROW);
+    await adapter.findByUsername('  Example-A ');
 
-      await postgresUserAdapter.findByUsername('ADMIN');
-
-      expect(mockEm.findOne).toHaveBeenCalledWith(
-        expect.anything(),
-        { username: { $ilike: 'ADMIN' } },
-      );
-    });
-
-    it('should return null when not found', async () => {
-      mockEm.findOne.mockResolvedValue(null);
-      const result = await postgresUserAdapter.findByUsername('ghost');
-      expect(result).toBeNull();
-    });
-
-    it('should return null on DB error', async () => {
-      mockEm.findOne.mockRejectedValue(new Error('connection refused'));
-      const result = await postgresUserAdapter.findByUsername('admin');
-      expect(result).toBeNull();
+    expect(mockEm.findOne).toHaveBeenCalledWith(UserEntity, {
+      user: 'example-a',
     });
   });
 
-  describe('findById', () => {
-    it('should return mapped user', async () => {
-      mockEm.findOne.mockResolvedValue(DB_ROW);
+  it('returns null when no row matches', async () => {
+    mockEm.findOne.mockResolvedValue(null);
 
-      const result = await postgresUserAdapter.findById(
-        '00000000-0000-4000-8000-000000000001',
-      );
-
-      expect(result?.username).toBe('admin');
-      expect(result?.id).toBe('00000000-0000-4000-8000-000000000001');
-    });
-
-    it('should return null when not found', async () => {
-      mockEm.findOne.mockResolvedValue(null);
-      const result = await postgresUserAdapter.findById('missing');
-      expect(result).toBeNull();
-    });
+    await expect(adapter.findByUsername('nobody')).resolves.toBeNull();
   });
 
-  describe('create', () => {
-    it('should create and flush a new user entity', async () => {
-      mockEm.create.mockReturnValue({});
-      mockEm.flush.mockResolvedValue(undefined);
+  it('lets a database failure throw', async () => {
+    mockEm.findOne.mockRejectedValue(new Error('test-db-down'));
 
-      await postgresUserAdapter.create({
-        id: 'u-2',
-        username: 'editor1',
-        passwordHash: 'b'.repeat(64),
-        role: 'editor',
-        createdAt: '2025-01-01T00:00:00.000Z',
-      });
+    await expect(adapter.findByUsername('x')).rejects.toThrow('test-db-down');
+  });
+});
 
-      expect(mockEm.create).toHaveBeenCalledOnce();
-      expect(mockEm.flush).toHaveBeenCalledOnce();
-    });
+describe('postgresUserAdapter.create', () => {
+  it('creates a row with a folded name and flushes', async () => {
+    await adapter.create({ ...MAPPED, username: 'Example-A' });
+
+    expect(mockEm.create).toHaveBeenCalledWith(UserEntity, row());
+    expect(mockEm.flush).toHaveBeenCalledOnce();
   });
 
-  describe('update', () => {
-    it('should merge lastLoginAt and flush', async () => {
-      const row = { ...DB_ROW };
-      mockEm.findOneOrFail.mockResolvedValue(row);
-      mockEm.flush.mockResolvedValue(undefined);
+  it('lets any other flush failure throw as it is', async () => {
+    mockEm.flush.mockRejectedValue(new Error('test-db-down'));
 
-      await postgresUserAdapter.update(
-        '00000000-0000-4000-8000-000000000001',
-        { lastLoginAt: '2026-03-11T00:00:00.000Z' },
-      );
-
-      expect(row.lastLoginAt).toEqual(new Date('2026-03-11T00:00:00.000Z'));
-      expect(mockEm.flush).toHaveBeenCalledOnce();
-    });
+    await expect(adapter.create(MAPPED)).rejects.toThrow('test-db-down');
   });
 
-  describe('listAll', () => {
-    it('should return all mapped users', async () => {
-      mockEm.find.mockResolvedValue([DB_ROW]);
+  it('turns a unique-key violation into the typed duplicate error', async () => {
+    const { DuplicateUserError } = await import('@/lib/db/auth/userAdapter');
+    mockEm.flush.mockRejectedValue(
+      new UniqueConstraintViolationException(new Error('test-unique-violation')),
+    );
 
-      const result = await postgresUserAdapter.listAll();
+    const created = adapter.create(MAPPED);
 
-      expect(result).toHaveLength(1);
-      expect(result[0].username).toBe('admin');
-      expect(result[0].passwordHash).toBe(
-        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      );
+    await expect(created).rejects.toBeInstanceOf(DuplicateUserError);
+    await expect(created).rejects.toThrow('Username already exists: example-a');
+  });
+});
+
+describe('postgresUserAdapter.update', () => {
+  it('changes the hash and role and stamps updatedAt', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-09T10:00:00.000Z'));
+    const target = row();
+    mockEm.findOneOrFail.mockResolvedValue(target);
+
+    await adapter.update('EXAMPLE-A', { passwordHash: 'fake-new', role: 2 });
+
+    expect(mockEm.findOneOrFail).toHaveBeenCalledWith(UserEntity, {
+      user: 'example-a',
     });
-
-    it('should return empty array on DB error', async () => {
-      mockEm.find.mockRejectedValue(new Error('fail'));
-      const result = await postgresUserAdapter.listAll();
-      expect(result).toEqual([]);
+    expect(target).toMatchObject({
+      passwordHash: 'fake-new',
+      role: 2,
+      updatedAt: new Date('2026-12-09T10:00:00.000Z'),
     });
+    expect(mockEm.flush).toHaveBeenCalledOnce();
   });
 
-  describe('delete', () => {
-    it('should remove user and flush', async () => {
-      mockEm.findOne.mockResolvedValue(DB_ROW);
-      mockEm.removeAndFlush.mockResolvedValue(undefined);
+  it('leaves fields that are not in the changes', async () => {
+    const target = row();
+    mockEm.findOneOrFail.mockResolvedValue(target);
 
-      await postgresUserAdapter.delete(
-        '00000000-0000-4000-8000-000000000001',
-      );
+    await adapter.update('example-a', {});
 
-      expect(mockEm.removeAndFlush).toHaveBeenCalledWith(DB_ROW);
+    expect(target).toMatchObject({ passwordHash: 'fake-hash', role: 1 });
+  });
+
+  it('rejects an unknown user', async () => {
+    mockEm.findOneOrFail.mockRejectedValue(new Error('UserEntity not found'));
+
+    await expect(adapter.update('nobody', { role: 1 })).rejects.toThrow(
+      'not found',
+    );
+    expect(mockEm.flush).not.toHaveBeenCalled();
+  });
+});
+
+describe('postgresUserAdapter.listAll', () => {
+  it('maps every row, oldest first', async () => {
+    mockEm.find.mockResolvedValue([row()]);
+
+    await expect(adapter.listAll()).resolves.toEqual([MAPPED]);
+    expect(mockEm.find).toHaveBeenCalledWith(
+      UserEntity,
+      {},
+      { orderBy: { createdAt: 'asc' } },
+    );
+  });
+
+  it('lets a database failure throw', async () => {
+    mockEm.find.mockRejectedValue(new Error('test-db-down'));
+
+    await expect(adapter.listAll()).rejects.toThrow('test-db-down');
+  });
+});
+
+describe('postgresUserAdapter.delete', () => {
+  it('removes the row of the folded name', async () => {
+    const target = row();
+    mockEm.findOneOrFail.mockResolvedValue(target);
+
+    await adapter.delete('Example-A');
+
+    expect(mockEm.findOneOrFail).toHaveBeenCalledWith(UserEntity, {
+      user: 'example-a',
     });
+    expect(mockEm.removeAndFlush).toHaveBeenCalledWith(target);
+  });
 
-    it('should throw if user not found', async () => {
-      mockEm.findOne.mockResolvedValue(null);
+  it('rejects an unknown user', async () => {
+    mockEm.findOneOrFail.mockRejectedValue(new Error('UserEntity not found'));
 
-      await expect(
-        postgresUserAdapter.delete('00000000-0000-4000-8000-000000000001'),
-      ).rejects.toThrow('User not found');
-    });
+    await expect(adapter.delete('nobody')).rejects.toThrow('not found');
+    expect(mockEm.removeAndFlush).not.toHaveBeenCalled();
   });
 });

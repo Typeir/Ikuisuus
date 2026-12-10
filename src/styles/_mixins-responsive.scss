@@ -19,8 +19,7 @@
   }
 }
 
-/* Strictly below $bp-desktop so it never overlaps Tailwind's `lg:`
-   (min-width */
+/* Strictly below $bp-desktop so it never overlaps a `min-width` query at it. */
 @mixin desktop {
   @media (max-width: #{$bp-desktop - 0.02px}) {
     @content;

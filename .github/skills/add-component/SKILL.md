@@ -92,7 +92,7 @@ that needs interactivity. Keep the directive directly under the header block.
 
 - CSS module next to the component, imported as `styles`
 - Colours only through `var(--color-*)` from `globals.scss`; no hex, rgb, hsl
-- Tailwind class names only for layout utilities, never for colour
+- No utility classes: the project has no Tailwind
 - Constants for sizes in SCSS, class names composed with template literals
 
 ## 7. Registration

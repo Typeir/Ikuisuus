@@ -1,5 +1,5 @@
 /* ============================================
-   BASE HTML ELEMENT STYLING (override Tailwind reset)
+   BASE HTML ELEMENT STYLING (over the element reset)
 ============================================ */
 @use '../mixins-button' as *;
 @use '../mixins-text' as *;
@@ -64,31 +64,43 @@
     color: var(--color-selection-text);
   }
 
-  /* ── Autofill / autocomplete overrides ────── */
-  input:-webkit-autofill,
-  input:-webkit-autofill:hover,
-  input:-webkit-autofill:focus,
-  textarea:-webkit-autofill,
-  textarea:-webkit-autofill:focus,
-  select:-webkit-autofill,
-  select:-webkit-autofill:focus {
-    -webkit-text-fill-color: var(--color-autofill-text);
-    -webkit-box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset;
-    box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset;
-    border-color: var(--color-autofill-border);
-    transition: background-color 5000s ease-in-out 0s;
-    caret-color: var(--color-autofill-text);
-  }
-
   /* `body` prefix outranks the `body *` border reset in _document.scss. */
   body button,
   .actionable {
     @include button-outline(var(--color-accent));
+  }
+}
 
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-      pointer-events: none;
-    }
+/* Unlayered state rules, outside Arkhé, so they still beat module classes. */
+input:not(:where(.arkhe, .arkhe *)):-webkit-autofill,
+input:not(:where(.arkhe, .arkhe *)):-webkit-autofill:hover,
+input:not(:where(.arkhe, .arkhe *)):-webkit-autofill:focus,
+textarea:not(:where(.arkhe, .arkhe *)):-webkit-autofill,
+textarea:not(:where(.arkhe, .arkhe *)):-webkit-autofill:focus,
+select:not(:where(.arkhe, .arkhe *)):-webkit-autofill,
+select:not(:where(.arkhe, .arkhe *)):-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-autofill-text);
+  -webkit-box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset;
+  box-shadow: 0 0 0 1000px var(--color-autofill-bg) inset;
+  border-color: var(--color-autofill-border);
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: var(--color-autofill-text);
+}
+
+body button:not(:where(.arkhe, .arkhe *)),
+.actionable:not(:where(.arkhe, .arkhe *)) {
+  &:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-accent) 15%,
+      var(--color-transparent)
+    );
+    transform: scale(1.05);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }

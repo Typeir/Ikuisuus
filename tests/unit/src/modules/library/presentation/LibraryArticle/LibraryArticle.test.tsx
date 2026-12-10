@@ -7,6 +7,7 @@
  */
 
 import { LibraryArticle } from '@/modules/library/presentation/LibraryArticle/LibraryArticle';
+import styles from '@/modules/library/presentation/LibraryArticle/LibraryArticle.module.scss';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -23,10 +24,8 @@ describe('LibraryArticle', () => {
     const wrapper = container.firstElementChild as HTMLElement | null;
     const article = container.querySelector('article');
 
-    expect(wrapper?.className).toContain('prose');
-    expect(wrapper?.className).toContain('prose-invert');
-    expect(wrapper?.className).toContain('mx-auto');
-    expect(article?.className).toContain('markdown');
+    expect(wrapper).toHaveClass('prose', styles.frame);
+    expect(article).toHaveClass(styles.markdown);
   });
 
   it('uses containerClassName when provided', () => {

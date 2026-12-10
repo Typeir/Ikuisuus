@@ -1,10 +1,9 @@
 /**
  * @fileoverview Lab index at /[locale]/labs.
- * @description Lists every scratch route under the labs segment, discovered
- * from the filesystem so a new lab needs no entry adding here.
+ * @description Lists every scratch route under the labs segment, discovered from the filesystem so a new lab needs no entry here.
  *
  * @module app/[locale]/labs/page
- * @version 0.1.0
+ * @version 0.2.0
  * @author Typeir
  * @since 2026-09-04
  *
@@ -14,7 +13,9 @@
  * ```
  */
 
+import { requireLabsAdmin } from '@/lib/auth/requireAdmin';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { labRoutes } from './labIndex';
 import styles from './page.module.scss';
 
@@ -25,7 +26,6 @@ import styles from './page.module.scss';
  */
 export const generateMetadata = (): Metadata => ({
   title: 'Labs | Library of Ikuisuus',
-  robots: { index: false, follow: false },
 });
 
 /**
@@ -47,6 +47,7 @@ export default async function LabsIndexPage({
   params,
 }: LabsIndexPageProps): Promise<React.ReactElement> {
   const { locale } = await params;
+  await requireLabsAdmin(locale);
   const routes = labRoutes();
 
   return (
@@ -62,10 +63,10 @@ export default async function LabsIndexPage({
         <ul className={styles.list}>
           {routes.map((route) => (
             <li key={route.href} className={styles.item}>
-              <a className={styles.link} href={`/${locale}/${route.href}`}>
+              <Link className={styles.link} href={`/${locale}/${route.href}`}>
                 <span className={styles.name}>{route.name}</span>
                 <span className={styles.route}>/{route.href}</span>
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

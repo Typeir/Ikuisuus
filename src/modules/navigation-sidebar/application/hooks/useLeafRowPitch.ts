@@ -1,7 +1,7 @@
 /**
  * @fileoverview Row pitch for the virtualized sidebar, resolved from the root font size
- * @description The static list spaces leaves by the `text-sm` line box (1.25rem)
- * plus the `space-y-1` gap (0.25rem).
+ * @description The static list spaces leaves by its 1.25rem line box plus the
+ * 0.25rem gap of the sidebar `.tree` class.
  *
  * @module modules/navigation-sidebar/application/hooks/useLeafRowPitch
  * @author Typeir

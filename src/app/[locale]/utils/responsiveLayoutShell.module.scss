@@ -100,7 +100,7 @@ button.headerIconSlot {
 }
 
 .hamburger {
-  @apply transition-all duration-300 ease-in-out;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   filter: drop-shadow(1px 2px 2px var(--color-text));
 
   rect {
@@ -155,17 +155,22 @@ button.headerIconSlot {
       transform: translateX(-20vw);
     }
   }
+
+  /* The labs aside mirrors the menu from the right edge */
+  .mobileMenu.mirrored {
+    left: auto;
+    right: 0;
+    padding-left: 0;
+    padding-right: 24vw;
+
+    &.isOpen {
+      transform: translateX(20vw);
+    }
+  }
 }
 
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 15;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  touch-action: none;
-  background: rgb(var(--color-overlay));
+.scrim,
+button.labsSwitch {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -174,16 +179,11 @@ button.headerIconSlot {
     visibility 0s linear 0.4s;
 
   &.isOpen {
-    opacity: 0.5;
     visibility: visible;
     pointer-events: auto;
     transition:
       opacity 0.4s ease,
       visibility 0s;
-  }
-
-  @media (min-width: 1024px) {
-    display: none;
   }
 
   @media print {
@@ -196,6 +196,33 @@ button.headerIconSlot {
     &.isOpen {
       transition: none;
     }
+  }
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+  background: rgb(var(--color-overlay));
+
+  &.isOpen {
+    opacity: 0.5;
+  }
+}
+
+/* Fixed outside both asides, so it stays put while they swap */
+button.labsSwitch {
+  position: fixed;
+  right: max(1rem, var(--safe-area-right));
+  bottom: calc(var(--safe-area-bottom) + 0.75rem);
+  z-index: 31;
+
+  &.isOpen {
+    opacity: 1;
   }
 }
 
@@ -298,4 +325,24 @@ h1.title {
 .footerTools {
   flex: 1;
   min-width: 0;
+}
+
+/* ── Overrides of the rules above; keep them last ────────────── */
+
+.asideShift {
+  @media (min-width: 1024px) {
+    transform: translateX(0);
+  }
+}
+
+.asideShiftLabs {
+  transform: translateX(100%);
+
+  @media (min-width: 1024px) {
+    transform: translateX(0);
+  }
+}
+
+.titleBarGutter {
+  padding-inline: 0.5rem;
 }

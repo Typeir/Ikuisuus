@@ -1,21 +1,19 @@
 /**
  * @fileoverview Lab route discovery.
- * @description Walks the `labs` segment for `page.tsx` files and turns each
- * into a route.
+ * @description Turns each MDX file of the labs folder into a route.
  *
  * @module app/[locale]/labs/labIndex
- * @version 0.1.0
+ * @version 0.2.0
  * @author Typeir
  * @since 2026-09-04
  */
 
-import { readdirSync } from 'fs';
-import path from 'path';
+import { listLabPages } from '@/modules/labs/infrastructure/labsContent';
 
 /**
  * One lab route.
  *
- * @property {string} href - Route below the locale, e.g. `labs/dev/slots`
+ * @property {string} href - Route below the locale, e.g. `labs/sheets/monster`
  * @property {string} name - Last segment, the lab's own name
  * @property {string[]} segments - Every segment below `labs`
  */
@@ -26,58 +24,15 @@ export interface LabRoute {
 }
 
 /**
- * Directory holding the labs segment.
- */
-const LABS_DIR = path.resolve(process.cwd(), 'src/app/[locale]/labs');
-
-/**
- * Collects lab routes by walking the segment for pages.
+ * Lists every lab route.
  *
- * @remarks A private folder is not routed, and a route group adds no segment of
- * its own.
- *
- * @param {string} dir - Directory to walk
- * @param {string[]} trail - Segments walked so far
- * @returns {LabRoute[]} Routes found beneath `dir`
+ * @param {string} [dir] - Folder to scan, the labs folder by default
+ * @returns {LabRoute[]} Routes sorted by href
  */
-function walk(dir: string, trail: string[]): LabRoute[] {
-  let entries;
-  try {
-    entries = readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-
-  const found: LabRoute[] = [];
-  const hasPage = entries.some(
-    (entry) => entry.isFile() && entry.name === 'page.tsx',
-  );
-  if (hasPage && trail.length > 0) {
-    found.push({
-      href: ['labs', ...trail].join('/'),
-      name: trail[trail.length - 1],
-      segments: trail,
-    });
-  }
-
-  for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
-    const isGroup = /^\(.*\)$/.test(entry.name);
-    found.push(
-      ...walk(
-        path.join(dir, entry.name),
-        isGroup ? trail : [...trail, entry.name],
-      ),
-    );
-  }
-  return found;
-}
-
-/**
- * Every lab route, deepest path last, alphabetical within a level.
- *
- * @returns {LabRoute[]} Lab routes
- */
-export function labRoutes(): LabRoute[] {
-  return walk(LABS_DIR, []).sort((a, b) => a.href.localeCompare(b.href));
+export function labRoutes(dir?: string): LabRoute[] {
+  return listLabPages(dir).map((segments) => ({
+    href: ['labs', ...segments].join('/'),
+    name: segments[segments.length - 1],
+    segments,
+  }));
 }

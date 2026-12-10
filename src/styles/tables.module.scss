@@ -39,3 +39,9 @@
 .fixed {
   table-layout: fixed;
 }
+
+/** Wrapper that scrolls a wide table sideways. */
+.scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}

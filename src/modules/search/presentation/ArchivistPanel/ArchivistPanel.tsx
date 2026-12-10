@@ -105,7 +105,7 @@ export function ArchivistPanel({
       </div>
 
       {!ready && (
-        <p className='sr-only' role='status'>
+        <p className={styles.srOnly} role='status'>
           {t('archivistLoading')}
         </p>
       )}

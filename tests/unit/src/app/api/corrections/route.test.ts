@@ -13,7 +13,8 @@ const mockIsIpBanned = vi.fn();
 const mockWriteAuditLog = vi.fn();
 const mockDraftUpsertIfUnchanged = vi.fn();
 
-vi.mock('@/lib/db/auth', () => ({
+vi.mock('@/lib/db/auth', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/db/auth')>()),
   extractSession: (...args: unknown[]) => mockExtractSession(...args),
 }));
 vi.mock('@/lib/db/auditLog', () => ({
@@ -119,7 +120,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
 
     const res = await POST(makeReq({}));
@@ -136,7 +137,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
     const req = {
       ...makeReq({}),
@@ -150,7 +151,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
     const res = await POST(makeReq({ content: 'abc', baseSha: 'sha' }));
     expect(res.status).toBe(400);
@@ -162,7 +163,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
     const res = await POST(makeReq({ path: 'en/test.mdx', baseSha: 'sha' }));
     expect(res.status).toBe(400);
@@ -174,7 +175,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
     const res = await POST(makeReq({ path: 'en/test.mdx', content: '# hi' }));
     expect(res.status).toBe(400);
@@ -186,7 +187,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
     const res = await POST(
       makeReq({ path: '../etc/passwd', content: 'x', baseSha: 'sha' }),
@@ -199,7 +200,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
 
     mockFetch
@@ -241,7 +242,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'admin',
       userId: 'admin-1',
-      role: 'admin' as const,
+      role: 1,
     });
 
     mockFetch
@@ -274,7 +275,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
 
     mockFetch
@@ -319,7 +320,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
 
     mockFetch
@@ -349,7 +350,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
 
     const stale = Object.assign(new Error('stale'), { code: 'STALE_DRAFT' });
@@ -372,7 +373,7 @@ describe('POST /api/corrections', () => {
     mockExtractSession.mockResolvedValue({
       username: 'editor',
       userId: 'u1',
-      role: 'editor' as const,
+      role: 2,
     });
 
     mockFetch

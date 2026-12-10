@@ -20,6 +20,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 import cn from '../../../lib/utils/classNameMerge';
+import frame from './layoutShell.module.scss';
 import styles from './responsiveLayoutShell.module.scss';
 
 /**
@@ -54,17 +55,26 @@ export function MobileTitleBar({
 
   return (
     <div
-      className={`mobile-title-bar solid lg:hidden fixed top-0 inset-x-0 z-40 flex items-center gap-3 px-2 border-b bg-background shadow-sm max-w-full ${styles.mobileTitleBar}`}
+      className={cn(
+        'mobile-title-bar',
+        'solid',
+        styles.mobileTitleBar,
+        frame.titleBar,
+        styles.titleBarGutter,
+      )}
     >
       <Link
         href='/'
         className={styles.headerIconSlot}
         aria-label={t('libraryTitle')}
       >
-        <span aria-hidden='true' className={`w-7 h-7 ${styles.siteLogo}`} />
+        <span
+          aria-hidden='true'
+          className={cn(frame.titleBarLogo, styles.siteLogo)}
+        />
       </Link>
       {controls}
-      <div className={`flex-1 min-w-0 px-1 ${styles.headerSearchSlot}`}>
+      <div className={cn(frame.titleBarSearch, styles.headerSearchSlot)}>
         <SearchBar onNavigate={onNavigate} />
       </div>
       <div className={styles.headerIconSlot}>
@@ -81,7 +91,11 @@ export function MobileTitleBar({
       >
         <Icon
           type='hamburger'
-          className={`${styles.hamburger} ${open ? styles.isOpen : ''} w-4 h-4`}
+          className={cn(
+            styles.hamburger,
+            open && styles.isOpen,
+            frame.hamburgerIcon,
+          )}
           aria-hidden='true'
         />
       </button>

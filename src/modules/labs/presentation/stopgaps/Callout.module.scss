@@ -1,0 +1,48 @@
+.callout {
+  max-width: 74ch;
+  margin: 0.6rem 0;
+  padding: 0.1rem 0 0.1rem 0.6rem;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+  border-left: 2px solid var(--color-border);
+}
+
+.tag {
+  margin-right: 0.35rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ruled {
+  border-left-color: var(--color-primary);
+
+  .tag {
+    color: var(--color-primary);
+  }
+}
+
+.draft {
+  border-left-color: var(--color-warning);
+
+  .tag {
+    color: var(--color-warning);
+  }
+}
+
+.flag {
+  padding: 0.4rem 0 0.4rem 1rem;
+  font-size: inherit;
+  color: var(--color-text);
+  border-left: 3px solid var(--color-warning);
+
+  strong {
+    color: var(--color-warning);
+  }
+}
+
+.note {
+  padding: 0.25rem 0 0.25rem 1rem;
+  font-size: inherit;
+  border-left: 3px solid var(--color-border);
+}

@@ -1,29 +1,33 @@
 /**
- * @fileoverview Auth Validate API Route
+ * @fileoverview Tells a Bearer client whether its session is still live.
+ *
  * @module app/api/auth/validate/route
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
  * @since 3.0.0
  */
 
+import { authError, NO_STORE } from '@/lib/auth/authResponses';
 import { extractSession } from '@/lib/db/auth';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * Validates a session token and returns the session payload.
+ * GET /api/auth/validate.
  *
- * @param {NextRequest} req - Incoming request
- * @returns {NextResponse} `{ valid, session }` or `{ valid: false, error }`
+ * @param {NextRequest} req - Request with an `Authorization: Bearer` header
+ * @returns {Promise<NextResponse>} The user when valid, else 401
  */
-export async function GET(req: NextRequest) {
-  const session = await extractSession(req.headers.get('authorization'));
-
-  if (!session) {
-    return NextResponse.json(
-      { valid: false, error: 'Invalid or missing session token' },
-      { status: 401 },
-    );
+export async function GET(req: NextRequest): Promise<NextResponse> {
+  try {
+    const session = await extractSession(req.headers.get('authorization'));
+    if (!session) {
+      return NextResponse.json(
+        { valid: false, error: 'Invalid or missing session token' },
+        { status: 401, headers: NO_STORE },
+      );
+    }
+    return NextResponse.json({ valid: true, session }, { headers: NO_STORE });
+  } catch {
+    return authError('Service unavailable', 503);
   }
-
-  return NextResponse.json({ valid: true, session });
 }

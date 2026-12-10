@@ -7,6 +7,7 @@
 
 import sk from '@/lib/components/skeleton/skeleton.module.scss';
 import { SkeletonSidebarItems } from '@/modules/navigation-sidebar/presentation/components/SkeletonSidebarItems';
+import styles from '@/modules/navigation-sidebar/presentation/components/sidebar.module.scss';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -57,7 +58,7 @@ describe('SkeletonSidebarItems', () => {
     render(<SkeletonSidebarItems childCount={4} />);
 
     for (const row of screen.getAllByRole('listitem')) {
-      expect(row).toHaveClass('ml-4');
+      expect(row).toHaveClass(styles.leaf);
       expect(row.children).toHaveLength(1);
       expect(row.firstElementChild).toHaveClass(sk.skeleton, sk.text);
     }

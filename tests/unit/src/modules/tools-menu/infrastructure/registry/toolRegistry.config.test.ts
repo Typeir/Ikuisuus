@@ -1,7 +1,7 @@
 /**
  * @fileoverview Unit tests for tool registry visibility filtering.
  * @description Verifies `selectVisibleTools` keeps declaration order, drops `devOnly`
- * entries outside development, and that the labs entry points at `/labs/dev`.
+ * entries outside development, and that the labs entry points at `/labs`.
  *
  * @module tests/unit/src/modules/tools-menu/infrastructure/registry/toolRegistry.config.test
  * @version 1.0.0
@@ -44,8 +44,8 @@ describe('selectVisibleTools', () => {
   it('builds the locale-prefixed labs href', () => {
     const labs = TOOL_REGISTRY.find((entry) => entry.id === 'labs');
     expect(labs?.devOnly).toBe(true);
-    expect(labs?.hrefBuilder('en')).toBe('/en/labs/dev');
-    expect(labs?.hrefBuilder('fi')).toBe('/fi/labs/dev');
+    expect(labs?.hrefBuilder('en')).toBe('/en/labs');
+    expect(labs?.hrefBuilder('fi')).toBe('/fi/labs');
   });
 
   it('every entry has a label key in the tools namespace', () => {

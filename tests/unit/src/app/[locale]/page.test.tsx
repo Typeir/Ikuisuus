@@ -1,27 +1,19 @@
 /**
- * @fileoverview Unit tests for Home page component
+ * @fileoverview Unit tests for the home route entry.
+ *
  * @module tests/unit/src/app/[locale]/page.test
- * @description Validates Home page default export and component signature.
- * 
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
- * 
- * @requires vitest
- * @requires @/app/[locale]/page
+ * @since 2026-12-09
  */
 
-import { describe, it, expect } from 'vitest';
-import * as PageModule from '@/app/[locale]/page';
+import { describe, expect, it } from 'vitest';
+import HomePage from '@/app/[locale]/HomePage';
+import Page, { dynamic } from '@/app/[locale]/page';
 
 describe('page', () => {
-  it('should export default Home component', () => {
-    expect(PageModule.default).toBeDefined();
-    expect(typeof PageModule.default).toBe('function');
-  });
-
-  it('should be a React component', () => {
-    const componentString = PageModule.default.toString();
-    expect(componentString).toBeDefined();
-    expect(componentString.length).toBeGreaterThan(0);
+  it('serves the client home page statically', () => {
+    expect(Page).toBe(HomePage);
+    expect(dynamic).toBe('force-static');
   });
 });

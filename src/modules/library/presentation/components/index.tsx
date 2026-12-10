@@ -10,6 +10,7 @@ import Link from 'next/link';
 import React from 'react';
 
 import { useHashNavigation } from '@/modules/library/application/hooks/useHashNavigation';
+import tbl from '@/styles/tables.module.scss';
 import {
     FeatTable,
     FilteredSpellTable,
@@ -93,7 +94,7 @@ export const components = {
   h5: H5,
   h6: H6,
   table: ({ children }: PropsWithChildren<{}>) => (
-    <div className='overflow-x-auto max-w-full'>
+    <div className={tbl.scroll}>
       <table>{children}</table>
     </div>
   ),

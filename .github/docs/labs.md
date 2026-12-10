@@ -1,0 +1,53 @@
+# Labs
+
+Admin-only MDX pages outside the content tree. Each page is one file in the top-level `labs/` folder. The folder is git-ignored: the pages are private and never enter this repository. Without it the labs index is empty, every page is not found, and the tests that read the pages are excluded in `vitest.config.ts`.
+
+## Layout
+
+| Path | Holds |
+| ---- | ----- |
+| `labs/` | Page sources. `labs/economy` is the economy atlas, `labs/trees` the vocation trees and spell tiers |
+| `src/app/[locale]/labs` | Index, catch-all route, guard |
+| `src/modules/labs` | Page lookup, compiler, component map, Arkhé stopgaps |
+| `src/modules/labs-economy` | Elements and chart maths of the economy pages |
+| `src/modules/labs-trees` | Elements of the trees pages and the reader that builds their data from the MDX |
+| `labs/.fixtures` | Golden records of the source artifacts and the screenshot baselines |
+| `tests/fixtures/labs-trees` | Corpus loader and render harness of the trees tests, no content |
+
+## Routing
+
+| Route | File |
+| ----- | ---- |
+| `/[locale]/labs` | Index; lists every file |
+| `/[locale]/labs/a/b` | `labs/a/b.mdx`, else `labs/a/b/index.mdx` |
+
+A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. Every route calls `requireLabsAdmin`; see [Auth](./auth.md).
+
+## Authoring
+
+- Frontmatter: `title`.
+- A page compiles through the library's `compileStatic`, so keywords, dice, units and library links work as they do in content.
+- Write a link to another labs page as `/labs/...` with no locale. The compiler adds the locale of the request.
+- Elements come from `labsComponents`: the library set, then `proseComponents`, then `economyComponents`, then `treesComponents`. A name has one owner; a test fails on a second.
+- Prose elements are shared by every lab: `Lede`, `Small`, `Faint`, `Quote`, `Ruled`, `Draft`, `Flag`, `Note`, in `src/modules/labs/presentation/prose`. Do not add a lab-local copy. A component that needs the class and not the element imports `prose.module.scss`.
+- Numbers, tables and labels live in the MDX. A component holds no content.
+- A client component ships in a public chunk. Pass admin-only text to it as props or children from the MDX.
+
+## Trees Data
+
+`loadTreesCorpus()` parses the syntax tree of `labs/trees/**` and is the only data source of the trees tables and pickers. Change a number in the MDX, not in code.
+
+## Stopgaps
+
+`src/modules/labs/presentation/stopgaps` holds components that Arkhé lacks: `BarList`, `Breadcrumb`, `Callout`, `Card`, `DefinitionList`, `DelegatedTip`, `Legend`, `Pager`, `Table`. Every labs table renders through `Table`, and a numeric cell takes `NUM_CELL`. Replace each with the Arkhé component when it exists.
+
+## Tests
+
+| Proof | Where |
+| ----- | ----- |
+| Every page matches its artifact | `tests/integration/src/modules/labs-economy/parity.test.tsx`, `tests/integration/src/modules/labs-trees/parity.test.tsx` |
+| Every route calls the guard | `tests/unit/src/app/[locale]/labs/labsGuard.test.ts` |
+| Labs and login sources stay at 100% coverage | `FULLY_COVERED` in `vitest.config.ts`; `npm run test:coverage` fails below it |
+| Gate, login, interactivity, axe, bundle scan, benchmarks | `npm run test:e2e:labs`, against `next start` after a build |
+
+A parity test fails on any difference from the golden record. Regenerate a golden record only from the artifact, never from the page.

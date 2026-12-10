@@ -3,78 +3,84 @@
 /* ============================================
    GLOBAL BODY RESET AND TRANSITION
 ============================================ */
-html {
-  /* Reference density */
-  --text-scale-base: 87.5%;
-  font-size: calc(var(--text-scale-base) * var(--text-scale-user, 1));
-  overflow-x: hidden;
+@layer base {
+  html {
+    /* Reference density */
+    --text-scale-base: 87.5%;
+    font-size: calc(var(--text-scale-base) * var(--text-scale-user, 1));
+    overflow-x: hidden;
 
-  @include scrollbar-custom(
-    $width: 6px,
-    $height: 6px,
-    $thumb: var(--color-surface),
-    $track: var(--color-transparent),
-    $thumb-border: 1px solid var(--color-surface),
-    $firefox-width: auto
-  );
-}
-
-body {
-  font-family: var(--font-default);
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  border-color: var(--color-secondary);
-
-  /* Ensure smooth transitions for theme changes */
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-
-  p {
-    color: var(--color-text);
+    @include scrollbar-custom(
+      $width: 6px,
+      $height: 6px,
+      $thumb: var(--color-surface),
+      $track: var(--color-transparent),
+      $thumb-border: 1px solid var(--color-surface),
+      $firefox-width: auto
+    );
   }
 
-  /* Core content styling */
-  * {
-    border-color: var(--color-secondary);
-  }
-
-  /* Preserve semantic meaning */
-  a,
-  .link {
-    color: var(--color-accent);
-    transition: color 0.2s var(--springy-bezier);
-
-    &:hover,
-    &:focus {
-      color: var(--color-primary);
-    }
-  }
-
-  strong,
-  b,
-  .emphasis {
-    color: var(--color-emphasis);
-    font-weight: 700; /* Ensure bold text is actually bold */
-  }
-
-  @include italic-emphasis;
-
-  .accent {
-    color: var(--color-accent);
-  }
-
-  .muted {
-    color: var(--color-secondary);
-  }
-
-  .surface {
-    background-color: var(--color-surface);
-  }
-
-  .solid {
+  body {
+    font-family: var(--font-default);
     background-color: var(--color-bg);
     color: var(--color-text);
     border-color: var(--color-secondary);
+
+    /* Ensure smooth transitions for theme changes */
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+
+    p {
+      color: var(--color-text);
+    }
+
+    /* Core content styling */
+    * {
+      border-color: var(--color-secondary);
+    }
+
+    /* Preserve semantic meaning */
+    a,
+    .link {
+      color: var(--color-accent);
+      transition: color 0.2s var(--springy-bezier);
+    }
+
+    strong,
+    b,
+    .emphasis {
+      color: var(--color-emphasis);
+      font-weight: 700; /* Ensure bold text is actually bold */
+    }
+
+    @include italic-emphasis;
+
+    .accent {
+      color: var(--color-accent);
+    }
+
+    .muted {
+      color: var(--color-secondary);
+    }
+
+    .surface {
+      background-color: var(--color-surface);
+    }
+
+    .solid {
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      border-color: var(--color-secondary);
+    }
+  }
+}
+
+/* Unlayered link states, outside Arkhé, so they still beat module classes. */
+body a:not(:where(.arkhe, .arkhe *)),
+body .link:not(:where(.arkhe, .arkhe *)) {
+  &:hover,
+  &:focus {
+    color: var(--color-primary);
   }
 }

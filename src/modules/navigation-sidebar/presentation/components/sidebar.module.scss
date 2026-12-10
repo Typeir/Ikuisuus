@@ -1,7 +1,22 @@
 @use '../../../../styles/mixins' as *;
 
+.tree {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+
+  > :not([hidden]) ~ :not([hidden]) {
+    margin-top: 0.25rem;
+    margin-bottom: 0;
+  }
+}
+
 .accordion {
   overflow: hidden;
+  margin-left: 0.5rem;
+}
+
+.leaf {
+  margin-left: 1rem;
 }
 
 .accordion * {
@@ -42,6 +57,9 @@
 
 .label {
   cursor: pointer;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 700;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -128,9 +146,12 @@
   }
 }
 
-/* A folder that owns a `main` page wraps its label in this link. */
-.link-item:has(.label) {
+.link-item {
   display: block;
+
+  &:hover {
+    text-decoration-line: underline;
+  }
 }
 
 /* Only leaf links shift on hover — folder links stay put */

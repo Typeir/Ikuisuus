@@ -23,6 +23,7 @@ import type { JSX } from 'react';
 import { HashNavigationProvider, SectionTrack } from '../components';
 import { KeywordShardProvider } from '../components/Keyword/KeywordShardContext';
 import { LibraryArticle } from '../LibraryArticle';
+import articleStyles from '../LibraryArticle/LibraryArticle.module.scss';
 import { MdRawPage } from '../MdRawPage';
 
 const log = logger.child({ module: 'LibraryContent' });
@@ -84,12 +85,10 @@ export const LibraryContent = async ({
     });
 
     return (
-      <div className='prose prose-invert mx-auto'>
-        <h1 className='text-4xl font-mono font-black mb-6'>
-          {resolved.slugPath}
-        </h1>
+      <div className={`prose ${articleStyles.frame}`}>
+        <h1 className={articleStyles.fallbackTitle}>{resolved.slugPath}</h1>
         <LibraryArticle
-          containerClassName='mx-auto'
+          containerClassName={articleStyles.centered}
           titleAction={
             <EditPageButton slug={resolved.slugPath} locale={locale} />
           }>

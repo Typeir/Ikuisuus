@@ -1,40 +1,78 @@
 /**
- * @fileoverview Auth Adapter Factory
- * @description Resolves the user storage adapter from `METADATA_BACKEND`.
+ * @fileoverview Picks the auth storage backends from `METADATA_BACKEND`.
  *
  * @module lib/db/auth/authAdapterFactory
- * @version 2.0.0
+ * @version 3.0.0
  * @author Typeir
  * @since 3.0.0
  */
 
+import { fsLoginAttemptAdapter } from './fsLoginAttemptAdapter';
+import { fsSessionAdapter } from './fsSessionAdapter';
 import { fsUserAdapter } from './fsUserAdapter';
+import type { LoginAttemptAdapter } from './loginAttemptAdapter';
+import { postgresLoginAttemptAdapter } from './postgresLoginAttemptAdapter';
+import { postgresSessionAdapter } from './postgresSessionAdapter';
 import { postgresUserAdapter } from './postgresUserAdapter';
+import type { SessionAdapter } from './sessionAdapter';
 import type { UserAdapter } from './userAdapter';
 
-/** @property {string} metadataBackend - Active backend */
-const metadataBackend = process.env.METADATA_BACKEND || 'fs';
+/**
+ * The three stores the auth service needs.
+ *
+ * @property {UserAdapter} users - User storage
+ * @property {SessionAdapter} sessions - Session storage
+ * @property {LoginAttemptAdapter} attempts - Failed-login storage
+ */
+export interface AuthAdapters {
+  users: UserAdapter;
+  sessions: SessionAdapter;
+  attempts: LoginAttemptAdapter;
+}
 
 /**
- * Resolves the user adapter for the active backend.
+ * Stores of each supported backend.
  *
- * @returns {UserAdapter} User storage adapter
- * @throws {Error} If `METADATA_BACKEND` is set to an unsupported value
+ * @type {Record<string, AuthAdapters>}
  */
-const createUserAdapter = (): UserAdapter => {
-  switch (metadataBackend) {
-    case 'pg':
-      return postgresUserAdapter;
-    case 'fs':
-      return fsUserAdapter;
-    default:
-      throw new Error(`Unsupported auth backend: ${metadataBackend}`);
-  }
+const BACKENDS: Record<string, AuthAdapters> = {
+  pg: {
+    users: postgresUserAdapter,
+    sessions: postgresSessionAdapter,
+    attempts: postgresLoginAttemptAdapter,
+  },
+  fs: {
+    users: fsUserAdapter,
+    sessions: fsSessionAdapter,
+    attempts: fsLoginAttemptAdapter,
+  },
 };
 
 /**
- * User adapter for the resolved backend.
+ * Resolves the stores of a backend.
  *
- * @property {UserAdapter} userAdapter - Factory-resolved user adapter
+ * @param {string} [backend] - Backend name, `fs` when omitted or empty
+ * @returns {AuthAdapters} Stores of that backend
+ * @throws {Error} When the backend is not supported
  */
-export const userAdapter = createUserAdapter();
+export function resolveAuthAdapters(backend?: string): AuthAdapters {
+  const name = backend || 'fs';
+  if (!Object.hasOwn(BACKENDS, name)) {
+    throw new Error(`Unsupported auth backend: ${name}`);
+  }
+  return BACKENDS[name];
+}
+
+/**
+ * Stores of the backend `METADATA_BACKEND` names.
+ *
+ * @type {AuthAdapters}
+ */
+export const authAdapters = resolveAuthAdapters(process.env.METADATA_BACKEND);
+
+/**
+ * User storage of the active backend.
+ *
+ * @type {UserAdapter}
+ */
+export const userAdapter = authAdapters.users;

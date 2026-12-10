@@ -1,106 +1,99 @@
 /**
- * @fileoverview Auth Users API Route
- * @description Admin-only endpoints for user management (list, create, delete).
+ * @fileoverview Lists and creates users, for admins only.
  *
  * @module app/api/auth/users/route
- * @version 1.0.0
+ * @version 2.1.0
  * @author Typeir
  * @since 3.0.0
  */
 
+import { authError, NO_STORE, readJsonBody } from '@/lib/auth/authResponses';
 import {
-    CreateUserRequestSchema,
-    createUser,
-    extractSession,
-    getUserAdapter,
+  createUser,
+  CreateUserRequestSchema,
+  DuplicateUserError,
+  extractSession,
+  getUserAdapter,
+  isAdmin,
+  type StoredUser,
 } from '@/lib/db/auth';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * Asserts admin role; returns error response or null.
+ * Refuses a request that does not come from an admin.
  *
  * @param {NextRequest} req - Incoming request
- * @returns {Promise<NextResponse | null>} Error response if not admin, null if ok
+ * @returns {Promise<NextResponse | null>} The refusal, or null for an admin
  */
-const requireAdmin = async (req: NextRequest): Promise<NextResponse | null> => {
+async function refuseNonAdmin(req: NextRequest): Promise<NextResponse | null> {
   const session = await extractSession(req.headers.get('authorization'));
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
-  if (session.role !== 'admin') {
-    return NextResponse.json(
-      { error: 'Admin access required' },
-      { status: 403 },
-    );
-  }
+  if (!session) return authError('Unauthorized', 401);
+  if (!isAdmin(session.role)) return authError('Admin access required', 403);
   return null;
-};
-
-/**
- * GET /api/auth/users — List all users (admin only).
- *
- * @param {NextRequest} req - Incoming request
- * @returns {NextResponse} JSON array of users
- */
-export async function GET(req: NextRequest) {
-  const guard = await requireAdmin(req);
-  if (guard) return guard;
-
-  const users = await getUserAdapter().listAll();
-
-  return NextResponse.json(
-    users.map(({ id, username, role, createdAt, lastLoginAt }) => ({
-      id,
-      username,
-      role,
-      createdAt,
-      lastLoginAt,
-    })),
-  );
 }
 
 /**
- * POST /api/auth/users — Create a new user (admin only).
+ * Strips the password hash from a user.
  *
- * @param {NextRequest} req - Request with JSON body `{ username, password, role? }`
- * @returns {NextResponse} Created user (no hash) or error
+ * @param {StoredUser} user - Stored user
+ * @returns {Omit<StoredUser, 'passwordHash'>} The fields a client may see
  */
-export async function POST(req: NextRequest) {
-  const guard = await requireAdmin(req);
-  if (guard) return guard;
+function publicUser(user: StoredUser): Omit<StoredUser, 'passwordHash'> {
+  const { username, role, createdAt, updatedAt } = user;
+  return { username, role, createdAt, updatedAt };
+}
 
-  let body: unknown;
+/**
+ * GET /api/auth/users.
+ *
+ * @param {NextRequest} req - Request with an admin's Bearer token
+ * @returns {Promise<NextResponse>} Every user without its hash
+ */
+export async function GET(req: NextRequest): Promise<NextResponse> {
   try {
-    body = await req.json();
+    const refusal = await refuseNonAdmin(req);
+    if (refusal) return refusal;
+
+    const users = await getUserAdapter().listAll();
+    return NextResponse.json(users.map(publicUser), { headers: NO_STORE });
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return authError('Service unavailable', 503);
+  }
+}
+
+/**
+ * POST /api/auth/users.
+ *
+ * @param {NextRequest} req - Request with an admin's Bearer token and a new user
+ * @returns {Promise<NextResponse>} The created user without its hash
+ */
+export async function POST(req: NextRequest): Promise<NextResponse> {
+  const body = await readJsonBody(req);
+  if (!body.ok) return body.response;
+
+  try {
+    const refusal = await refuseNonAdmin(req);
+    if (refusal) return refusal;
+  } catch {
+    return authError('Service unavailable', 503);
   }
 
-  const parsed = CreateUserRequestSchema.safeParse(body);
+  const parsed = CreateUserRequestSchema.safeParse(body.value);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: parsed.error.issues[0]?.message ?? 'Invalid input' },
-      { status: 400 },
-    );
+    const message = parsed.error.issues.map((issue) => issue.message);
+    return authError(message.join('; '), 400);
   }
 
   try {
     const user = await createUser(parsed.data);
-    return NextResponse.json(
-      {
-        id: user.id,
-        username: user.username,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
-      { status: 201 },
-    );
+    return NextResponse.json(publicUser(user), {
+      status: 201,
+      headers: NO_STORE,
+    });
   } catch (error) {
-    return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : 'Failed to create user',
-      },
-      { status: 409 },
-    );
+    if (error instanceof DuplicateUserError) {
+      return authError('Username already exists', 409);
+    }
+    return authError('Service unavailable', 503);
   }
 }

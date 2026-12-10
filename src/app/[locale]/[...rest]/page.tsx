@@ -15,3 +15,6 @@ import {notFound} from 'next/navigation';
 export default function CatchAllPage() {
   notFound();
 }
+
+/** Renders the route at build time or on its first request, then serves it from the cache. */
+export const dynamic = 'force-static';

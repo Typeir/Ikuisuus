@@ -46,6 +46,18 @@ describe('expandLibraryUrl', () => {
     );
   });
 
+  it.each([
+    ['/labs', '/fi/labs'],
+    ['/labs/economy/items#legacy', '/fi/labs/economy/items#legacy'],
+    ['/labs?unit=gp', '/fi/labs?unit=gp'],
+  ])('should give the labs link %s only its locale', (url, expected) => {
+    expect(expandLibraryUrl(url, 'fi')).toBe(expected);
+  });
+
+  it('should treat a segment that only starts with labs as library content', () => {
+    expect(expandLibraryUrl('/labsmith', 'fi')).toBe('/fi/library/labsmith');
+  });
+
   it('should leave a link that already carries its locale', () => {
     const url = '/en/library/rules/steel-and-strife/conditions';
 

@@ -1,9 +1,8 @@
 /**
- * @fileoverview User Storage Adapter Interface
- * @description Defines the adapter contract for user persistence.
+ * @fileoverview Contract of the user storage backends.
  *
  * @module lib/db/auth/userAdapter
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
  * @since 3.0.0
  */
@@ -11,55 +10,48 @@
 import type { StoredUser } from './schemas';
 
 /**
- * Adapter interface for user persistence.
+ * Fields of a user that may change after creation.
+ */
+export type UserChanges = Partial<Pick<StoredUser, 'passwordHash' | 'role'>>;
+
+/**
+ * Persistence of users, keyed by lower-case login name.
+ *
+ * @property {(username: string) => Promise<StoredUser | null>} findByUsername - Finds a user without regard to case
+ * @property {(user: StoredUser) => Promise<void>} create - Stores a new user and rejects a taken name
+ * @property {(username: string, changes: UserChanges) => Promise<void>} update - Changes a user and rejects an unknown name
+ * @property {() => Promise<StoredUser[]>} listAll - Returns every user, oldest first
+ * @property {(username: string) => Promise<void>} delete - Removes a user and rejects an unknown name
  */
 export interface UserAdapter {
-  /**
-   * Finds a user by username (case-insensitive).
-   *
-   * @param {string} username - Login name to search for
-   * @returns {Promise<StoredUser | null>} Matching user or null
-   */
   findByUsername: (username: string) => Promise<StoredUser | null>;
-
-  /**
-   * Finds a user by their unique ID.
-   *
-   * @param {string} id - User ID
-   * @returns {Promise<StoredUser | null>} Matching user or null
-   */
-  findById: (id: string) => Promise<StoredUser | null>;
-
-  /**
-   * Creates a new user record.
-   *
-   * @param {StoredUser} user - Fully populated user object (password already hashed)
-   * @returns {Promise<void>}
-   * @throws {Error} If the username already exists
-   */
   create: (user: StoredUser) => Promise<void>;
-
-  /**
-   * Updates an existing user record (partial merge).
-   *
-   * @param {string} id - User ID to update
-   * @param {Partial<StoredUser>} fields - Fields to merge
-   * @returns {Promise<void>}
-   */
-  update: (id: string, fields: Partial<StoredUser>) => Promise<void>;
-
-  /**
-   * Lists all user records.
-   *
-   * @returns {Promise<StoredUser[]>} All stored users
-   */
+  update: (username: string, changes: UserChanges) => Promise<void>;
   listAll: () => Promise<StoredUser[]>;
+  delete: (username: string) => Promise<void>;
+}
 
+/**
+ * Error a backend throws when a new user's name is taken.
+ */
+export class DuplicateUserError extends Error {
   /**
-   * Deletes a user by ID.
+   * Builds the error for a taken name.
    *
-   * @param {string} id - User ID to remove
-   * @returns {Promise<void>}
+   * @param {string} username - The taken name
    */
-  delete: (id: string) => Promise<void>;
+  constructor(username: string) {
+    super(`Username already exists: ${username}`);
+    this.name = 'DuplicateUserError';
+  }
+}
+
+/**
+ * Folds a login name to the form the backends key on.
+ *
+ * @param {string} username - Login name as typed
+ * @returns {string} Trimmed lower-case name
+ */
+export function normalizeUsername(username: string): string {
+  return username.trim().toLowerCase();
 }

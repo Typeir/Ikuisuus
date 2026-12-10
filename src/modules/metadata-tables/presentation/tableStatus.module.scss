@@ -1,0 +1,15 @@
+/**
+ * @fileoverview Status line shown in place of a metadata table.
+ * @description Centred empty and error messages.
+ *
+ * @module modules/metadata-tables/presentation/tableStatus.module
+ */
+
+.status {
+  padding-block: 2rem;
+  text-align: center;
+}
+
+.error {
+  color: var(--color-error-strong);
+}

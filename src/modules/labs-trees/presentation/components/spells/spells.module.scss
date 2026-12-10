@@ -1,0 +1,79 @@
+.controls {
+  margin: 1rem 0 0.5rem;
+  padding: 0.6rem 0 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.knob {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  font-size: 0.9rem;
+
+  input {
+    width: 3.6rem;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+}
+
+.triage {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.tag {
+  padding: 0 0.45rem;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-border);
+
+  &[aria-pressed='true'] {
+    color: var(--color-bg);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+}
+
+.name {
+  font-size: 0.8rem;
+}
+
+.why {
+  min-width: 16rem;
+  font-size: 0.82rem;
+}
+
+.migration {
+  font-size: 0.8rem;
+}
+
+.major {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.change {
+  color: var(--color-warning);
+}
+
+.listFit {
+  color: var(--color-warning);
+}

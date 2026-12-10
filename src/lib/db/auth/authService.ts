@@ -1,198 +1,284 @@
 /**
- * @fileoverview Auth Service — User Management & Session Facade
- * @description Handles password hashing, session token generation/verification,
- * and user CRUD via a swappable adapter (`setUserAdapter()`).
+ * @fileoverview Login, logout and session checks over swappable stores.
  *
  * @module lib/db/auth/authService
- * @version 1.0.0
+ * @version 3.0.0
  * @author Typeir
  * @since 3.0.0
  */
 
 import { logger } from '@/lib/logging/logger';
-import crypto from 'crypto';
-import { userAdapter as initialAdapter } from './authAdapterFactory';
+import { authAdapters, type AuthAdapters } from './authAdapterFactory';
+import {
+  clearLoginFailures,
+  lockExhaustedKeys,
+  purgeLoginAttempts,
+  reserveLoginAttempt,
+  type Reservation,
+} from './loginThrottle';
+import { verifyAgainstDecoy, verifyPassword } from './passwordHasher';
 import type {
-    CreateUserRequest,
-    LoginRequest,
-    LoginResponse,
-    SessionPayload,
-    StoredUser,
-    ValidateResponse,
+  LoginRequest,
+  LoginResponse,
+  SessionPayload,
+  StoredUser,
+  ValidateResponse,
 } from './schemas';
-import type { UserAdapter } from './userAdapter';
+import { issueSession, readSession, revokeSession } from './sessionService';
+import { normalizeUsername, type UserAdapter } from './userAdapter';
 
+/**
+ * Logger of the auth service.
+ *
+ * @type {ReturnType<typeof logger.child>}
+ */
 const log = logger.child({ module: 'AuthService' });
 
-/** Active adapter — resolved from factory based on `METADATA_BACKEND`. */
-let adapter: UserAdapter = initialAdapter;
+/**
+ * The one message for a wrong name and for a wrong password.
+ *
+ * @type {string}
+ */
+export const INVALID_CREDENTIALS = 'Invalid username or password';
 
 /**
- * Replaces the active user storage adapter.
+ * Message for a client that must wait before the next attempt.
  *
- * @param {UserAdapter} newAdapter - Adapter to use
+ * @type {string}
  */
-export const setUserAdapter = (newAdapter: UserAdapter): void => {
-  adapter = newAdapter;
-};
+export const TOO_MANY_ATTEMPTS = 'Too many attempts. Try again later.';
 
 /**
- * Returns the active user storage adapter.
+ * Where a login comes from.
  *
- * @returns {UserAdapter} Current adapter
+ * @property {string} ip - Client address
+ * @property {string | null} [currentToken] - Session token the client already holds
  */
-export const getUserAdapter = (): UserAdapter => adapter;
+export interface LoginContext {
+  ip: string;
+  currentToken?: string | null;
+}
 
 /**
- * Hashes a plain-text password with SHA-256.
+ * A refused login.
  *
- * @param {string} password - Plain-text password
- * @returns {string} SHA-256 hex digest
+ * @property {string} error - Generic message for the client
+ * @property {number} [retryAfter] - Seconds to wait, when throttled
  */
-export const hashPassword = (password: string): string =>
-  crypto.createHash('sha256').update(password).digest('hex');
+export interface LoginFailure {
+  error: string;
+  retryAfter?: number;
+}
 
 /**
- * Verifies a plain-text password against a stored hash.
+ * Stores in use.
  *
- * @param {string} password - Plain-text password
- * @param {string} storedHash - SHA-256 hex digest from the database
- * @returns {boolean} true if they match
+ * @type {AuthAdapters}
  */
-export const verifyPassword = (password: string, storedHash: string): boolean =>
-  crypto.timingSafeEqual(
-    Buffer.from(hashPassword(password)),
-    Buffer.from(storedHash),
+let adapters: AuthAdapters = authAdapters;
+
+/**
+ * Replaces some or all of the stores.
+ *
+ * @param {Partial<AuthAdapters>} next - Stores to swap in
+ * @returns {void}
+ */
+export function setAuthAdapters(next: Partial<AuthAdapters>): void {
+  adapters = { ...adapters, ...next };
+}
+
+/**
+ * Returns the stores in use.
+ *
+ * @returns {AuthAdapters} The stores
+ */
+export function getAuthAdapters(): AuthAdapters {
+  return adapters;
+}
+
+/**
+ * Replaces the user store.
+ *
+ * @param {UserAdapter} users - User store to use
+ * @returns {void}
+ */
+export function setUserAdapter(users: UserAdapter): void {
+  setAuthAdapters({ users });
+}
+
+/**
+ * Returns the user store in use.
+ *
+ * @returns {UserAdapter} The user store
+ */
+export function getUserAdapter(): UserAdapter {
+  return adapters.users;
+}
+
+/**
+ * Refuses a client that must wait.
+ *
+ * @param {string} ip - Client address
+ * @param {number} retryAfter - Seconds to wait
+ * @returns {LoginFailure} The refusal
+ */
+function throttled(ip: string, retryAfter: number): LoginFailure {
+  log.warning('Login throttled', { ip, retryAfter });
+  return { error: TOO_MANY_ATTEMPTS, retryAfter };
+}
+
+/**
+ * Refuses wrong credentials and locks every key that reached its limit.
+ *
+ * @param {Reservation} reservation - The counted attempt
+ * @param {string} ip - Client address
+ * @param {Date} now - Current time
+ * @returns {Promise<LoginFailure>} The refusal
+ */
+async function refused(
+  reservation: Reservation,
+  ip: string,
+  now: Date,
+): Promise<LoginFailure> {
+  const locked = await lockExhaustedKeys(adapters.attempts, reservation, now);
+  log.warning(locked ? 'Login locked' : 'Login refused', { ip });
+  return { error: INVALID_CREDENTIALS };
+}
+
+/**
+ * Opens a fresh session for checked credentials.
+ *
+ * @param {StoredUser} user - The signed-in user
+ * @param {Reservation} reservation - The counted attempt
+ * @param {LoginContext} context - Client address and any session it holds
+ * @param {Date} now - Current time
+ * @returns {Promise<LoginResponse>} The new session
+ */
+async function openSession(
+  user: StoredUser,
+  reservation: Reservation,
+  context: LoginContext,
+  now: Date,
+): Promise<LoginResponse> {
+  await clearLoginFailures(adapters.attempts, reservation);
+  if (context.currentToken) {
+    await revokeSession(adapters.sessions, context.currentToken);
+  }
+  await adapters.sessions.deleteExpired(now.toISOString());
+  await purgeLoginAttempts(adapters.attempts, now);
+
+  const { token, session } = await issueSession(
+    adapters.sessions,
+    normalizeUsername(user.username),
+    now,
   );
-
-/**
- * Derives a non-expiring session token for a user.
- *
- * @param {string} userId - Unique user ID
- * @returns {string} 64-char hex session token
- */
-export const createSessionToken = (userId: string): string => {
-  const secret = process.env.CORRECTIONS_SECRET;
-  if (!secret) throw new Error('CORRECTIONS_SECRET is not configured');
-  return crypto.createHash('sha256').update(`${secret}${userId}`).digest('hex');
-};
-
-/**
- * Validates a session token by brute-searching all users.
- *
- * @param {string} token - Raw session token from the Authorization header
- * @returns {Promise<ValidateResponse>} Validation result with session payload
- */
-export const validateSessionToken = async (
-  token: string,
-): Promise<ValidateResponse> => {
-  const secret = process.env.CORRECTIONS_SECRET;
-  if (!secret) {
-    return { valid: false, error: 'Server not configured' };
-  }
-
-  const users = await adapter.listAll();
-  for (const user of users) {
-    const expected = createSessionToken(user.id);
-    if (
-      token.length === expected.length &&
-      crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expected))
-    ) {
-      return {
-        valid: true,
-        session: {
-          userId: user.id,
-          username: user.username,
-          role: user.role,
-        },
-      };
-    }
-  }
-
-  return { valid: false, error: 'Invalid session token' };
-};
-
-/**
- * Authenticates a user by username + password.
- *
- * @param {LoginRequest} credentials - Login credentials
- * @returns {Promise<LoginResponse | { error: string }>} Login response or error
- */
-export const login = async (
-  credentials: LoginRequest,
-): Promise<LoginResponse | { error: string }> => {
-  const user = await adapter.findByUsername(credentials.username);
-  if (!user) {
-    log.message('Login failed — user not found', {
-      level: 'warn',
-      username: credentials.username,
-    });
-    return { error: 'Invalid username or password' };
-  }
-
-  if (!verifyPassword(credentials.password, user.passwordHash)) {
-    log.message('Login failed — wrong password', {
-      level: 'warn',
-      username: credentials.username,
-    });
-    return { error: 'Invalid username or password' };
-  }
-
-  /** Update last login timestamp */
-  await adapter
-    .update(user.id, { lastLoginAt: new Date().toISOString() })
-    .catch((err) => {
-      log.debug('Failed to update lastLoginAt', {
-        error: err instanceof Error ? err.message : String(err),
-      });
-    });
-
-  const token = createSessionToken(user.id);
-
+  log.message('Login succeeded', { ip: context.ip });
   return {
     token,
-    user: {
-      id: user.id,
-      username: user.username,
-      role: user.role,
-    },
+    expiresAt: session.expiresAt,
+    user: { username: user.username, role: user.role },
   };
-};
+}
 
 /**
- * Creates a new user.
+ * Counts the attempt, checks the name and password, then opens a fresh session.
  *
- * @param {CreateUserRequest} input - Validated user creation request
- * @returns {Promise<StoredUser>} The newly created user record
- * @throws {Error} If the username is already taken
+ * @param {LoginRequest} credentials - Name and password as typed
+ * @param {LoginContext} context - Client address and any session it holds
+ * @returns {Promise<LoginResponse | LoginFailure>} A new session, or a generic refusal
  */
-export const createUser = async (
-  input: CreateUserRequest,
-): Promise<StoredUser> => {
-  const user: StoredUser = {
-    id: crypto.randomUUID(),
-    username: input.username,
-    passwordHash: hashPassword(input.password),
-    role: input.role ?? 'editor',
-    createdAt: new Date().toISOString(),
+export async function login(
+  credentials: LoginRequest,
+  context: LoginContext,
+): Promise<LoginResponse | LoginFailure> {
+  const now = new Date();
+  const subject = {
+    username: normalizeUsername(credentials.username),
+    ip: context.ip,
   };
 
-  await adapter.create(user);
-  log.message('User created', { username: user.username, role: user.role });
-  return user;
-};
+  const reservation = await reserveLoginAttempt(
+    adapters.attempts,
+    subject,
+    now,
+  );
+  if (reservation.retryAfter > 0) {
+    return throttled(context.ip, reservation.retryAfter);
+  }
+
+  const user = await adapters.users.findByUsername(subject.username);
+  const matches = user
+    ? await verifyPassword(credentials.password, user.passwordHash)
+    : await verifyAgainstDecoy(credentials.password);
+
+  return user && matches
+    ? openSession(user, reservation, context, now)
+    : refused(reservation, context.ip, now);
+}
 
 /**
- * Extracts a SessionPayload from a Bearer token in an incoming Authorization header.
+ * Resolves a session token to its user.
  *
- * @param {string | null} authHeader - Raw Authorization header value
- * @returns {Promise<SessionPayload | null>} Session payload or null
+ * @param {string} token - Session token
+ * @returns {Promise<ValidateResponse>} The user when the session is live and its owner still exists
  */
-export const extractSession = async (
+export async function validateSessionToken(
+  token: string,
+): Promise<ValidateResponse> {
+  const invalid = { valid: false, error: 'Invalid session token' };
+  const session = await readSession(adapters.sessions, token, new Date());
+  if (!session) return invalid;
+
+  const user = await adapters.users.findByUsername(session.username);
+  if (!user) {
+    await revokeSession(adapters.sessions, token);
+    return invalid;
+  }
+
+  return { valid: true, session: { username: user.username, role: user.role } };
+}
+
+/**
+ * Resolves the user behind a session token.
+ *
+ * @param {string | null | undefined} token - Session token, if any
+ * @returns {Promise<SessionPayload | null>} The user, or null
+ */
+export async function sessionFromToken(
+  token: string | null | undefined,
+): Promise<SessionPayload | null> {
+  if (!token) return null;
+  return (await validateSessionToken(token)).session ?? null;
+}
+
+/**
+ * Reads the token of an Authorization header with the Bearer scheme in any case.
+ *
+ * @param {string | null} authHeader - Raw header value
+ * @returns {string | null} The token, or null when the header holds none
+ */
+export function readBearerToken(authHeader: string | null): string | null {
+  return /^bearer +(\S+)$/i.exec(authHeader ?? '')?.[1] ?? null;
+}
+
+/**
+ * Resolves the user behind a Bearer authorization header.
+ *
+ * @param {string | null} authHeader - Raw header value
+ * @returns {Promise<SessionPayload | null>} The user, or null
+ */
+export async function extractSession(
   authHeader: string | null,
-): Promise<SessionPayload | null> => {
-  if (!authHeader?.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7);
-  const result = await validateSessionToken(token);
-  return result.valid && result.session ? result.session : null;
-};
+): Promise<SessionPayload | null> {
+  return sessionFromToken(readBearerToken(authHeader));
+}
+
+/**
+ * Ends the session of a token.
+ *
+ * @param {string} token - Session token
+ * @returns {Promise<void>}
+ */
+export async function logout(token: string): Promise<void> {
+  await revokeSession(adapters.sessions, token);
+}

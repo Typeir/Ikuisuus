@@ -43,15 +43,12 @@ export const SidebarLeafRow = memo(function SidebarLeafRow({
   onNavigate,
 }: SidebarLeafRowProps): JSX.Element {
   return (
-    <li className={cn('ml-4', styles.leafFade)}>
+    <li className={cn(styles.leaf, styles.leafFade)}>
       <LazyPrefetchLink
         href={`/${locale}/library/${item.path}`}
         onClick={onNavigate}
         title={item.name}
-        className={cn(
-          'text-accent hover:underline block',
-          styles['link-item'],
-        )}>
+        className={styles['link-item']}>
         {item.name}
       </LazyPrefetchLink>
     </li>

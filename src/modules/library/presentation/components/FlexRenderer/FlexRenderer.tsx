@@ -25,12 +25,12 @@ type FlexRendererProps = {
 const FlexRenderer: React.FC<FlexRendererProps> = ({ children }) => {
   return (
     <div
-      className='flex flex-row gap-10 py-2 overflow-x-hidden'
       style={{
         display: 'flex',
         flexDirection: 'row',
         gap: '5rem',
         padding: '0.5rem 0',
+        overflowX: 'hidden',
       }}>
       {children}
     </div>

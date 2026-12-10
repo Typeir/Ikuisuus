@@ -1,407 +1,444 @@
 /**
- * Auth Service Unit Tests
- *
- * @fileoverview Tests for the auth service (login, createUser, session tokens, etc.).
+ * @fileoverview Tests for login, session checks, logout and Bearer parsing.
+ * @description Runs the auth service over in-memory stores with a fake password hasher.
  *
  * @module tests/unit/src/lib/db/auth/authService.test
+ * @version 3.0.0
+ * @author Typeir
+ * @since 2026-12-09
  */
 
+import * as auth from '@/lib/db/auth/authService';
+import { logger } from '@/lib/logging/logger';
+import * as hasher from '@/lib/db/auth/passwordHasher';
+import { sessionIdOf } from '@/lib/db/auth/sessionService';
+import {
+  createMemoryAuthStores,
+  STORE_DOWN,
+  type MemoryAuthStores,
+} from '@tests/integration/src/lib/db/auth/support/memoryAuthStores';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mockAdapter = {
-  findByUsername: vi.fn(),
-  findById: vi.fn(),
-  create: vi.fn(),
-  update: vi.fn(),
-  listAll: vi.fn(),
-  delete: vi.fn(),
-};
+vi.mock('@/lib/db/orm/orm', () => ({ getEM: vi.fn() }));
 
-vi.mock('@/lib/db/auth/authAdapterFactory', () => ({
-  userAdapter: mockAdapter,
-}));
-vi.mock('@/lib/logging/logger', () => ({
-  logger: {
-    child: () => ({
-      error: vi.fn(),
-      debug: vi.fn(),
-      message: vi.fn(),
-      warn: vi.fn(),
-    }),
-  },
+vi.mock('@/lib/db/auth/passwordHasher', () => ({
+  hashPassword: vi.fn(async (password: string) => `fake-phc:${password}`),
+  verifyPassword: vi.fn(
+    async (password: string, hash: string) => hash === `fake-phc:${password}`,
+  ),
+  verifyAgainstDecoy: vi.fn(async () => false),
 }));
 
-const originalSecret = process.env.CORRECTIONS_SECRET;
+/**
+ * Login time of every test.
+ *
+ * @type {Date}
+ */
+const NOW = new Date('2026-12-09T12:00:00.000Z');
+
+/**
+ * Password of the seeded user.
+ *
+ * @type {string}
+ */
+const PASSWORD = 'test-password-ok';
+
+/**
+ * Client context of every login.
+ *
+ * @type {object}
+ */
+const CONTEXT = { ip: '192.0.2.1' };
+
+/**
+ * Stores of the current test.
+ *
+ * @type {MemoryAuthStores}
+ */
+let stores: MemoryAuthStores;
+
+/**
+ * Seeds a user straight into the store.
+ *
+ * @param {string} username - Lower-case name
+ * @param {number} role - Role
+ * @returns {void}
+ */
+function seed(username = 'example-a', role = 2): void {
+  stores.users.set(username, {
+    username,
+    passwordHash: `fake-phc:${PASSWORD}`,
+    role,
+    createdAt: NOW.toISOString(),
+    updatedAt: NOW.toISOString(),
+  });
+}
+
+/**
+ * Logs the seeded user in and returns the token.
+ *
+ * @returns {Promise<string>} Session token
+ */
+async function signIn(): Promise<string> {
+  const result = await auth.login(
+    { username: 'example-a', password: PASSWORD },
+    CONTEXT,
+  );
+  if ('error' in result) throw new Error(result.error);
+  return result.token;
+}
 
 beforeEach(() => {
-  vi.resetModules();
-  process.env.CORRECTIONS_SECRET = 'test-secret-for-auth';
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+  vi.clearAllMocks();
+  stores = createMemoryAuthStores();
+  auth.setAuthAdapters(stores.adapters);
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
-  if (originalSecret === undefined) {
-    delete process.env.CORRECTIONS_SECRET;
-  } else {
-    process.env.CORRECTIONS_SECRET = originalSecret;
-  }
+  vi.useRealTimers();
 });
 
-describe('authService', () => {
-  describe('hashPassword / verifyPassword', () => {
-    it('should hash password to 64 char hex', async () => {
-      const { hashPassword } = await import('@/lib/db/auth/authService');
-      const hash = hashPassword('fake-password');
-      expect(hash).toHaveLength(64);
-      expect(hash).toMatch(/^[a-f0-9]+$/);
-    });
+describe('login', () => {
+  it('opens a session and returns the token, its end and the user', async () => {
+    seed('example-a', 1);
 
-    it('should verify matching password', async () => {
-      const { hashPassword, verifyPassword } =
-        await import('@/lib/db/auth/authService');
-      const hash = hashPassword('fake-right-password');
-      expect(verifyPassword('fake-right-password', hash)).toBe(true);
-    });
+    const result = await auth.login(
+      { username: 'example-a', password: PASSWORD },
+      CONTEXT,
+    );
 
-    it('should reject mismatched password', async () => {
-      const { hashPassword, verifyPassword } =
-        await import('@/lib/db/auth/authService');
-      const hash = hashPassword('fake-right-password');
-      expect(verifyPassword('fake-wrong-password', hash)).toBe(false);
+    expect(result).toEqual({
+      token: expect.any(String),
+      expiresAt: '2026-12-09T20:00:00.000Z',
+      user: { username: 'example-a', role: 1 },
+    });
+    expect(stores.sessions.size).toBe(1);
+  });
+
+  it('folds the typed name before looking it up', async () => {
+    seed();
+
+    await auth.login({ username: '  Example-A ', password: PASSWORD }, CONTEXT);
+
+    expect(stores.adapters.users.findByUsername).toHaveBeenCalledWith(
+      'example-a',
+    );
+  });
+
+  it('refuses an unknown user after a decoy verification', async () => {
+    const result = await auth.login(
+      { username: 'nobody', password: PASSWORD },
+      CONTEXT,
+    );
+
+    expect(result).toEqual({ error: auth.INVALID_CREDENTIALS });
+    expect(hasher.verifyAgainstDecoy).toHaveBeenCalledWith(PASSWORD);
+    expect(hasher.verifyPassword).not.toHaveBeenCalled();
+  });
+
+  it('refuses a wrong password with the same message', async () => {
+    seed();
+
+    const result = await auth.login(
+      { username: 'example-a', password: 'test-wrong' },
+      CONTEXT,
+    );
+
+    expect(result).toEqual({ error: auth.INVALID_CREDENTIALS });
+    expect(hasher.verifyPassword).toHaveBeenCalledOnce();
+    expect(hasher.verifyAgainstDecoy).not.toHaveBeenCalled();
+  });
+
+  it('counts a refusal and logs the address only', async () => {
+    seed();
+
+    await auth.login({ username: 'example-a', password: 'test-wrong' }, CONTEXT);
+
+    expect(stores.attempts.size).toBe(3);
+    expect(logger.warning).toHaveBeenCalledWith('Login refused', {
+      ip: CONTEXT.ip,
     });
   });
 
-  describe('createSessionToken', () => {
-    it('should return a 64 char hex token', async () => {
-      const { createSessionToken } = await import('@/lib/db/auth/authService');
-      const token = createSessionToken('user-1');
-      expect(token).toHaveLength(64);
-      expect(token).toMatch(/^[a-f0-9]+$/);
+  it('counts the attempt before verifying the password', async () => {
+    seed();
+    vi.mocked(hasher.verifyPassword).mockImplementationOnce(async () => {
+      expect(stores.attempts.size).toBe(3);
+      return false;
     });
 
-    it('should produce different tokens for different users', async () => {
-      const { createSessionToken } = await import('@/lib/db/auth/authService');
-      const t1 = createSessionToken('user-1');
-      const t2 = createSessionToken('user-2');
-      expect(t1).not.toBe(t2);
-    });
+    await auth.login({ username: 'example-a', password: 'test-wrong' }, CONTEXT);
 
-    it('should throw when CORRECTIONS_SECRET is not set', async () => {
-      delete process.env.CORRECTIONS_SECRET;
-      const { createSessionToken } = await import('@/lib/db/auth/authService');
-      expect(() => createSessionToken('user-1')).toThrow(
-        'CORRECTIONS_SECRET is not configured',
-      );
+    expect(hasher.verifyPassword).toHaveBeenCalledOnce();
+  });
+
+  it('logs the lockout at warn with the address and nothing else', async () => {
+    seed();
+    for (let i = 0; i < 5; i++) {
+      await auth.login({ username: 'example-a', password: 'test-no' }, CONTEXT);
+    }
+
+    expect(logger.warning).toHaveBeenLastCalledWith('Login locked', {
+      ip: CONTEXT.ip,
+    });
+    await auth.login({ username: 'example-a', password: 'test-no' }, CONTEXT);
+    expect(logger.warning).toHaveBeenLastCalledWith('Login throttled', {
+      ip: CONTEXT.ip,
+      retryAfter: 900,
     });
   });
 
-  describe('validateSessionToken', () => {
-    it('should validate a correct token', async () => {
-      const { createSessionToken, validateSessionToken, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
+  it('logs a success at info with the address and nothing else', async () => {
+    seed();
+    const token = await signIn();
 
-      const mockUser = {
-        id: 'user-1',
-        username: 'admin',
-        role: 'admin' as const,
-        passwordHash: 'a'.repeat(64),
-        createdAt: '2025-01-01T00:00:00.000Z',
-      };
+    expect(logger.message).toHaveBeenCalledWith('Login succeeded', {
+      ip: CONTEXT.ip,
+    });
+    const logged = JSON.stringify([
+      vi.mocked(logger.message).mock.calls,
+      vi.mocked(logger.warning).mock.calls,
+    ]);
+    for (const secret of [PASSWORD, token, 'example-a', 'fake-phc']) {
+      expect(logged).not.toContain(secret);
+    }
+  });
 
-      setUserAdapter({
-        findByUsername: vi.fn(),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn().mockResolvedValue([mockUser]),
-        delete: vi.fn(),
-      });
+  it('keeps the address and user counters after a good login', async () => {
+    seed();
 
-      const token = createSessionToken('user-1');
-      const result = await validateSessionToken(token);
+    await signIn();
 
-      expect(result.valid).toBe(true);
-      expect(result.session?.userId).toBe('user-1');
-      expect(result.session?.username).toBe('admin');
+    expect([...stores.attempts.values()].map((a) => a.failures)).toEqual([
+      1, 1,
+    ]);
+  });
+
+  it('purges ended login counters at login', async () => {
+    seed();
+    stores.attempts.set('stale', {
+      key: 'stale',
+      failures: 5,
+      windowStartedAt: '2026-12-08T00:00:00.000Z',
+      lockedUntil: '2026-12-08T00:15:00.000Z',
     });
 
-    it('should reject invalid token', async () => {
-      const { validateSessionToken, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
+    await signIn();
 
-      setUserAdapter({
-        findByUsername: vi.fn(),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn().mockResolvedValue([]),
-        delete: vi.fn(),
-      });
+    expect(stores.attempts.has('stale')).toBe(false);
+    expect(stores.adapters.attempts.deleteExpired).toHaveBeenCalledWith(
+      NOW.toISOString(),
+      '2026-12-09T11:45:00.000Z',
+    );
+  });
 
-      const result = await validateSessionToken('invalid-token');
-      expect(result.valid).toBe(false);
+  it('refuses a throttled client before looking the user up', async () => {
+    seed();
+    for (let i = 0; i < 5; i++) {
+      await auth.login({ username: 'example-a', password: 'test-no' }, CONTEXT);
+    }
+    vi.clearAllMocks();
+
+    const result = await auth.login(
+      { username: 'example-a', password: PASSWORD },
+      CONTEXT,
+    );
+
+    expect(result).toEqual({ error: auth.TOO_MANY_ATTEMPTS, retryAfter: 900 });
+    expect(stores.adapters.users.findByUsername).not.toHaveBeenCalled();
+    expect(hasher.verifyPassword).not.toHaveBeenCalled();
+  });
+
+  it('forgets the pair failures after a good login', async () => {
+    seed();
+    await auth.login({ username: 'example-a', password: 'test-no' }, CONTEXT);
+
+    await signIn();
+
+    expect(stores.attempts.size).toBe(2);
+  });
+
+  it('revokes the session the client already holds', async () => {
+    seed();
+    const old = await signIn();
+
+    const result = await auth.login(
+      { username: 'example-a', password: PASSWORD },
+      { ...CONTEXT, currentToken: old },
+    );
+
+    expect(stores.sessions.has(sessionIdOf(old))).toBe(false);
+    expect('token' in result && result.token).not.toBe(old);
+  });
+
+  it('revokes nothing when the client holds no session', async () => {
+    seed();
+
+    await auth.login(
+      { username: 'example-a', password: PASSWORD },
+      { ...CONTEXT, currentToken: null },
+    );
+
+    expect(stores.adapters.sessions.delete).not.toHaveBeenCalled();
+  });
+
+  it('purges expired sessions at login', async () => {
+    seed();
+    stores.sessions.set('stale', {
+      id: 'stale',
+      username: 'example-a',
+      createdAt: '2026-12-08T00:00:00.000Z',
+      lastSeenAt: '2026-12-08T00:00:00.000Z',
+      expiresAt: '2026-12-08T08:00:00.000Z',
+    });
+
+    await signIn();
+
+    expect(stores.sessions.has('stale')).toBe(false);
+    expect(stores.adapters.sessions.deleteExpired).toHaveBeenCalledWith(
+      NOW.toISOString(),
+    );
+  });
+
+  it('lets a store failure throw', async () => {
+    stores.setFailing(true);
+
+    await expect(signIn()).rejects.toThrow(STORE_DOWN);
+  });
+});
+
+describe('validateSessionToken', () => {
+  it('returns the user of a live session', async () => {
+    seed();
+    const token = await signIn();
+
+    await expect(auth.validateSessionToken(token)).resolves.toEqual({
+      valid: true,
+      session: { username: 'example-a', role: 2 },
     });
   });
 
-  describe('login', () => {
-    it('should return token on valid credentials', async () => {
-      const { login, hashPassword, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
-
-      const hash = hashPassword('fake-login-password');
-      const mockUser = {
-        id: 'user-1',
-        username: 'admin',
-        role: 'admin' as const,
-        passwordHash: hash,
-        createdAt: '2025-01-01T00:00:00.000Z',
-      };
-
-      setUserAdapter({
-        findByUsername: vi.fn().mockResolvedValue(mockUser),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn().mockResolvedValue(undefined),
-        listAll: vi.fn(),
-        delete: vi.fn(),
-      });
-
-      const result = await login({
-        username: 'admin',
-        password: 'fake-login-password',
-      });
-
-      expect('token' in result).toBe(true);
-      if ('token' in result) {
-        expect(result.token).toHaveLength(64);
-        expect(result.user.username).toBe('admin');
-      }
-    });
-
-    it('should return error on wrong password', async () => {
-      const { login, hashPassword, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
-
-      setUserAdapter({
-        findByUsername: vi.fn().mockResolvedValue({
-          id: 'user-1',
-          username: 'admin',
-          role: 'admin',
-          passwordHash: hashPassword('fake-login-password'),
-          createdAt: '2025-01-01T00:00:00.000Z',
-        }),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn(),
-        delete: vi.fn(),
-      });
-
-      const result = await login({
-        username: 'admin',
-        password: 'fake-bad-password',
-      });
-
-      expect('error' in result).toBe(true);
-    });
-
-    it('should return error for unknown user', async () => {
-      const { login, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
-
-      setUserAdapter({
-        findByUsername: vi.fn().mockResolvedValue(null),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn(),
-        delete: vi.fn(),
-      });
-
-      const result = await login({
-        username: 'ghost',
-        password: 'fake-any-password',
-      });
-
-      expect('error' in result).toBe(true);
+  it('refuses an unknown token', async () => {
+    await expect(auth.validateSessionToken('fake-token')).resolves.toEqual({
+      valid: false,
+      error: 'Invalid session token',
     });
   });
 
-  describe('createUser', () => {
-    it('should create user with hashed password', async () => {
-      const { createUser, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
+  it('revokes the session of a deleted user', async () => {
+    seed();
+    const token = await signIn();
+    stores.users.delete('example-a');
 
-      const mockCreate = vi.fn().mockResolvedValue(undefined);
-      setUserAdapter({
-        findByUsername: vi.fn(),
-        findById: vi.fn(),
-        create: mockCreate,
-        update: vi.fn(),
-        listAll: vi.fn(),
-        delete: vi.fn(),
-      });
-
-      const user = await createUser({
-        username: 'newuser',
-        password: 'fake-new-password',
-        role: 'editor',
-      });
-
-      expect(user.username).toBe('newuser');
-      expect(user.passwordHash).toHaveLength(64);
-      expect(user.role).toBe('editor');
-      expect(user.id).toBeDefined();
-      expect(mockCreate).toHaveBeenCalledOnce();
+    await expect(auth.validateSessionToken(token)).resolves.toMatchObject({
+      valid: false,
     });
+    expect(stores.sessions.size).toBe(0);
   });
 
-  describe('extractSession', () => {
-    it('should return null for null header', async () => {
-      const { extractSession } = await import('@/lib/db/auth/authService');
-      const result = await extractSession(null);
-      expect(result).toBeNull();
-    });
+  it('reads the role from the user store on each call', async () => {
+    seed();
+    const token = await signIn();
+    seed('example-a', 1);
 
-    it('should return null for non-Bearer header', async () => {
-      const { extractSession } = await import('@/lib/db/auth/authService');
-      const result = await extractSession('Basic abc123');
-      expect(result).toBeNull();
-    });
-
-    it('should extract session from valid Bearer token', async () => {
-      const { extractSession, createSessionToken, setUserAdapter } =
-        await import('@/lib/db/auth/authService');
-
-      const mockUser = {
-        id: 'user-1',
-        username: 'admin',
-        role: 'admin' as const,
-        passwordHash: 'a'.repeat(64),
-        createdAt: '2025-01-01T00:00:00.000Z',
-      };
-
-      setUserAdapter({
-        findByUsername: vi.fn(),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn().mockResolvedValue([mockUser]),
-        delete: vi.fn(),
-      });
-
-      const token = createSessionToken('user-1');
-      const session = await extractSession(`Bearer ${token}`);
-
-      expect(session).not.toBeNull();
-      expect(session?.userId).toBe('user-1');
+    await expect(auth.validateSessionToken(token)).resolves.toMatchObject({
+      session: { role: 1 },
     });
   });
+});
 
-  describe('setUserAdapter / getUserAdapter', () => {
-    it('should swap adapter', async () => {
-      const { setUserAdapter, getUserAdapter } =
-        await import('@/lib/db/auth/authService');
-
-      const custom = {
-        findByUsername: vi.fn(),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn(),
-        delete: vi.fn(),
-      };
-
-      setUserAdapter(custom);
-      expect(getUserAdapter()).toBe(custom);
-    });
+describe('sessionFromToken and extractSession', () => {
+  it('returns null for a missing token without reading the store', async () => {
+    for (const token of [null, undefined, '']) {
+      await expect(auth.sessionFromToken(token)).resolves.toBeNull();
+    }
+    expect(stores.adapters.sessions.find).not.toHaveBeenCalled();
   });
 
-  describe('admin login with a stored SHA-256 hash', () => {
-    /**
-     * Precomputed SHA-256 digest of `fake-admin-password`.
-     */
-    const ADMIN_DIGEST =
-      /* paw:gate:secrets ignore-nextline */
-      '03bfef006b92b6bbe449407a8a19014f75a53beb27725414a71fb8e419dbd4c3';
+  it('returns the user of a live token', async () => {
+    seed();
+    const token = await signIn();
 
-    /**
-     * Verifies that the SHA-256 hash used by hashPassword matches a
-     * precomputed digest.
-     */
-    it('should produce the known hash for the admin password', async () => {
-      const { hashPassword } = await import('@/lib/db/auth/authService');
-      expect(hashPassword('fake-admin-password')).toBe(ADMIN_DIGEST);
+    await expect(auth.sessionFromToken(token)).resolves.toEqual({
+      username: 'example-a',
+      role: 2,
     });
+    await expect(auth.sessionFromToken('fake-token')).resolves.toBeNull();
+  });
 
-    /**
-     * Verifies verifyPassword passes when given the plain-text password and
-     * its stored hash.
-     */
-    it('should verify password against the stored hash', async () => {
-      const { verifyPassword } = await import('@/lib/db/auth/authService');
-      expect(verifyPassword('fake-admin-password', ADMIN_DIGEST)).toBe(true);
-    });
+  it('reads only a Bearer header, with the scheme in any case', async () => {
+    seed();
+    const token = await signIn();
 
-    /**
-     * Full login flow using the stored admin row.
-     */
-    it('should successfully log in with the stored admin row', async () => {
-      const { login, setUserAdapter } = await import('@/lib/db/auth/authService');
-
-      setUserAdapter({
-        findByUsername: vi.fn().mockResolvedValue({
-          id: '00000000-0000-4000-8000-000000000001',
-          username: 'admin',
-          passwordHash: ADMIN_DIGEST,
-          role: 'admin' as const,
-          createdAt: '2026-01-01T00:00:00.000Z',
-          lastLoginAt: undefined,
-        }),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn().mockResolvedValue(undefined),
-        listAll: vi.fn(),
-        delete: vi.fn(),
+    for (const header of [null, token, `Basic ${token}`]) {
+      await expect(auth.extractSession(header)).resolves.toBeNull();
+    }
+    for (const header of [`Bearer ${token}`, `bearer ${token}`]) {
+      await expect(auth.extractSession(header)).resolves.toEqual({
+        username: 'example-a',
+        role: 2,
       });
+    }
+  });
+});
 
-      const result = await login({ username: 'admin', password: 'fake-admin-password' });
+describe('logout', () => {
+  it('revokes the session of a token', async () => {
+    seed();
+    const token = await signIn();
 
-      expect('error' in result).toBe(false);
-      if ('token' in result) {
-        expect(result.token).toHaveLength(64);
-        expect(result.user.id).toBe('00000000-0000-4000-8000-000000000001');
-        expect(result.user.username).toBe('admin');
-        expect(result.user.role).toBe('admin');
-      }
-    });
+    await auth.logout(token);
 
-    /**
-     * Ensures a wrong password still fails even when the username matches
-     * the stored row.
-     */
-    it('should reject login with wrong password for the stored admin', async () => {
-      const { login, setUserAdapter } = await import('@/lib/db/auth/authService');
+    await expect(auth.sessionFromToken(token)).resolves.toBeNull();
+  });
+});
 
-      setUserAdapter({
-        findByUsername: vi.fn().mockResolvedValue({
-          id: '00000000-0000-4000-8000-000000000001',
-          username: 'admin',
-          passwordHash: ADMIN_DIGEST,
-          role: 'admin' as const,
-          createdAt: '2026-01-01T00:00:00.000Z',
-          lastLoginAt: undefined,
-        }),
-        findById: vi.fn(),
-        create: vi.fn(),
-        update: vi.fn(),
-        listAll: vi.fn(),
-        delete: vi.fn(),
-      });
+describe('readBearerToken', () => {
+  it('reads the token after the Bearer scheme in any case', () => {
+    for (const scheme of ['Bearer', 'bearer', 'BEARER', 'bEaReR']) {
+      expect(auth.readBearerToken(`${scheme} fake-token`)).toBe('fake-token');
+    }
+  });
 
-      const result = await login({ username: 'admin', password: 'wrong' });
+  it('reads nothing from other schemes, bare tokens or extra parts', () => {
+    for (const header of [
+      null,
+      '',
+      'fake-token',
+      'Basic fake-token',
+      'Bearer',
+      'Bearer ',
+      'Bearer a b',
+      'Bearerfake-token',
+    ]) {
+      expect(auth.readBearerToken(header)).toBeNull();
+    }
+  });
+});
 
-      expect('error' in result).toBe(true);
-    });
+describe('getAuthAdapters', () => {
+  it('returns the stores in use', () => {
+    expect(auth.getAuthAdapters()).toEqual(stores.adapters);
+  });
+});
+
+describe('adapter swapping', () => {
+  it('swaps the user store alone', () => {
+    const other = createMemoryAuthStores().adapters.users;
+
+    auth.setUserAdapter(other);
+
+    expect(auth.getUserAdapter()).toBe(other);
+  });
+
+  it('keeps the stores a partial swap leaves out', async () => {
+    seed();
+    auth.setAuthAdapters({ users: stores.adapters.users });
+
+    await signIn();
+
+    expect(stores.sessions.size).toBe(1);
   });
 });

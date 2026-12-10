@@ -14,7 +14,6 @@ export { BloodlineBoonEntity } from './BloodlineBoonEntity';
 export { BloodlineBoonOptionEntity } from './BloodlineBoonOptionEntity';
 export { BloodlineFeatureEntity } from './BloodlineFeatureEntity';
 export { BloodlineEntity } from './BloodlineEntity';
-export { CorrectionsUserEntity } from './CorrectionsUserEntity';
 export { DraftEntity } from './DraftEntity';
 export type { DraftStatus } from './DraftEntity';
 export {
@@ -23,6 +22,7 @@ export {
     FeatFeatureEntity
 } from './FeatEntity';
 export { HeirloomChargesEmbed, HeirloomEntity } from './HeirloomEntity';
+export { LoginAttemptEntity } from './LoginAttemptEntity';
 export {
     MonsterDefenceEmbed,
     MonsterEntity,
@@ -34,6 +34,7 @@ export {
     MonsterSpeedEmbed
 } from './MonsterEntity';
 export { SchemaMigrationEntity } from './SchemaMigrationEntity';
+export { SessionEntity } from './SessionEntity';
 export {
     SpecializationEntity,
     SpecializationFeatureEntity,
@@ -47,6 +48,7 @@ export {
 } from './SpellEntity';
 export { RuleEntity } from './RuleEntity';
 export { TrinketEntity, TrinketSavingThrowEmbed } from './TrinketEntity';
+export { UserEntity } from './UserEntity';
 export { WorldEntity } from './WorldEntity';
 export {
     VocationEntity,

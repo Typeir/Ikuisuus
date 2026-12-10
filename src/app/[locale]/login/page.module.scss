@@ -1,0 +1,27 @@
+/**
+ * @fileoverview Login page styles.
+ * @description A narrow column that holds the heading and the form.
+ *
+ * @module app/[locale]/login/page.module
+ */
+
+@use 'mixins-text' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 2.5rem 0;
+}
+
+.title {
+  @include page-heading;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

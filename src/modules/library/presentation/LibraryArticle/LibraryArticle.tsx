@@ -47,7 +47,7 @@ export function LibraryArticle({
   titleAction,
   printColumns = DEFAULT_PRINT_COLUMNS,
 }: LibraryArticleProps): JSX.Element {
-  const wrapperClassName = containerClassName ?? 'prose prose-invert mx-auto';
+  const wrapperClassName = containerClassName ?? `prose ${styles.frame}`;
   const wrapperStyle = streamText ? streamStyle(streamText) : undefined;
 
   const articleStyle =

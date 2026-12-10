@@ -1,43 +1,53 @@
 /**
- * @fileoverview Auth Module — Barrel Export
- * @description Re-exports the auth service, schema types/validators, and the
- * user adapter type.
+ * @fileoverview Public surface of the auth module.
  *
  * @module lib/db/auth/index
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
  * @since 3.0.0
  */
 
 export {
-    createSessionToken,
-    createUser,
-    extractSession,
-    getUserAdapter,
-    hashPassword,
-    login,
-    setUserAdapter,
-    validateSessionToken,
-    verifyPassword
+  extractSession,
+  getAuthAdapters,
+  getUserAdapter,
+  INVALID_CREDENTIALS,
+  login,
+  logout,
+  readBearerToken,
+  sessionFromToken,
+  setAuthAdapters,
+  setUserAdapter,
+  TOO_MANY_ATTEMPTS,
+  validateSessionToken,
 } from './authService';
+export type { LoginContext, LoginFailure } from './authService';
+
+export { changePassword, createUser, deleteUser } from './userAccounts';
+
+export { hashPassword, verifyPassword } from './passwordHasher';
 
 export type {
-    CreateUserRequest,
-    LoginRequest,
-    LoginResponse,
-    SessionPayload,
-    StoredUser,
-    UserRole,
-    ValidateResponse
+  CreateUserRequest,
+  LoginRequest,
+  LoginResponse,
+  SessionPayload,
+  StoredUser,
+  UserRole,
+  ValidateResponse,
 } from './schemas';
 
 export {
-    CreateUserRequestSchema,
-    LoginRequestSchema,
-    LoginResponseSchema,
-    SessionPayloadSchema,
-    StoredUserSchema,
-    ValidateResponseSchema
+  CreateUserRequestSchema,
+  isAdmin,
+  LoginRequestSchema,
+  LoginResponseSchema,
+  ROLE_ADMIN,
+  ROLE_GUY,
+  SessionPayloadSchema,
+  StoredUserSchema,
+  ValidateResponseSchema,
 } from './schemas';
 
+export { DuplicateUserError } from './userAdapter';
 export type { UserAdapter } from './userAdapter';

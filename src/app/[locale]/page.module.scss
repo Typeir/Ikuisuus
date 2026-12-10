@@ -6,9 +6,25 @@
   margin-left: 0 !important;
 }
 
+/* Below lg the global .prose width rule applies. */
+.intro {
+  padding-block: 2rem;
+
+  @media (min-width: 1024px) {
+    max-width: 56rem;
+  }
+}
+
 .pageTitle {
+  margin-bottom: 1rem;
+  font-size: 2rem;
+  font-weight: 700;
   color: var(--color-accent);
   @include mdx.mdx-first-letter-headroom;
+}
+
+.heroSearch {
+  padding-block: 1.5rem;
 }
 
 .nameFirstLetter {
@@ -30,6 +46,22 @@
   align-items: start;
   gap: 2rem;
   width: 100%;
+}
+
+.bentoIntro {
+  padding: 1rem 2rem 1rem 1rem;
+
+  @media (min-width: 1024px) {
+    max-width: 64rem;
+  }
+}
+
+.bentoFeatured {
+  padding-inline: 1rem;
+
+  @media (min-width: 1024px) {
+    max-width: none;
+  }
 }
 
 @media (min-width: 1280px) {

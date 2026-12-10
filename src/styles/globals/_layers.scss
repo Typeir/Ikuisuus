@@ -1,0 +1,8 @@
+/**
+ * @fileoverview Cascade layer order.
+ * @description Arkhé beats the element defaults and loses to app rules.
+ *
+ * @module styles/globals/_layers
+ */
+
+@layer reset, base, arkhe, app;

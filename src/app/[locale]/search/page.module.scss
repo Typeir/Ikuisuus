@@ -1,5 +1,43 @@
 @use 'mixins-focus' as *;
 
+/* Below lg the global .prose width rule applies. */
+.page {
+  padding: 2rem 1rem;
+
+  @media (min-width: 1024px) {
+    max-width: 48rem;
+  }
+}
+
+.title {
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+}
+
+.searchSection {
+  margin-bottom: 1.5rem;
+}
+
+.smallText {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.note {
+  font-style: italic;
+}
+
+.statusPad {
+  padding-block: 1rem;
+}
+
+.emptyPad {
+  padding-block: 2rem;
+  text-align: center;
+}
+
 .resultQueryHighlight {
   color: var(--color-accent);
 }

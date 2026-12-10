@@ -103,14 +103,9 @@ const REGISTRY: Record<string, ScriptEntry> = {
     path: 'scripts/auth/generateToken.ts',
   },
   'seed-admin': {
-    description: 'Seed the admin user into the filesystem store',
+    description: 'Seed the master user into the active backend',
     runner: 'tsx',
     path: 'scripts/auth/seedAdmin.ts',
-  },
-  'seed-admin-pg': {
-    description: 'Seed the admin user into Postgres',
-    runner: 'tsx',
-    path: 'scripts/auth/seedAdminPg.ts',
   },
   'generate-features': {
     description: 'Generate monster feature metadata',

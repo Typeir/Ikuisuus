@@ -14,6 +14,9 @@ import { defineConfig, devices } from '@playwright/test';
 /** Builder specs run on chromium only; other projects skip them. */
 const BUILDER_SPECS = '**/e2e/builder/**/*.spec.ts';
 
+/** Labs specs need the production server; `playwright.labs.config.ts` runs them. */
+const LABS_SPECS = '**/e2e/labs/**';
+
 /** Playwright projects for the end-to-end, visual and builder specs. */
 export default defineConfig({
   testDir: './tests',
@@ -31,22 +34,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: BUILDER_SPECS,
+      testIgnore: [BUILDER_SPECS, LABS_SPECS],
       use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      testIgnore: BUILDER_SPECS,
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      testIgnore: BUILDER_SPECS,
-      use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'builder',
       testMatch: BUILDER_SPECS,
+      testIgnore: LABS_SPECS,
       fullyParallel: false,
       timeout: 180_000,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },

@@ -160,7 +160,7 @@ export const DraftOverlay: React.FC<DraftOverlayProps> = ({
           updatedAt={state.draft.updatedAt}
         />
         <article
-          className={`prose prose-invert ${contentStyles.mdxContent} ${styles.draftArticle}`}>
+          className={`prose ${contentStyles.mdxContent} ${styles.draftArticle}`}>
           {state.MdxContent ? (
             <state.MdxContent />
           ) : (

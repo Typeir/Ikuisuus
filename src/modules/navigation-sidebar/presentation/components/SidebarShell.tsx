@@ -122,27 +122,20 @@ function StaticItem({
 
     const labelEl = (
       <div
-        className={cn(
-          'text-lg cursor-pointer font-bold',
-          styles.label,
-          open && styles.open,
-        )}>
+        className={cn(styles.label, open && styles.open)}>
         <p>{item.name}</p>
         <Icon type='arrow' className={cn(styles.arrow, open && styles.open)} />
       </div>
     );
 
     return (
-      <li className={cn('ml-2', styles.accordion, open && styles.open)}>
+      <li className={cn(styles.accordion, open && styles.open)}>
         {hasIndex ? (
           <LazyPrefetchLink
             href={`/${locale}/library/${folderChildren.mainPath}`}
             onClick={() => onNavigate?.()}
             title={item.name}
-            className={cn(
-              'text-accent hover:underline block',
-              styles['link-item'],
-            )}>
+            className={styles['link-item']}>
             {labelEl}
           </LazyPrefetchLink>
         ) : (
@@ -166,15 +159,12 @@ function StaticItem({
   }
 
   return (
-    <li className='ml-4'>
+    <li className={styles.leaf}>
       <LazyPrefetchLink
         href={`/${locale}/library/${item.path}`}
         onClick={onNavigate}
         title={item.name}
-        className={cn(
-          'text-accent hover:underline block',
-          styles['link-item'],
-        )}>
+        className={styles['link-item']}>
         {item.name}
       </LazyPrefetchLink>
     </li>
@@ -201,7 +191,7 @@ function SidebarStaticTree({
   isExpanded,
 }: StaticTreeProps): JSX.Element {
   return (
-    <ul className='space-y-1 text-sm'>
+    <ul className={styles.tree}>
       {items.map((item) => (
         <StaticItem
           key={item.path}

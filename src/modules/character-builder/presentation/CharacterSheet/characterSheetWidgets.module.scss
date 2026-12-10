@@ -7,8 +7,13 @@
 @use '@/styles/mixins-button' as *;
 @use '@/styles/mixins-focus' as *;
 @use '@/styles/mixins-responsive' as *;
+@use '@/styles/mixins-text' as text;
 @use './proficiencyTrack.module' as profTrack;
 @use './shardDisplay.module' as shardDisplay;
+
+.srOnly {
+  @include text.sr-only;
+}
 
 /* Table styling atomized → src/styles/tables.module.scss (`tbl.dataTable`). */
 .abilityTag {

@@ -33,15 +33,16 @@ import {
   useToolRegistry,
   type ToolMenuItem,
 } from '@/modules/tools-menu';
-import { SlidersHorizontal, Wrench } from 'lucide-react';
+import { FlaskRound, SlidersHorizontal, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import type { JSX } from 'react';
+import type { CSSProperties, JSX } from 'react';
 import { useState } from 'react';
 import cn from '../../../lib/utils/classNameMerge';
+import frame from './layoutShell.module.scss';
 import { MobileTitleBar } from './mobileTitleBar';
 import styles from './responsiveLayoutShell.module.scss';
+import { SidebarHomeLink } from './sidebarHomeLink';
 import { useThemeChangedEvent } from './useThemeChangedEvent';
 
 /**
@@ -58,6 +59,25 @@ type Item = {
   children?: Item[];
 };
 
+/** Style of the scrolling sidebar body. */
+const SCROLL_BODY_STYLE: CSSProperties = {
+  flex: 1,
+  minHeight: 0,
+  overflowY: 'auto',
+  overscrollBehavior: 'contain',
+  scrollbarGutter: 'stable',
+};
+
+/**
+ * Returns true for a pathname inside the labs segment.
+ *
+ * @param {string} pathname - Current route pathname
+ * @returns {boolean} True for `/{locale}/labs` and every route below it
+ */
+export function isLabsPathname(pathname: string): boolean {
+  return /^\/[^/]+\/labs(\/|$)/.test(pathname);
+}
+
 /**
  * Responsive layout shell wrapping the application content.
  *
@@ -65,8 +85,10 @@ type Item = {
  * character badge instead of the sidebar.
  * @remarks The scrim behind the open mobile menu stays mounted so that it fades
  * in and out.
- * @remarks Keep `min-w-0` on main, or a wide scroller inside it widens the
- * page.
+ * @remarks Keep `min-width: 0` on main, or a wide scroller inside it widens
+ * the page.
+ * @remarks Labs routes add the navigation aside mirrored to the right; below
+ * `lg` both share the one open state and the potion button picks which shows.
  *
  * @param {Object} props - Component props
  * @param {React.ReactNode} props.children - The main content to render
@@ -84,6 +106,7 @@ function BaseResponsiveLayoutShell({
   const { toggle: toggleSidebar, close: closeSidebar } =
     useSidebarMenuActions();
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [labsView, setLabsView] = useState(false);
   const t = useTranslations('layout');
   const tPreferences = useTranslations('preferences');
   const router = useRouter();
@@ -91,6 +114,8 @@ function BaseResponsiveLayoutShell({
 
   const pathname = usePathname();
   const isEmbed = isEmbedPathname(pathname ?? '');
+  const isLabs = isLabsPathname(pathname ?? '');
+  const showLabs = isLabs && labsView;
 
   useThemeChangedEvent();
 
@@ -120,7 +145,11 @@ function BaseResponsiveLayoutShell({
   const preferencesButton = (extraClassName?: string) => (
     <button
       onClick={() => setPreferencesOpen(true)}
-      className={cn(btn.tertiary, themeToggleStyles.themeToggle, extraClassName)}
+      className={cn(
+        btn.tertiary,
+        themeToggleStyles.themeToggle,
+        extraClassName,
+      )}
       aria-label={tPreferences('open')}>
       <SlidersHorizontal size={16} aria-hidden='true' />
     </button>
@@ -133,7 +162,7 @@ function BaseResponsiveLayoutShell({
         isOpen={preferencesOpen}
         onClose={() => setPreferencesOpen(false)}
       />
-      <div className='sidebar-container flex flex-col lg:flex-row min-h-screen relative max-w-full'>
+      <div className={cn('sidebar-container', frame.shell)}>
         <MobileTitleBar
           open={open}
           onToggle={toggleSidebar}
@@ -152,41 +181,28 @@ function BaseResponsiveLayoutShell({
           tabIndex={open ? 0 : -1}
           aria-hidden={!open}
           aria-label={t('closeSidebar')}
-          className={`${styles.scrim} ${open ? styles.isOpen : ''}`}
+          className={cn(
+            styles.scrim,
+            frame.mobileOnly,
+            open && styles.isOpen,
+          )}
         />
 
         <aside
-          className={`${styles.mobileMenu} ${
-            open ? styles.isOpen : ''
-          } lg:translate-x-0 lg:block w-full lg:w-80 border-r fixed lg:sticky top-0 solid bg-background z-30`}
-          style={{ display: 'flex', flexDirection: 'column' }}
-        >
+          className={cn(
+            styles.mobileMenu,
+            open && !showLabs && styles.isOpen,
+            frame.aside,
+            frame.asideNav,
+            styles.asideShift,
+            'solid',
+          )}
+          style={{ display: 'flex', flexDirection: 'column' }}>
           <div
-            className='sidebar-header hidden lg:block border-b px-3 lg:px-6 py-2 lg:py-3'
-            style={{ flexShrink: 0 }}
-          >
-            <div
-              className={cn(
-                'flex items-center justify-between gap-2',
-                styles.headerRow,
-              )}>
-              <Link
-                href='/'
-                className={`text-lg font-semibold hidden lg:block ${styles.title} flex-1`}
-              >
-                <div className='flex flex-row gap-3 items-center'>
-                  <span
-                    role='img'
-                    aria-label={t('libraryTitle')}
-                    className={`logo w-8 h-8 lg:w-10 lg:h-10 ${styles.siteLogo}`}
-                  />
-                  <p className={`text-base lg:text-lg ${styles.title}`}>
-                    <span className='text-xs'>{t('libraryTitleSmall')}</span>
-                    <br />
-                    {t('libraryTitleLarge')}
-                  </p>
-                </div>
-              </Link>
+            className={cn('sidebar-header', frame.sidebarHeader)}
+            style={{ flexShrink: 0 }}>
+            <div className={cn(frame.headerBar, styles.headerRow)}>
+              <SidebarHomeLink />
               <div className={styles.headerControls}>
                 {themeToggle()}
                 {preferencesButton()}
@@ -195,22 +211,14 @@ function BaseResponsiveLayoutShell({
           </div>
 
           <div
-            className='sidebar-search hidden lg:block px-3 lg:px-6 pb-2'
-            style={{ flexShrink: 0 }}
-          >
+            className={cn('sidebar-search', frame.sidebarSearch)}
+            style={{ flexShrink: 0 }}>
             <SearchBar onNavigate={closeSidebar} />
           </div>
 
           <div
-            className='sidebar-body px-3 lg:px-6 py-3 lg:py-4'
-            style={{
-              flex: 1,
-              minHeight: 0,
-              overflowY: 'auto',
-              overscrollBehavior: 'contain',
-              scrollbarGutter: 'stable',
-            }}
-          >
+            className={cn('sidebar-body', frame.sidebarBody)}
+            style={SCROLL_BODY_STYLE}>
             <SidebarShell
               onNavigate={closeSidebar}
               items={tree}
@@ -219,9 +227,8 @@ function BaseResponsiveLayoutShell({
           </div>
 
           <div
-            className='sidebar-footer relative border-t px-3 lg:px-4 py-2'
-            style={{ flexShrink: 0 }}
-          >
+            className={cn('sidebar-footer', frame.sidebarFooter)}
+            style={{ flexShrink: 0 }}>
             <div className={styles.footerRow}>
               <div className={styles.footerTools}>
                 <ToolsMenu
@@ -230,23 +237,69 @@ function BaseResponsiveLayoutShell({
                   trigger={
                     <>
                       <Wrench size={18} aria-hidden='true' />
-                      <span className='hidden lg:inline text-sm'>
+                      <span className={frame.toolsLabel}>
                         {t('tools.label')}
                       </span>
                     </>
                   }
                 />
               </div>
-              <div className='hidden lg:block'>
+              <div className={frame.desktopOnly}>
                 <SelectedCharacterBadge />
               </div>
             </div>
           </div>
         </aside>
 
-        <main className={`flex-1 min-w-0 p-4 sm:p-10 ${styles.mainContent}`}>
+        <main className={cn(frame.main, styles.mainContent)}>
           {children}
         </main>
+
+        {isLabs && (
+          <>
+            <aside
+              aria-label={t('labsSidebar.label')}
+              data-testid='labs-sidebar'
+              className={cn(
+                styles.mobileMenu,
+                styles.mirrored,
+                showLabs && open && styles.isOpen,
+                frame.aside,
+                frame.asideLabs,
+                styles.asideShift,
+                styles.asideShiftLabs,
+                'solid',
+              )}
+              style={{ display: 'flex', flexDirection: 'column' }}>
+              <div
+                className={cn('sidebar-body', frame.sidebarBody)}
+                style={SCROLL_BODY_STYLE}
+              />
+            </aside>
+
+            <div className={frame.mobileOnly}>
+              <button
+                type='button'
+                onClick={() => setLabsView((current) => !current)}
+                tabIndex={open ? 0 : -1}
+                aria-hidden={!open}
+                aria-pressed={showLabs}
+                aria-label={t(
+                  showLabs
+                    ? 'labsSidebar.showNavigation'
+                    : 'labsSidebar.showLabs',
+                )}
+                className={cn(
+                  btn.tertiary,
+                  themeToggleStyles.themeToggle,
+                  styles.labsSwitch,
+                  open && styles.isOpen,
+                )}>
+                <FlaskRound size={16} aria-hidden='true' />
+              </button>
+            </div>
+          </>
+        )}
       </div>
     </NotificationProvider>
   );

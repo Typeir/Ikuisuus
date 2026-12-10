@@ -6,6 +6,7 @@
  * @since 6.0.0
  */
 
+import styles from '@/modules/library/presentation/LibraryArticle/LibraryArticle.module.scss';
 import { MdRawPage } from '@/modules/library/presentation/MdRawPage/MdRawPage';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
@@ -26,9 +27,7 @@ describe('MdRawPage', () => {
     });
 
     const { container } = render(element);
-    const pageHeading = container.querySelector(
-      'h1.text-4xl.font-mono.font-black.mb-6',
-    );
+    const pageHeading = container.querySelector(`h1.${styles.fallbackTitle}`);
 
     expect(pageHeading).toHaveTextContent('Black Cradle');
     expect(container.querySelector('article')?.className).toContain('markdown');

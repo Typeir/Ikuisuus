@@ -228,7 +228,7 @@ describe('SidebarItem', () => {
 
       const row = screen.getByRole('listitem');
 
-      expect(row).toHaveClass('ml-4');
+      expect(row).toHaveClass(styles.leaf);
       expect(row.children).toHaveLength(1);
       expect(screen.queryByTestId('arrow-icon')).toBeNull();
     });

@@ -14,6 +14,7 @@
 
 import { SidebarLeafRow } from '@/modules/navigation-sidebar/presentation/components/SidebarLeafRow';
 import type { LayoutItem } from '@/modules/navigation-sidebar/domain/types';
+import styles from '@/modules/navigation-sidebar/presentation/components/sidebar.module.scss';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -45,7 +46,7 @@ describe('SidebarLeafRow', () => {
 
     const li = container.querySelector('li');
     expect(li).not.toBeNull();
-    expect(li).toHaveClass('ml-4');
+    expect(li).toHaveClass(styles.leaf);
     expect(li?.children).toHaveLength(1);
     expect(li?.firstElementChild?.tagName).toBe('A');
     expect(li?.querySelector('p')).toBeNull();

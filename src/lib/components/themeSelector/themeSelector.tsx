@@ -62,14 +62,14 @@ export const ThemeSelector = ({
   );
 
   return (
-    <div className='flex flex-col items-start gap-2 mb-4'>
+    <div className={styles.selector}>
       <button
         onClick={() => {
           const newTheme = rangeWrap(themeIndex + 1, 0, THEMES.length - 1);
           setThemeIndex(newTheme);
           onThemeChange(THEMES[newTheme]);
         }}
-        className={`${styles['theme-toggle']} text-lg font-medium`}>
+        className={styles['theme-toggle']}>
         Theme:
       </button>
     </div>

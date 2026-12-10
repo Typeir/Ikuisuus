@@ -1,8 +1,30 @@
 @use '@/styles/mixins-responsive' as *;
+@use '@/styles/mixins-text' as text;
+
+.featured {
+  padding-block: 1.5rem;
+}
+
+.featuredHeading {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+}
+
+.srOnly {
+  @include text.sr-only;
+}
 
 .featuredLoading,
 .featuredEmpty {
   color: var(--color-text-secondary);
+}
+
+.featuredEmpty {
+  font-style: italic;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
 }
 
 /* Column count tracks the container, not the viewport */

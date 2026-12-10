@@ -83,7 +83,7 @@ export const AttacksTableImpl: React.FC<AttacksTableProps> = ({
             <th scope='col'>{t('colNotes')}</th>
             {!readOnly && (
               <th scope='col'>
-                <span className='sr-only'>{t('colActions')}</span>
+                <span className={styles.srOnly}>{t('colActions')}</span>
               </th>
             )}
           </tr>

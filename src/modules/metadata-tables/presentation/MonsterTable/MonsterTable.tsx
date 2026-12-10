@@ -35,6 +35,7 @@ import {
 } from '@/modules/metadata-tables/presentation/MonsterTable/MonsterTable.columns';
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
+import tableStatus from '../tableStatus.module.scss';
 
 /**
  * Props for MonsterTableWrapper component.
@@ -85,7 +86,7 @@ export default function MonsterTableWrapper({
 
   if (error) {
     return (
-      <div className='text-center py-8 text-red-500'>
+      <div className={`${tableStatus.status} ${tableStatus.error}`}>
         {tCommon('error')}: {error}
       </div>
     );
@@ -93,7 +94,7 @@ export default function MonsterTableWrapper({
 
   if (data.length === 0) {
     return (
-      <div className='text-center py-8'>
+      <div className={tableStatus.status}>
         {t('noMonsters', {
           code: 'npm run generate-monster-metadata',
         })}

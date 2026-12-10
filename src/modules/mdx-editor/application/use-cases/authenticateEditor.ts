@@ -6,7 +6,7 @@
  * @since 2.0.0
  */
 
-import { extractSession } from '@/lib/db/auth';
+import { extractSession, isAdmin } from '@/lib/db/auth';
 import { NextRequest, NextResponse } from 'next/server';
 
 /**
@@ -94,6 +94,6 @@ export async function authenticateWithSession(
   return {
     ok: true,
     auditId: session.username,
-    role: session.role,
+    role: isAdmin(session.role) ? 'admin' : 'editor',
   };
 }

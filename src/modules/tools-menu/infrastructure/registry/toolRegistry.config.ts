@@ -55,7 +55,7 @@ export const TOOL_REGISTRY: readonly ToolRegistryEntry[] = [
   {
     id: 'labs',
     labelKey: 'tools.labs',
-    hrefBuilder: (l) => `/${l}/labs/dev`,
+    hrefBuilder: (l) => `/${l}/labs`,
     devOnly: true,
   },
 ] as const;

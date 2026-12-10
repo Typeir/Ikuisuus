@@ -1,0 +1,285 @@
+.chart {
+  margin: 1rem 0 0.5rem;
+  overflow-x: auto;
+
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    font-family: var(--font-default);
+  }
+
+  text {
+    fill: var(--color-text-secondary);
+    font-size: 11px;
+  }
+
+  figcaption {
+    max-width: 72ch;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+  }
+
+  circle {
+    stroke: var(--color-bg);
+    stroke-width: 0.8;
+  }
+}
+
+.grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.mark {
+  stroke: var(--color-secondary);
+  stroke-dasharray: 3 3;
+}
+
+.chart .label {
+  fill: var(--color-text);
+  font-size: 12px;
+}
+
+.chart .sub,
+.chart .mark-label,
+.chart .band-label,
+.chart .lband-label,
+.chart .cb-label,
+.chart .tick-days,
+.chart .tick-coin,
+.chart .end-label {
+  font-size: 10.5px;
+}
+
+.chart .mark-label,
+.chart .band-label,
+.chart .axis-name {
+  fill: var(--color-secondary);
+}
+
+.chart .axis-title,
+.chart .axis-name,
+.chart .band-label {
+  font-style: italic;
+}
+
+.chart .cat {
+  fill: var(--color-text);
+  font-size: 11.5px;
+}
+
+.band {
+  fill: var(--color-bg-secondary);
+}
+
+.axis-line,
+.row-rule {
+  stroke: var(--color-border);
+}
+
+.ruler {
+  stroke: var(--color-secondary);
+  stroke-width: 1.2;
+}
+
+.join {
+  stroke: var(--color-secondary);
+  stroke-width: 1.4;
+}
+
+.chart .ring {
+  fill: var(--color-bg);
+  stroke: var(--color-text-secondary);
+  stroke-width: 1.4;
+}
+
+.chart .tick {
+  fill: var(--color-actionable);
+  stroke-width: 1;
+}
+
+.chart .tl {
+  fill: var(--color-text);
+}
+
+.notch {
+  fill: var(--color-bg-secondary);
+  stroke: var(--color-border);
+  stroke-width: 1.4;
+}
+
+.on {
+  fill: var(--color-emphasis);
+}
+
+.lband {
+  opacity: 0.12;
+}
+
+.cheq {
+  fill: var(--color-bg-secondary);
+}
+
+.cb-c,
+.cb-s,
+.cb-g {
+  opacity: 0.22;
+}
+
+.cb-c {
+  fill: var(--color-warning);
+}
+
+.cb-s {
+  fill: var(--color-info);
+}
+
+.cb-g {
+  fill: var(--color-emphasis);
+}
+
+.chart .row-label {
+  fill: var(--color-text);
+  font-size: 12px;
+}
+
+.chart .dot {
+  stroke-width: 0.7;
+
+  &:hover {
+    stroke: var(--color-text);
+    stroke-width: 1.4;
+  }
+}
+
+[data-colour='status'] {
+  .st-kept {
+    fill: var(--color-text-secondary);
+  }
+
+  .st-changed {
+    fill: var(--color-warning);
+  }
+
+  .st-new {
+    fill: var(--color-primary);
+  }
+
+  .st-anchor {
+    fill: var(--color-danger);
+  }
+
+  .st-no-market {
+    fill: var(--color-secondary);
+  }
+}
+
+[data-colour='sector'] {
+  .sec-mundane {
+    fill: var(--color-info);
+  }
+
+  .sec-magic {
+    fill: var(--color-danger);
+  }
+
+  .sec-art {
+    fill: var(--color-emphasis);
+  }
+}
+
+.fuzz-svg {
+  overflow: visible;
+}
+
+.fuzz {
+  display: inline-block;
+  margin-top: 0.2rem;
+  line-height: 0;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.fuzz-row {
+  margin: 0 0 0.9rem;
+}
+
+.fz-name {
+  font-size: 0.92rem;
+}
+
+.fz-sub {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+}
+
+.fz-scroll {
+  overflow-x: auto;
+
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 30rem;
+    height: auto;
+  }
+}
+
+.fz-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.5rem 0 1rem;
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+
+  span {
+    display: inline-flex;
+    gap: 0.35rem;
+    align-items: center;
+  }
+}
+
+.fz-axis {
+  stroke: var(--color-border);
+}
+
+.fz-band {
+  fill: var(--color-primary);
+  opacity: 0.85;
+}
+
+.fz-tail {
+  fill: var(--color-primary);
+}
+
+.chart .fz-pin,
+.fz-pin {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.fz-forced {
+  stroke-dasharray: 2 2;
+}
+
+.fz-tick {
+  stroke: var(--color-text);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.fz-floor,
+.fz-floor-t {
+  fill: var(--color-danger);
+}
+
+.fz-muted {
+  fill: var(--color-secondary);
+}
+
+.fz-ink {
+  fill: var(--color-text);
+}

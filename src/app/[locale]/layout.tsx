@@ -24,6 +24,7 @@ import cn from '../../lib/utils/classNameMerge';
 import { fonts } from '../fonts/';
 import ClientProviders from './ClientProviders';
 import './globals.scss';
+import '@arkhe/core/arkhe.css';
 
 /**
  * Document shell with fonts, messages, theme script and client providers.
@@ -73,9 +74,6 @@ export default async function RootLayout({
     </html>
   );
 }
-
-/** Renders the route at build time or on its first request, then serves it from the cache. */
-export const dynamic = 'force-static';
 
 /**
  * Returns the locale params to prerender.

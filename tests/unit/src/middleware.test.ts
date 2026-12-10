@@ -14,6 +14,8 @@
  */
 
 import middleware, { config } from '@/middleware';
+import { LABS_PATH_HEADER, SESSION_COOKIE } from '@/lib/auth/sessionCookie';
+import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
 
 describe('middleware', () => {
@@ -170,6 +172,12 @@ describe('middleware function behavior', () => {
     expect(response.status).toBe(308);
   });
 
+  it('should redirect a lone non-locale segment to the bare default locale', () => {
+    const res = middleware(new NextRequest('http://localhost:3000/foo'));
+
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('http://localhost:3000/en');
+  });
 
   describe('index canonicalisation', () => {
     it('should redirect a library main index to its folder', () => {
@@ -227,5 +235,61 @@ describe('middleware function behavior', () => {
       );
       expect(res?.headers?.get('location') ?? '').toBe('');
     });
+  });
+});
+
+describe('labs session pre-check', () => {
+  it('redirects a labs request without a session cookie to the login page', () => {
+    const res = middleware(
+      new NextRequest('http://localhost:3000/en/labs/trees?tab=2'),
+    );
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/en/login?next=%2Fen%2Flabs%2Ftrees',
+    );
+  });
+
+  it('redirects the labs index too', () => {
+    const res = middleware(new NextRequest('http://localhost:3000/en/labs'));
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe(
+      'http://localhost:3000/en/login?next=%2Fen%2Flabs',
+    );
+  });
+
+  it('lets a labs request with a session cookie through to the page guard', () => {
+    const req = new NextRequest('http://localhost:3000/en/labs');
+    req.cookies.set(SESSION_COOKIE, 'test-session-token');
+
+    const res = middleware(req);
+
+    expect(res?.headers?.get('location') ?? '').not.toContain('/login');
+  });
+
+  it('passes the labs path to the layout guard, over a value the client sent', () => {
+    const req = new NextRequest('http://localhost:3000/en/labs/trees/bard', {
+      headers: { [LABS_PATH_HEADER]: '/en/labs/forged' },
+    });
+    req.cookies.set(SESSION_COOKIE, 'test-session-token');
+
+    middleware(req);
+
+    expect(req.headers.get(LABS_PATH_HEADER)).toBe('/en/labs/trees/bard');
+  });
+
+  it('passes no labs path outside labs', () => {
+    const req = new NextRequest('http://localhost:3000/en/search');
+
+    middleware(req);
+
+    expect(req.headers.get(LABS_PATH_HEADER)).toBeNull();
+  });
+
+  it('leaves the login page reachable without a cookie', () => {
+    const res = middleware(new NextRequest('http://localhost:3000/en/login'));
+
+    expect(res?.headers?.get('location') ?? '').not.toContain('/login?next');
   });
 });

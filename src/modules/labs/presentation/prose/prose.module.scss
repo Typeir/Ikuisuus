@@ -1,0 +1,38 @@
+/**
+ * @fileoverview Prose element styles shared by every labs page.
+ *
+ * @module modules/labs/presentation/prose/prose.module
+ */
+
+.lede {
+  max-width: 72ch;
+  margin-top: 0.6rem;
+  font-size: 1.2rem;
+  color: var(--color-text-secondary);
+}
+
+.small {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.faint {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.quote {
+  max-width: 64ch;
+  margin: 1.5rem 0;
+  padding: 0 0 0 1.25rem;
+  font-style: italic;
+  border-left: 3px solid var(--color-primary);
+
+  cite {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    font-style: normal;
+    color: var(--color-text-secondary);
+  }
+}

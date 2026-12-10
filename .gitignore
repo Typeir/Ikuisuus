@@ -92,3 +92,6 @@ next-env.d.ts
 public/pagefind/
 
 .mdx-plugins
+
+# Labs pages and golden records: private checkout, later a submodule
+/labs/

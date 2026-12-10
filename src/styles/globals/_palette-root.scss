@@ -26,6 +26,7 @@
   --color-success: #86efac;
   --color-warning: #fbbf24;
   --color-error: #f87171;
+  --color-error-strong: #ef4444;
   --color-info: #93c5fd;
   --color-danger: #f87171;
   --color-stratagem: #d8b4fe;
@@ -55,6 +56,7 @@
   --color-shadow: 0 0 0 / 0.3;
   --color-shadow-light: 0 0 0 / 0.1;
   --color-shadow-medium: 0 0 0 / 0.15;
+  --color-shadow-faint: 0 0 0 / 0.05;
   --color-overlay: 0 0 0 / 0.6;
   --color-accent-a10: 143 211 161 / 0.1;
   --color-accent-a20: 143 211 161 / 0.2;
@@ -66,6 +68,9 @@
 
   /* Structural transparency token */
   --color-transparent: transparent;
+
+  /* Placeholder text where no component sets one, as the old reset had it. */
+  --color-placeholder: #9ca3af;
 
   /* Mask stops; only their alpha counts. */
   --color-mask: #000;

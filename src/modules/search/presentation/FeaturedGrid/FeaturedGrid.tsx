@@ -87,12 +87,12 @@ export function FeaturedGrid({ locale }: FeaturedGridProps): JSX.Element {
   const types = Object.keys(featured);
 
   return (
-    <section className='py-6'>
-      <h2 className='text-lg font-semibold mb-4'>{t('featuredHeading')}</h2>
+    <section className={styles.featured}>
+      <h2 className={styles.featuredHeading}>{t('featuredHeading')}</h2>
 
       {loading && (
         <>
-          <p className='sr-only' role='status'>
+          <p className={styles.srOnly} role='status'>
             {t('featuredLoading')}
           </p>
           <div
@@ -116,7 +116,7 @@ export function FeaturedGrid({ locale }: FeaturedGridProps): JSX.Element {
       )}
 
       {!loading && types.length === 0 && (
-        <p className={cn('italic text-sm', styles.featuredEmpty)}>
+        <p className={styles.featuredEmpty}>
           {t('featuredEmpty')}
         </p>
       )}

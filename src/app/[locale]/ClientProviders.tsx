@@ -11,9 +11,13 @@
 'use client';
 
 import type { Item as SidebarItem } from '@/modules/navigation-sidebar/domain/types';
+import { ArkheLink } from '@/lib/components/arkhe/ArkheLink';
+import { ARKHE_ICONS } from '@/lib/components/arkhe/arkheIcons';
+import { arkheLabels } from '@/lib/components/arkhe/arkheLabels';
 import { CharacterSheetProvider } from '@/lib/context/CharacterSheetContext';
 import { PersistentUiProvider } from '@/lib/context/PersistentUiContext';
 import { ThemeColorSync } from '@/lib/components/viewport/ThemeColorSync';
+import { ArkheProvider } from '@arkhe/react';
 import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl';
 import SwrProvider from './SwrProvider';
 import ResponsiveLayoutShell from './utils/responsiveLayoutShell';
@@ -60,15 +64,21 @@ export default function ClientProviders({
 }: ClientProvidersProps) {
   return (
     <NextIntlClientProvider locale={locale} messages={messages} timeZone='UTC'>
-      <SwrProvider>
-        <PersistentUiProvider initialExpandedPaths={initialExpandedPaths}>
-          <ThemeColorSync />
-          <CharacterSheetProvider>
-            {/* @ts-ignore */}
-            <ResponsiveLayoutShell tree={tree}>{children}</ResponsiveLayoutShell>
-          </CharacterSheetProvider>
-        </PersistentUiProvider>
-      </SwrProvider>
+      <ArkheProvider
+        locale={locale}
+        labels={arkheLabels(messages)}
+        link={ArkheLink}
+        icons={ARKHE_ICONS}>
+        <SwrProvider>
+          <PersistentUiProvider initialExpandedPaths={initialExpandedPaths}>
+            <ThemeColorSync />
+            <CharacterSheetProvider>
+              {/* @ts-ignore */}
+              <ResponsiveLayoutShell tree={tree}>{children}</ResponsiveLayoutShell>
+            </CharacterSheetProvider>
+          </PersistentUiProvider>
+        </SwrProvider>
+      </ArkheProvider>
     </NextIntlClientProvider>
   );
 }

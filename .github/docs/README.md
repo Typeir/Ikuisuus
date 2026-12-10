@@ -22,6 +22,8 @@ One row per document. Rules and commands: [AGENTS.md](../../AGENTS.md).
 | [Content Lint](./content-lint.md) | Changing a lint rule, the language server or the VS Code client |
 | [Damocles Authoring Playbook](./damocles-authoring-playbook.md) | Filling WIP lore files, writing stat blocks, auditing content |
 | [Raster Module](./raster-module.md) | Changing image compression, OG cards or tokens |
+| [Auth](./auth.md) | Changing login, sessions, the labs gate or the master-user seed |
+| [Labs](./labs.md) | Adding or changing a labs page, its elements or its parity tests |
 
 To add a content type, use the [add-metadata-type](../skills/add-metadata-type/SKILL.md) skill.
 

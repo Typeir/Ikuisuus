@@ -7,9 +7,9 @@
  */
 
 import {
-    CorrectionsUserEntity,
     HeirloomChargesEmbed,
     HeirloomEntity,
+    LoginAttemptEntity,
     MonsterDefenceEmbed,
     MonsterEntity,
     MonsterHPEmbed,
@@ -18,6 +18,7 @@ import {
     MonsterSenseEmbed,
     MonsterSpeedEmbed,
     SchemaMigrationEntity,
+    SessionEntity,
     SpellComponentEmbed,
     SpellEntity,
     SpellListEntity,
@@ -25,12 +26,15 @@ import {
     TrinketEntity,
     WorldEntity,
     TrinketSavingThrowEmbed,
+    UserEntity,
 } from '@/lib/db/orm/entities';
 import { describe, expect, it } from 'vitest';
 
 describe('entities/index barrel', () => {
   it('should re-export all entity classes', () => {
-    expect(CorrectionsUserEntity).toBeDefined();
+    expect(UserEntity).toBeDefined();
+    expect(SessionEntity).toBeDefined();
+    expect(LoginAttemptEntity).toBeDefined();
     expect(MonsterEntity).toBeDefined();
     expect(SpellEntity).toBeDefined();
     expect(SpellListEntity).toBeDefined();

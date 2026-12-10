@@ -5,6 +5,8 @@
  * @module app/[locale]/labs/page.module
  */
 
+@use 'mixins-text' as *;
+
 .page {
   display: flex;
   flex-direction: column;
@@ -13,11 +15,7 @@
 }
 
 .heading {
-  margin: 0;
-  font-family: var(--font-headings), var(--font-default);
-  font-size: 1.75rem;
-  font-weight: 600;
-  color: var(--color-accent);
+  @include page-heading;
 }
 
 .blurb {
@@ -58,12 +56,10 @@
   }
 }
 
-/* The lab's own name, which is the last segment of its route. */
 .name {
   font-weight: 600;
 }
 
-/* The route it lives at, in the face a path deserves. */
 .route {
   font-family: var(--font-mono, monospace);
   font-size: 0.8rem;

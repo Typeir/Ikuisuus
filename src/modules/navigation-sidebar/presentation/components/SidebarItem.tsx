@@ -148,11 +148,7 @@ export const SidebarItem = ({
   if (item.children !== undefined || item.isStub) {
     const labelEl = (
       <div
-        className={cn(
-          'text-lg cursor-pointer font-bold',
-          styles.label,
-          open && styles.open,
-        )}
+        className={cn(styles.label, open && styles.open)}
         onClick={hasIndex ? () => !open && toggle() : toggle}>
         <p>{item.name}</p>
         <Icon
@@ -164,7 +160,7 @@ export const SidebarItem = ({
     );
 
     return (
-      <li className={cn('ml-2', styles.accordion, open && styles.open)}>
+      <li className={cn(styles.accordion, open && styles.open)}>
         {hasIndex ? (
           <LazyPrefetchLink
             href={`/${locale}/library/${folderChildren.mainPath}`}
@@ -172,10 +168,7 @@ export const SidebarItem = ({
               if (open && !event.defaultPrevented) onNavigate?.();
             }}
             title={item.name}
-            className={cn(
-              'text-accent hover:underline block',
-              styles['link-item'],
-            )}>
+            className={styles['link-item']}>
             {labelEl}
           </LazyPrefetchLink>
         ) : (
@@ -209,15 +202,12 @@ export const SidebarItem = ({
   }
 
   return (
-    <li className='ml-4'>
+    <li className={styles.leaf}>
       <LazyPrefetchLink
         href={`/${locale}/library/${item.path}`}
         onClick={onNavigate}
         title={item.name}
-        className={cn(
-          'text-accent hover:underline block',
-          styles['link-item'],
-        )}>
+        className={styles['link-item']}>
         {item.name}
       </LazyPrefetchLink>
     </li>

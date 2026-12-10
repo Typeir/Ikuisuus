@@ -13,7 +13,7 @@
  */
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-dom', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react-dom')>();
@@ -85,6 +85,11 @@ describe('Keyword', () => {
   });
 
   describe('hover definition', () => {
+    beforeAll(async () => {
+      await import('@/lib/components/ui/detachableTooltip');
+      await import('@/modules/library/infrastructure/compile/compileRuntime');
+    }, 30_000);
+
     it('should show the page shard in the card on hover', async () => {
       render(
         <KeywordShardProvider

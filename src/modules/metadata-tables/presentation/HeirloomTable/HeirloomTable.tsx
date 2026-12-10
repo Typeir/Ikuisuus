@@ -32,6 +32,7 @@ import { buildHeirloomColumns } from '@/modules/metadata-tables/presentation/Hei
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { REGEX_EXTENSION, stripContentSuffix } from '@/lib/constants/content';
+import tableStatus from '../tableStatus.module.scss';
 
 /**
  * Heirloom metadata structure from API
@@ -105,7 +106,7 @@ export default function HeirloomTableWrapper({
 
   if (error) {
     return (
-      <div className='text-center py-8 text-red-500'>
+      <div className={`${tableStatus.status} ${tableStatus.error}`}>
         {tCommon('error')}: {error}
       </div>
     );
@@ -114,7 +115,7 @@ export default function HeirloomTableWrapper({
   if (data.length === 0) {
     return (
       <div
-        className='text-center py-8'
+        className={tableStatus.status}
         dangerouslySetInnerHTML={{ __html: t('noHeirlooms') }}
       />
     );

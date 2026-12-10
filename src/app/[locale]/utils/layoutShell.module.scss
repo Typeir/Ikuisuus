@@ -1,0 +1,195 @@
+/**
+ * @fileoverview Layout shell frame styles.
+ * @description Sidebar, main column and mobile title bar geometry.
+ *
+ * @module app/[locale]/utils/layoutShell.module
+ */
+
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 100%;
+
+  @media (min-width: 1024px) {
+    flex-direction: row;
+  }
+}
+
+.aside {
+  position: fixed;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+
+  @media (min-width: 1024px) {
+    position: sticky;
+    width: 20rem;
+  }
+}
+
+.asideNav {
+  border-right-width: 1px;
+}
+
+.asideLabs {
+  border-left-width: 1px;
+}
+
+.sidebarHeader {
+  display: none;
+  border-bottom-width: 1px;
+  padding: 0.5rem 0.75rem;
+
+  @media (min-width: 1024px) {
+    display: block;
+    padding: 0.75rem 1.5rem;
+  }
+}
+
+.headerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.homeLink {
+  display: none;
+  flex: 1 1 0%;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+
+.brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brandLogo {
+  width: 2rem;
+  height: 2rem;
+
+  @media (min-width: 1024px) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+.brandTitle {
+  font-size: 1rem;
+  line-height: 1.5rem;
+
+  @media (min-width: 1024px) {
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+  }
+}
+
+.brandSmall {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.sidebarSearch {
+  display: none;
+  padding: 0 0.75rem 0.5rem;
+
+  @media (min-width: 1024px) {
+    display: block;
+    padding-inline: 1.5rem;
+  }
+}
+
+.sidebarBody {
+  padding: 0.75rem;
+
+  @media (min-width: 1024px) {
+    padding: 1rem 1.5rem;
+  }
+}
+
+.sidebarFooter {
+  position: relative;
+  border-top-width: 1px;
+  padding: 0.5rem 0.75rem;
+
+  @media (min-width: 1024px) {
+    padding-inline: 1rem;
+  }
+}
+
+.toolsLabel {
+  display: none;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+
+  @media (min-width: 1024px) {
+    display: inline;
+  }
+}
+
+.desktopOnly {
+  display: none;
+
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+
+.mobileOnly {
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.main {
+  flex: 1 1 0%;
+  min-width: 0;
+  padding: 1rem;
+
+  @media (min-width: 640px) {
+    padding: 2.5rem;
+  }
+}
+
+.titleBar {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  border-bottom-width: 1px;
+  box-shadow: 0 1px 2px 0 rgb(var(--color-shadow-faint));
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.titleBarLogo {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.titleBarSearch {
+  flex: 1 1 0%;
+  min-width: 0;
+  padding-inline: 0.25rem;
+}
+
+.hamburgerIcon {
+  width: 1rem;
+  height: 1rem;
+}

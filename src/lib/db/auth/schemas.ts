@@ -1,10 +1,8 @@
 /**
- * @fileoverview Auth Zod Schemas & DTOs
- * @description Validation schemas and TypeScript types for the user auth
- * system.
+ * @fileoverview Zod schemas and types of the user auth system.
  *
  * @module lib/db/auth/schemas
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
  * @since 3.0.0
  */
@@ -12,128 +10,150 @@
 import { z } from 'zod';
 
 /**
- * Allowed user roles.
+ * Role of a user who may open the labs and manage users.
  *
- * @property {'admin'} admin - Full access (can manage users, merge PRs, etc.)
- * @property {'editor'} editor - Can submit corrections and new pages
+ * @type {number}
  */
-export const UserRole = z.enum(['admin', 'editor']);
+export const ROLE_ADMIN = 1;
 
-/** Inferred TypeScript type for user roles. */
+/**
+ * Role of a user who may sign in and submit edits.
+ *
+ * @type {number}
+ */
+export const ROLE_GUY = 2;
+
+/**
+ * A role stored as a plain positive integer.
+ */
+export const UserRole = z.number().int().positive();
+
+/**
+ * A role value.
+ */
 export type UserRole = z.infer<typeof UserRole>;
 
 /**
- * User record as persisted in the storage backend.
+ * Tells whether a role is the admin role.
  *
- * @property {string} id - Unique identifier (UUID v4 or similar)
- * @property {string} username - Display / login name (3-32 chars, alphanumeric + hyphens)
- * @property {string} passwordHash - SHA-256 hex digest of the plain-text password
+ * @param {UserRole} role - Role to test
+ * @returns {boolean} True for the admin role
+ */
+export function isAdmin(role: UserRole): boolean {
+  return role === ROLE_ADMIN;
+}
+
+/**
+ * Login name rules shared by stored users and new users.
+ */
+const Username = z
+  .string()
+  .min(3, 'Username must be at least 3 characters')
+  .max(32, 'Username must be at most 32 characters')
+  .regex(
+    /^[a-zA-Z0-9_-]+$/,
+    'Username must be alphanumeric with hyphens or underscores',
+  );
+
+/**
+ * User record as the storage backend holds it.
+ *
+ * @property {string} username - Login name, unique without regard to case
+ * @property {string} passwordHash - Argon2id hash in PHC string format
  * @property {UserRole} role - Access level
- * @property {string} createdAt - ISO-8601 creation timestamp
- * @property {string} [lastLoginAt] - ISO-8601 timestamp of most recent login
+ * @property {string} createdAt - ISO-8601 creation time
+ * @property {string} updatedAt - ISO-8601 time of the last change
  */
 export const StoredUserSchema = z.object({
-  id: z.string().min(1),
-  username: z
-    .string()
-    .min(3)
-    .max(32)
-    .regex(
-      /^[a-zA-Z0-9_-]+$/,
-      'Username must be alphanumeric with hyphens or underscores',
-    ),
-  passwordHash: z.string().min(64).max(64),
+  username: Username,
+  passwordHash: z.string().startsWith('$argon2id$'),
   role: UserRole,
   createdAt: z.string().datetime(),
-  lastLoginAt: z.string().datetime().optional(),
+  updatedAt: z.string().datetime(),
 });
 
-/** Inferred TypeScript type for a stored user. */
+/**
+ * A stored user.
+ */
 export type StoredUser = z.infer<typeof StoredUserSchema>;
 
 /**
- * Payload sent by the client to log in.
+ * Body a client sends to log in.
  *
  * @property {string} username - Login name
- * @property {string} password - Plain-text password (validated server-side, never stored)
+ * @property {string} password - Plain-text password
  */
 export const LoginRequestSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
-  password: z.string().min(1, 'Password is required'),
+  username: z.string().min(1, 'Username is required').max(64),
+  password: z.string().min(1, 'Password is required').max(256),
 });
 
-/** Inferred TypeScript type for a login request body. */
+/**
+ * A login request body.
+ */
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 
 /**
- * Successful login response returned to the client.
+ * What a signed-in client may know about its user.
  *
- * @property {string} token - Opaque session token (SHA-256 of server secret + user id)
- * @property {object} user - Public user info
- * @property {string} user.id - User ID
- * @property {string} user.username - Display name
- * @property {UserRole} user.role - Access level
- */
-export const LoginResponseSchema = z.object({
-  token: z.string().min(1),
-  user: z.object({
-    id: z.string(),
-    username: z.string(),
-    role: UserRole,
-  }),
-});
-
-/** Inferred TypeScript type for a login response body. */
-export type LoginResponse = z.infer<typeof LoginResponseSchema>;
-
-/**
- * Payload for creating a new user (admin-only operation).
- *
- * @property {string} username - Desired login name
- * @property {string} password - Plain-text password (will be hashed before storage)
- * @property {UserRole} [role] - Role (defaults to 'editor')
- */
-export const CreateUserRequestSchema = z.object({
-  username: z
-    .string()
-    .min(3, 'Username must be at least 3 characters')
-    .max(32, 'Username must be at most 32 characters')
-    .regex(
-      /^[a-zA-Z0-9_-]+$/,
-      'Username must be alphanumeric with hyphens or underscores',
-    ),
-  password: z
-    .string()
-    .min(6, 'Password must be at least 6 characters')
-    .max(128, 'Password must be at most 128 characters'),
-  role: UserRole.default('editor'),
-});
-
-/** Inferred TypeScript type for a create-user request body. */
-export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;
-
-/**
- * Decoded information from a session token.
- *
- * @property {string} userId - Authenticated user's ID
- * @property {string} username - Authenticated user's display name
- * @property {UserRole} role - Authenticated user's role
+ * @property {string} username - Login name
+ * @property {UserRole} role - Access level
  */
 export const SessionPayloadSchema = z.object({
-  userId: z.string().min(1),
   username: z.string().min(1),
   role: UserRole,
 });
 
-/** Inferred TypeScript type for a decoded session payload. */
+/**
+ * The user behind a session.
+ */
 export type SessionPayload = z.infer<typeof SessionPayloadSchema>;
 
 /**
- * Response from the /api/auth/validate endpoint.
+ * Body of a successful login.
  *
- * @property {boolean} valid - Whether the session token is still valid
- * @property {SessionPayload} [session] - Session details when valid
- * @property {string} [error] - Error message when invalid
+ * @property {string} token - Opaque session token
+ * @property {string} expiresAt - ISO-8601 time the session ends at the latest
+ * @property {SessionPayload} user - The signed-in user
+ */
+export const LoginResponseSchema = z.object({
+  token: z.string().min(1),
+  expiresAt: z.string().datetime(),
+  user: SessionPayloadSchema,
+});
+
+/**
+ * A login response body.
+ */
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
+/**
+ * Body for creating a user.
+ *
+ * @property {string} username - Login name
+ * @property {string} password - Plain-text password
+ * @property {UserRole} [role] - Access level, the plain user role when omitted
+ */
+export const CreateUserRequestSchema = z.object({
+  username: Username,
+  password: z
+    .string()
+    .min(12, 'Password must be at least 12 characters')
+    .max(256, 'Password must be at most 256 characters'),
+  role: UserRole.default(ROLE_GUY),
+});
+
+/**
+ * A create-user request body.
+ */
+export type CreateUserRequest = z.infer<typeof CreateUserRequestSchema>;
+
+/**
+ * Body of the validate endpoint.
+ *
+ * @property {boolean} valid - Whether the session token is good
+ * @property {SessionPayload} [session] - The user, when valid
+ * @property {string} [error] - Reason, when invalid
  */
 export const ValidateResponseSchema = z.object({
   valid: z.boolean(),
@@ -141,5 +161,7 @@ export const ValidateResponseSchema = z.object({
   error: z.string().optional(),
 });
 
-/** Inferred TypeScript type for a validate response body. */
+/**
+ * A validate response body.
+ */
 export type ValidateResponse = z.infer<typeof ValidateResponseSchema>;

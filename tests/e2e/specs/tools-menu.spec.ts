@@ -1,10 +1,9 @@
 /**
  * @fileoverview End-to-end tests for the tools-menu module.
- * @description Verifies the tools menu lists the shipped tools plus the dev-only Labs
- * entry
+ * @description Verifies the tools menu lists the shipped tools plus the dev-only Labs entry, which leads to the login page when signed out.
  *
  * @module tests/e2e/specs/tools-menu
- * @version 1.0.0
+ * @version 1.1.0
  * @author Typeir
  * @since 1.0.0
  */
@@ -56,7 +55,7 @@ test.describe('Tools Menu', () => {
     await expect(page.locator('text=Labs')).toBeVisible({ timeout: 5000 });
   });
 
-  test('navigates to the dev canvas when Labs is clicked', async ({ page }) => {
+  test('sends Labs to the login page when signed out', async ({ page }) => {
     test.setTimeout(60000);
 
     const toolsButton = page.locator('.sidebar-footer button');
@@ -64,8 +63,10 @@ test.describe('Tools Menu', () => {
 
     await page.locator('text=Labs').first().click();
 
-    await expect(page).toHaveURL(/\/labs\/dev/, { timeout: 30000 });
-    await expect(page.getByTestId('labs-dev-canvas')).toBeVisible({
+    await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Flabs$/, {
+      timeout: 30000,
+    });
+    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible({
       timeout: 10000,
     });
   });

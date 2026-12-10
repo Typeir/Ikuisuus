@@ -10,6 +10,7 @@
 import type { JSX } from 'react';
 import sk from '@/lib/components/skeleton/skeleton.module.scss';
 import { cn } from '@/lib/utils/classNameMerge';
+import styles from './sidebar.module.scss';
 
 /**
  * Props for SkeletonSidebarItems component
@@ -45,7 +46,7 @@ export function SkeletonSidebarItems({
   return (
     <ul style={matterStyle}>
       {Array.from({ length: count }).map((_, i) => (
-        <li key={i} className='ml-4'>
+        <li key={i} className={styles.leaf}>
           <span
             className={cn(sk.skeleton, sk.text)}
             style={{

@@ -32,6 +32,7 @@ import { buildTrinketColumns } from '@/modules/metadata-tables/presentation/Trin
 import { useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { REGEX_EXTENSION, stripContentSuffix } from '@/lib/constants/content';
+import tableStatus from '../tableStatus.module.scss';
 
 /**
  * Trinket metadata structure from API
@@ -108,7 +109,7 @@ export default function TrinketTableWrapper({
 
   if (error) {
     return (
-      <div className='text-center py-8 text-red-500'>
+      <div className={`${tableStatus.status} ${tableStatus.error}`}>
         {tCommon('error')}: {error}
       </div>
     );
@@ -117,7 +118,7 @@ export default function TrinketTableWrapper({
   if (data.length === 0) {
     return (
       <div
-        className='text-center py-8'
+        className={tableStatus.status}
         dangerouslySetInnerHTML={{ __html: t('noTrinkets') }}
       />
     );

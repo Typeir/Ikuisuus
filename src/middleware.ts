@@ -13,8 +13,16 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 import { LIBRARY_SEGMENT, MAIN_INDEX_SLUG } from './lib/constants/content';
 import { routing } from './i18n/routing';
+import { LABS_PATH_HEADER, SESSION_COOKIE } from './lib/auth/sessionCookie';
 
 const intlMiddleware = createMiddleware(routing);
+
+/**
+ * Route segment below the locale that only an admin may open
+ *
+ * @type {string}
+ */
+const LABS_SEGMENT = 'labs';
 
 /** Runs the middleware on page paths only, not on API routes, Next.js internals or files. */
 export const config = {
@@ -36,7 +44,6 @@ export const config = {
  * @returns {string} Canonical pathname starting with "/"
  */
 const replaceFirstSegment = (parts: string[], replacement: string): string => {
-  if (parts.length === 0) return `/${replacement}`;
   const rest = parts.slice(1).join('/');
   return rest ? `/${replacement}/${rest}` : `/${replacement}`;
 };
@@ -55,6 +62,20 @@ const canonicalIndexPath = (parts: string[]): string | null => {
   const isNamed = parts.length >= 4 && leaf === parts[parts.length - 2];
   if (!isMain && !isNamed) return null;
   return `/${parts.slice(0, -1).join('/')}`;
+};
+
+/**
+ * Builds the login path for a labs request that carries no session cookie
+ *
+ * @param {NextRequest} req - Incoming request
+ * @param {string[]} parts - Path segments, empty segments excluded
+ * @returns {string | null} Login pathname with its query, or null when the request may pass
+ */
+const labsLoginPath = (req: NextRequest, parts: string[]): string | null => {
+  if (parts[1] !== LABS_SEGMENT) return null;
+  if (req.cookies.get(SESSION_COOKIE)?.value) return null;
+  const next = encodeURIComponent(`/${parts.join('/')}`);
+  return `/${parts[0]}/login?next=${next}`;
 };
 
 /**
@@ -87,12 +108,19 @@ export default function middleware(req: NextRequest): Response {
     return NextResponse.redirect(url, 308);
   }
 
+  const login = labsLoginPath(req, parts);
+  if (login) {
+    return NextResponse.redirect(new URL(login, req.nextUrl), 307);
+  }
+
   const canonical = canonicalIndexPath(parts);
   if (canonical) {
     const url = req.nextUrl.clone();
     url.pathname = canonical;
     return NextResponse.redirect(url, 308);
   }
+
+  if (parts[1] === LABS_SEGMENT) req.headers.set(LABS_PATH_HEADER, pathname);
 
   return intlMiddleware(req);
 }

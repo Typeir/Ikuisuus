@@ -146,14 +146,13 @@
       "tests/unit/src/app/[locale]/*rest*/**/*.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/layout.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/page.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/HomePage.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/not-found.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/library/**/*.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/embed/**/*.test.{ts,tsx}",
       "tests/unit/src/app/[locale]/search/**/*.test.{ts,tsx}",
-      "tests/unit/src/app/[locale]/labs/**/*.test.{ts,tsx}"
-    ],
-    "exclude": [
-      "tests/unit/src/app/[locale]/labs/dev/buttons/page.test.tsx"
+      "tests/unit/src/app/[locale]/labs/**/*.test.{ts,tsx}",
+      "tests/unit/src/app/[locale]/login/**/*.test.{ts,tsx}"
     ]
   },
   {
@@ -162,6 +161,8 @@
       "tests/integration/**/*.test.{ts,tsx}"
     ],
     "exclude": [
+      "tests/integration/src/lib/db/auth/**/*.test.{ts,tsx}",
+      "tests/integration/scripts/**/*.test.{ts,tsx}",
       "tests/integration/src/modules/character-builder/presentation/rosterWriteBack.test.tsx",
       "tests/integration/src/app/api/drafts.test.ts",
       "tests/integration/src/app/api/revalidateMetadata.test.ts"
@@ -194,9 +195,18 @@
     "environment": "node",
     "include": [
       "tests/unit/src/lib/db/auth/**/*.test.{ts,tsx}",
+      "tests/unit/src/lib/auth/*.test.{ts,tsx}",
+      "tests/integration/src/lib/db/auth/**/*.test.{ts,tsx}",
+      "tests/integration/scripts/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/adapters/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/*.test.{ts,tsx}",
       "tests/unit/src/lib/db/postgres/**/*.test.{ts,tsx}"
+    ]
+  },
+  {
+    "name": "unit:auth:client",
+    "include": [
+      "tests/unit/src/lib/auth/client/**/*.test.{ts,tsx}"
     ]
   },
   {
@@ -204,6 +214,15 @@
     "include": [
       "tests/unit/src/app/[locale]/utils/**/*.test.{ts,tsx}"
     ]
+  },
+  {
+    "name": "unit:modules:labs",
+    "include": [
+      "tests/unit/src/modules/labs/**/*.test.{ts,tsx}",
+      "tests/unit/src/modules/labs-trees/**/*.test.{ts,tsx}",
+      "tests/unit/src/modules/labs-economy/**/*.test.{ts,tsx}"
+    ],
+    "testTimeout": 20000
   },
   {
     "name": "unit:debug",
@@ -225,7 +244,6 @@
     "hookTimeout": 60000,
     "include": [
       "tests/unit/scripts/search/collectRecords.vocations.test.ts",
-      "tests/unit/src/app/[locale]/labs/dev/buttons/page.test.tsx",
       "tests/unit/src/lib/db/content/index.test.ts",
       "tests/unit/src/lib/content/reusable/resolveReusableSource.test.ts",
       "tests/integration/src/modules/character-builder/presentation/rosterWriteBack.test.tsx",
