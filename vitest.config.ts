@@ -79,11 +79,11 @@ const LABS_CONTENT_TESTS = [
 ];
 
 /**
- * True when the labs folder, a private checkout, is present.
+ * True when the private labs submodule is checked out.
  *
  * @type {boolean}
  */
-const HAS_LABS = existsSync(path.resolve(__dirname, './labs'));
+const HAS_LABS = existsSync(path.resolve(__dirname, './labs/.fixtures'));
 
 /** Project definitions, shared with the runner and the CI matrix. */
 const TEST_PROJECTS = JSON.parse(

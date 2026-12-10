@@ -44,8 +44,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          submodules: true
+
+      - name: Checkout the content submodule
+        run: git submodule update --init --depth 1 src/content
 
       - name: Setup Node.js 22.21.1
         uses: actions/setup-node@v5
@@ -93,8 +94,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          submodules: true
+
+      - name: Checkout the content submodule
+        run: git submodule update --init --depth 1 src/content
 
       - name: Setup Node.js 22.21.1
         uses: actions/setup-node@v5
@@ -120,8 +122,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          submodules: true
+
+      - name: Checkout the content submodule
+        run: git submodule update --init --depth 1 src/content
 
       - name: Setup Node.js 22.21.1
         uses: actions/setup-node@v5

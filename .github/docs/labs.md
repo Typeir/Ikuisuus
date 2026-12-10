@@ -1,6 +1,6 @@
 # Labs
 
-Admin-only MDX pages outside the content tree. Each page is one file in the top-level `labs/` folder. The folder is git-ignored: the pages are private and never enter this repository. Without it the labs index is empty, every page is not found, and the tests that read the pages are excluded in `vitest.config.ts`.
+Admin-only MDX pages outside the content tree. Each page is one file in the top-level `labs/` folder. The folder is the private submodule `Typeir/ikuisuus-labs`: the pages never enter this repository. CI checks out `src/content` only. Without the submodule the labs index is empty, every page is not found, and the tests that read the pages are excluded in `vitest.config.ts`.
 
 ## Layout
 
