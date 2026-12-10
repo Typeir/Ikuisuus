@@ -143,8 +143,10 @@ test.describe('economy controls', () => {
 
   test('hovering a chart mark shows its tooltip text', async ({ page }) => {
     await page.goto('/en/labs/economy');
-    const mark = page.locator('main [data-tip]').first();
-    const head = ((await mark.getAttribute('data-tip')) ?? '').split('\n')[0];
+    const mark = page.locator('main [data-arkhe-tip]').first();
+    const head = ((await mark.getAttribute('aria-description')) ?? '').split(
+      '\n',
+    )[0];
     expect(head).not.toBe('');
     await mark.hover();
     const tip = page.locator('[role="tooltip"]').filter({ hasText: head });

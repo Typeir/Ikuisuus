@@ -39,7 +39,7 @@ A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. Ev
 
 ## Stopgaps
 
-`src/modules/labs/presentation/stopgaps` holds components that Arkhé lacks: `BarList`, `Breadcrumb`, `Callout`, `Card`, `DefinitionList`, `DelegatedTip`, `Legend`, `Pager`, `Table`. Every labs table renders through `Table`, and a numeric cell takes `NUM_CELL`. Replace each with the Arkhé component when it exists.
+`src/modules/labs/presentation/stopgaps` holds components that Arkhé lacks: `BarList`, `Breadcrumb`, `Callout`, `Card`, `DefinitionList`, `Legend`, `Pager`, `Table`. Every labs table renders through `Table`, and a numeric cell takes `NUM_CELL`. Replace each with the Arkhé component when it exists.
 
 ## Tests
 

@@ -7,6 +7,7 @@
  * @since 2026-12-09
  */
 
+import { tipAttrs } from '@arkhe/react';
 import type { ReactNode } from 'react';
 import { paint } from '@/modules/labs-economy/domain/lib/palette';
 import styles from './blocks.module.scss';
@@ -141,7 +142,7 @@ export interface TipProps {
  * @returns {JSX.Element} Span.
  */
 export const Tip = ({ text, children }: TipProps) => (
-  <span data-tip={text}>{children}</span>
+  <span {...tipAttrs(text)}>{children}</span>
 );
 
 /**

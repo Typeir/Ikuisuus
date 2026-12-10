@@ -73,7 +73,7 @@ export function r2(v: number): number {
  * @returns {boolean} True for hidden tooltip content.
  */
 export function isTemplate(el: Element): boolean {
-  return el.hasAttribute('data-tip-content');
+  return el.getAttribute('data-scope') === 'hint-tip';
 }
 
 /**

@@ -7,7 +7,8 @@
  * @since 2026-12-09
  */
 
-import type { ReactNode } from 'react';
+import { RichTip, richTipAttrs } from '@arkhe/react';
+import { useId, type ReactNode } from 'react';
 import {
   fuzzKey,
   fuzzSvg,
@@ -39,6 +40,7 @@ export const Fuzz = ({
   sub = '',
   ...band
 }: FuzzProps) => {
+  const tipId = useId();
   const full = <SvgTree node={fuzzSvg({ ...band, name, size: 'full' })} />;
   if (size === 'full') {
     return (
@@ -58,14 +60,14 @@ export const Fuzz = ({
       className={styles.fuzz}
       tabIndex={0}
       data-fuzz=''
-      data-tip-rich=''
+      {...richTipAttrs(tipId)}
       aria-label={`${name}: usual price band`}>
       <SvgTree node={fuzzSvg({ ...band, name, size: 'inline' })} />
-      <span data-tip-content='' hidden>
+      <RichTip id={tipId} inline>
         <b>{name}</b>
         {sub && <div className={styles['fz-sub']}>{sub}</div>}
         {full}
-      </span>
+      </RichTip>
     </span>
   );
 };

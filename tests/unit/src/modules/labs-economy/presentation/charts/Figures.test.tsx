@@ -53,7 +53,9 @@ describe('Figures', () => {
         <Creature lethality={1} colour='ink-3' tip='rat' />
       </CreatureSwarm>,
     );
-    expect(container.querySelector('[data-tip="rat"]')).not.toBeNull();
+    expect(
+      container.querySelector('[data-arkhe-tip][aria-description="rat"]'),
+    ).not.toBeNull();
     expect(screen.getByText('Mundane')).toBeInTheDocument();
     const nulls = [
       Ruler({ name: 'n', labels: [] }),

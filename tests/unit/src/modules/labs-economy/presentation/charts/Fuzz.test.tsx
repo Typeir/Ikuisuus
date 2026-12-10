@@ -22,14 +22,14 @@ describe('Fuzz', () => {
     const span = screen.getByLabelText('Club: usual price band');
     expect(span).toHaveAttribute('data-fuzz');
     expect(container.querySelectorAll('svg')).toHaveLength(2);
-    expect(
-      container.querySelector('[data-tip-content]')?.textContent,
-    ).toContain('band ×1');
+    expect(container.querySelector('[role="tooltip"]')?.textContent).toContain(
+      'band ×1',
+    );
   });
 
   it('renders the inline band without a note', () => {
     const { container } = render(<Fuzz lo={1} hi={2} />);
-    expect(container.querySelector('[data-tip-content] div')).toBeNull();
+    expect(container.querySelector('[role="tooltip"] div')).toBeNull();
   });
 
   it('renders the full band with its name and note', () => {

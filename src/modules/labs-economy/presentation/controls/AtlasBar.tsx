@@ -1,5 +1,5 @@
 /**
- * @fileoverview Atlas bar at the top of each economy page, holding the unit switch and the page tooltip.
+ * @fileoverview Atlas bar at the top of each economy page, holding the unit switch and the page tip layer.
  *
  * @module modules/labs-economy/presentation/controls/AtlasBar
  * @version 1.0.0
@@ -7,8 +7,8 @@
  * @since 2026-12-09
  */
 
+import { TipLayer } from '@arkhe/react';
 import type { ReactNode } from 'react';
-import { DelegatedTip } from '@/modules/labs/presentation/stopgaps/DelegatedTip';
 import { marks } from '../charts/markers';
 import styles from './controls.module.scss';
 import { UnitSwitch } from './UnitSwitch';
@@ -44,7 +44,7 @@ export interface AtlasBarProps {
 }
 
 /**
- * Renders the unit switch from its choices and mounts the page tooltip.
+ * Renders the unit switch from its choices and mounts the page tip layer.
  *
  * @param {AtlasBarProps} props - Name and choices.
  * @returns {JSX.Element} Bar.
@@ -57,7 +57,7 @@ export const AtlasBar = ({ label, children }: AtlasBarProps) => {
   return (
     <div className={styles.bar} data-chrome=''>
       <UnitSwitch label={label} items={items} />
-      <DelegatedTip />
+      <TipLayer />
     </div>
   );
 };

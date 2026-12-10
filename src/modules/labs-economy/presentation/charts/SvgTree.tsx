@@ -1,5 +1,5 @@
 /**
- * @fileoverview Renders an atlas svg tree, mapping class names through the chart stylesheet.
+ * @fileoverview Renders an atlas svg tree, mapping class names through the chart stylesheet and tooltips to Arkhé tip attributes.
  *
  * @module modules/labs-economy/presentation/charts/SvgTree
  * @version 1.0.0
@@ -7,6 +7,7 @@
  * @since 2026-12-09
  */
 
+import { tipAttrs } from '@arkhe/react';
 import { createElement, type ReactNode } from 'react';
 import type {
   SvgNode,
@@ -47,6 +48,7 @@ function propsOf(node: SvgNode): Record<string, unknown> {
   for (const [k, v] of Object.entries(node.attrs)) {
     if (v === undefined) continue;
     if (k === 'class') out.className = chartClass(v);
+    else if (k === 'data-tip') Object.assign(out, tipAttrs(String(v)));
     else out[REACT_NAMES[k] ?? k] = v;
   }
   if (node.style) out.style = node.style;

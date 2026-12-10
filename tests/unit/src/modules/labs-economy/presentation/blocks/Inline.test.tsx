@@ -45,7 +45,7 @@ describe('Inline', () => {
     expect(screen.getByText('No market').getAttribute('style')).toContain(
       'var(--color-secondary)',
     );
-    expect(screen.getByText('tip')).toHaveAttribute('data-tip', 'a\nb');
+    expect(screen.getByText('tip')).toHaveAttribute('aria-description', 'a\nb');
     expect(screen.getByText('heat').getAttribute('style')).toContain('14%');
     expect(screen.getByText('nw').tagName).toBe('DIV');
     for (const t of ['usual', 'gap', 'pill', 'how'])

@@ -97,6 +97,8 @@ function mark(el: Element): Record<string, unknown> {
     const v = el.getAttribute(k);
     if (v !== null) o[k] = k === 'style' ? tidyStyle(v) : v;
   }
+  if (el.hasAttribute('data-arkhe-tip'))
+    o['data-tip'] = el.getAttribute('aria-description');
   if (el.localName === 'text') o.text = svgText(el);
   return o;
 }
@@ -154,8 +156,8 @@ function cellAttrs(cell: Element): [string, string][] {
   const out: [string, string][] = [];
   const kids = Array.from(cell.children);
   for (const k of kids)
-    if (k.hasAttribute('data-tip'))
-      out.push(['data-tip', k.getAttribute('data-tip') as string]);
+    if (k.hasAttribute('data-arkhe-tip'))
+      out.push(['data-tip', k.getAttribute('aria-description') as string]);
   for (const k of kids)
     if (
       k.localName === 'span' &&
@@ -323,8 +325,12 @@ export function ourRecord(doc: Document): Record<string, unknown> {
   const count = findAll(main, (x) => hasCls(x, 'count'))[0];
   const svgs = findAll(
     main,
-    (x) => x.localName === 'svg' && !x.closest('[data-scope]'),
-  ).map((s) => svgRecord(s, !!s.parentElement?.closest('[data-tip-content]')));
+    (x) =>
+      x.localName === 'svg' &&
+      !x.closest('[data-scope]:not([data-scope="hint-tip"])'),
+  ).map((s) =>
+    svgRecord(s, !!s.parentElement?.closest('[data-scope="hint-tip"]')),
+  );
   return {
     mainText: text(main),
     outline: {
