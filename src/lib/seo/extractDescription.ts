@@ -8,6 +8,7 @@
  * @since 3.0.0
  */
 
+import { stripMarkdownSyntax, stripShortcodes } from '@/lib/md/plainText';
 import { stripJsxTags } from '@/lib/md/stripJsxTags';
 
 const FRONTMATTER_BLOCK = /^---[\s\S]*?---\n?/;
@@ -51,26 +52,30 @@ function isStructuralLine(line: string): boolean {
 }
 
 /**
- * Normalises a paragraph by collapsing internal whitespace.
+ * Reduces a paragraph to plain text on one line, because a meta tag renders no markup.
  *
  * @param {string} paragraph - Raw paragraph text from split MDX body.
- * @returns {string} Trimmed, single-space-separated paragraph string.
+ * @returns {string} Trimmed, single-space-separated plain text.
  */
 function normaliseParagraph(paragraph: string): string {
-  return paragraph.replace(/\s+/g, ' ').trim();
+  return stripMarkdownSyntax(stripShortcodes(paragraph))
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /**
- * Splits MDX body content into paragraph-level blocks, excluding blocks
- * whose every line is structural.
+ * Splits MDX body content into paragraph-level blocks without their structural lines.
  *
  * @param {string} content - MDX content with frontmatter already removed.
- * @returns {string[]} Non-structural paragraph blocks.
+ * @returns {string[]} Paragraph blocks, empty where every line was structural.
  */
 function splitIntoParagraphs(content: string): string[] {
-  return content
-    .split(/\n{2,}/)
-    .filter((block) => !block.split('\n').every(isStructuralLine));
+  return content.split(/\n{2,}/).map((block) =>
+    block
+      .split('\n')
+      .filter((line) => !isStructuralLine(line))
+      .join('\n'),
+  );
 }
 
 /**

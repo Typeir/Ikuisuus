@@ -11,12 +11,7 @@
 
 import matter from 'gray-matter';
 
-import { stripDiceWrappers } from '@/lib/md/diceExpressionParser';
-import {
-  KEYWORD_EXPR_REGEX,
-  parseKeywordReference,
-} from '@/lib/md/keywordExpressionParser';
-import { toPlainMeasure } from '@/lib/units/nativeMeasure';
+import { stripMarkdownSyntax, stripShortcodes } from '@/lib/md/plainText';
 
 /**
  * Removes YAML frontmatter from raw MDX content and returns the body.
@@ -65,24 +60,6 @@ const CODE_PATTERNS = {
   inline: /`{1,2}[^`]+`{1,2}/g,
 };
 
-/** Markdown patterns with their replacements, in the order they run. */
-const MARKDOWN_PATTERNS: Record<string, [RegExp, string]> = {
-  link: [/\[([^\]]*)\]\([^)]*\)/g, '$1'],
-  image: [/!\[([^\]]*)\]\([^)]*\)/g, '$1'],
-  starBoldItalic: [/\*{3}([^*]+)\*{3}/g, '$1'],
-  starBold: [/\*{2}([^*]+)\*{2}/g, '$1'],
-  starItalic: [/\*([^*]+)\*/g, '$1'],
-  strikethrough: [/~{2}([^~]+)~{2}/g, '$1'],
-  heading: [/^#{1,6}\s+/gm, ''],
-  blockquote: [/^>\s?/gm, ''],
-  horizontalRule: [/^[-*_]{3,}\s*$/gm, ''],
-  unorderedMarker: [/^[-*+]\s/gm, ''],
-  orderedMarker: [/^\d+\.\s/gm, ''],
-  underscoreBoldItalic: [/_{3}([^_]+)_{3}/g, '$1'],
-  underscoreBold: [/_{2}([^_]+)_{2}/g, '$1'],
-  underscoreItalic: [/_([^_]+)_/g, '$1'],
-};
-
 /**
  * Removes every match of each pattern in order.
  *
@@ -115,43 +92,6 @@ function stripJsx(content: string): string {
  */
 function stripCode(content: string): string {
   return removeAll(content, CODE_PATTERNS);
-}
-
-/**
- * Strips Markdown formatting syntax, leaving the text content.
- *
- * @param {string} content - Body content
- * @returns {string} Content with formatting stripped
- */
-function stripMarkdownSyntax(content: string): string {
-  return Object.values(MARKDOWN_PATTERNS).reduce(
-    (text, [pattern, replacement]) => text.replace(pattern, replacement),
-    content,
-  );
-}
-
-/**
- * Unwraps the authored shortcodes to the text a reader sees.
- *
- * @remarks Unwraps measures last, because one whose unit the converter does not
- * know is still markup.
- *
- * @param {string} content - Body content
- * @returns {string} Content with shortcodes reduced to their rendered text
- */
-function stripShortcodes(content: string): string {
-  const withoutKeywords = content.replace(
-    KEYWORD_EXPR_REGEX,
-    (whole: string, inner: string) =>
-      parseKeywordReference(inner)?.display ?? whole,
-  );
-
-  const withoutDice = stripDiceWrappers(toPlainMeasure(withoutKeywords));
-
-  return withoutDice.replace(
-    /\[=\s*(.*?)\s*=\]/g,
-    (_whole: string, inner: string) => inner.split(';')[0].trim(),
-  );
 }
 
 /**

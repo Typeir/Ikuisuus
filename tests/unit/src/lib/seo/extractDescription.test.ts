@@ -73,6 +73,33 @@ describe('extractDescriptionFromMdx', () => {
     expect(result).toContain('Prose paragraph');
   });
 
+  it('reduces markdown and shortcodes to plain text', () => {
+    const content =
+      '# Torch\n\nA **torch** sheds light in a [= 4 stride;ADJ =] radius and leaves you [# kw:condition:Prone #], see [Light](/rules/light).';
+    expect(extractDescriptionFromMdx(content)).toBe(
+      'A torch sheds light in a 4 stride radius and leaves you Prone, see Light.',
+    );
+  });
+
+  it('drops a heading that has no blank line before its prose', () => {
+    const content =
+      '#### Charge\nThe Spinning Mule can only make attacks as part of a charge.';
+    expect(extractDescriptionFromMdx(content)).toBe(
+      'The Spinning Mule can only make attacks as part of a charge.',
+    );
+  });
+
+  it('returns null for a stub that holds only a comment and a heading', () => {
+    const content =
+      '{/* paw:gate:content-format:missing-h1 ignore */}\n# WIP\n';
+    expect(extractDescriptionFromMdx(content)).toBeNull();
+  });
+
+  it('measures the length limit on the plain text', () => {
+    const content = `# Title\n\n**${'A'.repeat(158)}**`;
+    expect(extractDescriptionFromMdx(content)).toBe('A'.repeat(158));
+  });
+
   it('truncates descriptions exceeding 160 characters', () => {
     const long = 'A'.repeat(200);
     const content = `# Title\n\n${long}`;
