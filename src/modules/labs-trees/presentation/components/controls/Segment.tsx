@@ -18,40 +18,44 @@ import prose from '@/modules/labs/presentation/prose/prose.module.scss';
 /**
  * Props of a segment.
  *
+ * @template {string} T - Value type.
  * @property {string} name - Accessible name of the group.
  * @property {string} [label] - Visible label before the buttons.
- * @property {readonly Choice[]} choices - Values and labels.
- * @property {string} value - Pressed value.
- * @property {(value: string) => void} onChange - Called with a newly pressed value.
+ * @property {readonly Choice<T>[]} choices - Values and labels.
+ * @property {T} value - Pressed value.
+ * @property {(value: T) => void} onChange - Called with a newly pressed value.
  */
-export interface SegmentProps {
+export interface SegmentProps<T extends string> {
   name: string;
   label?: string;
-  choices: readonly Choice[];
-  value: string;
-  onChange: (value: string) => void;
+  choices: readonly Choice<T>[];
+  value: T;
+  onChange: (value: T) => void;
 }
 
 /**
  * Renders a visible label and one pressed button out of several.
  *
- * @param {SegmentProps} props - Name, label, choices and value.
+ * @template {string} T - Value type.
+ * @param {SegmentProps<T>} props - Name, label, choices and value.
  * @returns {React.ReactElement} Segment.
  */
-export const Segment = ({
+export const Segment = <T extends string>({
   name,
   label,
   choices,
   value,
   onChange,
-}: SegmentProps): React.ReactElement => (
+}: SegmentProps<T>): React.ReactElement => (
   <span className={styles.seg}>
     {label ? <span className={prose.faint}>{label}</span> : null}
     <ToggleGroup
       label={name}
       items={choices.map(([v, l]) => ({ value: v, label: l }))}
       value={[value]}
-      onValueChange={(next) => onChange(next[0])}
+      onValueChange={(next) =>
+        choices.filter(([v]) => v === next[0]).forEach(([v]) => onChange(v))
+      }
     />
   </span>
 );

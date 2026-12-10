@@ -111,6 +111,19 @@ describe('SpellWorkbench', () => {
       screen.getByRole('combobox', { name: SPELLS_COPY.sortLabel }),
     );
     await user.click(
+      await screen.findByRole('option', { name: SPELLS_COPY.sorts[1][1] }),
+    );
+    await user.click(
+      screen.getByRole('combobox', { name: SPELLS_COPY.sortLabel }),
+    );
+    await user.click(
+      await screen.findByRole('option', { name: SPELLS_COPY.byLevel }),
+    );
+    expectShown(shownOf({ ...DEFAULT_KNOBS, list }));
+    await user.click(
+      screen.getByRole('combobox', { name: SPELLS_COPY.sortLabel }),
+    );
+    await user.click(
       await screen.findByRole('option', { name: SPELLS_COPY.sorts[0][1] }),
     );
     expectShown(shownOf({ ...DEFAULT_KNOBS, list, sort: 'tier' }));

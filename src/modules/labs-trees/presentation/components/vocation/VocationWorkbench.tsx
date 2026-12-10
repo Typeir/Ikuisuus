@@ -48,14 +48,7 @@ import {
   priceRows,
   tooltipView,
 } from '../../../domain/trees/vocation';
-import type {
-  BudgetMode,
-  DraftCost,
-  Pricing,
-  TreeMode,
-  TreesState,
-  Vocation,
-} from '../../../domain/types';
+import type { DraftCost, TreesState, Vocation } from '../../../domain/types';
 import type { VocationCopy } from '../../copy/treesCopy';
 import { BUILD_CACHE, useTreesStore } from '../../state/treesStore';
 import { stratumColour } from '../../strata';
@@ -115,9 +108,9 @@ export const VocationWorkbench = ({
   const set = (f: (t: TreesState) => TreesState): void =>
     update((x) => ({ ...x, trees: f(x.trees) }));
   const on: PickerActions = {
-    mode: (m) => set((t) => setMode(t, m as TreeMode)),
-    pricing: (p) => set((t) => setPricing(t, p as Pricing)),
-    budget: (b) => set((t) => setBudget(t, b as BudgetMode, true)),
+    mode: (m) => set((t) => setMode(t, m)),
+    pricing: (p) => set((t) => setPricing(t, p)),
+    budget: (b) => set((t) => setBudget(t, b, true)),
     spec: (slug) => {
       set((t) => selectSpec(t, v, slug));
       requestAnimationFrame(() =>

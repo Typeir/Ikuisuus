@@ -50,9 +50,9 @@ export interface PointsBody {
 /**
  * Actions of the picker.
  *
- * @property {(value: string) => void} mode - Sets where talents may come from.
- * @property {(value: string) => void} pricing - Sets how talents are paid for.
- * @property {(value: string) => void} budget - Sets the budget mode.
+ * @property {(value: TreeMode) => void} mode - Sets where talents may come from.
+ * @property {(value: Pricing) => void} pricing - Sets how talents are paid for.
+ * @property {(value: BudgetMode) => void} budget - Sets the budget mode.
  * @property {(slug: string) => void} spec - Selects a tree.
  * @property {() => void} free - Adds a free pick.
  * @property {() => void} reset - Clears the vocation.
@@ -61,9 +61,9 @@ export interface PointsBody {
  * @property {(index: number) => void} step - Goes back to a pick level.
  */
 export interface PickerActions {
-  mode: (value: string) => void;
-  pricing: (value: string) => void;
-  budget: (value: string) => void;
+  mode: (value: TreeMode) => void;
+  pricing: (value: Pricing) => void;
+  budget: (value: BudgetMode) => void;
   spec: (slug: string) => void;
   free: () => void;
   reset: () => void;

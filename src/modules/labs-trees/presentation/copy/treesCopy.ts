@@ -1,5 +1,5 @@
 /**
- * @fileoverview Interface text of the labs trees widgets, passed to client components as props.
+ * @fileoverview Interface text of the labs trees widgets, passed to client components as props so that no public script holds it.
  *
  * @module modules/labs-trees/presentation/copy/treesCopy
  * @version 1.0.0
@@ -7,12 +7,35 @@
  * @since 2026-12-09
  */
 
+import type { NumericKnob } from '../../domain/spells/knobs';
+import type {
+  SpellPlace,
+  SpellShow,
+  SpellSort,
+} from '../../domain/spells/model';
+import type { BudgetMode, Pricing, TreeMode } from '../../domain/types';
+
 /**
  * Value and label of a segment button.
  *
- * @typedef {readonly [string, string]} Choice
+ * @typedef {readonly [T, string]} Choice
+ * @template {string} T - Value type.
  */
-export type Choice = readonly [string, string];
+export type Choice<T extends string = string> = readonly [T, string];
+
+/**
+ * Returns the choices unchanged, checking each value against its type.
+ *
+ * @function choicesOf
+ * @template {string} T - Value type.
+ * @param {readonly Choice<T>[]} list - Choices.
+ * @returns {readonly Choice<T>[]} Same choices.
+ */
+function choicesOf<T extends string>(
+  list: readonly Choice<T>[],
+): readonly Choice<T>[] {
+  return list;
+}
 
 /**
  * Text of the vocation workbench.
@@ -22,21 +45,21 @@ export type Choice = readonly [string, string];
  */
 export const VOCATION_COPY = {
   claude: '[labs copy]',
-  mode: [
+  mode: choicesOf<TreeMode>([
     ['any', '[labs copy]'],
     ['own', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   modeLabel: 'Trees a talent may be taken from',
-  pricing: [
+  pricing: choicesOf<Pricing>([
     ['picks', '[labs copy]'],
     ['[labs copy]', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   pricingLabel: 'Pricing rule of talents',
   budget: '[labs copy]',
-  budgets: [
+  budgets: choicesOf<BudgetMode>([
     ['median', '[labs copy]'],
     ['max', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   spec: '[labs copy]',
   everyOpen: '[labs copy]',
   reset: '[labs copy]',
@@ -120,21 +143,21 @@ export type PointsCopy = typeof POINTS_COPY;
  */
 export const SPELLS_COPY = {
   placement: '[labs copy]',
-  places: [
+  places: choicesOf<SpellPlace>([
     ['read', "[labs copy]"],
     ['today', "[labs copy]"],
     ['drop', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   side: '[labs copy]',
-  sides: [
+  sides: choicesOf<'true' | 'false'>([
     ['true', '[labs copy]'],
     ['false', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   knobs: [
     ['acc', '[labs copy]', '5', '95', '5'],
     ['upt', '[labs copy]', '1', '10', '1'],
     ['swings', '[labs copy]', '1', '6', '1'],
-  ] as readonly (readonly [string, string, string, string, string])[],
+  ] as readonly (readonly [NumericKnob, string, string, string, string])[],
   base: '[labs copy]',
   perTier: '[labs copy]',
   tier: '[labs copy]',
@@ -161,7 +184,7 @@ export const SPELLS_COPY = {
   triage:
     '[labs copy]',
   show: '[labs copy]',
-  shows: [
+  shows: choicesOf<SpellShow>([
     ['[labs copy]', '[labs copy]'],
     ['[labs copy]', '[labs copy]'],
     ['big', '[labs copy]'],
@@ -170,18 +193,18 @@ export const SPELLS_COPY = {
     ['side', '[labs copy]'],
     ['high', '[labs copy]'],
     ['lists', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   everyList: '[labs copy]',
   listLabel: '[labs copy]',
   everyRole: '[labs copy]',
   roleLabel: '[labs copy]',
   sortLabel: '[labs copy]',
-  sorts: [
+  sorts: choicesOf<SpellSort>([
     ['tier', '[labs copy]'],
     ['move', '[labs copy]'],
     ['casts', '[labs copy]'],
     ['ratio', '[labs copy]'],
-  ] as readonly Choice[],
+  ]),
   byLevel: '[labs copy]',
   find: '[labs copy]',
   shown: '[labs copy]',

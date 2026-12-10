@@ -12,7 +12,7 @@
 import { Button, Select, TextInput } from '@arkhe/react';
 import { useEffect, useRef } from 'react';
 
-import type { SpellKnobs } from '../../../domain/spells/model';
+import type { SpellKnobs, SpellShow } from '../../../domain/spells/model';
 import { TAGS } from '../../../domain/spells/table';
 import type { SpellsCopy } from '../../copy/treesCopy';
 import { Segment } from '../controls/Segment';
@@ -34,7 +34,7 @@ export const SEARCH_DELAY_MS = 200;
  * @property {readonly string[]} lists - Every list name.
  * @property {readonly string[]} roles - Every role name.
  * @property {number} shown - Shown row count.
- * @property {(value: string) => void} onShow - Sets the row filter.
+ * @property {(value: SpellShow) => void} onShow - Sets the row filter.
  * @property {(key: 'list' | 'role' | 'sort', value: string) => void} onSelect - Sets a select filter, empty for none.
  * @property {(q: string) => void} onQuery - Sets the name search.
  * @property {(tag: string) => void} onTag - Toggles the migration tag.
@@ -45,7 +45,7 @@ export interface SpellFiltersProps {
   lists: readonly string[];
   roles: readonly string[];
   shown: number;
-  onShow: (value: string) => void;
+  onShow: (value: SpellShow) => void;
   onSelect: (key: 'list' | 'role' | 'sort', value: string) => void;
   onQuery: (q: string) => void;
   onTag: (tag: string) => void;

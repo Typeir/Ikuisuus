@@ -15,7 +15,7 @@ import { Link } from '@/i18n/navigation';
 import { pointsTableRows } from '../../../domain/trees/findings';
 import { costLookup } from '../../../domain/trees/points';
 import { setBudget } from '../../../domain/trees/state';
-import type { BudgetMode, DraftCost, Vocation } from '../../../domain/types';
+import type { DraftCost, Vocation } from '../../../domain/types';
 import type { PointsCopy } from '../../copy/treesCopy';
 import { BUILD_CACHE, useTreesStore } from '../../state/treesStore';
 import { treesHref } from '../../treesHref';
@@ -62,7 +62,7 @@ export const PointsTableView = ({
         onChange={(b) =>
           update((x) => ({
             ...x,
-            trees: setBudget(x.trees, b as BudgetMode, false),
+            trees: setBudget(x.trees, b, false),
           }))
         }
       />

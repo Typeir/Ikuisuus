@@ -11,7 +11,8 @@
 
 import { TextInput } from '@arkhe/react';
 
-import type { SpellKnobs } from '../../../domain/spells/model';
+import type { NumericKnob } from '../../../domain/spells/knobs';
+import type { SpellKnobs, SpellPlace } from '../../../domain/spells/model';
 import type { SpellsCopy } from '../../copy/treesCopy';
 import { Segment } from '../controls/Segment';
 import vocationStyles from '../vocation/vocation.module.scss';
@@ -21,30 +22,19 @@ import styles from './spells.module.scss';
  * Props of the spell controls.
  *
  * @property {SpellKnobs} knobs - Current knobs.
- * @property {(value: string) => void} onPlace - Sets the placement mode.
- * @property {(value: string) => void} onSide - Sets the side-effect switch from its button value.
- * @property {(key: string, raw: string) => void} onKnob - Sets a number knob from its raw text.
+ * @property {(value: SpellPlace) => void} onPlace - Sets the placement mode.
+ * @property {(value: 'true' | 'false') => void} onSide - Sets the side-effect switch from its button value.
+ * @property {(key: NumericKnob, raw: string) => void} onKnob - Sets a number knob from its raw text.
  * @property {(raw: string) => void} onBase - Sets the base casts from raw text.
  * @property {SpellsCopy} copy - Interface text.
  */
 export interface SpellControlsProps {
   knobs: SpellKnobs;
-  onPlace: (value: string) => void;
-  onSide: (value: string) => void;
-  onKnob: (key: string, raw: string) => void;
+  onPlace: (value: SpellPlace) => void;
+  onSide: (value: 'true' | 'false') => void;
+  onKnob: (key: NumericKnob, raw: string) => void;
   onBase: (raw: string) => void;
   copy: SpellsCopy;
-}
-
-/**
- * Number knob values by key.
- *
- * @param {SpellKnobs} k - Knobs.
- * @param {string} key - Knob key.
- * @returns {number} Value.
- */
-function knobValue(k: SpellKnobs, key: string): number {
-  return key === 'acc' ? k.acc : key === 'upt' ? k.upt : k.swings;
 }
 
 /**
@@ -74,7 +64,7 @@ export const SpellControls = ({
         name={copy.side}
         label={copy.side}
         choices={copy.sides}
-        value={String(knobs.side)}
+        value={knobs.side ? 'true' : 'false'}
         onChange={onSide}
       />
       {copy.knobs.map(([key, label, min, max, step]) => (
@@ -85,7 +75,7 @@ export const SpellControls = ({
             min={min}
             max={max}
             step={step}
-            defaultValue={knobValue(knobs, key)}
+            defaultValue={knobs[key]}
             onChange={(e) => onKnob(key, e.currentTarget.value)}
           />
         </label>

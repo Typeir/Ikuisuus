@@ -22,15 +22,11 @@ import {
   setSide,
   setSort,
   toggleTag,
-  type NumericKnob,
 } from '../../../domain/spells/knobs';
 import {
   evFit,
   spellRows,
   type SpellKnobs,
-  type SpellPlace,
-  type SpellShow,
-  type SpellSort,
 } from '../../../domain/spells/model';
 import { shownRows, spellSummary } from '../../../domain/spells/table';
 import type { Spell } from '../../../domain/types';
@@ -76,9 +72,9 @@ export const SpellWorkbench = ({
     <>
       <SpellControls
         knobs={k}
-        onPlace={(v) => set((st) => setPlace(st, v as SpellPlace))}
+        onPlace={(v) => set((st) => setPlace(st, v))}
         onSide={(v) => set((st) => setSide(st, v === 'true'))}
-        onKnob={(key, raw) => set((st) => setKnob(st, key as NumericKnob, raw))}
+        onKnob={(key, raw) => set((st) => setKnob(st, key, raw))}
         onBase={(raw) => set((st) => setBase(st, raw))}
         copy={copy}
       />
@@ -94,14 +90,17 @@ export const SpellWorkbench = ({
         lists={sum.lists}
         roles={sum.roles}
         shown={shown.length}
-        onShow={(v) => set((st) => setShow(st, v as SpellShow))}
+        onShow={(v) => set((st) => setShow(st, v))}
         onSelect={(key, v) =>
           set((st) =>
             key === 'list'
               ? setList(st, v)
               : key === 'role'
                 ? setRole(st, v)
-                : setSort(st, v as SpellSort | ''),
+                : setSort(
+                    st,
+                    copy.sorts.map(([s]) => s).find((s) => s === v) ?? '',
+                  ),
           )
         }
         onQuery={(q) => set((st) => setQuery(st, q))}
