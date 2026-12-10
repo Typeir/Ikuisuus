@@ -83,7 +83,7 @@ const LABS_CONTENT_TESTS = [
  *
  * @type {boolean}
  */
-const HAS_LABS = existsSync(path.resolve(__dirname, './labs/.fixtures'));
+const HAS_LABS = existsSync(path.resolve(__dirname, './src/labs/.fixtures'));
 
 /** Project definitions, shared with the runner and the CI matrix. */
 const TEST_PROJECTS = JSON.parse(

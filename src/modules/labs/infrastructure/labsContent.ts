@@ -18,7 +18,7 @@ import path from 'path';
  *
  * @type {string}
  */
-export const LABS_CONTENT_DIR = path.resolve(process.cwd(), 'labs');
+export const LABS_CONTENT_DIR = path.resolve(process.cwd(), 'src/labs');
 
 /**
  * File name that serves a folder's own route.

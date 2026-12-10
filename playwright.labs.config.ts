@@ -22,7 +22,7 @@ export default defineConfig({
   expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01 } },
   reporter: [['list']],
   outputDir: './test-results/labs',
-  snapshotPathTemplate: './labs/.fixtures/screenshots/{arg}{ext}',
+  snapshotPathTemplate: './src/labs/.fixtures/screenshots/{arg}{ext}',
   globalSetup: './tests/e2e/labs/support/globalSetup.ts',
   globalTeardown: './tests/e2e/labs/support/globalTeardown.ts',
   use: {

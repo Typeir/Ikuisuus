@@ -54,7 +54,7 @@ describe('listLabPages', () => {
   });
 
   it('scans the labs folder beside src by default', () => {
-    expect(LABS_CONTENT_DIR).toBe(path.resolve(process.cwd(), 'labs'));
+    expect(LABS_CONTENT_DIR).toBe(path.resolve(process.cwd(), 'src/labs'));
     expect(Array.isArray(listLabPages())).toBe(true);
   });
 });

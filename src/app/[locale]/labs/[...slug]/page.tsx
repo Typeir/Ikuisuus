@@ -10,7 +10,7 @@
  * @example
  * ```
  * Route: /en/labs/economy/trades/alchemy
- * File:  labs/economy/trades/alchemy.mdx
+ * File:  src/labs/economy/trades/alchemy.mdx
  * ```
  */
 

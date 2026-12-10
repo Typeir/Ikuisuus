@@ -14,7 +14,7 @@ import { PALETTE } from '@/modules/labs-economy/domain/lib/palette';
 /** Folder of the golden fixtures. */
 export const GOLDEN_DIR = path.resolve(
   process.cwd(),
-  'labs/.fixtures/economy/golden',
+  'src/labs/.fixtures/economy/golden',
 );
 
 /** Base of the ported routes. */

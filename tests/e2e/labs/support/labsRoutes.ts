@@ -16,7 +16,7 @@ import { DATA_ELEMENTS } from '../../../../src/modules/labs-trees/presentation/c
  *
  * @type {string}
  */
-export const LABS_DIR = path.resolve(process.cwd(), 'labs');
+export const LABS_DIR = path.resolve(process.cwd(), 'src/labs');
 
 /**
  * Words in a prose sentinel.

@@ -26,6 +26,6 @@ printf '%s\n' "$GITHUB_HOST_KEY" > "$work/known_hosts"
 
 GIT_SSH_COMMAND="ssh -i $work/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$work/known_hosts -o StrictHostKeyChecking=yes" \
   git -c "url.git@github.com:$REPO.insteadOf=https://github.com/$REPO" \
-  submodule update --init --depth 1 labs
+  submodule update --init --depth 1 src/labs
 
-echo "labs: $(find labs -name '*.mdx' | wc -l) pages"
+echo "labs: $(find src/labs -name '*.mdx' | wc -l) pages"

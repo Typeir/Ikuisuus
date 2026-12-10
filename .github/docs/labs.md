@@ -1,17 +1,17 @@
 # Labs
 
-Admin-only MDX pages outside the content tree. Each page is one file in the top-level `labs/` folder. The folder is the private submodule `Typeir/ikuisuus-labs`: the pages never enter this repository. CI checks out `src/content` only. Without the submodule the labs index is empty, every page is not found, and the tests that read the pages are excluded in `vitest.config.ts`.
+Admin-only MDX pages outside the content tree. Each page is one file in the `src/labs/` folder. The folder is the private submodule `Typeir/ikuisuus-labs`: the pages never enter this repository. CI checks it out with `scripts/deploy/labs.sh` when `LABS_DEPLOY_KEY` is set. Without the submodule the labs index is empty, every page is not found, and the tests that read the pages are excluded in `vitest.config.ts`.
 
 ## Layout
 
 | Path | Holds |
 | ---- | ----- |
-| `labs/` | Page sources. `labs/economy` is the economy atlas, `labs/trees` the vocation trees and spell tiers |
+| `src/labs/` | Page sources. `src/labs/economy` is the economy atlas, `src/labs/trees` the vocation trees and spell tiers |
 | `src/app/[locale]/labs` | Index, catch-all route, guard |
 | `src/modules/labs` | Page lookup, compiler, component map, Arkhé stopgaps |
 | `src/modules/labs-economy` | Elements and chart maths of the economy pages |
 | `src/modules/labs-trees` | Elements of the trees pages and the reader that builds their data from the MDX |
-| `labs/.fixtures` | Golden records of the source artifacts and the screenshot baselines |
+| `src/labs/.fixtures` | Golden records of the source artifacts and the screenshot baselines |
 | `tests/fixtures/labs-trees` | Corpus loader and render harness of the trees tests, no content |
 
 ## Routing
@@ -19,7 +19,7 @@ Admin-only MDX pages outside the content tree. Each page is one file in the top-
 | Route | File |
 | ----- | ---- |
 | `/[locale]/labs` | Index; lists every file |
-| `/[locale]/labs/a/b` | `labs/a/b.mdx`, else `labs/a/b/index.mdx` |
+| `/[locale]/labs/a/b` | `src/labs/a/b.mdx`, else `src/labs/a/b/index.mdx` |
 
 A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. Every route calls `requireLabsAdmin`; see [Auth](./auth.md).
 
@@ -35,7 +35,7 @@ A segment must match `[a-z0-9][a-z0-9-]*`. A route with no file is not found. Ev
 
 ## Trees Data
 
-`loadTreesCorpus()` parses the syntax tree of `labs/trees/**` and is the only data source of the trees tables and pickers. Change a number in the MDX, not in code.
+`loadTreesCorpus()` parses the syntax tree of `src/labs/trees/**` and is the only data source of the trees tables and pickers. Change a number in the MDX, not in code.
 
 ## Stopgaps
 

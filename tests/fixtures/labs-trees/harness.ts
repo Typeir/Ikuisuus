@@ -48,7 +48,7 @@ import type {
   Vocation,
 } from '@/modules/labs-trees/domain/types';
 
-export const FIXTURE_DIR = resolve(process.cwd(), 'labs/.fixtures/trees');
+export const FIXTURE_DIR = resolve(process.cwd(), 'src/labs/.fixtures/trees');
 
 export function readFixture<T>(rel: string): T {
   return JSON.parse(readFileSync(resolve(FIXTURE_DIR, rel), 'utf8')) as T;

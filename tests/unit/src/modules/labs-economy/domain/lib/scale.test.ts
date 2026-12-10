@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import ref from '../../../../../../../labs/.fixtures/economy/scales.json';
+import ref from '../../../../../../../src/labs/.fixtures/economy/scales.json';
 import {
   linearTicks,
   linX,

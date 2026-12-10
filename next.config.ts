@@ -122,7 +122,7 @@ const nextConfig: NextConfig = {
    * runtime.
    */
   outputFileTracingIncludes: {
-    "**/*": ["./src/content/**", "./.meta/**", "./labs/**"],
+    "**/*": ["./src/content/**", "./.meta/**", "./src/labs/**"],
   },
   generateBuildId: async () => {
     const run = process.env.GITHUB_RUN_ID;

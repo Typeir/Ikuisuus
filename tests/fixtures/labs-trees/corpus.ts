@@ -1,5 +1,5 @@
 /**
- * @fileoverview Corpus read from the labs/trees MDX pages, shared by the labs-trees tests.
+ * @fileoverview Corpus read from the src/labs/trees MDX pages, shared by the labs-trees tests.
  *
  * @module tests/fixtures/labs-trees/corpus
  * @version 1.0.0
@@ -12,7 +12,7 @@ import type { TreesCorpus, Vocation } from '@/modules/labs-trees/domain/types';
 import { readTreesCorpus } from '@/modules/labs-trees/infrastructure/treesSource';
 
 /**
- * Vocations, spells and snapshot authored in labs/trees.
+ * Vocations, spells and snapshot authored in src/labs/trees.
  *
  * @type {TreesCorpus}
  */

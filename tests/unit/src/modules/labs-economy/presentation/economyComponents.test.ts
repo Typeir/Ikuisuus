@@ -39,7 +39,7 @@ describe('economyComponents', () => {
 
   it('maps every component name the atlas pages use', () => {
     const used = new Set(
-      mdxFiles(join(process.cwd(), 'labs/economy')).flatMap((f) =>
+      mdxFiles(join(process.cwd(), 'src/labs/economy')).flatMap((f) =>
         [...readFileSync(f, 'utf8').matchAll(/<([A-Z][A-Za-z]*)/g)].map(
           (m) => m[1],
         ),
