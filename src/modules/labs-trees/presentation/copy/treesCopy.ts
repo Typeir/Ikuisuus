@@ -1,8 +1,8 @@
 /**
- * @fileoverview Interface text of the labs trees widgets, passed to client components as props so that no public script holds it.
+ * @fileoverview Shape of the interface text of the labs trees widgets; the text itself is in the private labs folder.
  *
  * @module modules/labs-trees/presentation/copy/treesCopy
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
  * @since 2026-12-09
  */
@@ -24,211 +24,222 @@ import type { BudgetMode, Pricing, TreeMode } from '../../domain/types';
 export type Choice<T extends string = string> = readonly [T, string];
 
 /**
- * Returns the choices unchanged, checking each value against its type.
+ * Key, label, minimum, maximum and step of a numeric knob.
  *
- * @function choicesOf
- * @template {string} T - Value type.
- * @param {readonly Choice<T>[]} list - Choices.
- * @returns {readonly Choice<T>[]} Same choices.
+ * @typedef {readonly [NumericKnob, string, string, string, string]} KnobCopy
  */
-function choicesOf<T extends string>(
-  list: readonly Choice<T>[],
-): readonly Choice<T>[] {
-  return list;
+export type KnobCopy = readonly [NumericKnob, string, string, string, string];
+
+/**
+ * Text of the vocation workbench.
+ *
+ * @interface VocationCopy
+ * @property {string} claude - Name of the draft's author.
+ * @property {readonly Choice<TreeMode>[]} mode - Tree mode choices.
+ * @property {string} modeLabel - Name of the tree mode switch.
+ * @property {readonly Choice<Pricing>[]} pricing - Pricing choices.
+ * @property {string} pricingLabel - Name of the pricing switch.
+ * @property {string} budget - Name of the budget switch.
+ * @property {readonly Choice<BudgetMode>[]} budgets - Budget choices.
+ * @property {string} spec - Name of the specialisation select.
+ * @property {string} everyOpen - Note shown when every tree is open.
+ * @property {string} reset - Reset button.
+ * @property {string} picksHint - Hint in picks pricing.
+ * @property {string} pointsHint - Hint in points pricing.
+ * @property {string} undo - Title of an undo slot.
+ * @property {string} granted - Lead of the granted talents.
+ * @property {readonly Choice[]} legendLines - Line kinds of the tree legend.
+ * @property {readonly string[]} strata - Stratum names.
+ * @property {string} pointsNote - Lead of the points note.
+ * @property {Record<BudgetMode, string>} budgetWhy - Reason behind each budget.
+ * @property {string} total - Total label.
+ * @property {string} ownPath - Own-path label.
+ * @property {string} buildsWithPoints - Heading of the build counts.
+ * @property {string} anyTree - Any-tree label.
+ * @property {readonly string[]} tiers - Talent tier names.
+ * @property {string} level - Level label.
+ * @property {string} nerfed - Lead of the nerfed trees.
+ * @property {string} nerfedTail - Tail of the nerfed trees.
+ * @property {string} prices - Heading of the price list.
+ * @property {string} pricesNote - Note under the price list heading.
+ * @property {string} changedTail - Tail of the changed-cost count.
+ * @property {string} copyChanges - Copy button.
+ * @property {string} resetCosts - Cost reset button.
+ * @property {readonly string[]} priceHeads - Price list column heads.
+ * @property {string} yours - Label of a changed cost.
+ * @property {string} draftWas - Lead of the draft cost.
+ * @property {string} claudeSays - Lead of the draft reason.
+ * @property {string} costOf - Lead of a cost input's name.
+ */
+export interface VocationCopy {
+  claude: string;
+  mode: readonly Choice<TreeMode>[];
+  modeLabel: string;
+  pricing: readonly Choice<Pricing>[];
+  pricingLabel: string;
+  budget: string;
+  budgets: readonly Choice<BudgetMode>[];
+  spec: string;
+  everyOpen: string;
+  reset: string;
+  picksHint: string;
+  pointsHint: string;
+  undo: string;
+  granted: string;
+  legendLines: readonly Choice[];
+  strata: readonly string[];
+  pointsNote: string;
+  budgetWhy: Record<BudgetMode, string>;
+  total: string;
+  ownPath: string;
+  buildsWithPoints: string;
+  anyTree: string;
+  tiers: readonly string[];
+  level: string;
+  nerfed: string;
+  nerfedTail: string;
+  prices: string;
+  pricesNote: string;
+  changedTail: string;
+  copyChanges: string;
+  resetCosts: string;
+  priceHeads: readonly string[];
+  yours: string;
+  draftWas: string;
+  claudeSays: string;
+  costOf: string;
 }
 
 /**
- * Text of the vocation workbench.
- *
- * @constant VOCATION_COPY
- * @type {Readonly<Record<string, unknown>>}
- */
-export const VOCATION_COPY = {
-  claude: '[labs copy]',
-  mode: choicesOf<TreeMode>([
-    ['any', '[labs copy]'],
-    ['own', '[labs copy]'],
-  ]),
-  modeLabel: 'Trees a talent may be taken from',
-  pricing: choicesOf<Pricing>([
-    ['picks', '[labs copy]'],
-    ['[labs copy]', '[labs copy]'],
-  ]),
-  pricingLabel: 'Pricing rule of talents',
-  budget: '[labs copy]',
-  budgets: choicesOf<BudgetMode>([
-    ['median', '[labs copy]'],
-    ['max', '[labs copy]'],
-  ]),
-  spec: '[labs copy]',
-  everyOpen: '[labs copy]',
-  reset: '[labs copy]',
-  picksHint:
-    '[labs copy]',
-  pointsHint: '[labs copy]',
-  undo: '[labs copy]',
-  granted: '[labs copy]',
-  legendLines: [
-    ['', '[labs copy]'],
-    ['soft', '[labs copy]'],
-    ['[labs copy]', '[labs copy]'],
-    ['live', '[labs copy]'],
-  ] as readonly Choice[],
-  strata: ['[labs copy]', '[labs copy]', '[labs copy]', '[labs copy]'] as readonly string[],
-  pointsNote:
-    '[labs copy] ',
-  budgetWhy: {
-    median: '[labs copy]',
-    max: '[labs copy]',
-  },
-  total: '[labs copy]',
-  ownPath: '[labs copy]',
-  buildsWithPoints: '[labs copy]',
-  anyTree: '[labs copy]',
-  tiers: ['[labs copy]', '[labs copy]', '[labs copy]'] as readonly string[],
-  level: '[labs copy]',
-  nerfed: '[labs copy]',
-  nerfedTail: " [labs copy]",
-  prices: '[labs copy]',
-  pricesNote: '[labs copy]',
-  changedTail: ' [labs copy]',
-  copyChanges: '[labs copy]',
-  resetCosts: "[labs copy]",
-  priceHeads: ['[labs copy]', '[labs copy]', '[labs copy]', '[labs copy]', '[labs copy]'] as readonly string[],
-  yours: '[labs copy]',
-  draftWas: '[labs copy]',
-  claudeSays: '[labs copy]',
-  costOf: '[labs copy]',
-};
-
-/**
- * Text of the vocation workbench.
- *
- * @typedef {typeof VOCATION_COPY} VocationCopy
- */
-export type VocationCopy = typeof VOCATION_COPY;
-
-/**
  * Text of the points table on the Findings page.
  *
- * @constant POINTS_COPY
- * @type {Readonly<Record<string, unknown>>}
+ * @interface PointsCopy
+ * @property {string} budget - Name of the budget switch.
+ * @property {readonly Choice<BudgetMode>[]} budgets - Budget choices.
+ * @property {readonly string[]} heads - Column heads.
+ * @property {string} none - Text of an empty cell.
  */
-export const POINTS_COPY = {
-  budget: VOCATION_COPY.budget,
-  budgets: VOCATION_COPY.budgets,
-  heads: [
-    '[labs copy]',
-    '[labs copy]',
-    "[labs copy]",
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-  ] as readonly string[],
-  none: '[labs copy]',
-};
+export interface PointsCopy {
+  budget: string;
+  budgets: readonly Choice<BudgetMode>[];
+  heads: readonly string[];
+  none: string;
+}
 
 /**
- * Text of the points table on the Findings page.
+ * Text of the spell summary cards.
  *
- * @typedef {typeof POINTS_COPY} PointsCopy
+ * @interface SpellCardCopy
+ * @property {string} spells - Spell count label.
+ * @property {string} cantrips - Cantrip note.
+ * @property {string} plus - Joiner before the cantrip note.
+ * @property {string} fit - Damage fit label.
+ * @property {string} side - Side-effect label.
+ * @property {string} sideCount - Unit of the side-effect count.
+ * @property {string} fewer - Fewer-casts label.
+ * @property {string} more - More-casts label.
+ * @property {string} dropped - Dropped-tier label.
+ * @property {string} switchHint - Hint to change placement.
+ * @property {string} capped - Capped-casts label.
+ * @property {string} up - Read-higher label.
+ * @property {string} down - Read-lower label.
+ * @property {string} big - Large-move label.
+ * @property {string} high - High-tier label.
+ * @property {string} lists - List-doubt label.
  */
-export type PointsCopy = typeof POINTS_COPY;
+export interface SpellCardCopy {
+  spells: string;
+  cantrips: string;
+  plus: string;
+  fit: string;
+  side: string;
+  sideCount: string;
+  fewer: string;
+  more: string;
+  dropped: string;
+  switchHint: string;
+  capped: string;
+  up: string;
+  down: string;
+  big: string;
+  high: string;
+  lists: string;
+}
 
 /**
  * Text of the spell-tier workbench.
  *
- * @constant SPELLS_COPY
- * @type {Readonly<Record<string, unknown>>}
+ * @interface SpellsCopy
+ * @property {string} placement - Name of the placement switch.
+ * @property {readonly Choice<SpellPlace>[]} places - Placement choices.
+ * @property {string} side - Name of the side-effect switch.
+ * @property {readonly Choice<'true' | 'false'>[]} sides - Side-effect choices.
+ * @property {readonly KnobCopy[]} knobs - Numeric knobs.
+ * @property {string} base - Base casts label.
+ * @property {string} perTier - Heading of the per-tier counts.
+ * @property {string} tier - Tier label.
+ * @property {string} readAgainst - Heading of the comparison cards.
+ * @property {SpellCardCopy} card - Text of the summary cards.
+ * @property {string} migration - Heading of the migration tags.
+ * @property {string} triage - Note on the migration tags.
+ * @property {string} show - Name of the show filter.
+ * @property {readonly Choice<SpellShow>[]} shows - Show filter choices.
+ * @property {string} everyList - Unfiltered list option.
+ * @property {string} listLabel - Name of the list select.
+ * @property {string} everyRole - Unfiltered role option.
+ * @property {string} roleLabel - Name of the role select.
+ * @property {string} sortLabel - Name of the sort select.
+ * @property {readonly Choice<SpellSort>[]} sorts - Sort choices.
+ * @property {string} byLevel - Default sort option.
+ * @property {string} find - Name of the search box.
+ * @property {string} shown - Tail of the shown count.
+ * @property {string} with - Joiner before the active tag.
+ * @property {string} clear - Clear button of the active tag.
+ * @property {readonly string[]} heads - Table column heads.
+ * @property {string} low - Mark of a low-confidence read.
+ * @property {string} dropped - Mark of a dropped spell.
  */
-export const SPELLS_COPY = {
-  placement: '[labs copy]',
-  places: choicesOf<SpellPlace>([
-    ['read', "[labs copy]"],
-    ['today', "[labs copy]"],
-    ['drop', '[labs copy]'],
-  ]),
-  side: '[labs copy]',
-  sides: choicesOf<'true' | 'false'>([
-    ['true', '[labs copy]'],
-    ['false', '[labs copy]'],
-  ]),
-  knobs: [
-    ['acc', '[labs copy]', '5', '95', '5'],
-    ['upt', '[labs copy]', '1', '10', '1'],
-    ['swings', '[labs copy]', '1', '6', '1'],
-  ] as readonly (readonly [NumericKnob, string, string, string, string])[],
-  base: '[labs copy]',
-  perTier: '[labs copy]',
-  tier: '[labs copy]',
-  readAgainst: '[labs copy]',
-  card: {
-    spells: '[labs copy]',
-    cantrips: '[labs copy]',
-    plus: '[labs copy]',
-    fit: '[labs copy]',
-    side: '[labs copy]',
-    sideCount: '[labs copy]',
-    fewer: '[labs copy]',
-    more: '[labs copy]',
-    dropped: '[labs copy]',
-    switchHint: ' [labs copy]',
-    capped: '[labs copy]',
-    up: '[labs copy]',
-    down: '[labs copy]',
-    big: '[labs copy]',
-    high: '[labs copy]',
-    lists: '[labs copy]',
-  },
-  migration: '[labs copy]',
-  triage:
-    '[labs copy]',
-  show: '[labs copy]',
-  shows: choicesOf<SpellShow>([
-    ['[labs copy]', '[labs copy]'],
-    ['[labs copy]', '[labs copy]'],
-    ['big', '[labs copy]'],
-    ['capped', '[labs copy]'],
-    ['[labs copy]', '[labs copy]'],
-    ['side', '[labs copy]'],
-    ['high', '[labs copy]'],
-    ['lists', '[labs copy]'],
-  ]),
-  everyList: '[labs copy]',
-  listLabel: '[labs copy]',
-  everyRole: '[labs copy]',
-  roleLabel: '[labs copy]',
-  sortLabel: '[labs copy]',
-  sorts: choicesOf<SpellSort>([
-    ['tier', '[labs copy]'],
-    ['move', '[labs copy]'],
-    ['casts', '[labs copy]'],
-    ['ratio', '[labs copy]'],
-  ]),
-  byLevel: '[labs copy]',
-  find: '[labs copy]',
-  shown: '[labs copy]',
-  with: '[labs copy]',
-  clear: '[labs copy]',
-  heads: [
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-    '[labs copy]',
-  ] as readonly string[],
-  low: '[labs copy]',
-  dropped: '[labs copy]',
-};
+export interface SpellsCopy {
+  placement: string;
+  places: readonly Choice<SpellPlace>[];
+  side: string;
+  sides: readonly Choice<'true' | 'false'>[];
+  knobs: readonly KnobCopy[];
+  base: string;
+  perTier: string;
+  tier: string;
+  readAgainst: string;
+  card: SpellCardCopy;
+  migration: string;
+  triage: string;
+  show: string;
+  shows: readonly Choice<SpellShow>[];
+  everyList: string;
+  listLabel: string;
+  everyRole: string;
+  roleLabel: string;
+  sortLabel: string;
+  sorts: readonly Choice<SpellSort>[];
+  byLevel: string;
+  find: string;
+  shown: string;
+  with: string;
+  clear: string;
+  heads: readonly string[];
+  low: string;
+  dropped: string;
+}
 
 /**
- * Text of the spell-tier workbench.
+ * Interface text of every labs trees widget.
  *
- * @typedef {typeof SPELLS_COPY} SpellsCopy
+ * @interface TreesCopy
+ * @property {VocationCopy} vocation - Vocation workbench.
+ * @property {PointsCopy} points - Points table.
+ * @property {SpellsCopy} spells - Spell-tier workbench.
  */
-export type SpellsCopy = typeof SPELLS_COPY;
+export interface TreesCopy {
+  vocation: VocationCopy;
+  points: PointsCopy;
+  spells: SpellsCopy;
+}

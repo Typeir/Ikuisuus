@@ -57,12 +57,13 @@ function mdxFiles(dir: string): string[] {
  * Turns an MDX file into its route below the locale.
  *
  * @param {string} file - Absolute MDX path
- * @returns {string | null} The route, or null for the root index the labs index page replaces
+ * @returns {string | null} The route, or null for the root index the labs index page replaces and for a data file under a name that is not a route segment
  */
 function routeOf(file: string): string | null {
   const parts = path.relative(LABS_DIR, file).split(path.sep);
   const leaf = parts.pop() as string;
   if (leaf !== 'index.mdx') parts.push(leaf.slice(0, -'.mdx'.length));
+  if (!parts.every((part) => /^[a-z0-9][a-z0-9-]*$/.test(part))) return null;
   return parts.length ? ['labs', ...parts].join('/') : null;
 }
 

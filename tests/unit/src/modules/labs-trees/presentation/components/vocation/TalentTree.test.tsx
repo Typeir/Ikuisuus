@@ -27,7 +27,7 @@ import {
   type TooltipView,
 } from '@/modules/labs-trees/domain/trees/vocation';
 import type { TreesState } from '@/modules/labs-trees/domain/types';
-import { VOCATION_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { VOCATION_COPY } from '@tests/fixtures/labs-trees/copy';
 import { TalentTree } from '@/modules/labs-trees/presentation/components/vocation/TalentTree';
 
 const draft = draftCostTable(PAGE_DATA.vocations);

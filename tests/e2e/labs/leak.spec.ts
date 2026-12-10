@@ -20,14 +20,11 @@ import { labRoutes, LABS_DIR } from './support/labsRoutes';
 const STATIC_DIR = path.resolve(process.cwd(), '.next', 'static');
 
 /**
- * Interface copy the trees server components pass to client components as props.
+ * Interface copy the trees server components read and pass to client components as props.
  *
  * @type {string}
  */
-const TREES_COPY = path.resolve(
-  process.cwd(),
-  'src/modules/labs-trees/presentation/copy/treesCopy.ts',
-);
+const TREES_COPY = path.resolve(process.cwd(), 'src/labs/trees/copy.json');
 
 /**
  * File types of the static folder that hold text.
@@ -95,15 +92,26 @@ function spellings(text: string): string[] {
 }
 
 /**
+ * Collects every string of a JSON value.
+ *
+ * @param {unknown} value - Parsed JSON.
+ * @returns {string[]} Strings, in document order.
+ */
+function strings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (value === null || typeof value !== 'object') return [];
+  return Object.values(value).flatMap(strings);
+}
+
+/**
  * Admin-only text picked from the MDX prose, the MDX tables and the copy the components carry.
  *
  * @returns {Record<string, string[]>} Sentinels by source
  */
 function sentinels(): Record<string, string[]> {
-  const copy = readFileSync(TREES_COPY, 'utf-8');
-  const copyStrings = [...copy.matchAll(/'([^'@\n]{30,})'|"([^"@\n]{30,})"/g)]
-    .map((m) => (m[1] ?? m[2]).trim())
-    .filter((s) => !s.includes('/'));
+  const copyStrings = strings(JSON.parse(readFileSync(TREES_COPY, 'utf-8')))
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 30 && !s.includes('/') && !s.includes('@'));
   return {
     prose: spread(
       labRoutes()

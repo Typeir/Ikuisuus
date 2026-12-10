@@ -30,7 +30,7 @@ import {
   readLabPage,
 } from '@/modules/labs/infrastructure/labsContent';
 import { DATA_ELEMENTS } from '@/modules/labs-trees/presentation/components/data/treesData';
-import { POINTS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { POINTS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { resetTreesStore } from '@/modules/labs-trees/presentation/state/treesStore';
 import {
   firstDifference,
@@ -136,8 +136,8 @@ describe('labs trees parity', () => {
     cleanup();
   });
 
-  it('ports all 33 pages', () => {
-    expect(PAGES).toHaveLength(33);
+  it('ports all 20 routed pages', () => {
+    expect(PAGES).toHaveLength(20);
   });
 
   it.each(PAGES.map((s) => [s.join('/'), s]))(
@@ -220,8 +220,8 @@ describe('labs trees parity', () => {
 
   it('reports compile time of the largest page from a cold cache', async () => {
     clearLabPageCache();
-    const { ms } = await renderPage(['trees', 'spells', 'level-2']);
-    dump('compile--spells--level-2', { ms });
+    const { ms } = await renderPage(['trees', 'spells']);
+    dump('compile--spells', { ms });
     expect(ms).toBeGreaterThan(0);
   }, 120000);
 });

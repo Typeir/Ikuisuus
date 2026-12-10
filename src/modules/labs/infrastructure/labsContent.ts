@@ -50,7 +50,7 @@ export interface LabPageSource {
 }
 
 /**
- * Lists the route segments of every MDX page under a folder.
+ * Lists the route segments of every MDX page under a folder, skipping names that are not safe segments.
  *
  * @param {string} [root] - Folder to scan
  * @returns {string[][]} Segment lists, sorted by route
@@ -65,11 +65,14 @@ export function listLabPages(root: string = LABS_CONTENT_DIR): string[][] {
     }
     return entries.flatMap((entry) => {
       if (entry.isDirectory()) {
-        return walk(path.join(dir, entry.name), [...trail, entry.name]);
+        return SAFE_SEGMENT.test(entry.name)
+          ? walk(path.join(dir, entry.name), [...trail, entry.name])
+          : [];
       }
       if (!entry.name.endsWith('.mdx')) return [];
       if (entry.name === INDEX_FILE) return trail.length > 0 ? [trail] : [];
-      return [[...trail, entry.name.slice(0, -'.mdx'.length)]];
+      const name = entry.name.slice(0, -'.mdx'.length);
+      return SAFE_SEGMENT.test(name) ? [[...trail, name]] : [];
     });
   };
 

@@ -13,7 +13,7 @@ import type { UserEvent } from '@testing-library/user-event';
 import { COST_OPTIONS } from '@/modules/labs-trees/domain/trees/vocation';
 import type { Vocation } from '@/modules/labs-trees/domain/types';
 import vocationStyles from '@/modules/labs-trees/presentation/components/vocation/vocation.module.scss';
-import { VOCATION_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { VOCATION_COPY } from '@tests/fixtures/labs-trees/copy';
 
 /**
  * One recorded action of the artifact sequence generator.

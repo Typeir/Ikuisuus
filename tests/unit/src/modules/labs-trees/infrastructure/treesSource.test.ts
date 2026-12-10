@@ -74,14 +74,14 @@ describe('loadTreesCorpus', () => {
 
   beforeAll(() => {
     dir = mkdtempSync(path.join(tmpdir(), 'labs-trees-'));
-    mkdirSync(path.join(dir, 'spells'));
+    mkdirSync(path.join(dir, 'spells', '_data'), { recursive: true });
     writeFileSync(
       path.join(dir, 'index.mdx'),
       '<TreesSnapshot generated="d">Note.</TreesSnapshot>',
     );
     writeFileSync(path.join(dir, 'notes.txt'), 'ignored');
     writeFileSync(
-      path.join(dir, 'spells', 'level-1.mdx'),
+      path.join(dir, 'spells', '_data', 'level-1.mdx'),
       '<TierSpell catalogue={2} name="B" level={1} read={1} conf="high" role="r" targets={1} rounds={1} action="a" />\n\n<TierSpell catalogue={1} name="A" level={1} read={1} conf="high" role="r" targets={1} rounds={1} action="a" />',
     );
   });

@@ -20,7 +20,7 @@ import {
 } from '../../../domain/trees/vocation';
 import type { Vocation } from '../../../domain/types';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
-import { VOCATION_COPY } from '../../copy/treesCopy';
+import { loadTreesCopy } from '../../../infrastructure/treesCopySource';
 import { stratumColour } from '../../strata';
 import treesStyles from '../trees.module.scss';
 import styles from './vocation.module.scss';
@@ -176,7 +176,7 @@ export const TreeVocation = ({
         vocation={v}
         draft={draftCostTable(corpus.vocations)}
         owners={talentOwners(corpus.vocations)}
-        copy={VOCATION_COPY}
+        copy={loadTreesCopy().vocation}
       />
     </>
   );

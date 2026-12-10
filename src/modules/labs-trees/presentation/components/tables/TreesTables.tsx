@@ -13,7 +13,7 @@ import { Link } from '@/i18n/navigation';
 import { aspectRows, overviewRows } from '../../../domain/trees/overview';
 import { draftCostTable } from '../../../domain/trees/points';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
-import { POINTS_COPY } from '../../copy/treesCopy';
+import { loadTreesCopy } from '../../../infrastructure/treesCopySource';
 import { treesHref } from '../../treesHref';
 import styles from '../trees.module.scss';
 import { PointsTableView } from './PointsTableView';
@@ -127,7 +127,7 @@ export const TreesPointsTable = (): React.ReactElement => {
     <PointsTableView
       vocations={vocations}
       draft={draftCostTable(vocations)}
-      copy={POINTS_COPY}
+      copy={loadTreesCopy().points}
     />
   );
 };

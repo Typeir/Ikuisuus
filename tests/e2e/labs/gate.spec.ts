@@ -121,7 +121,7 @@ test.describe('labs gate', () => {
   const cases = gateCases();
 
   test('enumerates the labs folder', () => {
-    expect(cases.length).toBeGreaterThan(60);
+    expect(cases.length).toBeGreaterThan(50);
     const withSentinel = cases.filter((c) => c.sentinel !== null).length;
     expect(withSentinel).toBeGreaterThanOrEqual(10);
   });

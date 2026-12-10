@@ -8,7 +8,7 @@
  */
 
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
-import { SPELLS_COPY } from '../../copy/treesCopy';
+import { loadTreesCopy } from '../../../infrastructure/treesCopySource';
 import { SpellWorkbench } from './SpellWorkbench';
 
 /**
@@ -17,5 +17,8 @@ import { SpellWorkbench } from './SpellWorkbench';
  * @returns {React.ReactElement} Spell-tier screen.
  */
 export const TreesSpellTiers = (): React.ReactElement => (
-  <SpellWorkbench spells={loadTreesCorpus().spells} copy={SPELLS_COPY} />
+  <SpellWorkbench
+    spells={loadTreesCorpus().spells}
+    copy={loadTreesCopy().spells}
+  />
 );

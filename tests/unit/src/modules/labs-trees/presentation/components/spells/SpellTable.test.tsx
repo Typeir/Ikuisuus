@@ -21,7 +21,7 @@ import {
   type SpellKnobs,
 } from '@/modules/labs-trees/domain/spells/model';
 import { shownRows } from '@/modules/labs-trees/domain/spells/table';
-import { SPELLS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { SPELLS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { SpellTable } from '@/modules/labs-trees/presentation/components/spells/SpellTable';
 import spellStyles from '@/modules/labs-trees/presentation/components/spells/spells.module.scss';
 import treesStyles from '@/modules/labs-trees/presentation/components/trees.module.scss';

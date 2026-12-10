@@ -32,6 +32,8 @@ beforeAll(() => {
   addFile('# Economy', 'economy', 'index.mdx');
   addFile('# Alchemy', 'economy', 'trades', 'alchemy.mdx');
   addFile('not a page', 'economy', 'notes.txt');
+  addFile('# Data', 'economy', '_data', 'rows.mdx');
+  addFile('# Draft', 'economy', '_draft.mdx');
   addFile('outside', '..', `${path.basename(root)}-outside.mdx`);
 });
 

@@ -9,7 +9,7 @@
 
 import 'server-only';
 
-import { readdirSync, readFileSync, statSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import path from 'path';
 import { LABS_CONTENT_DIR } from '@/modules/labs/infrastructure/labsContent';
 import type { TreesCorpus } from '../domain/types';
@@ -33,6 +33,13 @@ export const TREES_DIR = path.join(LABS_CONTENT_DIR, 'trees');
 const SPELLS_SUBDIR = 'spells';
 
 /**
+ * Subfolder of the spell pages that holds the spell data files, which are not routes.
+ *
+ * @type {string}
+ */
+const SPELL_DATA_SUBDIR = '_data';
+
+/**
  * Corpus last read, with the file stamp it was read at.
  *
  * @type {{ stamp: string; corpus: TreesCorpus } | null}
@@ -43,9 +50,10 @@ let cached: { stamp: string; corpus: TreesCorpus } | null = null;
  * Lists the MDX files directly inside a folder, sorted by name.
  *
  * @param {string} dir - Folder.
- * @returns {string[]} Absolute file paths.
+ * @returns {string[]} Absolute file paths; empty when the folder is missing.
  */
 function mdxFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((f) => f.endsWith('.mdx'))
     .sort()
@@ -53,13 +61,18 @@ function mdxFiles(dir: string): string[] {
 }
 
 /**
- * Lists every trees and spells page file.
+ * Lists every trees page, spells page and spell data file.
  *
  * @param {string} dir - Trees folder.
  * @returns {string[]} Absolute file paths.
  */
 function corpusFiles(dir: string): string[] {
-  return [...mdxFiles(dir), ...mdxFiles(path.join(dir, SPELLS_SUBDIR))];
+  const spells = path.join(dir, SPELLS_SUBDIR);
+  return [
+    ...mdxFiles(dir),
+    ...mdxFiles(spells),
+    ...mdxFiles(path.join(spells, SPELL_DATA_SUBDIR)),
+  ];
 }
 
 /**

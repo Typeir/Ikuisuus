@@ -13,7 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_KNOBS } from '@/modules/labs-trees/domain/spells/model';
-import { SPELLS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { SPELLS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { SpellControls } from '@/modules/labs-trees/presentation/components/spells/SpellControls';
 
 describe('SpellControls', () => {

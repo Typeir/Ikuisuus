@@ -202,6 +202,6 @@ test.describe('labs benchmarks', () => {
         2,
       ),
     );
-    expect(Object.keys(pages).length).toBeGreaterThan(60);
+    expect(Object.keys(pages).length).toBeGreaterThan(50);
   });
 });

@@ -21,7 +21,7 @@ import {
   specOptions,
 } from '@/modules/labs-trees/domain/trees/picker';
 import type { VocState } from '@/modules/labs-trees/domain/types';
-import { VOCATION_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { VOCATION_COPY } from '@tests/fixtures/labs-trees/copy';
 import {
   type PickerActions,
   VocationPicker,

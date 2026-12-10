@@ -21,7 +21,7 @@ import {
   draftCostTable,
 } from '@/modules/labs-trees/domain/trees/points';
 import { priceRows } from '@/modules/labs-trees/domain/trees/vocation';
-import { VOCATION_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { VOCATION_COPY } from '@tests/fixtures/labs-trees/copy';
 import { PriceList } from '@/modules/labs-trees/presentation/components/vocation/PriceList';
 
 const draft = draftCostTable(PAGE_DATA.vocations);

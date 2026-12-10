@@ -15,7 +15,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PAGE_DATA } from '@tests/fixtures/labs-trees/corpus';
 import { readFixture } from '@tests/fixtures/labs-trees/harness';
 import { draftCostTable } from '@/modules/labs-trees/domain/trees/points';
-import { POINTS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { POINTS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { resetTreesStore } from '@/modules/labs-trees/presentation/state/treesStore';
 import { PointsTableView } from '@/modules/labs-trees/presentation/components/tables/PointsTableView';
 

@@ -20,7 +20,7 @@ import {
   spellRows,
 } from '@/modules/labs-trees/domain/spells/model';
 import { spellSummary, TAGS } from '@/modules/labs-trees/domain/spells/table';
-import { SPELLS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { SPELLS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { SpellCards } from '@/modules/labs-trees/presentation/components/spells/SpellCards';
 
 const squash = (s: string): string => s.replace(/\s+/g, '');

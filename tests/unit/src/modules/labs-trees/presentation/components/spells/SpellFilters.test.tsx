@@ -14,7 +14,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_KNOBS } from '@/modules/labs-trees/domain/spells/model';
 import { TAGS } from '@/modules/labs-trees/domain/spells/table';
-import { SPELLS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { SPELLS_COPY } from '@tests/fixtures/labs-trees/copy';
 import {
   SEARCH_DELAY_MS,
   SpellFilters,

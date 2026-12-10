@@ -26,7 +26,7 @@ import {
   type SpellKnobs,
 } from '@/modules/labs-trees/domain/spells/model';
 import { shownRows, TAGS } from '@/modules/labs-trees/domain/spells/table';
-import { SPELLS_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { SPELLS_COPY } from '@tests/fixtures/labs-trees/copy';
 import { resetTreesStore } from '@/modules/labs-trees/presentation/state/treesStore';
 import { SpellWorkbench } from '@/modules/labs-trees/presentation/components/spells/SpellWorkbench';
 import { SEARCH_DELAY_MS } from '@/modules/labs-trees/presentation/components/spells/SpellFilters';

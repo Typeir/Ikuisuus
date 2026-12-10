@@ -13,7 +13,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PAGE_DATA } from '@tests/fixtures/labs-trees/corpus';
 import { readFixture } from '@tests/fixtures/labs-trees/harness';
-import { VOCATION_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { VOCATION_COPY } from '@tests/fixtures/labs-trees/copy';
 import { resetTreesStore } from '@/modules/labs-trees/presentation/state/treesStore';
 import { TreeVocation } from '@/modules/labs-trees/presentation/components/vocation/TreeVocation';
 

@@ -19,7 +19,7 @@ import {
 } from '@/modules/labs-trees/domain/trees/points';
 import { pointsBox } from '@/modules/labs-trees/domain/trees/vocation';
 import type { BudgetMode } from '@/modules/labs-trees/domain/types';
-import { VOCATION_COPY } from '@/modules/labs-trees/presentation/copy/treesCopy';
+import { VOCATION_COPY } from '@tests/fixtures/labs-trees/copy';
 import { PointsBox } from '@/modules/labs-trees/presentation/components/vocation/PointsBox';
 
 const draft = draftCostTable(PAGE_DATA.vocations);

@@ -14,7 +14,7 @@ import {
   POINTS_COPY,
   SPELLS_COPY,
   VOCATION_COPY,
-} from '@/modules/labs-trees/presentation/copy/treesCopy';
+} from '@tests/fixtures/labs-trees/copy';
 
 describe('treesCopy', () => {
   it('offers every mode, pricing and budget the domain knows', () => {

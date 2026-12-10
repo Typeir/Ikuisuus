@@ -49,8 +49,8 @@ const LAB_SHOTS: readonly Shot[] = [
   { name: 'trees-index', url: '/en/labs/trees', fullPage: true },
   { name: 'vocation-bard', url: '/en/labs/trees/bard', fullPage: true },
   {
-    name: 'spells-level-3',
-    url: '/en/labs/trees/spells/level-3',
+    name: 'spells-index',
+    url: '/en/labs/trees/spells',
     fullPage: true,
   },
 ];
