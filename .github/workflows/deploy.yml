@@ -31,13 +31,14 @@ jobs:
     steps:
       - name: Check required settings
         env:
+          LABS_DEPLOY_KEY: ${{ secrets.LABS_DEPLOY_KEY }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           missing=0
-          for name in SITE_URL DATABASE_URL DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST DEPLOY_USER; do
+          for name in SITE_URL DATABASE_URL LABS_DEPLOY_KEY DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_HOST DEPLOY_USER; do
             if [ -z "${!name}" ]; then
               echo "::error::$name is empty"
               missing=1
@@ -47,6 +48,12 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v5
+
+      - name: Checkout the labs submodule
+        env:
+          LABS_DEPLOY_KEY: ${{ secrets.LABS_DEPLOY_KEY }}
+          LABS_REQUIRED: 1
+        run: bash scripts/deploy/labs.sh
 
       - name: List LFS objects
         run: git lfs ls-files -l --include="public/full-size/**" | cut -d' ' -f1 | sort > .lfs-objects

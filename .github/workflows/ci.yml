@@ -48,6 +48,11 @@ jobs:
       - name: Checkout the content submodule
         run: git submodule update --init --depth 1 src/content
 
+      - name: Checkout the labs submodule
+        env:
+          LABS_DEPLOY_KEY: ${{ secrets.LABS_DEPLOY_KEY }}
+        run: bash scripts/deploy/labs.sh
+
       - name: Setup Node.js 22.21.1
         uses: actions/setup-node@v5
         with:
@@ -98,6 +103,11 @@ jobs:
       - name: Checkout the content submodule
         run: git submodule update --init --depth 1 src/content
 
+      - name: Checkout the labs submodule
+        env:
+          LABS_DEPLOY_KEY: ${{ secrets.LABS_DEPLOY_KEY }}
+        run: bash scripts/deploy/labs.sh
+
       - name: Setup Node.js 22.21.1
         uses: actions/setup-node@v5
         with:
@@ -125,6 +135,11 @@ jobs:
 
       - name: Checkout the content submodule
         run: git submodule update --init --depth 1 src/content
+
+      - name: Checkout the labs submodule
+        env:
+          LABS_DEPLOY_KEY: ${{ secrets.LABS_DEPLOY_KEY }}
+        run: bash scripts/deploy/labs.sh
 
       - name: Setup Node.js 22.21.1
         uses: actions/setup-node@v5

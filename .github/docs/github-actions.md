@@ -36,6 +36,7 @@ One tag per commit; pushing both deploys it twice.
 | Name | Kind | Where | Used by |
 | ---- | ---- | ----- | ------- |
 | `CODECOV_TOKEN` | Secret | Repository | `test` |
+| `LABS_DEPLOY_KEY` | Secret | Repository | `test`, `lint`, `health-check`, Deploy. Private half of the read-only deploy key of `Typeir/ikuisuus-labs`; `scripts/deploy/labs.sh` checks out the `labs` submodule with it. CI skips the labs tests without it; Deploy fails without it |
 | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, `DEPLOY_USER`, `DATABASE_URL` | Secret | Environment `hetzner` | Deploy |
 | `SITE_URL` | Variable | Environment `hetzner` | Deploy |
 

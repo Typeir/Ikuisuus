@@ -3,11 +3,14 @@
 - /public/full-size/***
 - /src/content/.git/***
 - /src/content/.github/***
+- /labs/.git
+- /labs/.fixtures/***
 + /.next/***
 + /public/***
 + /.meta/***
 + /src/
 + /src/content/***
++ /labs/***
 + /package.json
 + /next.config.ts
 + /scripts/
