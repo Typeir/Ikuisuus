@@ -73,22 +73,15 @@ async function spellsShown(page: Page): Promise<number> {
 }
 
 test.describe('trees controls', () => {
-  test('the frame rail navigates in the request locale and marks the current page', async ({
+  test('a trees page draws no page list of its own beside the labs tree', async ({
     page,
   }) => {
-    await page.goto('/en/labs/trees');
-    const rail = page.getByRole('navigation', { name: 'Vocations' });
-    await expect(rail.getByRole('link', { name: /^Bard/ })).toHaveAttribute(
-      'href',
-      '/en/labs/trees/bard',
-    );
-    await rail.getByRole('link', { name: /^Bard/ }).click();
-    await expect(page).toHaveURL(/\/en\/labs\/trees\/bard$/);
+    await page.goto(BARD);
     await expect(
-      page
-        .getByRole('navigation', { name: 'Vocations' })
-        .getByRole('link', { name: /^Bard/ }),
-    ).toHaveAttribute('aria-current', 'page');
+      page.getByRole('complementary', { name: 'Labs' }),
+    ).toBeVisible();
+    await expect(page.locator('main nav')).toHaveCount(0);
+    await expect(page.locator('main footer')).toBeVisible();
   });
 
   test('one-tree mode shows the specialisation picker', async ({ page }) => {

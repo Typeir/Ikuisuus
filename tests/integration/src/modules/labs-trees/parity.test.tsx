@@ -36,7 +36,6 @@ import {
   firstDifference,
   goldenFor,
   pluginRewrites,
-  railText,
   renderPage,
   screenOf,
   squash,
@@ -165,7 +164,6 @@ describe('labs trees parity', () => {
         return;
       }
       expect(note).toBe('');
-      expect(ours.rail).toBe(railText(golden.rail));
     },
     120000,
   );

@@ -23,14 +23,12 @@ import { compileLabPage } from '@/modules/labs/application/compileLabPage';
 import treesStyles from '@/modules/labs-trees/presentation/components/trees.module.scss';
 
 /**
- * Golden text and rail of an artifact screen.
+ * Golden text of an artifact screen.
  *
  * @property {string} text - Main text, whitespace as the artifact had it.
- * @property {string} rail - Rail markup.
  */
 export interface GoldenScreen {
   text: string;
-  rail: string;
 }
 
 /**
@@ -52,10 +50,7 @@ export function squash(s: string): string {
 export function goldenFor(segments: string[]): GoldenScreen | null {
   const [, page, sub] = segments;
   if (page === 'spells' && sub) return null;
-  if (page === 'spells') {
-    const { rail } = readFixture<{ rail: string }>('ui/route-spells.json');
-    return { text: spellsGoldenText(), rail };
-  }
+  if (page === 'spells') return { text: spellsGoldenText() };
   return readFixture<GoldenScreen>(`ui/route-${page ?? 'overview'}.json`);
 }
 
@@ -82,16 +77,6 @@ export function normalisedText(root: Element): string {
 }
 
 /**
- * Returns the rail text the artifact markup shows.
- *
- * @param {string} html - Rail markup.
- * @returns {string} Rail text.
- */
-export function railText(html: string): string {
-  return html.replace(/<[^>]+>/g, '');
-}
-
-/**
  * Compiles and renders a page through the real labs compiler.
  *
  * @param {string[]} segments - Route segments below `labs`.
@@ -108,21 +93,17 @@ export async function renderPage(
 }
 
 /**
- * Returns the main area and rail of a rendered page.
+ * Returns the main area of a rendered page.
  *
  * @param {HTMLElement} container - Rendered page.
- * @returns {{main: string, rail: string}} Normalised main text and rail text.
+ * @returns {{main: string}} Normalised main text.
  */
 export function screenOf(container: HTMLElement): {
   main: string;
-  rail: string;
 } {
   const main = container.querySelector(`.${treesStyles.main}`);
   if (!main) throw new Error('no trees frame on the page');
-  return {
-    main: normalisedText(main),
-    rail: container.querySelector('nav ol')?.textContent ?? '',
-  };
+  return { main: normalisedText(main) };
 }
 
 /**

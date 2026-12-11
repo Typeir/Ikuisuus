@@ -45,6 +45,8 @@ The labs layout builds the navigation tree from the routes with `labsTree` and r
 
 `src/modules/labs/presentation/stopgaps` holds components that Arkhé lacks: `BarList`, `Breadcrumb`, `Callout`, `Card`, `DefinitionList`, `Legend`, `Pager`, `Table`. Every labs table renders through `Table`, and a numeric cell takes `NUM_CELL`. Replace each with the Arkhé component when it exists.
 
+`RichTip` has no width option and caps at 24rem. The price-band tip overrides the cap in `charts.module.scss` (`.fuzz`) and scales its chart to the tip; drop the override when Arkhé takes a width.
+
 ## Tests
 
 | Proof | Where |

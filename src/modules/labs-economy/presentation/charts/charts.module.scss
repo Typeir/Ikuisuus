@@ -202,6 +202,16 @@
   cursor: help;
 }
 
+.fuzz :global([data-scope='hint-tip'][data-part='content']) {
+  max-width: min(46rem, 90vw);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
 .fuzz-row {
   margin: 0 0 0.9rem;
 }
