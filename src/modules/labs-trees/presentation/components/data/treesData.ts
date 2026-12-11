@@ -36,6 +36,8 @@ export const DATA_ELEMENTS: readonly string[] = [
   'SideEffects',
   'ListDoubt',
   'Migration',
+  'SpellOvercast',
+  'OvercastMode',
 ];
 
 /**

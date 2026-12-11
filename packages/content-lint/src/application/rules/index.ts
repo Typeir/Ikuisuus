@@ -18,6 +18,9 @@ import { linkDead } from './linkDead.ts';
 import { linkDeadAnchor } from './linkDeadAnchor.ts';
 import { linkLongForm } from './linkLongForm.ts';
 import { linkToKeyword } from './linkToKeyword.ts';
+import { spellOvercastAttributes } from './spellOvercastAttributes.ts';
+import { spellOvercastGateInProse } from './spellOvercastGateInProse.ts';
+import { spellOvercastShape } from './spellOvercastShape.ts';
 import { tokenUnterminated } from './tokenUnterminated.ts';
 import { unitMalformed } from './unitMalformed.ts';
 
@@ -31,6 +34,9 @@ export const RULES: readonly Rule[] = [
   diceMalformed,
   diceDamageType,
   unitMalformed,
+  spellOvercastShape,
+  spellOvercastAttributes,
+  spellOvercastGateInProse,
   linkDead,
   linkDeadAnchor,
   linkLongForm,

@@ -29,6 +29,11 @@ import {
   TreesPlacementTable,
   TreesRaiseTable,
 } from './components/spells/TreesCastingTables';
+import {
+  TreesNamedOvercasts,
+  TreesTierChart,
+  TreesWrittenRules,
+} from './components/spells/TreesOvercastTables';
 import { TreesSpellTiers } from './components/spells/TreesSpellTiers';
 import {
   TreesAspectsTable,
@@ -63,5 +68,8 @@ export const treesComponents: Record<string, unknown> = {
   TreesBreakEvenChart,
   TreesRulesChart,
   TreesLevelsChart,
+  TreesNamedOvercasts,
+  TreesWrittenRules,
+  TreesTierChart,
   TreeVocation,
 };

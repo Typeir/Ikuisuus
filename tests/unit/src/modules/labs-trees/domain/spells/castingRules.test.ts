@@ -50,6 +50,17 @@ describe('castingRules', () => {
     expect(native[9]).toBeGreaterThan(native[1]);
   });
 
+  it('counts named modes as spells of their tier', () => {
+    const plain = nativeByLevel(PAGE_DATA.spells, DEFAULT_KNOBS);
+    const moded = nativeByLevel(PAGE_DATA.spells, DEFAULT_KNOBS, [
+      { tier: 10, perCast: 1 },
+      { tier: 11, perCast: 7 },
+    ]);
+    expect(moded[10]).toBeLessThan(plain[10]);
+    expect(moded[11]).toBe(7);
+    expect(moded[1]).toBe(plain[1]);
+  });
+
   it('builds one rote per damage spell with the gain as its step', () => {
     const rotes = damageRotes(PAGE_DATA.spells, DEFAULT_KNOBS, 0.5);
     expect(rotes.length).toBeGreaterThan(100);

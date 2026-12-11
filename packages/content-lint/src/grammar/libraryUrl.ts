@@ -14,6 +14,9 @@ import { SUPPORTED_LOCALES } from './locales.ts';
 /** Path segment every library route carries after the locale. */
 const LIBRARY_SEGMENT = 'library';
 
+/** First segments that are routes under the locale and take only the locale. */
+const LOCALE_ROUTES = new Set([LIBRARY_SEGMENT, 'labs']);
+
 /**
  * First segments that address the app rather than content, left untouched so a
  * link to a route outside the library survives expansion.
@@ -60,7 +63,7 @@ export function expandLibraryUrl(url: string, locale: string): string {
   if (RESERVED_SEGMENTS.has(segment)) return url;
   if ((SUPPORTED_LOCALES as readonly string[]).includes(segment)) return url;
 
-  return segment === LIBRARY_SEGMENT
+  return LOCALE_ROUTES.has(segment)
     ? `/${locale}${url}`
     : `/${locale}/${LIBRARY_SEGMENT}${url}`;
 }

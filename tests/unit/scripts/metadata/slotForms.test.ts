@@ -323,6 +323,14 @@ describe('unslotSpell', () => {
     expect(unslotSpell('<Spell level="cantrip" overcast="one more">\n\nProse.\n\n</Spell>\n')).toBe('> _Cantrip_\n\nProse.\n\n**Overcast:** one more\n');
     expect(unslotSpell('No tag here.')).toBe('No tag here.');
   });
+
+  it('writes the step and the slot level of an Overcast into its lead', () => {
+    const source = '<Spell level="3">\n\nProse.\n\n<Overcast per="+1">more.</Overcast>\n\n<Overcast at="5th+" per="+2">\n\nMore still.\nAnd more.\n\n</Overcast>\n\n</Spell>\n';
+    const text = unslotSpell(source);
+    expect(text.split('\n').length).toBe(source.split('\n').length);
+    expect(text).toContain('\n**Overcast (per +1):** more.\n\n**Overcast (5th+) (per +2):**\n\nMore still.\n');
+    expect(text).not.toMatch(/<\/?Overcast/);
+  });
 });
 
 describe('unslotMonster', () => {

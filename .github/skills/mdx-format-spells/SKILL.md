@@ -138,14 +138,26 @@ Setting spells replace this with `**Overcast**` clauses (see below).
 
 ### Overcast Clauses
 
-`**Overcast:**` scales per slot level; level gates and per-step gates use the
-following forms:
+Each clause is its own `<Overcast>` element inside `<Spell>`. The gate is an
+attribute, never text: `per` for a step, `at` for a slot level, or both.
 
 ```mdx
-> **Overcast:** the spell gains [% 1d8 %] damage.
-> **Overcast (4th+):** ...
-> **Overcast (4th+) (per +1):** ...
+<Overcast per="+1">the spell gains [% 1d8 %] damage.</Overcast>
+
+<Overcast at="4th+" per="+2">the aura gains [% 1d6 %] healing.</Overcast>
+
+<Overcast at="5th+">
+
+Several lines, a table or a list take the block form.
+The tags stay alone on their lines.
+
+</Overcast>
 ```
+
+- `at`: `Nth` or `Nth+`, above the spell level, at most `12th`
+- `per`: `+1` to `+9`
+- One clause of one line is inline, on one line
+- `npm run lint:content -- --rule spell/overcast-shape --rule spell/overcast-attributes --rule spell/overcast-gate-in-prose src/content/en/spells` must report 0
 
 Cantrips scale with `**Progression (5th/11th/17th):**`, never Overcast.
 
@@ -164,13 +176,24 @@ Spells with several modes name each mode as a feature:
 - Reference spells: `pyromancy`, `chill`, `lithomancy`, `leaping-fire`
 
 Overcasts that RESHAPE the spell into a new mode MUST use the same
-named-feature format — no "you may instead" lead-in:
+named-feature format — no "you may instead" lead-in. One mode per element; the
+heading carries no gate:
 
 ```mdx
-> **Overcast (5th+):** **Volley.**
-> **Targets**: ...
-> prose
+<Overcast at="5th+">
+
+<Feature targets="...">
+
+#### Volley
+
+prose
+
+</Feature>
+
+</Overcast>
 ```
+
+A named clause of one line keeps its bold name: `<Overcast at="9th+">**Rigor.** prose</Overcast>`.
 
 Mechanical changes embedded in the reshape (e.g. a duration flip) go inside
 the named mode.

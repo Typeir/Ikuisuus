@@ -58,12 +58,17 @@ Blocks are read in body prose and inside quoted JSX attributes. Frontmatter and 
 | `dice/malformed`                      | error       | No  | Dice block not starting with dice                                    |
 | `dice/damage-type`                    | error       | Case only | Damage type outside the vocabulary; a casing mismatch is a warning |
 | `unit/malformed`                      | error       | No  | Unknown unit or shape                                                |
+| `spell/overcast-shape`                | error       | No  | `<Overcast>` unclosed, nested, empty, opening inside a line, a one-line clause on the block form, or several `<Feature>` modes in one element |
+| `spell/overcast-attributes`           | error       | No  | `<Overcast>` with no `at` and no `per`, an unknown attribute, `at` not `Nth` or `Nth+` above the spell level and at most 12th, `per` not `+1` to `+9`, or `overcast` on `<Spell>` |
+| `spell/overcast-gate-in-prose`        | error       | No  | Gate written as bold text (`**(per +1):**`, `**(5th+):**`) or as a heading `<span>`, and any `**Overcast…**` clause outside an element |
 | `link/dead`                           | error       | Some | Library link reaching no file; `/en/rules/…` without `library`      |
 | `link/dead-anchor`                    | warning     | No  | Fragment matching no heading or `title`/`name`/`id` attribute        |
 | `link/long-form`                      | information | Yes | `/en/library/…` where `/…` is enough                                 |
 | `link/to-keyword`                     | information | Yes | Link to a section a keyword names                                    |
 | `keyword/bare-term`                   | hint        | Yes | Plain-word keyword term. Information after a rule verb or inside an attribute, for suggested namespaces |
 | `frontmatter/keyword-without-heading` | warning     | No  | Term in `keywords:` with no bearing heading                          |
+
+The `spell/*` rules read `…/spells/*.spell.mdx` only and skip `<Scaling>`.
 
 `keyword/bare-term` never fires in headings, link text, code, frontmatter, the defining page, hyphenated words, or capitalised names such as `Burning Hands`.
 

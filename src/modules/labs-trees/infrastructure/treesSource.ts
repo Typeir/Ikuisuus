@@ -14,7 +14,7 @@ import path from 'path';
 import { LABS_CONTENT_DIR } from '@/modules/labs/infrastructure/labsContent';
 import type { TreesCorpus } from '../domain/types';
 import { findElements, parseMdxElements, type MdxElement } from './mdxElements';
-import { readSpell } from './spellElements';
+import { readOvercast, readSpell } from './spellElements';
 import { readVocation } from './vocationElements';
 import { textAttr } from './elementAttrs';
 
@@ -94,6 +94,7 @@ export function corpusFromElements(
     footer: snapshot ? snapshot.text : '',
     vocations: findElements(elements, 'TreeVocation').map(readVocation),
     spells,
+    overcasts: findElements(elements, 'SpellOvercast').map(readOvercast),
   };
 }
 

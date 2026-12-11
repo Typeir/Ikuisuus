@@ -16,6 +16,7 @@ import {
   overBudget,
   overNative,
   type Build,
+  type NamedRote,
 } from '../../../domain/spells/castingRules';
 import {
   levelRows,
@@ -144,6 +145,92 @@ function range(a: number, b: number): string {
 }
 
 /**
+ * Rule table headings.
+ *
+ * @constant RULE_HEADS
+ * @type {readonly string[]}
+ */
+const RULE_HEADS: readonly string[] = [
+  'Cast loss',
+  'Step adds to',
+  'Rote price',
+  'Step gain',
+  'Outgrows native',
+  'Worst',
+  'Over its attunement',
+  'Worst',
+  'Top levels a 1st-level rote wins',
+  'Best buys',
+];
+
+/**
+ * Renders the rule table around its rows.
+ *
+ * @function ruleTable
+ * @param {React.ReactNode} rows - Table rows.
+ * @returns {React.ReactElement} Rule table.
+ */
+export function ruleTable(rows: React.ReactNode): React.ReactElement {
+  return (
+    <Table>
+      <thead>
+        <tr>
+          {RULE_HEADS.map((h, i) => (
+            <th key={i}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>{rows}</tbody>
+    </Table>
+  );
+}
+
+/**
+ * Renders one row per raise variant for one set of rotes.
+ *
+ * @function ruleRows
+ * @param {readonly NamedRote[]} rotes - Rotes.
+ * @param {string} gain - Step gain label.
+ * @param {number} growth - Damage growth of the fit per spell level.
+ * @param {number} last - Highest stored level.
+ * @returns {React.ReactElement[]} Rows.
+ */
+export function ruleRows(
+  rotes: readonly NamedRote[],
+  gain: string,
+  growth: number,
+  last: number,
+): React.ReactElement[] {
+  return RAISE_VARIANTS.map((v) => {
+    const native = overNative(rotes, growth, v, last);
+    const budget = overBudget(rotes, v, last);
+    const buys = bestBuys(rotes, v, last);
+    return (
+      <tr key={`${gain}${v.loss}${v.stepOn}${v.add}`}>
+        <td>{LOSS[v.loss]}</td>
+        <td>{STEP_ON[v.stepOn]}</td>
+        <td>{v.add ? `level + ${v.add}` : 'level'}</td>
+        <td className={NUM_CELL}>{gain}</td>
+        <td className={NUM_CELL}>
+          {native.failed} of {native.checked}
+        </td>
+        <td>{buildText(native.worst)}</td>
+        <td className={NUM_CELL}>
+          {budget.failed} of {budget.checked}
+        </td>
+        <td>{buildText(budget.worst)}</td>
+        <td className={NUM_CELL}>
+          {buys.filter((b) => b.level === 1).length} of {last}
+        </td>
+        <td>
+          {[...new Set(buys.map((b) => `${b.name} (${b.to})`))].join(', ')}
+        </td>
+      </tr>
+    );
+  });
+}
+
+/**
  * Renders the counterexample search of every raise variant at each step gain.
  *
  * @param {TreesCastingRulesProps} props - Gains, top level and pace.
@@ -156,62 +243,15 @@ export const TreesCastingRules = ({
 }: TreesCastingRulesProps): React.ReactElement => {
   const { spells } = loadTreesCorpus();
   const growth = fitGrowth(spells, DEFAULT_KNOBS, Number(pace));
-  const last = Number(top);
-  return (
-    <Table>
-      <thead>
-        <tr>
-          {[
-            'Cast loss',
-            'Step adds to',
-            'Rote price',
-            'Step gain',
-            'Outgrows native',
-            'Worst',
-            'Over its attunement',
-            'Worst',
-            'Top levels a 1st-level rote wins',
-            'Best buys',
-          ].map((h, i) => (
-            <th key={i}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {numbers(gains).flatMap((gain) => {
-          const rotes = damageRotes(spells, DEFAULT_KNOBS, gain);
-          return RAISE_VARIANTS.map((v) => {
-            const native = overNative(rotes, growth, v, last);
-            const budget = overBudget(rotes, v, last);
-            const buys = bestBuys(rotes, v, last);
-            return (
-              <tr key={`${gain}${v.loss}${v.stepOn}${v.add}`}>
-                <td>{LOSS[v.loss]}</td>
-                <td>{STEP_ON[v.stepOn]}</td>
-                <td>{v.add ? `level + ${v.add}` : 'level'}</td>
-                <td className={NUM_CELL}>+{Math.round(gain * 100)}%</td>
-                <td className={NUM_CELL}>
-                  {native.failed} of {native.checked}
-                </td>
-                <td>{buildText(native.worst)}</td>
-                <td className={NUM_CELL}>
-                  {budget.failed} of {budget.checked}
-                </td>
-                <td>{buildText(budget.worst)}</td>
-                <td className={NUM_CELL}>
-                  {buys.filter((b) => b.level === 1).length} of {last}
-                </td>
-                <td>
-                  {[...new Set(buys.map((b) => `${b.name} (${b.to})`))].join(
-                    ', ',
-                  )}
-                </td>
-              </tr>
-            );
-          });
-        })}
-      </tbody>
-    </Table>
+  return ruleTable(
+    numbers(gains).flatMap((gain) =>
+      ruleRows(
+        damageRotes(spells, DEFAULT_KNOBS, gain),
+        `+${Math.round(gain * 100)}%`,
+        growth,
+        Number(top),
+      ),
+    ),
   );
 };
 

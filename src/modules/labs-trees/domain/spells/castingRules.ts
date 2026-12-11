@@ -80,17 +80,20 @@ type Measure = (rote: NamedRote, to: number) => [number, number];
  * @function nativeByLevel
  * @param {readonly Spell[]} spells - Every spell.
  * @param {SpellKnobs} st - Knobs.
+ * @param {ReadonlyArray<{tier: number, perCast: number}>} [modes] - Named modes to count as spells of their tier.
  * @returns {Record<number, number>} Median damage per cast by tier, cantrips under 0.
  */
 export function nativeByLevel(
   spells: readonly Spell[],
   st: SpellKnobs,
+  modes: ReadonlyArray<{ tier: number; perCast: number }> = [],
 ): Record<number, number> {
   const byLevel: Record<number, number[]> = {};
   for (const s of spells) {
     const ev = evOf(s, st);
     if (ev > 0) (byLevel[s.level ? tierOf(s.read) : 0] ??= []).push(ev);
   }
+  for (const m of modes) (byLevel[m.tier] ??= []).push(m.perCast);
   return Object.fromEntries(
     Object.entries(byLevel).map(([level, xs]) => [level, medianOf(xs)]),
   );

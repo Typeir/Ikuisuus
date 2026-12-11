@@ -149,7 +149,7 @@ const FLOOR = 0.01;
  * @param {LadderInput} input - Chart input.
  * @returns {React.ReactElement} Chart.
  */
-function ladder(input: LadderInput): React.ReactElement {
+export function ladder(input: LadderInput): React.ReactElement {
   return (
     <div className={chartClass('chart ladder')}>
       <SvgTree node={ladderChart({ width: 960, height: 340, ...input })} />
@@ -164,7 +164,7 @@ function ladder(input: LadderInput): React.ReactElement {
  * @param {ReadonlyArray<Omit<LadderLineInput, 'colour'>>} lines - Lines.
  * @returns {LadderLineInput[]} Coloured lines.
  */
-function coloured(
+export function coloured(
   lines: ReadonlyArray<Omit<LadderLineInput, 'colour'>>,
 ): LadderLineInput[] {
   return lines.map((l, i) => ({ ...l, colour: COLOURS[i % COLOURS.length] }));

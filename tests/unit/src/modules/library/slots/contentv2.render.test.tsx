@@ -20,7 +20,7 @@ describe('spell fixture', () => {
     expect(html).not.toContain('Evocation');
     expect(html).toContain('data-slot="cost"');
     expect(html).toContain('1 Major Action');
-    expect(html).toContain('data-slot="overcast"');
+    expect(html).toMatch(/data-overcast[= >]/);
   });
 
   it('parses shortcodes written inside slot attributes', async () => {
@@ -53,9 +53,10 @@ describe('spell fixture with a tiered overcast', () => {
     expect((html.match(/<table/g) ?? []).length).toBe(3);
   });
 
-  it('still prints a one-line overcast as a row', async () => {
+  it('prints a one-line overcast under its own header', async () => {
     const html = await renderNamed('spell-overcast.mdx');
-    expect(html).toContain('data-slot="overcast"');
+    expect(html).toContain('data-overcast-per="+1"');
+    expect(html).not.toContain('data-slot="overcast"');
   });
 });
 

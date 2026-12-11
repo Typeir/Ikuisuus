@@ -1,10 +1,8 @@
 /**
- * @fileoverview Overcast slot, inline or block.
- * @description Most spells overcast in a clause — *the spell gains 1d6 damage*
- * — and print it as a row like any other slot.
+ * @fileoverview Overcast clause of a spell under a header that states its gate.
  *
  * @module modules/library/presentation/components/slots/spell/Overcast
- * @version 0.1.0
+ * @version 0.2.0
  * @author Typeir
  * @since 2026-09-04
  */
@@ -14,7 +12,7 @@
 import { slotLabelKey } from '@/modules/library/domain/slots';
 import { useTranslations } from 'next-intl';
 import React, { type ReactNode } from 'react';
-import { cleanChildren, SlotRow } from '../utils/slotElements';
+import { cleanChildren } from '../utils/slotElements';
 import styles from '../feature/slots.module.scss';
 
 /**
@@ -37,17 +35,32 @@ const BLOCK_TAGS = new Set([
 ]);
 
 /**
- * Whether a node list reads as block content.
+ * Whether a node list is a bare phrase that needs its own paragraph.
  *
  * @param {ReactNode[]} nodes - Cleaned children
- * @returns {boolean} True when the value wants a block
+ * @returns {boolean} True when the list holds text and no block element
  */
-function isBlockContent(nodes: ReactNode[]): boolean {
-  return nodes.some(
+function isPhrase(nodes: ReactNode[]): boolean {
+  const block = nodes.some(
     (node) =>
       React.isValidElement(node) &&
       typeof node.type === 'string' &&
       BLOCK_TAGS.has(node.type),
+  );
+  return !block && nodes.some((node) => typeof node === 'string');
+}
+
+/**
+ * Label of an Overcast with its gates.
+ *
+ * @param {string} name - Slot label
+ * @param {string} [at] - Slot level gate
+ * @param {string} [per] - Step gate, already worded
+ * @returns {string} Label such as `Overcast (5th+) (per +1)`
+ */
+function overcastLabel(name: string, at?: string, per?: string): string {
+  return [name, ...[at, per].filter(Boolean).map((gate) => `(${gate})`)].join(
+    ' ',
   );
 }
 
@@ -56,31 +69,34 @@ function isBlockContent(nodes: ReactNode[]): boolean {
  *
  * @param {object} props - Slot props
  * @param {string} [props.at] - Slot level this tier begins at, e.g. `5th+`
+ * @param {string} [props.per] - Slot levels one step takes, e.g. `+1`
  * @param {ReactNode} [props.children] - Slot value or block content
- * @returns {JSX.Element} A slot row, or a titled block
+ * @returns {JSX.Element} The clause under its header
  */
-const Overcast: React.FC<{ at?: string; children?: ReactNode }> = ({
-  at,
-  children,
-}) => {
+const Overcast: React.FC<{
+  at?: string;
+  per?: string;
+  children?: ReactNode;
+}> = ({ at, per, children }) => {
   const t = useTranslations('library');
   const nodes = cleanChildren(children);
-  const label = at ? `${t(slotLabelKey('overcast'))} (${at})` : t(slotLabelKey('overcast'));
-
-  if (!isBlockContent(nodes)) {
-    return (
-      <SlotRow name='overcast' label={label}>
-        {children}
-      </SlotRow>
-    );
-  }
+  const label = overcastLabel(
+    t(slotLabelKey('overcast')),
+    at,
+    per && t('overcast.per', { step: per }),
+  );
 
   return (
-    <section className={styles.tail} data-overcast data-overcast-at={at}>
+    <section
+      className={styles.tail}
+      data-overcast
+      data-overcast-at={at}
+      data-overcast-per={per}
+    >
       <p className={styles.overcastLabel} data-slot-label>
         {label}
       </p>
-      {children}
+      {isPhrase(nodes) ? <p data-slot-value>{children}</p> : children}
     </section>
   );
 };

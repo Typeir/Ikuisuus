@@ -294,6 +294,34 @@ export interface Spell {
 }
 
 /**
+ * Named mode of a spell's Overcast.
+ *
+ * @interface OvercastMode
+ * @property {string} name - Mode name.
+ * @property {number} from - Spell level the mode opens at, as written.
+ * @property {SpellEv} ev - Damage-per-cast inputs of the mode.
+ */
+export interface OvercastMode {
+  name: string;
+  from: number;
+  ev: SpellEv;
+}
+
+/**
+ * Overcast of a spell as its text writes it.
+ *
+ * @interface SpellOvercast
+ * @property {string} spell - Spell name.
+ * @property {number} step - Damage one Overcast step adds per target.
+ * @property {OvercastMode[]} modes - Named modes with damage.
+ */
+export interface SpellOvercast {
+  spell: string;
+  step: number;
+  modes: OvercastMode[];
+}
+
+/**
  * Everything the labs trees MDX pages author, read into the domain model.
  *
  * @interface TreesCorpus
@@ -301,12 +329,14 @@ export interface Spell {
  * @property {string} footer - Snapshot note shown under every page.
  * @property {Vocation[]} vocations - Vocations in file order.
  * @property {Spell[]} spells - Spells in catalogue order.
+ * @property {SpellOvercast[]} overcasts - Overcasts in file order.
  */
 export interface TreesCorpus {
   generated: string;
   footer: string;
   vocations: Vocation[];
   spells: Spell[];
+  overcasts: SpellOvercast[];
 }
 
 /**

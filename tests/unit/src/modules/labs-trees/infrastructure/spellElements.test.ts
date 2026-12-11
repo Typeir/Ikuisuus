@@ -9,6 +9,7 @@
 
 import { parseMdxElements } from '@/modules/labs-trees/infrastructure/mdxElements';
 import {
+  readOvercast,
   readSpell,
   spellSlug,
 } from '@/modules/labs-trees/infrastructure/spellElements';
@@ -134,5 +135,28 @@ describe('readSpell', () => {
         '<TierSpell catalogue={2} name="X" level={1} read={2} conf="odd" role="r" targets={1} rounds={1} action="a" />',
       ),
     ).toThrow('high | medium | low');
+  });
+});
+
+describe('readOvercast', () => {
+  it('reads the step and keeps only the modes that deal damage', () => {
+    const [el] = parseMdxElements(`
+<SpellOvercast spell="Excision" step={4.5}>
+  <OvercastMode name="Hollowing" from={6}>
+    <InstantDamage onCast={36} castTargets={3} castDefence="save" castHalf />
+  </OvercastMode>
+  <OvercastMode name="Husk" from={7} />
+</SpellOvercast>`);
+    expect(readOvercast(el)).toEqual({
+      spell: 'Excision',
+      step: 4.5,
+      modes: [
+        {
+          name: 'Hollowing',
+          from: 6,
+          ev: { kind: 'instant', fd: 36, ft: 3, fdef: 'save', fhalf: true },
+        },
+      ],
+    });
   });
 });

@@ -138,6 +138,9 @@
   "scaling": {
     "heading": "Progression"
   },
+  "overcast": {
+    "per": "per {step}"
+  },
   "monster": {
     "size": "Medium",
     "type": "creature",

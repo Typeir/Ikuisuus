@@ -7,7 +7,13 @@
  * @since 2026-12-09
  */
 
-import type { Spell, SpellDefence, SpellEv, SpellSide } from '../domain/types';
+import type {
+  Spell,
+  SpellDefence,
+  SpellEv,
+  SpellOvercast,
+  SpellSide,
+} from '../domain/types';
 import {
   childrenNamed,
   choiceAttr,
@@ -185,4 +191,23 @@ export function readSpell(el: MdxElement): CataloguedSpell {
     migration_dismissed: migration ? listAttr(migration, 'dismissed') : [],
   };
   return { catalogue: numberAttr(el, 'catalogue'), spell };
+}
+
+/**
+ * Reads a spell's Overcast element, keeping the named modes that deal damage.
+ *
+ * @param {MdxElement} el - `SpellOvercast` element.
+ * @returns {SpellOvercast} The Overcast.
+ */
+export function readOvercast(el: MdxElement): SpellOvercast {
+  return {
+    spell: textAttr(el, 'spell'),
+    step: numberAttr(el, 'step'),
+    modes: childrenNamed(el, 'OvercastMode').flatMap((mode) => {
+      const ev = readEv(mode);
+      return ev
+        ? [{ name: textAttr(mode, 'name'), from: numberAttr(mode, 'from'), ev }]
+        : [];
+    }),
+  };
 }

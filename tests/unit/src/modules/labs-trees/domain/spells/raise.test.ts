@@ -85,6 +85,17 @@ describe('raise', () => {
     expect(raisedPerCast(DARTS, 3, FLAT)).toBe(3);
   });
 
+  it('casts in the best named mode that is open', () => {
+    const moded: Rote = {
+      ...DARTS,
+      modes: [
+        { from: 3, perCast: 9 },
+        { from: 5, perCast: 2 },
+      ],
+    };
+    expect(totals(moded, FLAT, 5)).toEqual([4, 6, 18, 9, 9]);
+  });
+
   it('returns the gain a cast needs to break even', () => {
     expect([2, 3, 4, 5, 6].map((c) => breakEvenGain(c, 1))).toEqual([
       1,

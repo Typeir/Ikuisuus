@@ -65,6 +65,7 @@ describe('corpusFromElements', () => {
       footer: '',
       vocations: [],
       spells: [],
+      overcasts: [],
     });
   });
 });

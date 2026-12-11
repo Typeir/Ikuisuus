@@ -28,8 +28,8 @@ const TAG_OPEN = /^<([A-Z]\w*)\b/;
 const ATTRIBUTE = /([\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g;
 const BLOCK_LINE = /^<\/?(?:Trait|Action|Feature|Overcast|Attack|SpellList)\b[^>]*>\s*$/;
 const TABLE_LINE = /^\s*(?:<\/?Column\b[^>]*>|<Row\b[^>]*>.*<\/Row>)\s*$/;
-const OVERCAST_INLINE = /^<Overcast(?:\s+at=(?:"([^"]*)"|'([^']*)'))?>(.*)<\/Overcast>\s*$/;
-const OVERCAST_OPEN = /^<Overcast(?:\s+at=(?:"([^"]*)"|'([^']*)'))?>\s*$/;
+const OVERCAST_INLINE = /^<Overcast\b([^>]*)>(.*)<\/Overcast>\s*$/;
+const OVERCAST_OPEN = /^<Overcast\b([^>]*)>\s*$/;
 
 /**
  * Reads the tag that opens on a line
@@ -131,6 +131,22 @@ function blankBlockTags(lines: string[]): void {
 }
 
 /**
+ * Bold lead of an Overcast clause, with the gates its tag states.
+ *
+ * @param {string} attributes - Attribute text of the `<Overcast>` tag
+ * @returns {string} Lead such as `**Overcast (4th+) (per +1):**`
+ */
+function overcastLead(attributes: string): string {
+  const gates: Record<string, string> = {};
+  for (const match of attributes.matchAll(ATTRIBUTE)) {
+    const value = (match[2] ?? match[3] ?? '').trim();
+    if (value) gates[match[1]] = value;
+  }
+  const written = [gates.at, gates.per && `per ${gates.per}`].filter(Boolean).map((gate) => ` (${gate})`);
+  return `**Overcast${written.join('')}:**`;
+}
+
+/**
  * Restores a spell's blockquote header from its `<Spell>` tag and writes its
  * `<Overcast>` elements as the `**Overcast:**` lines the generator reads.
  *
@@ -174,14 +190,12 @@ export function unslotSpell(text: string): string {
   for (let i = 0; i < lines.length; i += 1) {
     const inline = lines[i].match(OVERCAST_INLINE);
     if (inline) {
-      const tier = inline[1] ?? inline[2];
-      lines[i] = `**Overcast${tier ? ` (${tier})` : ''}:** ${inline[3].trim()}`;
+      lines[i] = `${overcastLead(inline[1])} ${inline[2].trim()}`;
       continue;
     }
     const open = lines[i].match(OVERCAST_OPEN);
     if (open) {
-      const tier = open[1] ?? open[2];
-      lines[i] = `**Overcast${tier ? ` (${tier})` : ''}:**`;
+      lines[i] = overcastLead(open[1]);
       continue;
     }
     if (/^<\/Spell>\s*$/.test(lines[i])) {

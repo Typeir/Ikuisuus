@@ -36,6 +36,18 @@ export interface RaiseVariant {
 }
 
 /**
+ * Named mode of a rote.
+ *
+ * @interface RoteMode
+ * @property {number} from - Level the mode opens at.
+ * @property {number} perCast - Output of one cast in the mode.
+ */
+export interface RoteMode {
+  from: number;
+  perCast: number;
+}
+
+/**
  * Rote at its own spell level.
  *
  * @interface Rote
@@ -43,12 +55,14 @@ export interface RaiseVariant {
  * @property {number} casts - Casts the rote holds.
  * @property {number} perCast - Output of one cast.
  * @property {number} step - Output one Overcast step adds.
+ * @property {RoteMode[]} [modes] - Named modes.
  */
 export interface Rote {
   level: number;
   casts: number;
   perCast: number;
   step: number;
+  modes?: RoteMode[];
 }
 
 /**
@@ -98,7 +112,7 @@ export function raisedCasts(rote: Rote, to: number, v: RaiseVariant): number {
 }
 
 /**
- * Returns the output of every cast of a rote stored at a level.
+ * Returns the output of a rote stored at a level in its best open mode.
  *
  * @function raisedTotal
  * @param {Rote} rote - Rote.
@@ -109,9 +123,14 @@ export function raisedCasts(rote: Rote, to: number, v: RaiseVariant): number {
 export function raisedTotal(rote: Rote, to: number, v: RaiseVariant): number {
   const casts = raisedCasts(rote, to, v);
   const steps = to - rote.level;
-  return v.stepOn === 'cast'
-    ? casts * (rote.perCast + rote.step * steps)
-    : casts * rote.perCast + rote.step * steps;
+  const stepped =
+    v.stepOn === 'cast'
+      ? casts * (rote.perCast + rote.step * steps)
+      : casts * rote.perCast + rote.step * steps;
+  const mode = (rote.modes ?? [])
+    .filter((m) => m.from <= to)
+    .reduce((best, m) => Math.max(best, m.perCast), 0);
+  return Math.max(stepped, casts * mode);
 }
 
 /**
