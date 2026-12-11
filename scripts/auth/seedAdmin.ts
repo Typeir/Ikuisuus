@@ -102,7 +102,7 @@ export async function seedAdmin(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<string> {
   const backend = env.METADATA_BACKEND || 'fs';
-  const credentials = readAdminCredentials(process.cwd(), env);
+  const credentials = readAdminCredentials(env);
 
   if (backend === 'pg') await seedPostgres(credentials, env.DATABASE_URL);
   else if (backend === 'fs')

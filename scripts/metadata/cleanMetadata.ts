@@ -1,7 +1,7 @@
 /**
  * @fileoverview Metadata Sidecar Cleaner
  * @description Removes every `*.metadata.json` sidecar under `src/content/`
- * and `scripts/core/`, and deletes the `.meta/en` and `.meta/runtime` trees.
+ * and `scripts/core/`, and deletes the `.meta/en` tree.
  *
  * @module scripts/metadata/cleanMetadata
  * @version 1.0.0
@@ -57,15 +57,13 @@ async function main(): Promise<void> {
     path.join(ROOT, 'scripts', 'core'),
     '.metadata.json',
   );
-  for (const metaSub of ['en', 'runtime']) {
-    await fs.rm(path.join(ROOT, '.meta', metaSub), {
-      recursive: true,
-      force: true,
-    });
-  }
+  await fs.rm(path.join(ROOT, '.meta', 'en'), {
+    recursive: true,
+    force: true,
+  });
   process.stdout.write(
     `[clean-metadata] Removed ${contentDeleted} sidecars from src/content, ` +
-      `${coreDeleted} from scripts/core, and .meta/en + .meta/runtime.\n`,
+      `${coreDeleted} from scripts/core, and .meta/en.\n`,
   );
 }
 

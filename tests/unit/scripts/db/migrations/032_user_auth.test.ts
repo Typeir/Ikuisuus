@@ -81,7 +81,6 @@ const tableNames = async (): Promise<string[]> => {
 };
 
 const stubCredentials = (): void => {
-  vi.spyOn(process, 'cwd').mockReturnValue('/test-no-such-directory');
   vi.stubEnv('ADMIN_NAME', TEST_NAME);
   vi.stubEnv('ADMIN_PASSWORD', TEST_SECRET);
 };
@@ -102,7 +101,6 @@ describe('migration 032', () => {
   });
 
   it('creates nothing when the credentials are missing', async () => {
-    vi.spyOn(process, 'cwd').mockReturnValue('/test-no-such-directory');
     vi.stubEnv('ADMIN_NAME', '');
     vi.stubEnv('ADMIN_PASSWORD', '');
 

@@ -9,14 +9,9 @@
 
 import { verifyPassword } from '@/lib/db/auth/passwordHasher';
 import { ROLE_ADMIN } from '@/lib/db/auth/schemas';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
-import { tmpdir } from 'os';
-import { join } from 'path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
-  ADMIN_ENV_FILE,
   END_ADMIN_SESSIONS_SQL,
-  parseEnvFile,
   readAdminCredentials,
   UPSERT_ADMIN_SQL,
   upsertAdmin,
@@ -25,84 +20,10 @@ import {
 const TEST_NAME = 'Test-Master';
 const TEST_SECRET = 'test-passphrase-value';
 
-let cwd = '';
-
-const writeEnvFile = (lines: string[]): void => {
-  mkdirSync(join(cwd, '.ignore'), { recursive: true });
-  writeFileSync(join(cwd, ADMIN_ENV_FILE), lines.join('\n'));
-};
-
-describe('parseEnvFile', () => {
-  it('reads plain, exported and quoted assignments', () => {
-    const parsed = parseEnvFile(
-      [
-        '# a comment',
-        'PLAIN=one',
-        'export EXPORTED = two ',
-        'DOUBLE="three four"',
-        "SINGLE='five'",
-        'not an assignment',
-        'EMPTY=',
-      ].join('\r\n'),
-    );
-
-    expect(parsed).toEqual({
-      PLAIN: 'one',
-      EXPORTED: 'two',
-      DOUBLE: 'three four',
-      SINGLE: 'five',
-      EMPTY: '',
-    });
-  });
-});
-
 describe('readAdminCredentials', () => {
-  beforeEach(() => {
-    cwd = mkdtempSync(join(tmpdir(), 'admin-seed-'));
-  });
-
-  afterEach(() => {
-    rmSync(cwd, { recursive: true, force: true });
-  });
-
-  it('reads both values from the file and lower-cases the name', () => {
-    writeEnvFile([`ADMIN_NAME=${TEST_NAME}`, `ADMIN_PASSWORD=${TEST_SECRET}`]);
-
-    expect(readAdminCredentials(cwd, {})).toEqual({
-      username: 'test-master',
-      password: TEST_SECRET,
-    });
-  });
-
-  it('prefers the file over the environment', () => {
-    writeEnvFile([`ADMIN_NAME=${TEST_NAME}`, `ADMIN_PASSWORD=${TEST_SECRET}`]);
-
-    const credentials = readAdminCredentials(cwd, {
-      ADMIN_NAME: 'test-other',
-      ADMIN_PASSWORD: 'test-other-passphrase',
-    });
-
-    expect(credentials.username).toBe('test-master');
-    expect(credentials.password).toBe(TEST_SECRET);
-  });
-
-  it('takes a keychain reference from the environment instead', () => {
-    writeEnvFile([
-      'ADMIN_NAME=kc://ikuisuus/ADMIN_NAME',
-      'ADMIN_PASSWORD=kc://ikuisuus/ADMIN_PASSWORD',
-    ]);
-
+  it('reads both values and lower-cases the name', () => {
     expect(
-      readAdminCredentials(cwd, {
-        ADMIN_NAME: TEST_NAME,
-        ADMIN_PASSWORD: TEST_SECRET,
-      }),
-    ).toEqual({ username: 'test-master', password: TEST_SECRET });
-  });
-
-  it('falls back to the environment when the file is absent', () => {
-    expect(
-      readAdminCredentials(cwd, {
+      readAdminCredentials({
         ADMIN_NAME: TEST_NAME,
         ADMIN_PASSWORD: TEST_SECRET,
       }),
@@ -114,24 +35,22 @@ describe('readAdminCredentials', () => {
     ['the password', { ADMIN_NAME: TEST_NAME }],
     ['both', {}],
   ])('fails without %s and names no value', (_label, env) => {
-    const read = (): unknown => readAdminCredentials(cwd, env);
+    const read = (): unknown => readAdminCredentials(env);
 
     expect(read).toThrow(
-      `ADMIN_NAME and ADMIN_PASSWORD must be set in ${ADMIN_ENV_FILE} or in the environment`,
+      'ADMIN_NAME and ADMIN_PASSWORD must be set in the environment',
     );
     expect(read).not.toThrow(TEST_SECRET);
     expect(read).not.toThrow(TEST_NAME);
   });
 
-  it('defaults to the working directory and the process environment', () => {
-    vi.spyOn(process, 'cwd').mockReturnValue(cwd);
+  it('defaults to the process environment', () => {
     vi.stubEnv('ADMIN_NAME', TEST_NAME);
     vi.stubEnv('ADMIN_PASSWORD', TEST_SECRET);
 
     expect(readAdminCredentials().username).toBe('test-master');
 
     vi.unstubAllEnvs();
-    vi.restoreAllMocks();
   });
 });
 

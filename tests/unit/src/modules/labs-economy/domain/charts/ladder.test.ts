@@ -19,6 +19,7 @@ describe('ladderChart', () => {
     const svg = ladderChart({
       categories: ['I', 'II', 'III'],
       yLabel: 'gp',
+      xLabel: 'tier',
       format: 'coin',
       bands: [{ from: 0, to: 1, label: 'early' }],
       lines: [
@@ -36,6 +37,9 @@ describe('ladderChart', () => {
     expect(ends).toHaveLength(2);
     expect(Number(ends[1].attrs.y) - Number(ends[0].attrs.y)).toBe(13);
     expect(of(svg, 'rect')).toHaveLength(1);
+    expect(
+      of(svg, 'text').filter((t) => t.attrs.class === 'axis-title'),
+    ).toHaveLength(2);
   });
 
   it('draws a linear axis from yMin with one category', () => {

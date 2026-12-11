@@ -11,6 +11,24 @@ import { dataComponents } from './components/data/treesData';
 import { TreesFrame } from './components/frame/TreesFrame';
 import { TreesFinding } from './components/prose/TreesFinding';
 import { TreesSpellConstant } from './components/prose/TreesSpellConstant';
+import {
+  TreesBreakEvenChart,
+  TreesLevelsChart,
+  TreesRaiseChart,
+  TreesRulesChart,
+} from './components/spells/TreesCastingCharts';
+import {
+  TreesCastingLevels,
+  TreesCastingRules,
+  TreesFitGrowth,
+  TreesNativeDamage,
+} from './components/spells/TreesCastingSweep';
+import {
+  TreesBreakEvenTable,
+  TreesPlacementCount,
+  TreesPlacementTable,
+  TreesRaiseTable,
+} from './components/spells/TreesCastingTables';
 import { TreesSpellTiers } from './components/spells/TreesSpellTiers';
 import {
   TreesAspectsTable,
@@ -33,5 +51,17 @@ export const treesComponents: Record<string, unknown> = {
   TreesAspectsTable,
   TreesPointsTable,
   TreesSpellTiers,
+  TreesRaiseTable,
+  TreesBreakEvenTable,
+  TreesPlacementTable,
+  TreesPlacementCount,
+  TreesCastingRules,
+  TreesCastingLevels,
+  TreesNativeDamage,
+  TreesFitGrowth,
+  TreesRaiseChart,
+  TreesBreakEvenChart,
+  TreesRulesChart,
+  TreesLevelsChart,
   TreeVocation,
 };

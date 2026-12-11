@@ -61,7 +61,6 @@ describe('seedAdmin command-line entry', () => {
   };
 
   beforeEach(() => {
-    vi.spyOn(process, 'cwd').mockReturnValue('/test-no-such-directory');
     exit = vi
       .spyOn(process, 'exit')
       .mockImplementation((() => undefined) as never);

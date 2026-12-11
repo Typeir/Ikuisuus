@@ -4,6 +4,8 @@
  * @author Typeir
  * @version 2.0.0
  * @since 3.0.0
+ * @deprecated A Glaux TUI over Google `repo` or another multirepo manager replaces the in-house `ik`.
+ * @todo Replace `ik` with a Glaux TUI over Google `repo` or another multirepo manager.
  */
 
 import { cancel, intro, isCancel, note, outro, select } from '@clack/prompts';

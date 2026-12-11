@@ -4,6 +4,8 @@
  * @author Typeir
  * @version 1.0.0
  * @since 3.0.0
+ * @deprecated A Glaux TUI over Google `repo` or another multirepo manager replaces the in-house `ik`.
+ * @todo Replace `ik` with a Glaux TUI over Google `repo` or another multirepo manager.
  */
 
 import { log } from '@clack/prompts';
@@ -42,13 +44,8 @@ ${C.yellow}SHORTHAND (direct):${C.reset}
   ik status          Short status of both repos
   ik validate        Check for drift between repos
   ik clean-branches  Delete all branches except main (local + origin)
-  ik util <sub>      Utility scripts (tree-size, precompile-mdx, …)
-  ik auth <sub>      Auth helpers (generate-token, seed-admin, …)
-  ik clean <sub>     Clean workspace (translations, metadata, fullsize)
-  ik linkify [flags] Auto-link world content
-  ik scaffold [dry]  Scaffold placeholder content from links
-  ik migrate <sub>   Content-repo migration helpers
-  ik features gen    Generate feature metadata
+  ik run <name>      Run a registered script (seed-admin, generate-token, …)
+  ik run --list      List the registered scripts
   ik log [args]      Log both repos (default: --oneline -10)
   ik diff [args]     Diff both repos
   ik stash …         Stash both repos

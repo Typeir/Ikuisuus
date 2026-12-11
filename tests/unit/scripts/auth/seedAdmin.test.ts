@@ -179,12 +179,7 @@ describe('seedAdmin', () => {
     vi.restoreAllMocks();
   });
 
-  const outsideRepo = (): void => {
-    vi.spyOn(process, 'cwd').mockReturnValue('/test-no-such-directory');
-  };
-
   it('writes to the file store by default', async () => {
-    outsideRepo();
     vi.mocked(fsUserAdapter.findByUsername).mockResolvedValue(null);
 
     await expect(seedAdmin({ ...TEST_ENV })).resolves.toBe('fs');
@@ -195,7 +190,6 @@ describe('seedAdmin', () => {
   });
 
   it('writes to Postgres when the backend is pg', async () => {
-    outsideRepo();
 
     await expect(
       seedAdmin({
@@ -209,7 +203,6 @@ describe('seedAdmin', () => {
   });
 
   it('rejects an unknown backend', async () => {
-    outsideRepo();
 
     await expect(
       seedAdmin({ ...TEST_ENV, METADATA_BACKEND: 'sqlite' }),
@@ -217,7 +210,6 @@ describe('seedAdmin', () => {
   });
 
   it('reads the process environment when none is passed', async () => {
-    outsideRepo();
     vi.stubEnv('ADMIN_NAME', '');
     vi.stubEnv('ADMIN_PASSWORD', '');
 

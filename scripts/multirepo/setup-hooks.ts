@@ -7,6 +7,8 @@
  * @author Typeir
  * @version 1.2.0
  * @since 2.0.0
+ * @deprecated A Glaux TUI over Google `repo` or another multirepo manager replaces the in-house `ik`.
+ * @todo Replace `ik` with a Glaux TUI over Google `repo` or another multirepo manager.
  */
 
 import {

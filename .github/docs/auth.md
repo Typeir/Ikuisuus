@@ -70,8 +70,8 @@ Admin-only data and prose render in server components. A client component ships 
 
 ## Master User
 
-Migration 032 creates the tables and upserts the master user as role 1. It reads `ADMIN_NAME` and `ADMIN_PASSWORD` from `.ignore/KV.env`, then from the environment, and fails when either is missing. A `kc://` value in the file counts as missing, so start the command through `kc run`. Neither the password nor the hash is logged.
+Migration 032 creates the tables and upserts the master user as role 1. It reads `ADMIN_NAME` and `ADMIN_PASSWORD` from the environment only and fails when either is missing. Neither the password nor the hash is logged.
 
-`db:init` records 032 as applied without running it. On a fresh database run `ik auth seed-admin` after it. The same command resets the master password.
+`db:init` records 032 as applied without running it. On a fresh database run `ik run seed-admin` after it. The same command resets the master password. On the development machine the two values are keychain entries of the same names under `ikuisuus/`; pass each to the command with `kc run -k`.
 
 The deploy job passes the two names from the `hetzner` environment secrets to `db:migrate`.

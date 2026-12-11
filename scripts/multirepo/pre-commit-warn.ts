@@ -6,6 +6,8 @@
  * @author Typeir
  * @version 1.0.0
  * @since 2026-04-02
+ * @deprecated A Glaux TUI over Google `repo` or another multirepo manager replaces the in-house `ik`.
+ * @todo Replace `ik` with a Glaux TUI over Google `repo` or another multirepo manager.
  */
 import { spawnSync } from 'child_process';
 import { existsSync, statSync } from 'fs';

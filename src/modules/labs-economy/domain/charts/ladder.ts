@@ -52,6 +52,7 @@ export interface LadderBandInput {
  * @property {number} [yMin] - Linear axis bottom.
  * @property {string} [format] - Y format name.
  * @property {string} [yLabel] - Y axis title.
+ * @property {string} [xLabel] - X axis title.
  * @property {string} [ariaLabel] - Accessible name.
  * @property {LadderBandInput[]} [bands] - Shaded bands.
  */
@@ -64,6 +65,7 @@ export interface LadderInput {
   yMin?: number;
   format?: string;
   yLabel?: string;
+  xLabel?: string;
   ariaLabel?: string;
   bands?: LadderBandInput[];
 }
@@ -83,6 +85,7 @@ export function ladderChart(input: LadderInput): SvgNode {
     log = true,
     yMin,
     yLabel = '',
+    xLabel = '',
     ariaLabel = 'line chart',
     bands = [],
   } = input;
@@ -158,6 +161,18 @@ export function ladderChart(input: LadderInput): SvgNode {
           transform: `rotate(-90 14 ${midY})`,
         },
         yLabel,
+      ),
+    );
+  if (xLabel)
+    nodes.push(
+      txt(
+        {
+          x: (L + width - R) / 2,
+          y: height - 4,
+          'text-anchor': 'middle',
+          class: 'axis-title',
+        },
+        xLabel,
       ),
     );
   for (const l of lines) {

@@ -58,7 +58,7 @@ export const DOWN_STATEMENTS: string[] = [
 ];
 
 /**
- * Creates the tables, then seeds the master user from `.ignore/KV.env` or the environment.
+ * Creates the tables, then seeds the master user from the environment.
  *
  * @param {SeedClient} client - Client inside the runner's transaction
  * @returns {Promise<void>}

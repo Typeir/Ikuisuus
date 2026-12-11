@@ -2,7 +2,7 @@
  * @fileoverview Reads the master user's credentials and writes that user, without ever printing either.
  *
  * @module scripts/auth/adminSeed
- * @version 1.0.0
+ * @version 2.0.0
  * @author Typeir
  * @since 2026-12-09
  */
@@ -10,22 +10,6 @@
 import { hashPassword } from '@/lib/db/auth/passwordHasher';
 import { ROLE_ADMIN } from '@/lib/db/auth/schemas';
 import { normalizeUsername } from '@/lib/db/auth/userAdapter';
-import { existsSync, readFileSync } from 'fs';
-import { resolve } from 'path';
-
-/**
- * Git-ignored file that holds the master user's name and password.
- *
- * @type {string}
- */
-export const ADMIN_ENV_FILE = '.ignore/KV.env';
-
-/**
- * Prefix of a value that names a keychain entry in place of the secret.
- *
- * @type {string}
- */
-const KEYCHAIN_PREFIX = 'kc://';
 
 /**
  * Name and password of the master user.
@@ -66,48 +50,20 @@ export const UPSERT_ADMIN_SQL = `
 export const END_ADMIN_SESSIONS_SQL = 'DELETE FROM "session" WHERE "user" = $1';
 
 /**
- * Parses the `KEY=VALUE` lines of a dotenv file.
+ * Reads the master user's credentials from the environment.
  *
- * @param {string} text - File content
- * @returns {Record<string, string>} Values by key, quotes removed
- */
-export function parseEnvFile(text: string): Record<string, string> {
-  const values: Record<string, string> = {};
-  for (const line of text.split(/\r?\n/)) {
-    const match =
-      /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
-    if (match) values[match[1]] = match[2].replace(/^(['"])(.*)\1$/, '$2');
-  }
-  return values;
-}
-
-/**
- * Reads the master user's credentials from the env file, then from the environment.
- *
- * @param {string} [cwd] - Directory that holds the `.ignore` folder
- * @param {NodeJS.ProcessEnv} [env] - Environment used when the file lacks a value or names a keychain entry
+ * @param {NodeJS.ProcessEnv} [env] - Environment that holds `ADMIN_NAME` and `ADMIN_PASSWORD`
  * @returns {AdminCredentials} Name and password
  * @throws {Error} When either value is missing, with a message that names no value
  */
 export function readAdminCredentials(
-  cwd: string = process.cwd(),
   env: NodeJS.ProcessEnv = process.env,
 ): AdminCredentials {
-  const file = resolve(cwd, ADMIN_ENV_FILE);
-  const fromFile = existsSync(file)
-    ? parseEnvFile(readFileSync(file, 'utf-8'))
-    : {};
-
-  const pick = (key: string): string | undefined => {
-    const value = fromFile[key];
-    return value && !value.startsWith(KEYCHAIN_PREFIX) ? value : env[key];
-  };
-
-  const username = pick('ADMIN_NAME');
-  const password = pick('ADMIN_PASSWORD');
+  const username = env.ADMIN_NAME;
+  const password = env.ADMIN_PASSWORD;
   if (!username || !password) {
     throw new Error(
-      `ADMIN_NAME and ADMIN_PASSWORD must be set in ${ADMIN_ENV_FILE} or in the environment`,
+      'ADMIN_NAME and ADMIN_PASSWORD must be set in the environment',
     );
   }
   return { username: normalizeUsername(username), password };
