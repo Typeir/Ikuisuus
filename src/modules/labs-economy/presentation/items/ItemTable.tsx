@@ -173,7 +173,7 @@ export const ItemTable = ({
     <thead>
       <tr>
         {columns.map((c, i) => (
-          <th key={c} className={numeric.includes(i) ? NUM_CELL : undefined}>
+          <th key={i} className={numeric.includes(i) ? NUM_CELL : undefined}>
             {c}
           </th>
         ))}

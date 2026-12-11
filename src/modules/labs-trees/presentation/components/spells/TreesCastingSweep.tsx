@@ -1,5 +1,5 @@
 /**
- * @fileoverview Rule sweep and per-level tables of the labs casting page, counted from the spell data.
+ * @fileoverview Rule sweep of the labs casting page, counted from the spell data.
  *
  * @module modules/labs-trees/presentation/components/spells/TreesCastingSweep
  * @version 1.0.0
@@ -18,16 +18,10 @@ import {
   type Build,
   type NamedRote,
 } from '../../../domain/spells/castingRules';
-import {
-  levelRows,
-  parsePlacements,
-  stretchDamage,
-  type CasterKnobs,
-} from '../../../domain/spells/celerity';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
 import { RAISE_VARIANTS } from '../../../domain/spells/raise';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
-import { num, numbers, numCells, numHeads } from './TreesCastingTables';
+import { num, numbers } from './TreesCastingTables';
 
 /**
  * Props of the rule sweep.
@@ -40,37 +34,6 @@ export interface TreesCastingRulesProps {
   gains: string;
   top: string;
   pace: string;
-}
-
-/**
- * Props of the per-level table.
- *
- * @property {string} pace - Vocation levels per spell level.
- * @property {string} cap - Highest spell level.
- * @property {string} score - Casting score.
- * @property {string} placement - One placement in the `parsePlacements` format.
- * @property {string} perUse - Extra casts one use burns.
- * @property {string} add - Attunement a rote costs above its level.
- * @property {string} rounds - Shortest and longest fight in rounds.
- * @property {string} fights - Fights per Recovery.
- * @property {string} levels - Last vocation level.
- * @property {string} casts - Casts of the 1st-level rote.
- * @property {string} dart - Damage of one cast of the 1st-level rote.
- * @property {string} mark - Level to mark.
- */
-export interface TreesCastingLevelsProps {
-  pace: string;
-  cap: string;
-  score: string;
-  placement: string;
-  perUse: string;
-  add: string;
-  rounds: string;
-  fights: string;
-  levels: string;
-  casts: string;
-  dart: string;
-  mark: string;
 }
 
 /**
@@ -97,29 +60,6 @@ const STEP_ON: Readonly<Record<string, string>> = {
 };
 
 /**
- * Reads the caster knobs of the per-level props.
- *
- * @function casterKnobs
- * @param {TreesCastingLevelsProps} props - Per-level props.
- * @returns {CasterKnobs} Knobs.
- */
-export function casterKnobs(
-  props: Omit<TreesCastingLevelsProps, 'rounds' | 'fights' | 'dart' | 'mark'>,
-): CasterKnobs {
-  return {
-    pace: Number(props.pace),
-    cap: Number(props.cap),
-    score: Number(props.score),
-    placement: parsePlacements(props.placement)[0],
-    perUse: Number(props.perUse),
-    add: Number(props.add),
-    levels: Number(props.levels),
-    topCasts: DEFAULT_KNOBS.base,
-    wideCasts: Number(props.casts),
-  };
-}
-
-/**
  * Describes a build and the bar it is held against.
  *
  * @function buildText
@@ -130,18 +70,6 @@ function buildText(b: Build | null): string {
   return b
     ? `${b.name} ${b.level}→${b.to}: ${num(b.value)} against ${num(b.bar)}`
     : 'none';
-}
-
-/**
- * Formats a range.
- *
- * @function range
- * @param {number} a - Low end.
- * @param {number} b - High end.
- * @returns {string} Text.
- */
-function range(a: number, b: number): string {
-  return `${num(a)}–${num(b)}`;
 }
 
 /**
@@ -252,76 +180,6 @@ export const TreesCastingRules = ({
         Number(top),
       ),
     ),
-  );
-};
-
-/**
- * Renders what a caster's attunement buys at every level, top-level rotes against 1st-level ones.
- *
- * @param {TreesCastingLevelsProps} props - Caster, placement and fight knobs.
- * @returns {React.ReactElement} Per-level table.
- */
-export const TreesCastingLevels = (
-  props: TreesCastingLevelsProps,
-): React.ReactElement => {
-  const native = nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
-  const [short, long] = numbers(props.rounds);
-  const fights = Number(props.fights);
-  const side = (casts: number, perCast: number, k: number): string[] => [
-    String(casts),
-    num(Math.min(k, casts) * perCast),
-    range(
-      Math.min(casts, k * short) * perCast,
-      Math.min(casts, k * long) * perCast,
-    ),
-    String(Math.ceil(casts / k)),
-  ];
-  return (
-    <Table>
-      {numHeads([
-        'Level',
-        'Attunement',
-        'Top spell level',
-        'Casts a turn',
-        'Top rotes: casts',
-        'a turn',
-        'a fight',
-        'turns to empty',
-        '1st-level rotes: casts',
-        'a turn',
-        'a fight',
-        'turns to empty',
-        'Recovery gain of the mass cast',
-      ])}
-      <tbody>
-        {levelRows(casterKnobs(props)).map(
-          ({ level, budget, top, perTurn: k, tall, wide }) => {
-            const gain = (turns: number): number =>
-              stretchDamage(tall.casts, native[top], k, turns, native[0]) -
-              stretchDamage(tall.casts, native[top], 1, turns, native[0]);
-            return (
-              <tr key={level}>
-                <td className={NUM_CELL}>
-                  {String(level) === props.mark ? (
-                    <strong>{level}</strong>
-                  ) : (
-                    level
-                  )}
-                </td>
-                {numCells([
-                  budget,
-                  top,
-                  k,
-                  ...side(tall.casts, native[top], k),
-                  ...side(wide.casts, Number(props.dart), k),
-                  range(gain(fights * short), gain(fights * long)),
-                ])}
-              </tr>
-            );
-          },
-        )}
-      </tbody>
-    </Table>
   );
 };
 

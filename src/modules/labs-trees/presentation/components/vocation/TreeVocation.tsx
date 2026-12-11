@@ -121,8 +121,8 @@ export const TreeVocation = ({
         <Card>
           <h2 className={treesStyles.cardTitle}>Aspect candidates</h2>
           {v.aspects.length ? (
-            v.aspects.map((a) => (
-              <Callout key={a.group + a.why} tone='draft' tag='Claude'>
+            v.aspects.map((a, i) => (
+              <Callout key={i} tone='draft' tag='Claude'>
                 <span className={treesStyles.pill}>{a.group}</span> {a.why}
               </Callout>
             ))

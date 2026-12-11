@@ -46,8 +46,8 @@ export const TreesOverviewTable = (): React.ReactElement => (
   <Table>
     <thead>
       <tr>
-        {OVERVIEW_HEADS.map(([h, num]) => (
-          <th key={h} className={num ? NUM_CELL : undefined}>
+        {OVERVIEW_HEADS.map(([h, num], i) => (
+          <th key={i} className={num ? NUM_CELL : undefined}>
             {h}
           </th>
         ))}

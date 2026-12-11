@@ -13,12 +13,14 @@ import { TreesFinding } from './components/prose/TreesFinding';
 import { TreesSpellConstant } from './components/prose/TreesSpellConstant';
 import {
   TreesBreakEvenChart,
-  TreesLevelsChart,
   TreesRaiseChart,
   TreesRulesChart,
 } from './components/spells/TreesCastingCharts';
 import {
   TreesCastingLevels,
+  TreesLevelsChart,
+} from './components/spells/TreesCastingLevels';
+import {
   TreesCastingRules,
   TreesFitGrowth,
   TreesNativeDamage,
@@ -34,6 +36,12 @@ import {
   TreesTierChart,
   TreesWrittenRules,
 } from './components/spells/TreesOvercastTables';
+import {
+  TreesCantripChart,
+  TreesLimitChart,
+  TreesReachChart,
+  TreesReachTable,
+} from './components/spells/TreesScalingCharts';
 import { TreesSpellTiers } from './components/spells/TreesSpellTiers';
 import {
   TreesAspectsTable,
@@ -68,6 +76,10 @@ export const treesComponents: Record<string, unknown> = {
   TreesBreakEvenChart,
   TreesRulesChart,
   TreesLevelsChart,
+  TreesLimitChart,
+  TreesCantripChart,
+  TreesReachChart,
+  TreesReachTable,
   TreesNamedOvercasts,
   TreesWrittenRules,
   TreesTierChart,

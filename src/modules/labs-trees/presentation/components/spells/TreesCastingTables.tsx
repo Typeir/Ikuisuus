@@ -122,8 +122,8 @@ export function numHeads(heads: readonly string[]): React.ReactElement {
   return (
     <thead>
       <tr>
-        {heads.map((h) => (
-          <th key={h} className={NUM_CELL}>
+        {heads.map((h, i) => (
+          <th key={i} className={NUM_CELL}>
             {h}
           </th>
         ))}
@@ -202,8 +202,8 @@ export const TreesBreakEvenTable = ({
   <Table>
     {numHeads(['Casts', ...numbers(steps).map((s) => `+${s}`)])}
     <tbody>
-      {numbers(casts).map((c) => (
-        <tr key={c}>
+      {numbers(casts).map((c, i) => (
+        <tr key={i}>
           {numCells([
             c,
             ...numbers(steps).map(
@@ -244,16 +244,16 @@ export const TreesPlacementTable = ({
           <th>Placement</th>
           <th>Celerity at</th>
           <th>Casting at</th>
-          {[1 + n, 1 + 2 * n].map((k) => (
-            <th key={k} className={NUM_CELL}>
+          {[1 + n, 1 + 2 * n].map((k, i) => (
+            <th key={i} className={NUM_CELL}>
               {k} casts from
             </th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {parsePlacements(placements).map((p) => (
-          <tr key={p.name}>
+        {parsePlacements(placements).map((p, i) => (
+          <tr key={i}>
             <td>{p.name}</td>
             <td>{p.celerity.join(', ') || 'never'}</td>
             <td>{p.casting.join(', ') || 'never'}</td>

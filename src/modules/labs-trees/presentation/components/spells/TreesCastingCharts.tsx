@@ -19,11 +19,9 @@ import {
 import {
   damageRotes,
   fitGrowth,
-  nativeByLevel,
   overBudget,
   overNative,
 } from '../../../domain/spells/castingRules';
-import { levelRows } from '../../../domain/spells/celerity';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
 import {
   breakEvenGain,
@@ -36,11 +34,7 @@ import {
   type Rote,
 } from '../../../domain/spells/raise';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
-import {
-  casterKnobs,
-  LOSS,
-  type TreesCastingLevelsProps,
-} from './TreesCastingSweep';
+import { LOSS } from './TreesCastingSweep';
 import { numbers } from './TreesCastingTables';
 
 /**
@@ -103,20 +97,6 @@ export interface TreesRulesChartProps extends ChartLabels {
   pace: string;
   add: string;
   rule: 'native' | 'budget';
-}
-
-/**
- * Props of the per-level chart.
- *
- * @property {'turn' | 'empty'} show - Damage a turn, or turns to empty.
- * @property {string} names - Names of the top-rote, 1st-level and single-cast lines, joined by `;`.
- */
-export interface TreesLevelsChartProps
-  extends
-    ChartLabels,
-    Omit<TreesCastingLevelsProps, 'rounds' | 'fights' | 'mark'> {
-  show: 'turn' | 'empty';
-  names: string;
 }
 
 /**
@@ -284,53 +264,5 @@ export const TreesRulesChart = (
         }),
       })),
     ),
-  });
-};
-
-/**
- * Renders the damage of a turn or the turns to empty at every level.
- *
- * @param {TreesLevelsChartProps} props - Caster, placement and labels.
- * @returns {React.ReactElement} Per-level chart.
- */
-export const TreesLevelsChart = (
-  props: TreesLevelsChartProps,
-): React.ReactElement => {
-  const native = nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
-  const rows = levelRows(casterKnobs(props));
-  const [tall, wide, single] = props.names.split(';');
-  const dart = Number(props.dart);
-  const turn = props.show === 'turn';
-  const lines: Omit<LadderLineInput, 'colour'>[] = [
-    {
-      name: tall,
-      values: rows.map((r) =>
-        turn
-          ? Math.min(r.perTurn, r.tall.casts) * native[r.top]
-          : Math.ceil(r.tall.casts / r.perTurn),
-      ),
-    },
-    {
-      name: wide,
-      values: rows.map((r) =>
-        turn
-          ? Math.min(r.perTurn, r.wide.casts) * dart
-          : Math.ceil(r.wide.casts / r.perTurn),
-      ),
-    },
-    {
-      name: single,
-      dashed: true,
-      values: rows.map((r) => (turn ? native[r.top] : null)),
-    },
-  ];
-  return ladder({
-    categories: rows.map((r) => String(r.level)),
-    log: turn,
-    format: 'num0',
-    yLabel: props.yLabel,
-    xLabel: props.xLabel,
-    ariaLabel: props.ariaLabel,
-    lines: coloured(lines),
   });
 };

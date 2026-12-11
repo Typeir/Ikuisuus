@@ -11,9 +11,13 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  bestTurn,
   castsPerTurn,
+  castsWithin,
   levelRows,
+  limitAt,
   loadout,
+  parseLimit,
   parsePlacements,
   placementGrid,
   stretchDamage,
@@ -35,6 +39,51 @@ describe('celerity', () => {
     expect(castsPerTurn(p, 28, 2)).toBe(5);
     expect(castsPerTurn({ ...p, celerity: [] }, 30, 1)).toBe(2);
     expect(castsPerTurn({ ...p, casting: [] }, 30, 1)).toBe(1);
+  });
+
+  it('holds a mass cast to the attunement one casting may spend', () => {
+    expect(castsWithin(3, 2, 6)).toBe(3);
+    expect(castsWithin(3, 2, 5)).toBe(2);
+    expect(castsWithin(3, 9, 16)).toBe(1);
+    expect(castsWithin(3, 9, 18)).toBe(2);
+    expect(castsWithin(1, 2, 99)).toBe(1);
+  });
+
+  it('reads the limit steps and the one in force', () => {
+    const steps = parseLimit('16:8,8:4');
+    expect(steps).toEqual([
+      { from: 8, limit: 4 },
+      { from: 16, limit: 8 },
+    ]);
+    expect([7, 8, 15, 16, 30].map((l) => limitAt(steps, l))).toEqual([
+      Infinity,
+      4,
+      4,
+      8,
+      8,
+    ]);
+    expect(parseLimit('')).toEqual([]);
+    expect(limitAt([], 30)).toBe(Infinity);
+  });
+
+  it('finds the best turn under the limit', () => {
+    const perCast = [0, 10, 25, 30];
+    expect(bestTurn(perCast, 3, 3, 1, Infinity)).toEqual({
+      level: 3,
+      casts: 3,
+      damage: 90,
+    });
+    expect(bestTurn(perCast, 3, 3, 1, 6)).toEqual({
+      level: 2,
+      casts: 2,
+      damage: 50,
+    });
+    expect(bestTurn(perCast, 3, 3, 1, 4)).toEqual({
+      level: 3,
+      casts: 1,
+      damage: 30,
+    });
+    expect(bestTurn([0, 10, 20], 2, 2, 1, 4).level).toBe(1);
   });
 
   it('counts the placement grid by hand for two levels', () => {
@@ -65,6 +114,7 @@ describe('celerity', () => {
       levels: 22,
       topCasts: 3,
       wideCasts: 4,
+      limit: parseLimit('12:10'),
     });
     expect(rows).toHaveLength(22);
     expect(rows[21]).toEqual({
@@ -72,6 +122,9 @@ describe('celerity', () => {
       budget: 27,
       top: 9,
       perTurn: 2,
+      limit: 10,
+      tallTurn: 1,
+      wideTurn: 2,
       tall: { rotes: 2, casts: 6 },
       wide: { rotes: 13, casts: 52 },
     });

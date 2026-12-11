@@ -91,7 +91,7 @@ export const PriceList = ({
         <thead>
           <tr>
             {copy.priceHeads.map((h, i) => (
-              <th key={h} className={i === 1 ? NUM_CELL : undefined}>
+              <th key={i} className={i === 1 ? NUM_CELL : undefined}>
                 {h}
               </th>
             ))}

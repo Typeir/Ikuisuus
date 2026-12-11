@@ -150,8 +150,8 @@ export const VocationWorkbench = ({
         on={on}
       />
       <Legend>
-        {copy.legendLines.map(([cls, label]) => (
-          <span key={label}>
+        {copy.legendLines.map(([cls, label], i) => (
+          <span key={i}>
             <span className={LINE_CLASS[cls]} />
             {label}
           </span>

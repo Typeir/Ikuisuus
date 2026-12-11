@@ -13,7 +13,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   TreesBreakEvenChart,
-  TreesLevelsChart,
   TreesRaiseChart,
   TreesRulesChart,
 } from '@/modules/labs-trees/presentation/components/spells/TreesCastingCharts';
@@ -42,24 +41,6 @@ const raise = (show: 'rote' | 'cast'): HTMLElement =>
       add='1'
       last='9'
       show={show}
-      {...LABELS}
-    />,
-  ).container;
-
-const levels = (show: 'turn' | 'empty'): HTMLElement =>
-  render(
-    <TreesLevelsChart
-      pace='2'
-      cap='9'
-      score='5'
-      placement='Gaps:8,24/12,28'
-      perUse='1'
-      add='1'
-      levels='30'
-      casts='4'
-      dart='3.5'
-      show={show}
-      names='Top;First;Single'
       {...LABELS}
     />,
   ).container;
@@ -114,20 +95,5 @@ describe('TreesRulesChart', () => {
     expect(native.querySelector('polyline')?.getAttribute('points')).not.toBe(
       chart('budget').querySelector('polyline')?.getAttribute('points'),
     );
-  });
-});
-
-describe('TreesLevelsChart', () => {
-  it('draws the turn of both loadouts and of one cast', () => {
-    const s = shape(levels('turn'));
-    expect(s).toMatchObject({ lines: 3, dots: 90 });
-    expect(s.text).toContain('Single');
-  });
-
-  it('draws the turns to empty without the single cast', () => {
-    const s = shape(levels('empty'));
-    expect(s.dots).toBe(60);
-    expect(s.text).toContain('First');
-    expect(s.text).not.toContain('Single');
   });
 });

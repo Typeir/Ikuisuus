@@ -144,7 +144,7 @@ const SpellTableRow = ({
         {v.listFit.length ? (
           <div className={styles.listFit}>
             {v.listFit.map((line, i) => (
-              <Fragment key={line}>
+              <Fragment key={i}>
                 {i ? <br /> : null}
                 {line}
               </Fragment>
@@ -153,8 +153,8 @@ const SpellTableRow = ({
         ) : null}
       </td>
       <td className={styles.migration}>
-        {v.tags.map((t) => (
-          <span key={t} className={treesStyles.pill}>
+        {v.tags.map((t, i) => (
+          <span key={i} className={treesStyles.pill}>
             {t}
           </span>
         ))}
@@ -178,7 +178,7 @@ export const SpellTable = ({
     <thead>
       <tr>
         {copy.heads.map((h, i) => (
-          <th key={h} className={i >= 1 && i <= 7 ? NUM_CELL : undefined}>
+          <th key={i} className={i >= 1 && i <= 7 ? NUM_CELL : undefined}>
             {h}
           </th>
         ))}

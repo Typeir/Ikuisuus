@@ -70,7 +70,7 @@ export const PointsTableView = ({
         <thead>
           <tr>
             {copy.heads.map((h, i) => (
-              <th key={h} className={i > 2 ? NUM_CELL : undefined}>
+              <th key={i} className={i > 2 ? NUM_CELL : undefined}>
                 {h}
               </th>
             ))}
@@ -86,7 +86,7 @@ export const PointsTableView = ({
               <td>
                 {r.short.length ? (
                   r.short.map((x, i) => (
-                    <span key={x.name}>
+                    <span key={i}>
                       {i ? ', ' : ''}
                       <span className={styles.zero}>{x.name}</span> ({x.short}{' '}
                       at {x.at})

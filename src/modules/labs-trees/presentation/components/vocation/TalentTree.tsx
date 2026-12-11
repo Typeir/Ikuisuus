@@ -111,9 +111,9 @@ const TreeNode = ({
       <Tooltip content={<TipBody tip={tip} />}>
         {node.dots.length ? (
           <span className={styles.dm}>
-            {node.dots.map((d) => (
+            {node.dots.map((d, i) => (
               <i
-                key={d.type}
+                key={i}
                 style={{ background: stratumColour(d.stratum) }}
                 title={d.type}
               />
@@ -184,9 +184,9 @@ export const TalentTree = ({
       <div
         className={styles.tree}
         style={{ width: section.W, height: section.H }}>
-        {section.heads.map((h) => (
+        {section.heads.map((h, i) => (
           <div
-            key={h.left}
+            key={i}
             className={styles.colhead}
             style={{ left: h.left, width: h.width }}>
             {h.label}

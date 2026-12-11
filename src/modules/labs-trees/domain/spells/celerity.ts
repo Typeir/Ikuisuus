@@ -48,6 +48,63 @@ export interface Loadout {
 }
 
 /**
+ * Attunement limit of one casting from a vocation level on.
+ *
+ * @interface LimitStep
+ * @property {number} from - First vocation level of the step.
+ * @property {number} limit - Most attunement one casting may spend.
+ */
+export interface LimitStep {
+  from: number;
+  limit: number;
+}
+
+/**
+ * Best single-spell turn a caster has.
+ *
+ * @interface BestTurn
+ * @property {number} level - Spell level of the rote.
+ * @property {number} casts - Casts in the turn.
+ * @property {number} damage - Damage of the turn.
+ */
+export interface BestTurn {
+  level: number;
+  casts: number;
+  damage: number;
+}
+
+/**
+ * Parses `level:limit` steps joined by commas.
+ *
+ * @function parseLimit
+ * @param {string} text - Steps, or an empty string for no limit.
+ * @returns {LimitStep[]} Steps in order of level.
+ */
+export function parseLimit(text: string): LimitStep[] {
+  return text
+    .split(',')
+    .filter(Boolean)
+    .map((part) => part.split(':').map(Number))
+    .map(([from, limit]) => ({ from, limit }))
+    .sort((a, b) => a.from - b.from);
+}
+
+/**
+ * Returns the attunement limit in force at a level.
+ *
+ * @function limitAt
+ * @param {readonly LimitStep[]} steps - Steps in order of level.
+ * @param {number} level - Vocation level.
+ * @returns {number} Limit, or infinity before the first step.
+ */
+export function limitAt(steps: readonly LimitStep[], level: number): number {
+  return steps.reduce(
+    (limit, s) => (s.from <= level ? s.limit : limit),
+    Infinity,
+  );
+}
+
+/**
  * Parses `name:celerity levels/casting levels` entries joined by `;`.
  *
  * @function parsePlacements
@@ -86,6 +143,48 @@ export function castsPerTurn(
     xs.filter((x) => x <= level).length;
   const minors = 1 + held(p.celerity);
   return 1 + perUse * Math.min(minors, held(p.casting));
+}
+
+/**
+ * Returns the casts of one rote a turn allows under the attunement limit of a casting.
+ *
+ * @function castsWithin
+ * @param {number} perTurn - Casts a turn the features allow.
+ * @param {number} price - Attunement of the rote.
+ * @param {number} limit - Most attunement one casting may spend.
+ * @returns {number} Casts a turn, at least 1.
+ */
+export function castsWithin(
+  perTurn: number,
+  price: number,
+  limit: number,
+): number {
+  return Math.max(1, Math.min(perTurn, Math.floor(limit / price)));
+}
+
+/**
+ * Returns the single-spell turn that deals the most damage under an attunement limit.
+ *
+ * @function bestTurn
+ * @param {Readonly<Record<number, number>>} perCast - Damage of one cast by spell level.
+ * @param {number} top - Top spell level held.
+ * @param {number} perTurn - Casts a turn the features allow.
+ * @param {number} add - Attunement a rote costs above its level.
+ * @param {number} limit - Most attunement one casting may spend.
+ * @returns {BestTurn} Best turn, the lowest level on a tie.
+ */
+export function bestTurn(
+  perCast: Readonly<Record<number, number>>,
+  top: number,
+  perTurn: number,
+  add: number,
+  limit: number,
+): BestTurn {
+  return Array.from({ length: top }, (_, i) => {
+    const level = i + 1;
+    const casts = castsWithin(perTurn, rotePrice(level, add), limit);
+    return { level, casts, damage: casts * perCast[level] };
+  }).reduce((best, t) => (t.damage > best.damage ? t : best));
 }
 
 /**
@@ -170,6 +269,7 @@ export function stretchDamage(
  * @property {number} levels - Last vocation level.
  * @property {number} topCasts - Casts of a top-level rote.
  * @property {number} wideCasts - Casts of the 1st-level rote.
+ * @property {LimitStep[]} limit - Attunement limit steps of one casting.
  */
 export interface CasterKnobs {
   pace: number;
@@ -181,6 +281,7 @@ export interface CasterKnobs {
   levels: number;
   topCasts: number;
   wideCasts: number;
+  limit: LimitStep[];
 }
 
 /**
@@ -190,7 +291,10 @@ export interface CasterKnobs {
  * @property {number} level - Vocation level.
  * @property {number} budget - Attunement budget.
  * @property {number} top - Top spell level.
- * @property {number} perTurn - Casts a turn.
+ * @property {number} perTurn - Casts a turn the features allow.
+ * @property {number} limit - Attunement limit of one casting.
+ * @property {number} tallTurn - Casts a turn of a top-level rote under the limit.
+ * @property {number} wideTurn - Casts a turn of a 1st-level rote under the limit.
  * @property {Loadout} tall - Whole budget in top-level rotes.
  * @property {Loadout} wide - Whole budget in 1st-level rotes.
  */
@@ -199,6 +303,9 @@ export interface LevelRow {
   budget: number;
   top: number;
   perTurn: number;
+  limit: number;
+  tallTurn: number;
+  wideTurn: number;
   tall: Loadout;
   wide: Loadout;
 }
@@ -215,11 +322,16 @@ export function levelRows(c: CasterKnobs): LevelRow[] {
     const level = i + 1;
     const budget = level + c.score;
     const top = topSpellLevel(level, c.pace, c.cap);
+    const perTurn = castsPerTurn(c.placement, level, c.perUse);
+    const limit = limitAt(c.limit, level);
     return {
       level,
       budget,
       top,
-      perTurn: castsPerTurn(c.placement, level, c.perUse),
+      perTurn,
+      limit,
+      tallTurn: castsWithin(perTurn, rotePrice(top, c.add), limit),
+      wideTurn: castsWithin(perTurn, rotePrice(1, c.add), limit),
       tall: loadout(budget, rotePrice(top, c.add), c.topCasts),
       wide: loadout(budget, rotePrice(1, c.add), c.wideCasts),
     };
