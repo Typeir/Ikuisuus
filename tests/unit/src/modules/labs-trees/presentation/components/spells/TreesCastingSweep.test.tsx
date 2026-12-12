@@ -52,6 +52,18 @@ describe('TreesCastingRules', () => {
     expect(rows[20][0]).toBe('by price');
     expect(rows[0][9]).toContain('Burning Hands (1)');
   });
+
+  it('counts rule one against the growth of a peer when one is given', () => {
+    const rule = (peer?: string): string[] =>
+      cells(
+        render(
+          <TreesCastingRules gains='0,0.25' top='10' pace='3' peer={peer} />,
+        ).container,
+      ).map((r) => r[4]);
+    const sized = rule('Peer:20:0:1');
+    expect(sized[0]).toBe('0 of 963');
+    expect(sized).not.toEqual(rule());
+  });
 });
 
 describe('TreesNativeDamage', () => {

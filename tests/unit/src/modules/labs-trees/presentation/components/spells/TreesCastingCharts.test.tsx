@@ -96,4 +96,22 @@ describe('TreesRulesChart', () => {
       chart('budget').querySelector('polyline')?.getAttribute('points'),
     );
   });
+
+  it('moves rule one when the bar is the growth of a peer', () => {
+    const points = (peer?: string): (string | null)[] =>
+      [
+        ...render(
+          <TreesRulesChart
+            gains='0,0.25,0.5,1'
+            top='10'
+            pace='3'
+            add='1'
+            rule='native'
+            peer={peer}
+            {...LABELS}
+          />,
+        ).container.querySelectorAll('polyline'),
+      ].map((line) => line.getAttribute('points'));
+    expect(points('Peer:20:0:1')).not.toEqual(points());
+  });
 });

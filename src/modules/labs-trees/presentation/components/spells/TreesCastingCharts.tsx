@@ -18,11 +18,11 @@ import {
 } from '@/modules/labs-economy/presentation/charts/SvgTree';
 import {
   damageRotes,
-  fitGrowth,
   overBudget,
   overNative,
 } from '../../../domain/spells/castingRules';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
+import { barGrowth } from '../../../domain/spells/sizing';
 import {
   breakEvenGain,
   budgetCeiling,
@@ -90,6 +90,7 @@ export interface TreesBreakEvenChartProps extends ChartLabels {
  * @property {string} pace - Character levels per spell level.
  * @property {string} add - Rote price variant to draw.
  * @property {'native' | 'budget'} rule - Rule one, or rule two.
+ * @property {string} [peer] - Peer in the `parseTargets` format whose growth is the bar, the damage fit when absent.
  */
 export interface TreesRulesChartProps extends ChartLabels {
   gains: string;
@@ -97,6 +98,7 @@ export interface TreesRulesChartProps extends ChartLabels {
   pace: string;
   add: string;
   rule: 'native' | 'budget';
+  peer?: string;
 }
 
 /**
@@ -241,7 +243,12 @@ export const TreesRulesChart = (
   props: TreesRulesChartProps,
 ): React.ReactElement => {
   const { spells } = loadTreesCorpus();
-  const growth = fitGrowth(spells, DEFAULT_KNOBS, Number(props.pace));
+  const growth = barGrowth(
+    spells,
+    DEFAULT_KNOBS,
+    Number(props.pace),
+    props.peer,
+  );
   const last = Number(props.top);
   const gains = numbers(props.gains);
   const rotes = gains.map((g) => damageRotes(spells, DEFAULT_KNOBS, g));

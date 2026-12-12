@@ -77,6 +77,12 @@ describe('castingRules', () => {
     expect(overNative([DARTS], 2, FLAT, 3).worst).toBeNull();
   });
 
+  it('leaves named modes out of that search and takes a ratio as the bar', () => {
+    const moded = { ...DARTS, modes: [{ from: 2, perCast: 99 }] };
+    expect(overNative([moded], 2, FLAT, 3).worst).toBeNull();
+    expect(overNative([DARTS], () => 1.5, FLAT, 3).failed).toBe(2);
+  });
+
   it('reads the growth per spell level from the fit', () => {
     const growth = fitGrowth(PAGE_DATA.spells, DEFAULT_KNOBS, 2);
     expect(growth).toBeGreaterThan(1.2);

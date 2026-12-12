@@ -18,6 +18,7 @@ import {
   parsePlacements,
   topSpellLevel,
 } from '../../../domain/spells/celerity';
+import { parseTargets } from '../../../domain/spells/health';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
 import {
   raisedCasts,
@@ -30,6 +31,7 @@ import {
   fitLine,
   reach,
 } from '../../../domain/spells/scaling';
+import { peerCasts } from '../../../domain/spells/sizing';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
 import { coloured, ladder, type ChartLabels } from './TreesCastingCharts';
 import { num, numbers, numCells, numHeads } from './TreesCastingTables';
@@ -103,6 +105,7 @@ export interface TreesReachTableProps {
  * @property {string} add - Attunement a rote costs above its level.
  * @property {string} limits - Attunement limits on the x axis, joined by commas.
  * @property {string} at - Vocation levels to draw, joined by commas.
+ * @property {string} [peer] - Peer in the `parseTargets` format that sizes the native cast, the spell read when absent.
  */
 export interface TreesLimitChartProps extends ChartLabels {
   pace: string;
@@ -112,6 +115,7 @@ export interface TreesLimitChartProps extends ChartLabels {
   add: string;
   limits: string;
   at: string;
+  peer?: string;
 }
 
 /**
@@ -122,7 +126,7 @@ export interface TreesLimitChartProps extends ChartLabels {
  * @param {number} pace - Character levels per spell level.
  * @returns {{fit: number[], native: Record<number, number>, growth: number}} Fit line, medians and growth.
  */
-function fitByLevel(
+export function fitByLevel(
   top: number,
   pace: number,
 ): { fit: number[]; native: Record<number, number>; growth: number } {
@@ -279,7 +283,9 @@ export const TreesReachTable = (
 export const TreesLimitChart = (
   props: TreesLimitChartProps,
 ): React.ReactElement => {
-  const native = nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
+  const native = props.peer
+    ? peerCasts(parseTargets(props.peer)[0], Number(props.cap))
+    : nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
   const [placement] = parsePlacements(props.placement);
   const limits = numbers(props.limits);
   return ladder({

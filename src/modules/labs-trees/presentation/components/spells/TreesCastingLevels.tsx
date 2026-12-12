@@ -12,13 +12,14 @@ import { NUM_CELL, Table } from '@/modules/labs/presentation/stopgaps/Table';
 import { nativeByLevel } from '../../../domain/spells/castingRules';
 import {
   levelRows,
-  parseLimit,
   parsePlacements,
   stretchDamage,
   type CasterKnobs,
 } from '../../../domain/spells/celerity';
+import { parseTargets } from '../../../domain/spells/health';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
 import { cantripAt } from '../../../domain/spells/scaling';
+import { limitSteps, peerCasts } from '../../../domain/spells/sizing';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
 import { coloured, ladder, type ChartLabels } from './TreesCastingCharts';
 import { num, numbers, numCells } from './TreesCastingTables';
@@ -32,9 +33,10 @@ import { num, numbers, numCells } from './TreesCastingTables';
  * @property {string} placement - One placement in the `parsePlacements` format.
  * @property {string} perUse - Extra casts one use burns.
  * @property {string} add - Attunement a rote costs above its level.
- * @property {string} limit - Attunement limit steps in the `parseLimit` format.
+ * @property {string} limit - Attunement limit in the `limitSteps` format.
  * @property {string} levels - Last vocation level.
  * @property {string} casts - Casts of the 1st-level rote.
+ * @property {string} [peer] - Peer in the `parseTargets` format that sizes the native cast, the spell read when absent.
  */
 export interface CasterProps {
   pace: string;
@@ -46,6 +48,7 @@ export interface CasterProps {
   limit: string;
   levels: string;
   casts: string;
+  peer?: string;
 }
 
 /**
@@ -88,7 +91,7 @@ export interface TreesLevelsChartProps extends ChartLabels, CasterProps {
  * @returns {CasterKnobs} Knobs.
  */
 export function casterKnobs(props: CasterProps): CasterKnobs {
-  return {
+  const caster = {
     pace: Number(props.pace),
     cap: Number(props.cap),
     score: Number(props.score),
@@ -98,8 +101,25 @@ export function casterKnobs(props: CasterProps): CasterKnobs {
     levels: Number(props.levels),
     topCasts: DEFAULT_KNOBS.base,
     wideCasts: Number(props.casts),
-    limit: parseLimit(props.limit),
   };
+  return { ...caster, limit: limitSteps(props.limit, caster) };
+}
+
+/**
+ * Reads the damage of one native cast by spell level, cantrips under 0.
+ *
+ * @function nativeCasts
+ * @param {CasterProps} props - Caster props.
+ * @returns {Record<number, number>} Spell read medians, with each spell level sized at the peer when one is given.
+ */
+export function nativeCasts(props: CasterProps): Record<number, number> {
+  const read = nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
+  return props.peer
+    ? {
+        ...read,
+        ...peerCasts(parseTargets(props.peer)[0], Number(props.cap)),
+      }
+    : read;
 }
 
 /**
@@ -181,7 +201,7 @@ function levelHeads(): React.ReactElement {
 export const TreesCastingLevels = (
   props: TreesCastingLevelsProps,
 ): React.ReactElement => {
-  const native = nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
+  const native = nativeCasts(props);
   const [short, long] = numbers(props.rounds);
   const fights = Number(props.fights);
   const side = (
@@ -250,7 +270,7 @@ export const TreesCastingLevels = (
 export const TreesLevelsChart = (
   props: TreesLevelsChartProps,
 ): React.ReactElement => {
-  const native = nativeByLevel(loadTreesCorpus().spells, DEFAULT_KNOBS);
+  const native = nativeCasts(props);
   const rows = levelRows(casterKnobs(props));
   const [tall, wide, single] = props.names.split(';');
   const dart = Number(props.dart);

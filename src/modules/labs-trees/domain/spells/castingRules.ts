@@ -75,6 +75,28 @@ export interface RuleResult {
 type Measure = (rote: NamedRote, to: number) => [number, number];
 
 /**
+ * Growth of a native cast between two spell levels, a fixed factor per level or a ratio.
+ *
+ * @typedef {number | Function} Growth
+ */
+export type Growth = number | ((from: number, to: number) => number);
+
+/**
+ * Returns how much a native cast grows between two spell levels.
+ *
+ * @function grown
+ * @param {Growth} growth - Growth of the bar.
+ * @param {number} from - Spell level of the cast.
+ * @param {number} to - Spell level it is grown to.
+ * @returns {number} Factor on the cast.
+ */
+export function grown(growth: Growth, from: number, to: number): number {
+  return typeof growth === 'number'
+    ? Math.pow(growth, to - from)
+    : growth(from, to);
+}
+
+/**
  * Returns the typical damage per cast of each spell tier of the read.
  *
  * @function nativeByLevel
@@ -154,24 +176,24 @@ function sweep(
 }
 
 /**
- * Finds raised rotes whose cast outgrows the damage fit between the two spell levels.
+ * Finds raised rotes whose cast outgrows a native cast, named modes left out.
  *
  * @function overNative
  * @param {readonly NamedRote[]} rotes - Rotes.
- * @param {number} growth - Damage growth of the fit per spell level.
+ * @param {Growth} growth - Growth of the bar.
  * @param {RaiseVariant} v - Raise variant.
  * @param {number} maxLevel - Highest stored level.
  * @returns {RuleResult} Counts and the worst build.
  */
 export function overNative(
   rotes: readonly NamedRote[],
-  growth: number,
+  growth: Growth,
   v: RaiseVariant,
   maxLevel: number,
 ): RuleResult {
   return sweep(rotes, maxLevel, (rote, to) => [
-    raisedPerCast(rote, to, v),
-    rote.perCast * Math.pow(growth, to - rote.level),
+    raisedPerCast({ ...rote, modes: [] }, to, v),
+    rote.perCast * grown(growth, rote.level, to),
   ]);
 }
 

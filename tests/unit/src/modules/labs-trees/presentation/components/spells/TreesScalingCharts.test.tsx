@@ -146,4 +146,24 @@ describe('TreesLimitChart', () => {
       'chart name',
     );
   });
+
+  it('moves the lines when the native cast is sized at a peer', () => {
+    const points = (peer?: string): string | null =>
+      render(
+        <TreesLimitChart
+          pace='2'
+          cap='9'
+          placement='Gaps:8,24/12,28'
+          perUse='1'
+          add='1'
+          limits='2,10,20,30'
+          at='12,30'
+          peer={peer}
+          {...LABELS}
+        />,
+      )
+        .container.querySelectorAll('polyline')[1]
+        .getAttribute('points');
+    expect(points('Peer:20:0:1')).not.toBe(points());
+  });
 });

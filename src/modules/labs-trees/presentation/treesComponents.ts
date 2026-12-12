@@ -12,6 +12,10 @@ import { TreesFrame } from './components/frame/TreesFrame';
 import { TreesFinding } from './components/prose/TreesFinding';
 import { TreesSpellConstant } from './components/prose/TreesSpellConstant';
 import {
+  TreesBudgetChart,
+  TreesBudgetTable,
+} from './components/spells/TreesBudgetViews';
+import {
   TreesBreakEvenChart,
   TreesRaiseChart,
   TreesRulesChart,
@@ -31,6 +35,21 @@ import {
   TreesPlacementTable,
   TreesRaiseTable,
 } from './components/spells/TreesCastingTables';
+import {
+  TreesFightTable,
+  TreesRecoveryChart,
+  TreesRecoveryTable,
+} from './components/spells/TreesEncounterViews';
+import {
+  TreesEdgeChart,
+  TreesEdgeTable,
+} from './components/spells/TreesEdgeViews';
+import {
+  TreesGridTable,
+  TreesHpChart,
+  TreesKillChart,
+  TreesKillTable,
+} from './components/spells/TreesHealthCharts';
 import {
   TreesNamedOvercasts,
   TreesTierChart,
@@ -80,6 +99,17 @@ export const treesComponents: Record<string, unknown> = {
   TreesCantripChart,
   TreesReachChart,
   TreesReachTable,
+  TreesHpChart,
+  TreesKillChart,
+  TreesKillTable,
+  TreesGridTable,
+  TreesBudgetChart,
+  TreesBudgetTable,
+  TreesFightTable,
+  TreesRecoveryChart,
+  TreesRecoveryTable,
+  TreesEdgeChart,
+  TreesEdgeTable,
   TreesNamedOvercasts,
   TreesWrittenRules,
   TreesTierChart,

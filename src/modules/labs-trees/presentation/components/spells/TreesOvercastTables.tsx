@@ -8,9 +8,10 @@
  */
 
 import { NUM_CELL, Table } from '@/modules/labs/presentation/stopgaps/Table';
-import { fitGrowth, nativeByLevel } from '../../../domain/spells/castingRules';
+import { grown, nativeByLevel } from '../../../domain/spells/castingRules';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
 import { namedModes, writtenRotes } from '../../../domain/spells/overcasts';
+import { barGrowth } from '../../../domain/spells/sizing';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
 import { coloured, ladder, type ChartLabels } from './TreesCastingCharts';
 import { ruleRows, ruleTable } from './TreesCastingSweep';
@@ -21,10 +22,12 @@ import { num } from './TreesCastingTables';
  *
  * @property {string} pace - Character levels per spell level.
  * @property {string} written - Character levels per written spell level.
+ * @property {string} [peer] - Peer in the `parseTargets` format whose growth is the bar, the damage fit when absent.
  */
 export interface TreesFitProps {
   pace: string;
   written: string;
+  peer?: string;
 }
 
 /**
@@ -60,10 +63,11 @@ export interface TreesTierChartProps extends ChartLabels {
 export const TreesNamedOvercasts = ({
   pace,
   written,
+  peer,
 }: TreesFitProps): React.ReactElement => {
   const { spells, overcasts } = loadTreesCorpus();
   const native = nativeByLevel(spells, DEFAULT_KNOBS);
-  const growth = fitGrowth(spells, DEFAULT_KNOBS, Number(pace));
+  const growth = barGrowth(spells, DEFAULT_KNOBS, Number(pace), peer);
   return (
     <Table>
       <thead>
@@ -76,7 +80,9 @@ export const TreesNamedOvercasts = ({
             'Mode tier',
             'Spell cast',
             'Mode cast',
-            'Spell cast grown by the fit',
+            peer
+              ? 'Spell cast grown with the peer'
+              : 'Spell cast grown by the fit',
             'Typical cast of the mode tier',
           ].map((h) => (
             <th key={h} className={NUM_CELL}>
@@ -97,7 +103,7 @@ export const TreesNamedOvercasts = ({
                 m.tier,
                 num(m.own),
                 num(m.perCast),
-                num(m.own * Math.pow(growth, m.tier - m.ownTier)),
+                num(m.own * grown(growth, m.ownTier, m.tier)),
                 num(native[m.tier]),
               ].map((c, i) => (
                 <td key={i} className={NUM_CELL}>
@@ -123,13 +129,14 @@ export const TreesWrittenRules = ({
   pace,
   written,
   label,
+  peer,
 }: TreesWrittenRulesProps): React.ReactElement => {
   const { spells, overcasts } = loadTreesCorpus();
   return ruleTable(
     ruleRows(
       writtenRotes(spells, overcasts, DEFAULT_KNOBS, Number(written)),
       label,
-      fitGrowth(spells, DEFAULT_KNOBS, Number(pace)),
+      barGrowth(spells, DEFAULT_KNOBS, Number(pace), peer),
       Number(top),
     ),
   );

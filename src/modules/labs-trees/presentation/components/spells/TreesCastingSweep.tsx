@@ -16,10 +16,12 @@ import {
   overBudget,
   overNative,
   type Build,
+  type Growth,
   type NamedRote,
 } from '../../../domain/spells/castingRules';
 import { DEFAULT_KNOBS } from '../../../domain/spells/model';
 import { RAISE_VARIANTS } from '../../../domain/spells/raise';
+import { barGrowth } from '../../../domain/spells/sizing';
 import { loadTreesCorpus } from '../../../infrastructure/treesSource';
 import { num, numbers } from './TreesCastingTables';
 
@@ -29,11 +31,13 @@ import { num, numbers } from './TreesCastingTables';
  * @property {string} gains - Overcast step gains as fractions of one cast, joined by commas.
  * @property {string} top - Highest stored level.
  * @property {string} pace - Character levels per spell level.
+ * @property {string} [peer] - Peer in the `parseTargets` format whose growth is the bar, the damage fit when absent.
  */
 export interface TreesCastingRulesProps {
   gains: string;
   top: string;
   pace: string;
+  peer?: string;
 }
 
 /**
@@ -119,14 +123,14 @@ export function ruleTable(rows: React.ReactNode): React.ReactElement {
  * @function ruleRows
  * @param {readonly NamedRote[]} rotes - Rotes.
  * @param {string} gain - Step gain label.
- * @param {number} growth - Damage growth of the fit per spell level.
+ * @param {Growth} growth - Growth of the bar.
  * @param {number} last - Highest stored level.
  * @returns {React.ReactElement[]} Rows.
  */
 export function ruleRows(
   rotes: readonly NamedRote[],
   gain: string,
-  growth: number,
+  growth: Growth,
   last: number,
 ): React.ReactElement[] {
   return RAISE_VARIANTS.map((v) => {
@@ -168,9 +172,10 @@ export const TreesCastingRules = ({
   gains,
   top,
   pace,
+  peer,
 }: TreesCastingRulesProps): React.ReactElement => {
   const { spells } = loadTreesCorpus();
-  const growth = fitGrowth(spells, DEFAULT_KNOBS, Number(pace));
+  const growth = barGrowth(spells, DEFAULT_KNOBS, Number(pace), peer);
   return ruleTable(
     numbers(gains).flatMap((gain) =>
       ruleRows(

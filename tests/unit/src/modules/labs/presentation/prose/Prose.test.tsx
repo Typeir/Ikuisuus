@@ -7,6 +7,7 @@
  * @since 2026-12-09
  */
 
+import { Disclosure } from '@arkhe/react';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
@@ -70,6 +71,7 @@ describe('Prose', () => {
       Draft,
       Flag,
       Note,
+      Disclosure,
     });
   });
 });

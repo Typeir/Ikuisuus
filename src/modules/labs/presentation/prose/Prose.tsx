@@ -7,6 +7,7 @@
  * @since 2026-12-09
  */
 
+import { Disclosure } from '@arkhe/react';
 import type { ReactNode } from 'react';
 import { Callout } from '../stopgaps/Callout';
 import styles from './prose.module.scss';
@@ -122,7 +123,7 @@ export const Note = ({ children }: ProseProps): React.ReactElement => (
 );
 
 /**
- * Prose elements by their MDX name.
+ * Prose elements by their MDX name, with the disclosure of Arkhé.
  *
  * @type {Record<string, unknown>}
  */
@@ -135,4 +136,5 @@ export const proseComponents: Record<string, unknown> = {
   Draft,
   Flag,
   Note,
+  Disclosure,
 };

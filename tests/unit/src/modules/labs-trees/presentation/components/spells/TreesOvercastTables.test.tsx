@@ -37,6 +37,22 @@ describe('TreesNamedOvercasts', () => {
       '89.1',
     ]);
     expect(container.querySelectorAll('thead th')).toHaveLength(9);
+    expect(container.querySelector('thead')?.textContent).toContain(
+      'grown by the fit',
+    );
+  });
+
+  it('grows the spell cast with the peer when one is given', () => {
+    const { container } = render(
+      <TreesNamedOvercasts pace='3' written='2' peer='Peer:20:0:1' />,
+    );
+    const hollowing = cells(container).find((r) => r[1] === 'Hollowing');
+    expect(hollowing?.[7]).toBe(
+      String(Math.round(((29.7 * 64) / 42) * 10) / 10),
+    );
+    expect(container.querySelector('thead')?.textContent).toContain(
+      'grown with the peer',
+    );
   });
 });
 
@@ -54,6 +70,22 @@ describe('TreesWrittenRules', () => {
       'as written',
     ]);
     expect(rows[0][4]).toMatch(/^\d+ of 963$/);
+  });
+
+  it('holds the written Overcasts against the growth of a peer', () => {
+    const rule = (peer?: string): string[] =>
+      cells(
+        render(
+          <TreesWrittenRules
+            top='10'
+            pace='3'
+            written='2'
+            label='as written'
+            peer={peer}
+          />,
+        ).container,
+      ).map((r) => r[4]);
+    expect(rule('Peer:20:0:1')).not.toEqual(rule());
   });
 });
 

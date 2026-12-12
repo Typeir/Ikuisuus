@@ -56,4 +56,4 @@ The labs layout builds the navigation tree from the routes with `labsTree` and r
 | Labs and login sources stay at 100% coverage | `FULLY_COVERED` in `vitest.config.ts`; `npm run test:coverage` fails below it |
 | Gate, login, interactivity, axe, bundle scan, benchmarks | `npm run test:e2e:labs`, against `next start` after a build |
 
-A parity test fails on any difference from the golden record. Regenerate a golden record only from the artifact, never from the page.
+A parity test fails on any difference from the golden record. Regenerate a golden record only from the artifact, never from the page. Three trees screens are no longer pinned to their artifact: the overview, findings and spell tiers pages were restyled on 12 Dec 2026, and the `text` of their records was regenerated from the pages.

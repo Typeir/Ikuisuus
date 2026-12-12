@@ -16,6 +16,7 @@ import { nativeByLevel } from '@/modules/labs-trees/domain/spells/castingRules';
 import { DEFAULT_KNOBS } from '@/modules/labs-trees/domain/spells/model';
 import {
   casterKnobs,
+  nativeCasts,
   range,
   TreesCastingLevels,
   TreesLevelsChart,
@@ -88,6 +89,24 @@ describe('casterKnobs', () => {
     expect(knobs.placement.casting).toEqual([12, 28]);
     expect(knobs.wideCasts).toBe(4);
   });
+
+  it('reads the ruled limit from the caster', () => {
+    const knobs = casterKnobs({ ...CASTER, limit: 'zenith:1,1.5' });
+    expect(knobs.limit[0]).toEqual({ from: 12, limit: 7 });
+    expect(knobs.limit.at(-1)).toEqual({ from: 30, limit: 15 });
+  });
+});
+
+describe('nativeCasts', () => {
+  it('reads the spell read without a peer', () => {
+    expect(nativeCasts({ ...CASTER, limit: '' })).toEqual(native);
+  });
+
+  it('sizes each spell level at the peer and keeps the cantrip', () => {
+    const sized = nativeCasts({ ...CASTER, limit: '', peer: 'Peer:20:0:1' });
+    expect(sized[0]).toBe(native[0]);
+    expect([sized[1], sized[9]]).toEqual([20, 108]);
+  });
 });
 
 describe('range', () => {
@@ -140,6 +159,25 @@ describe('TreesCastingLevels', () => {
     expect(rows[21][10]).toBe('0');
     expect(rows[21].slice(12, 14)).toEqual(['2', '7']);
     expect(rows[10][4]).toBe('none');
+  });
+
+  it('sizes the top cast at the peer when one is given', () => {
+    const { container } = render(
+      <TreesCastingLevels
+        {...CASTER}
+        limit='zenith:1,1.5'
+        peer='Peer:20:0:1'
+        rounds='3,5'
+        fights='8'
+        dart='3.5'
+        mark='22'
+        cantripSteps='31'
+        cantripGain='1'
+      />,
+    );
+    const rows = cells(container);
+    expect(rows[21].slice(4, 8)).toEqual(['10', '6', '1', '108']);
+    expect(rows[29][4]).toBe('15');
   });
 
   it('counts the freed turns at the stepped cantrip', () => {
