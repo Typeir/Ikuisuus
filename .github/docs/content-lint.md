@@ -17,7 +17,7 @@ The command line is the authority. The editor shows the same rules sooner; no ru
 ```
 content-lint.config.json          project choices, at the repo root
 packages/content-lint/
-  src/grammar/       keyword, dice, unit, slug, produced keys, library URL
+  src/grammar/       keyword, dice, unit, slug, produced keys, library URL, spell elements
   src/domain/        Diagnostic, ScannedDocument, Registry, Rule, LintSettings
   src/application/   scanDocument, buildRegistry, lintDocument, applyFixes,
                      completions, navigation, rules/<one file per rule>
@@ -58,9 +58,12 @@ Blocks are read in body prose and inside quoted JSX attributes. Frontmatter and 
 | `dice/malformed`                      | error       | No  | Dice block not starting with dice                                    |
 | `dice/damage-type`                    | error       | Case only | Damage type outside the vocabulary; a casing mismatch is a warning |
 | `unit/malformed`                      | error       | No  | Unknown unit or shape                                                |
-| `spell/overcast-shape`                | error       | No  | `<Overcast>` unclosed, nested, empty, opening inside a line, a one-line clause on the block form, or several `<Feature>` modes in one element |
+| `spell/overcast-shape`                | error       | No  | `<Overcast>` unclosed, nested, empty, inside another element of `<Spell>`, opening inside a line, a one-line clause on the block form, or several `<Feature>` modes in one element |
 | `spell/overcast-attributes`           | error       | No  | `<Overcast>` with no `at` and no `per`, an unknown attribute, `at` not `Nth` or `Nth+` above the spell level and at most 12th, `per` not `+1` to `+9`, or `overcast` on `<Spell>` |
 | `spell/overcast-gate-in-prose`        | error       | No  | Gate written as bold text (`**(per +1):**`, `**(5th+):**`) or as a heading `<span>`, and any `**Overcast…**` clause outside an element |
+| `spell/overcast-clause`               | error       | Yes | `<Overcast>` clause opening with a sentence capital (`The`, `You`, `Whenever`); a name keeps its capital |
+| `spell/feature-shape`                 | error       | No  | Inside `<Spell>`: a heading outside a `<Feature>`, a `<Feature>` whose first line is not its name, a name not at level 4 plus its nesting, a second heading in one `<Feature>`, a name written as a `**Name.**` lead, a `**Targets**:` line, or a quoted block |
+| `spell/divider`                       | error       | Yes | `<Spell>` element with no `---` line above it to close the flavor text |
 | `link/dead`                           | error       | Some | Library link reaching no file; `/en/rules/…` without `library`      |
 | `link/dead-anchor`                    | warning     | No  | Fragment matching no heading or `title`/`name`/`id` attribute        |
 | `link/long-form`                      | information | Yes | `/en/library/…` where `/…` is enough                                 |
@@ -68,7 +71,7 @@ Blocks are read in body prose and inside quoted JSX attributes. Frontmatter and 
 | `keyword/bare-term`                   | hint        | Yes | Plain-word keyword term. Information after a rule verb or inside an attribute, for suggested namespaces |
 | `frontmatter/keyword-without-heading` | warning     | No  | Term in `keywords:` with no bearing heading                          |
 
-The `spell/*` rules read `…/spells/*.spell.mdx` only and skip `<Scaling>`.
+The `spell/*` rules read `…/spells/*.spell.mdx` only and skip `<Scaling>`. They read the element tree of `grammar/spellDocument.ts`, the copy of `src/lib/md/spellDocument.ts` that the spell metadata generator reads too.
 
 `keyword/bare-term` never fires in headings, link text, code, frontmatter, the defining page, hyphenated words, or capitalised names such as `Burning Hands`.
 
@@ -141,7 +144,7 @@ Gate: `cd packages/content-lint && npm run gate`.
 
 | Piece                                   | State                                              |
 | --------------------------------------- | -------------------------------------------------- |
-| Rule engine, command line, 14 rules     | Built                                              |
+| Rule engine, command line, 20 rules     | Built                                              |
 | Language server, VS Code client         | Built                                              |
 | Rename of a keyword across references   | Not built                                          |
 | Application importing grammar from the package | Not done; grammar is a pinned copy          |

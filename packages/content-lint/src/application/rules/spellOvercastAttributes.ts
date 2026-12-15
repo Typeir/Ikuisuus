@@ -7,7 +7,8 @@
  */
 import type { Diagnostic } from '../../domain/diagnostic.ts';
 import type { Rule } from '../../domain/rule.ts';
-import { isSpell, readOvercasts, spellLevel, type OvercastElement } from '../spellOvercasts.ts';
+import { findElements, spellLevelOf } from '../../grammar/spellDocument.ts';
+import { elementsOf, isSpell, type OvercastElement } from '../spellOvercasts.ts';
 import { finding } from './support.ts';
 
 /** Attributes an `<Overcast>` element takes. */
@@ -81,14 +82,15 @@ export const spellOvercastAttributes: Rule = {
   summary: 'An `<Overcast>` element has no gate, an unknown attribute, or an `at` or `per` value the grammar rejects.',
   check: ({ document }) => {
     if (!isSpell(document)) return [];
-    const level = spellLevel(document.text);
+    const tree = elementsOf(document);
+    const level = spellLevelOf(findElements(tree, 'Spell')[0]);
     const findings: Diagnostic[] = [];
     const legacy = /<Spell\b[^>]*?\b(overcast\s*=)/.exec(document.text);
     if (legacy) {
       const start = legacy.index + legacy[0].length - (legacy[1] ?? '').length;
       findings.push(finding(spellOvercastAttributes, { start, end: start + (legacy[1] ?? '').length }, '<Spell> carries an "overcast" attribute; write an <Overcast> element with its gate.'));
     }
-    for (const overcast of readOvercasts(document.text)) {
+    for (const overcast of findElements(tree, 'Overcast')) {
       for (const defect of defectsOf(overcast, level)) findings.push(finding(spellOvercastAttributes, overcast.tagSpan, defect));
     }
     return findings;

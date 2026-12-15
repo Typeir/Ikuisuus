@@ -26,7 +26,7 @@ All projects inherit the root config via `extends: true`, getting shared plugins
 | `git push` | `npm run health:check`, then `npm test`, through `.git/hooks/pre-push`. Stops at the first failure. Not when the push only deletes refs |
 | `v*` tag | Everything, in CI |
 
-The stop hook tests each state of the working tree once and keeps it in `.cache/mirror-tests.json`, so a failure blocks once per state and five times in a row at most. It does not block when vitest cannot run or takes over four minutes.
+The stop hook tests each state of the working tree once and keeps it in `.cache/mirror-tests.json`, so a failure blocks once per state and five times in a row at most. A test that passed runs again only when it or the changed file it mirrors changes; a change in any other import does not run it, `git push` does. It does not block when vitest cannot run or takes over four minutes.
 
 `npm install` and `npm run setup` put the `pre-push` lines in front of the Git LFS ones. A hook with other commands is left alone, with a warning. `git lfs update` then reports that the hook exists; do not run it with `--force`.
 

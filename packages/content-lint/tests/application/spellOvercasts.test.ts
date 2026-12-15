@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { scanDocument } from '../../src/application/scanDocument.ts';
-import { boldOvercasts, gatesIn, isSpell, outside, readAttributes, readOvercasts, spellLevel, writtenGates } from '../../src/application/spellOvercasts.ts';
+import { boldOvercasts, gatesIn, isSpell, outside, readOvercasts, spellLevel, writtenGates } from '../../src/application/spellOvercasts.ts';
 import { AS_FOUND, GOLDEN, MODE, STEP, spell } from '../helpers/spells.ts';
 
 describe('isSpell', () => {
@@ -13,12 +13,6 @@ describe('isSpell', () => {
     expect(isSpell(scanDocument('en/spells/fly.spell.mdx', '# Fly\n'))).toBe(true);
     expect(isSpell(scanDocument('en/spells/main.mdx', '# Spells\n'))).toBe(false);
     expect(isSpell(scanDocument('en/rules/magic.rule.mdx', '# Magic\n'))).toBe(false);
-  });
-});
-
-describe('readAttributes', () => {
-  it('reads quoted values and bare flags', () => {
-    expect(readAttributes(` at="5th+" per='+1' ritual`)).toEqual({ at: '5th+', per: '+1', ritual: true });
   });
 });
 

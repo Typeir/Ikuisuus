@@ -119,6 +119,41 @@ describe('checkStop', () => {
     expect(checkStop({ stop_hook_active: false }, deps)).not.toBeNull();
   });
 
+  it('runs only the tests whose own files changed since their last pass', () => {
+    const other = 'tests/integration/src/lib/slow.test.ts';
+    const content: Record<string, number> = { [SOURCE]: 1, [other]: 1 };
+    const run = vi.fn((_tests: string[]) => ({ failures: [] as string[] }));
+    const deps = makeDeps({
+      changed: () => [SOURCE, other],
+      exists: (file) => [SOURCE, TEST, other].includes(file),
+      hash: (files) => files.map((file) => content[file] ?? 0).join(),
+      run,
+    });
+    checkStop({}, deps);
+    expect(run).toHaveBeenLastCalledWith([other, TEST]);
+    content[SOURCE] = 2;
+    checkStop({}, deps);
+    expect(run).toHaveBeenLastCalledWith([TEST]);
+  });
+
+  it('runs a failed test again, and every test after an unnamed failure', () => {
+    const other = 'tests/unit/src/lib/b.test.ts';
+    let tree = 0;
+    const failures = ['vitest found an error outside the tests (exit 1)'];
+    const run = vi.fn((_tests: string[]) => ({ failures: [...failures] }));
+    const deps = makeDeps({
+      changed: () => [TEST, other],
+      hash: (files) => (files.length > 1 ? `tree-${(tree += 1)}` : files[0]),
+      run,
+    });
+    checkStop({}, deps);
+    failures[0] = `${TEST} > fails`;
+    checkStop({}, deps);
+    expect(run).toHaveBeenLastCalledWith([TEST, other]);
+    checkStop({}, deps);
+    expect(run).toHaveBeenLastCalledWith([TEST]);
+  });
+
   it('blocks a missing mirror without running vitest', () => {
     const deps = makeDeps({ exists: (file) => file === SOURCE });
     expect(checkStop({}, deps)).toContain(

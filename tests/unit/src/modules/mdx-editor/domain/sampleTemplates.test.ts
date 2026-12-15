@@ -104,6 +104,7 @@ describe('SAMPLE_TEMPLATES', () => {
     ).records[0] as Record<string, unknown>;
 
     expect(record.level).toBe(1);
-    expect(record.school).toBe('Evocation');
+    expect(record.tags).toContain('school:evocation');
+    expect(record.spellLists).toHaveLength(1);
   });
 });

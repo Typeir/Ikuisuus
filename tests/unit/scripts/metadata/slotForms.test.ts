@@ -9,7 +9,6 @@
  */
 
 import { parseMonsterSource } from '@scripts/metadata/generateMonsterMetadata';
-import { parseSpellSource } from '@scripts/metadata/generateSpellMetadata';
 import { parseTrinketSource } from '@scripts/metadata/generateTrinketMetadata';
 import { loadSharedData } from '@scripts/metadata/sharedData';
 import {
@@ -19,7 +18,6 @@ import {
   unslotBloodline,
   unslotFeat,
   unslotMonster,
-  unslotSpell,
   unslotTrinket,
 } from '@scripts/metadata/slotForms';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -29,36 +27,6 @@ let sharedData: Awaited<ReturnType<typeof loadSharedData>>;
 beforeAll(async () => {
   sharedData = await loadSharedData();
 });
-
-const SPELL = `---
-source: Ikuisuus
-contentType: spells
-aspects:
-  - school:evocation
----
-
-# Cone of Cold
-
-A frigid blast erupts in a widening cone.
-
----
-
-> **Cone of Cold**
-> _5th-level Spell (Ritual)_
-> **Casting Time**: 1 Major Action
-> **Components**: V, S, M (a small crystal)
-> **Duration**: Concentration, up to 1 minute
-> **Range**: Self ([= 12 stride;ADJ =] cone)
-> **Targets**: Creatures within the cone
->
-> A blast of cold air erupts from your hands. Targets save Constitution, halving [% 8d8 frost %].
->
-> **Overcast:** the spell gains [% 1d8 %] damage.
-
-#### Spell Lists
-
-- [_Wizard Spell List_](/en/library/character-creation/vocations/wizard/spells)
-`;
 
 const SHEET = `---
 source: Ikuisuus
@@ -134,39 +102,6 @@ You can make shots that others find impossible.
 Increase your Strength or Dexterity score by 1.
 
 - **Bypass Cover.** Your ranged weapon attacks ignore half cover.
-`;
-
-const SPELL_SLOTTED = `---
-source: Ikuisuus
-contentType: spells
-aspects:
-  - school:evocation
----
-
-# Cone of Cold
-
-A frigid blast erupts in a widening cone.
-
----
-
-<Spell
-  level="5"
-  ritual
-  cost="1 Major Action"
-  components="V, S, M (a small crystal)"
-  duration="Concentration, up to 1 minute"
-  range="Self ([= 12 stride;ADJ =] cone)"
-  targets="Creatures within the cone">
-
-A blast of cold air erupts from your hands. Targets save Constitution, halving [% 8d8 frost %].
-
-**Overcast:** the spell gains [% 1d8 %] damage.
-
-</Spell>
-
-#### Spell Lists
-
-- [_Wizard Spell List_](/en/library/character-creation/vocations/wizard/spells)
 `;
 
 const SHEET_SLOTTED = `---
@@ -299,37 +234,6 @@ describe('ordinal', () => {
     [30, '30th'],
   ])('%i → %s', (value, text) => {
     expect(ordinal(value)).toBe(text);
-  });
-});
-
-describe('unslotSpell', () => {
-  it('lets the generator read a converted spell as it read the blockquote', () => {
-    const converted = SPELL_SLOTTED;
-    expect(converted).toContain('<Spell');
-    const before = parseSpellSource(SPELL, 'src/content/en/spells/cone-of-cold.spell.mdx', sharedData);
-    const after = parseSpellSource(converted, 'src/content/en/spells/cone-of-cold.spell.mdx', sharedData);
-    const keys = ['level', 'school', 'quality', 'castingTime', 'castingTimeRaw', 'range', 'duration', 'concentration', 'components', 'description', 'spellLists', 'tags'];
-    expect(pick(after, keys)).toEqual(pick(before, keys));
-    expect(pick(after, ['level', 'concentration'])).toEqual({ level: 5, concentration: true });
-  });
-
-  it('writes the rarity and the tiers back as the generator reads them', () => {
-    const source = '<Spell\n  level="10"\n  rarity="legendary"\n  cost="1 Major Action">\n\nProse.\n\n<Overcast>more.</Overcast>\n\n<Overcast at="6th+">\n\n**Hailfall.**\n\n</Overcast>\n\n</Spell>\n';
-    const text = unslotSpell(source);
-    expect(text.split('\n').length).toBe(source.split('\n').length);
-    expect(text).toContain('> _10th-Level Legendary Spell_\n> **Casting Time**: 1 Major Action\n');
-    expect(text).toContain('\nProse.\n\n**Overcast:** more.\n\n**Overcast (6th+):**\n\n**Hailfall.**\n');
-    expect(text).not.toMatch(/<\/?(Spell|Overcast)/);
-    expect(unslotSpell('<Spell level="cantrip" overcast="one more">\n\nProse.\n\n</Spell>\n')).toBe('> _Cantrip_\n\nProse.\n\n**Overcast:** one more\n');
-    expect(unslotSpell('No tag here.')).toBe('No tag here.');
-  });
-
-  it('writes the step and the slot level of an Overcast into its lead', () => {
-    const source = '<Spell level="3">\n\nProse.\n\n<Overcast per="+1">more.</Overcast>\n\n<Overcast at="5th+" per="+2">\n\nMore still.\nAnd more.\n\n</Overcast>\n\n</Spell>\n';
-    const text = unslotSpell(source);
-    expect(text.split('\n').length).toBe(source.split('\n').length);
-    expect(text).toContain('\n**Overcast (per +1):** more.\n\n**Overcast (5th+) (per +2):**\n\nMore still.\n');
-    expect(text).not.toMatch(/<\/?Overcast/);
   });
 });
 

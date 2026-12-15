@@ -7,28 +7,10 @@
  */
 import type { Span } from '../domain/diagnostic.ts';
 import type { ScannedDocument } from '../domain/document.ts';
+import { findElements, readElements, spellLevelOf, type SourceElement } from '../grammar/spellDocument.ts';
 
-/**
- * One `<Overcast>` element as written.
- *
- * @interface OvercastElement
- * @property {Span} span - Range of the whole element, or of the opening tag when unclosed
- * @property {Span} tagSpan - Range of the opening tag
- * @property {Readonly<Record<string, string | true>>} attributes - Attributes of the opening tag; a bare flag is `true`
- * @property {string} body - Text between the tags
- * @property {number} bodyStart - Offset of the first body character
- * @property {boolean} inline - Whether the closing tag sits on the line of the opening tag
- * @property {boolean} closed - Whether a closing tag follows
- */
-export interface OvercastElement {
-  span: Span;
-  tagSpan: Span;
-  attributes: Readonly<Record<string, string | true>>;
-  body: string;
-  bodyStart: number;
-  inline: boolean;
-  closed: boolean;
-}
+/** One `<Overcast>` element as written. */
+export type OvercastElement = SourceElement;
 
 /**
  * A gate written as text.
@@ -46,18 +28,6 @@ export interface WrittenGate {
 
 /** Path shape of a spell file. */
 const SPELL_PATH = /\/spells\/[^/]+\.spell\.mdx$/;
-
-/** Opening `<Overcast>` tag. */
-const OPENING = /<Overcast\b([^>]*)>/g;
-
-/** Whole `<Scaling>` element, the cantrip counterpart. */
-const SCALING = /<Scaling\b[^>]*>[\s\S]*?<\/Scaling>/g;
-
-/** Closing `</Overcast>` tag. */
-const CLOSING = '</Overcast>';
-
-/** One attribute of a tag. */
-const ATTRIBUTE = /([\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g;
 
 /** Slot level gate, with or without the open end. */
 const LEVEL_GATE = /(\d{1,2}(?:st|nd|rd|th)\+?)/;
@@ -84,16 +54,21 @@ export function isSpell(document: ScannedDocument): boolean {
   return SPELL_PATH.test(`/${document.path}`);
 }
 
+/** Element trees of the documents read so far. */
+const TREES = new WeakMap<ScannedDocument, readonly SourceElement[]>();
+
 /**
- * Reads the attributes of a tag.
+ * Reads the element tree of a document once.
  *
- * @param {string} text - Text between the tag name and the closing bracket
- * @returns {Record<string, string | true>} Attributes; a bare flag is `true`
+ * @param {ScannedDocument} document - File under check
+ * @returns {readonly SourceElement[]} Outermost elements in file order
  */
-export function readAttributes(text: string): Record<string, string | true> {
-  const attributes: Record<string, string | true> = {};
-  for (const match of text.matchAll(ATTRIBUTE)) attributes[match[1] ?? ''] = match[2] ?? match[3] ?? match[4] ?? true;
-  return attributes;
+export function elementsOf(document: ScannedDocument): readonly SourceElement[] {
+  const known = TREES.get(document);
+  if (known) return known;
+  const read = readElements(document.text);
+  TREES.set(document, read);
+  return read;
 }
 
 /**
@@ -103,11 +78,7 @@ export function readAttributes(text: string): Record<string, string | true> {
  * @returns {number | null} Level, 0 for a cantrip, null when unreadable
  */
 export function spellLevel(text: string): number | null {
-  const tag = /<Spell\b[^>]*?\blevel\s*=\s*["']([^"']*)["']/.exec(text);
-  if (!tag) return null;
-  if (/^cantrip$/i.test(tag[1] ?? '')) return 0;
-  const level = Number(tag[1]);
-  return Number.isInteger(level) ? level : null;
+  return spellLevelOf(findElements(readElements(text), 'Spell')[0]);
 }
 
 /**
@@ -117,16 +88,7 @@ export function spellLevel(text: string): number | null {
  * @returns {OvercastElement[]} Elements in file order
  */
 export function readOvercasts(text: string): OvercastElement[] {
-  return [...text.matchAll(OPENING)].map((match) => {
-    const start = match.index;
-    const bodyStart = start + match[0].length;
-    const close = text.indexOf(CLOSING, bodyStart);
-    const tagSpan = { start, end: bodyStart };
-    const attributes = readAttributes(match[1] ?? '');
-    if (close === -1) return { span: tagSpan, tagSpan, attributes, body: '', bodyStart, inline: false, closed: false };
-    const body = text.slice(bodyStart, close);
-    return { span: { start, end: close + CLOSING.length }, tagSpan, attributes, body, bodyStart, inline: !body.includes('\n'), closed: true };
-  });
+  return findElements(readElements(text), 'Overcast');
 }
 
 /**
@@ -184,7 +146,7 @@ export function boldOvercasts(text: string, offset: number): Span[] {
  */
 export function outside(text: string, overcasts: readonly OvercastElement[]): Span[] {
   const spans: Span[] = [];
-  const skipped = [...overcasts.map((overcast) => overcast.span), ...[...text.matchAll(SCALING)].map((match) => ({ start: match.index, end: match.index + match[0].length }))];
+  const skipped = [...overcasts, ...findElements(readElements(text), 'Scaling')].map((element) => element.span);
   let cursor = 0;
   for (const skip of skipped.sort((left, right) => left.start - right.start)) {
     if (skip.start > cursor) spans.push({ start: cursor, end: skip.start });

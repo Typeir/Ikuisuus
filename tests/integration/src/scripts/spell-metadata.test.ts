@@ -65,14 +65,14 @@ describe('Spell Metadata Generator', () => {
     });
 
     /**
-     * Extracts spell school.
-     * @description Asserts parsed school is 'Evocation'.
+     * Reads no school off the spell element.
+     * @description Asserts the school field is absent, since the school is a frontmatter aspect.
      */
-    it('should extract spell school', async () => {
+    it('should read no school off the element', async () => {
       const filePath = path.join(FIXTURES_DIR, 'dual-casting-time.mdx');
       const result = await parseSpellFile(filePath, sharedData);
 
-      expect(result.school).toBe('Evocation');
+      expect(result.school).toBeUndefined();
     });
 
     /**
@@ -285,14 +285,14 @@ describe('Spell Metadata Generator', () => {
     });
 
     /**
-     * Extracts abjuration school.
-     * @description Asserts parsed school is 'Abjuration'.
+     * Takes the school from the frontmatter aspect.
+     * @description Asserts the tags hold 'school:abjuration'.
      */
-    it('should extract abjuration school', async () => {
+    it('should take the school from the frontmatter aspect', async () => {
       const filePath = path.join(FIXTURES_DIR, 'reaction-spell.mdx');
       const result = await parseSpellFile(filePath, sharedData);
 
-      expect(result.school).toBe('Abjuration');
+      expect(result.tags).toContain('school:abjuration');
     });
 
     /**

@@ -56,8 +56,13 @@ export type MirrorPlan = { tests: string[]; missing: string[] };
  * @typedef {object} MirrorState
  * @property {string} tree - Hash of the changed files
  * @property {number} blocks - Blocks in a row up to this state
+ * @property {Record<string, string>} [passed] - Stamp of each test at its last pass
  */
-export type MirrorState = { tree: string; blocks: number };
+export type MirrorState = {
+  tree: string;
+  blocks: number;
+  passed?: Record<string, string>;
+};
 
 /**
  * Fields read from the hook payload; Claude Code and Copilot spell them the same.
@@ -178,6 +183,30 @@ export function planMirrors(
 }
 
 /**
+ * Stamps each test with the state of itself and of the changed files it mirrors.
+ *
+ * @param {string[]} files - Root-relative changed paths
+ * @param {string[]} tests - Root-relative test files
+ * @param {(files: string[]) => string} hash - Hashes the state of files
+ * @returns {Record<string, string>} Stamp per test
+ */
+export function stampTests(
+  files: string[],
+  tests: string[],
+  hash: (files: string[]) => string,
+): Record<string, string> {
+  return Object.fromEntries(
+    tests.map((test) => [
+      test,
+      hash([
+        test,
+        ...files.filter((file) => mirrorCandidates(file).includes(test)),
+      ]),
+    ]),
+  );
+}
+
+/**
  * Describes source files without a test.
  *
  * @param {string[]} missing - Root-relative source paths
@@ -215,10 +244,22 @@ export function checkStop(
   const blocks = payload.stop_hook_active ? (last?.blocks ?? 0) : 0;
   if (blocks >= MAX_BLOCKS) return null;
 
-  const result = tests.length > 0 ? deps.run(tests) : { failures: [] };
+  const stamps = stampTests(files, tests, deps.hash);
+  const stale = tests.filter((test) => last?.passed?.[test] !== stamps[test]);
+  const result = stale.length > 0 ? deps.run(stale) : { failures: [] };
   if (result === null) return null;
   const failures = [...describeMissing(missing), ...result.failures];
-  deps.save({ tree, blocks: failures.length > 0 ? blocks + 1 : 0 });
+  const named = result.failures.every((failure) =>
+    stale.some((test) => failure.startsWith(test)),
+  );
+  const passed = Object.fromEntries(
+    Object.entries(stamps).filter(
+      ([test]) =>
+        !stale.includes(test) ||
+        (named && !result.failures.some((line) => line.startsWith(test))),
+    ),
+  );
+  deps.save({ tree, blocks: failures.length > 0 ? blocks + 1 : 0, passed });
   if (failures.length === 0) return null;
 
   const more = failures.length - MAX_LISTED;
@@ -268,7 +309,7 @@ function runByHand(): void {
     process.exitCode = 1;
     return;
   }
-  DEPS.save({ tree, blocks: 0 });
+  DEPS.save({ tree, blocks: 0, passed: stampTests(files, tests, hashTree) });
 }
 
 const invokedDirectly = process.argv[1]

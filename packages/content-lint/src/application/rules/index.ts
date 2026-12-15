@@ -18,7 +18,10 @@ import { linkDead } from './linkDead.ts';
 import { linkDeadAnchor } from './linkDeadAnchor.ts';
 import { linkLongForm } from './linkLongForm.ts';
 import { linkToKeyword } from './linkToKeyword.ts';
+import { spellDivider } from './spellDivider.ts';
+import { spellFeatureShape } from './spellFeatureShape.ts';
 import { spellOvercastAttributes } from './spellOvercastAttributes.ts';
+import { spellOvercastClause } from './spellOvercastClause.ts';
 import { spellOvercastGateInProse } from './spellOvercastGateInProse.ts';
 import { spellOvercastShape } from './spellOvercastShape.ts';
 import { tokenUnterminated } from './tokenUnterminated.ts';
@@ -37,6 +40,9 @@ export const RULES: readonly Rule[] = [
   spellOvercastShape,
   spellOvercastAttributes,
   spellOvercastGateInProse,
+  spellOvercastClause,
+  spellFeatureShape,
+  spellDivider,
   linkDead,
   linkDeadAnchor,
   linkLongForm,

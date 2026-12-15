@@ -93,26 +93,31 @@ ${LOREM}
 const SPELL = `---
 source: Ikuisuus
 contentType: spells
+aspects:
+  - school:evocation
 ---
 
 # Sample Spell
 
 ${LOREM}
 
-> **Sample Spell**
-> _1st-level Evocation_
-> **Casting Time**: 1 Major Action
-> **Range**: [= 6 stride =]
-> **Components**: V, S
-> **Duration**: Instantaneous
->
-> ${LOREM}
+---
 
-#### Spell Lists
+<Spell
+  level="1"
+  cost="1 Major Action"
+  components="V, S"
+  duration="Instantaneous"
+  range="[= 6 stride =]"
+  targets="one creature">
 
-This spell appears on the following spell lists:
+${LOREM}
 
-- [_Wizard Spell List_](/en/library/character-creation/vocations/wizard/spells)
+<Overcast per="+1">the spell gains [% 1d8 %] damage.</Overcast>
+
+</Spell>
+
+<SpellLists members={["wizard"]} />
 `;
 
 const TRINKET = `---

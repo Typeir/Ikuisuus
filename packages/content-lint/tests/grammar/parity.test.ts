@@ -24,6 +24,7 @@ const COPIES: Readonly<Record<string, string>> = {
   'keywordIndex.ts': 'src/lib/md/keywordIndex.ts',
   'producedKeys.ts': 'src/lib/md/keywordIndexRegistry.ts',
   'libraryUrl.ts': 'src/lib/md/libraryUrl.ts',
+  'spellDocument.ts': 'src/lib/md/spellDocument.ts',
 };
 
 /**

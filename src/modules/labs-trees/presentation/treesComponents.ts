@@ -67,6 +67,36 @@ import {
   TreesOverviewTable,
   TreesPointsTable,
 } from './components/tables/TreesTables';
+import {
+  TreesAnchorRefs,
+  TreesAnchorSpells,
+  TreesAnchorTable,
+  TreesAnchorWaste,
+  TreesMixedTurns,
+} from './components/turns/TreesAnchorViews';
+import {
+  TreesBraceTable,
+  TreesDiceConvert,
+  TreesDrTable,
+  TreesFoldTable,
+} from './components/turns/TreesDiceViews';
+import {
+  TreesMoveAssaults,
+  TreesMoveRatios,
+  TreesMultipleTiers,
+} from './components/turns/TreesMoveViews';
+import {
+  TreesHpTable,
+  TreesOldCurve,
+  TreesRoundsChart,
+  TreesRoundsSweep,
+} from './components/turns/TreesTurnSweep';
+import {
+  TreesTurnChart,
+  TreesTurnFigure,
+  TreesTurnSteps,
+  TreesTurnTable,
+} from './components/turns/TreesTurnViews';
 import { TreeVocation } from './components/vocation/TreeVocation';
 
 /**
@@ -113,5 +143,25 @@ export const treesComponents: Record<string, unknown> = {
   TreesNamedOvercasts,
   TreesWrittenRules,
   TreesTierChart,
+  TreesTurnTable,
+  TreesTurnChart,
+  TreesTurnSteps,
+  TreesTurnFigure,
+  TreesRoundsSweep,
+  TreesRoundsChart,
+  TreesHpTable,
+  TreesOldCurve,
+  TreesAnchorTable,
+  TreesAnchorRefs,
+  TreesAnchorSpells,
+  TreesAnchorWaste,
+  TreesMixedTurns,
+  TreesDrTable,
+  TreesDiceConvert,
+  TreesFoldTable,
+  TreesBraceTable,
+  TreesMoveAssaults,
+  TreesMoveRatios,
+  TreesMultipleTiers,
   TreeVocation,
 };

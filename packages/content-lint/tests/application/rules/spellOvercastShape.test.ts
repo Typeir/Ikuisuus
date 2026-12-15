@@ -35,6 +35,10 @@ describe('spellOvercastShape', () => {
     expect(messagesFor('<Overcast per="+1">\n\n<Overcast at="5th+">more.</Overcast>\n\n</Overcast>')[0]).toContain('holds another <Overcast>');
   });
 
+  it('rejects an element inside another element of the spell', () => {
+    expect(messagesFor('<Feature>\n\n#### The Beam\n\n<Overcast per="+1">more.</Overcast>\n\n</Feature>')).toEqual([expect.stringContaining('directly in <Spell>')]);
+  });
+
   it('rejects an element that opens inside a line', () => {
     expect(messagesFor('- <Overcast per="+1">more.</Overcast>')).toEqual([expect.stringContaining('start of its line')]);
   });

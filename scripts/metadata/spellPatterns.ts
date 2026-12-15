@@ -9,33 +9,6 @@
  */
 
 /**
- * Spell stat-block line detection patterns.
- *
- * @property {RegExp} italicHeader - Italic header
- * @property {RegExp} levelPrefix - Spell level
- * @property {RegExp} componentsLine - "Components" line detection
- * @property {RegExp} componentsStrip - Strip the "Components" header
- * @property {RegExp} castingTimeLine - "Casting Time" line detection
- * @property {RegExp} castingTimeStrip - Strip the "Casting Time" header
- * @property {RegExp} rangeLine - "Range" line detection
- * @property {RegExp} rangeStrip - Strip the "Range" header
- * @property {RegExp} durationLine - "Duration" line detection
- * @property {RegExp} durationStrip - Strip the "Duration" header
- */
-export const STAT_BLOCK = {
-  italicHeader: /^>\s*[*_](.+?)[*_]\s*$/,
-  levelPrefix: /^(\d+)(?:st|nd|rd|th)-Level/i,
-  componentsLine: /^>\s*\*\*Components\*\*:/i,
-  componentsStrip: /^>\s*\*\*Components\*\*:\s*/i,
-  castingTimeLine: /^>\s*\*\*Casting Time\*\*:/i,
-  castingTimeStrip: /^>\s*\*\*Casting Time\*\*:\s*/i,
-  rangeLine: /^>\s*\*\*Range\*\*:/i,
-  rangeStrip: /^>\s*\*\*Range\*\*:\s*/i,
-  durationLine: /^>\s*\*\*Duration\*\*:/i,
-  durationStrip: /^>\s*\*\*Duration\*\*:\s*/i,
-} as const;
-
-/**
  * Spell component detection patterns.
  *
  * @property {RegExp} verbal - Verbal component marker
@@ -87,17 +60,4 @@ export const DURATION = {
 export const SPELL_TAGS = {
   aoeShape: /\b(sphere|cube|cone|line|cylinder|radius)\b/i,
   ritual: /\britual\b/i,
-} as const;
-
-/**
- * Spell list extraction patterns.
- *
- * @property {RegExp} section - "#### Spell Lists" section boundary
- * @property {RegExp} link - Spell list link
- * @property {RegExp} nameSuffix - "Spell List" suffix to strip from names
- */
-export const SPELL_LISTS = {
-  section: /####\s*Spell Lists\s*([\s\S]*?)(?=\n#|$)/i,
-  link: /\[_?([^_\]]+?)(?:\s+Spell List)?_?\]\(([^)]+)\)/gi,
-  nameSuffix: /\s+Spell List$/i,
 } as const;

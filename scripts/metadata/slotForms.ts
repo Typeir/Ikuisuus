@@ -28,8 +28,6 @@ const TAG_OPEN = /^<([A-Z]\w*)\b/;
 const ATTRIBUTE = /([\w-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g;
 const BLOCK_LINE = /^<\/?(?:Trait|Action|Feature|Overcast|Attack|SpellList)\b[^>]*>\s*$/;
 const TABLE_LINE = /^\s*(?:<\/?Column\b[^>]*>|<Row\b[^>]*>.*<\/Row>)\s*$/;
-const OVERCAST_INLINE = /^<Overcast\b([^>]*)>(.*)<\/Overcast>\s*$/;
-const OVERCAST_OPEN = /^<Overcast\b([^>]*)>\s*$/;
 
 /**
  * Reads the tag that opens on a line
@@ -98,16 +96,6 @@ export function ordinal(value: number): string {
 }
 
 /**
- * Word with its first letter upper-cased.
- *
- * @param {string} word - Word
- * @returns {string} Capitalised word
- */
-function capitalize(word: string): string {
-  return word.charAt(0).toUpperCase() + word.slice(1);
-}
-
-/**
  * Index of the first line opening the named tag, or -1.
  *
  * @param {string[]} lines - File lines
@@ -128,82 +116,6 @@ export function findTag(lines: string[], name: string, from = 0): number {
  */
 function blankBlockTags(lines: string[]): void {
   for (let i = 0; i < lines.length; i += 1) if (BLOCK_LINE.test(lines[i])) lines[i] = '';
-}
-
-/**
- * Bold lead of an Overcast clause, with the gates its tag states.
- *
- * @param {string} attributes - Attribute text of the `<Overcast>` tag
- * @returns {string} Lead such as `**Overcast (4th+) (per +1):**`
- */
-function overcastLead(attributes: string): string {
-  const gates: Record<string, string> = {};
-  for (const match of attributes.matchAll(ATTRIBUTE)) {
-    const value = (match[2] ?? match[3] ?? '').trim();
-    if (value) gates[match[1]] = value;
-  }
-  const written = [gates.at, gates.per && `per ${gates.per}`].filter(Boolean).map((gate) => ` (${gate})`);
-  return `**Overcast${written.join('')}:**`;
-}
-
-/**
- * Restores a spell's blockquote header from its `<Spell>` tag and writes its
- * `<Overcast>` elements as the `**Overcast:**` lines the generator reads.
- *
- * @param {string} text - File text, frontmatter blanked or present
- * @returns {string} Text on the v1 form
- */
-export function unslotSpell(text: string): string {
-  const lines = text.split('\n');
-  const at = findTag(lines, 'Spell');
-  if (at < 0) return text;
-  const tag = readHostTag(lines, at);
-  if (!tag) return text;
-
-  const header: string[] = [];
-  const level = textAttr(tag, 'level');
-  if (level !== undefined) {
-    if (/^(?:cantrip|0)$/i.test(level)) header.push('> _Cantrip_');
-    else {
-      const rarity = textAttr(tag, 'rarity');
-      const rare = rarity && rarity.toLowerCase() !== 'common' ? ` ${capitalize(rarity)}` : '';
-      const ritual = tag.attrs.ritual === true || tag.attrs.ritual === 'true' ? ' (Ritual)' : '';
-      const number = Number(level);
-      const phrase = Number.isFinite(number) ? ordinal(number) : level;
-      header.push(`> _${phrase}-Level${rare} Spell${ritual}_`);
-    }
-  }
-  const labels: Array<[string, string]> = [
-    ['cost', 'Casting Time'],
-    ['components', 'Components'],
-    ['duration', 'Duration'],
-    ['range', 'Range'],
-    ['targets', 'Targets'],
-  ];
-  for (const [slot, label] of labels) {
-    const value = textAttr(tag, slot);
-    if (value !== undefined) header.push(`> **${label}**: ${value}`);
-  }
-  splice(lines, tag.start, tag.end, header);
-
-  const overcast = textAttr(tag, 'overcast');
-  for (let i = 0; i < lines.length; i += 1) {
-    const inline = lines[i].match(OVERCAST_INLINE);
-    if (inline) {
-      lines[i] = `${overcastLead(inline[1])} ${inline[2].trim()}`;
-      continue;
-    }
-    const open = lines[i].match(OVERCAST_OPEN);
-    if (open) {
-      lines[i] = overcastLead(open[1]);
-      continue;
-    }
-    if (/^<\/Spell>\s*$/.test(lines[i])) {
-      lines[i] = overcast ? `**Overcast:** ${overcast}` : '';
-    }
-  }
-  blankBlockTags(lines);
-  return lines.join('\n');
 }
 
 /**
