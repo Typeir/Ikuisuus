@@ -86,12 +86,12 @@ describe('TreesTurnTable', () => {
     );
     const rows = cells(container);
     expect(rows.map((r) => r[2])).toEqual([
-      '0.52',
-      '0.51',
-      '0.53',
-      '0.55',
-      '0.78',
-      '0.68',
+      '0.46',
+      '0.45',
+      '0.41',
+      '0.46',
+      '0.69',
+      '0.61',
       '0.66',
       '0.72',
     ]);
@@ -109,14 +109,14 @@ describe('TreesTurnTable', () => {
         against='Two-hander|die=6'
       />,
     );
-    expect(cells(container)[0][2]).toBe((22.1 / 23).toFixed(2));
+    expect(cells(container)[0][2]).toBe((17.225 / 23).toFixed(2));
   });
 
   it('shows damage to one decimal', () => {
     const { container } = render(
       <TreesTurnTable builds='Two-hander' levels='7' p='0.65' show='damage' />,
     );
-    expect(cells(container)[0][2]).toBe('22.1');
+    expect(cells(container)[0][2]).toBe('17.2');
   });
 });
 
@@ -145,18 +145,18 @@ describe('TreesTurnSteps', () => {
   it('lists how the turn is made', () => {
     expect(stepCells(turnAt(PLAIN, 12, OPEN))).toEqual([
       12,
-      'Supreme',
-      '2d10',
+      'Superior',
+      '2d8',
       3,
       2,
       10,
       10,
-      '53',
-      '34.5',
-      '41.6',
-      share(34.45 / peerHp(12)),
-      '0.78',
-      '1.27',
+      '47',
+      '30.6',
+      '36.4',
+      share(30.55 / peerHp(12)),
+      '0.69',
+      '1.46',
     ]);
   });
 
@@ -192,6 +192,6 @@ describe('TreesTurnFigure', () => {
         />
       </p>,
     );
-    expect(container.textContent).toBe('21.5');
+    expect(container.textContent).toBe('16.6');
   });
 });

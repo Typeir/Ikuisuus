@@ -121,15 +121,7 @@ describe('TreesBraceTable', () => {
     const { container } = render(
       <TreesBraceTable build='Two-hander' levels='7' p='0.65' dr='1,2' />,
     );
-    expect(cells(container)).toEqual([
-      [
-        '7',
-        '22.1',
-        '7.4',
-        (5.8 / (22.1 / 3)).toFixed(2),
-        (11.7 / (22.1 / 3)).toFixed(2),
-      ],
-    ]);
+    expect(cells(container)).toEqual([['7', '17.2', '5.7', '0.68', '1.33']]);
     expect(container.querySelector('thead')?.textContent).toContain(
       'Swings saved at DR 2',
     );

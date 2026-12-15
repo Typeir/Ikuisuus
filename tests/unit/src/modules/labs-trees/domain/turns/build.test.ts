@@ -113,29 +113,29 @@ describe('points, score and modifier', () => {
 });
 
 describe('quality and weaponDice', () => {
-  it('holds the rungs of the labs martial table', () => {
+  it('holds Mundane to level 5 and steps a rung every five levels', () => {
     expect(
       [1, 5, 6, 10, 11, 15, 16, 25, 26, 30].map((l) => QUALITIES[quality(l)]),
     ).toEqual([
+      'Mundane',
+      'Mundane',
       'Enhanced',
       'Enhanced',
       'Superior',
       'Superior',
       'Supreme',
-      'Supreme',
-      'Perfected',
       'Perfected',
       'True',
       'True',
     ]);
   });
 
-  it('matches the two-handed dice of the labs martial table', () => {
+  it('steps the two-handed dice from 1d10 at Mundane', () => {
     expect([1, 7, 12, 16, 28].map((l) => weaponDice(4, l))).toEqual([
+      { count: 1, size: 10 },
       { count: 1, size: 12 },
       { count: 2, size: 8 },
       { count: 2, size: 10 },
-      { count: 2, size: 12 },
       { count: 4, size: 8 },
     ]);
   });

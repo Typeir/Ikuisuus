@@ -46,7 +46,7 @@ describe('referenceAt', () => {
     expect(referenceAt({ p: '0.65' }, 13)).toBe(
       reference(referenceBuilds(), 13, OPEN),
     );
-    expect(referenceAt({ p: '0.65' }, 13)).toBeCloseTo(31.85, 10);
+    expect(referenceAt({ p: '0.65' }, 13)).toBeCloseTo(27.2875, 10);
   });
 });
 
@@ -59,10 +59,10 @@ describe('TreesAnchorTable', () => {
     expect(cells(container)[1]).toEqual([
       '13',
       '64',
-      '31.9',
-      '31.9',
+      '27.3',
+      '27.3',
       (a / 64).toFixed(2),
-      '47.8',
+      '40.9',
       ((1.5 * a) / 64).toFixed(2),
       (64 / a).toFixed(2),
     ]);
@@ -75,8 +75,8 @@ describe('TreesAnchorRefs', () => {
     const { container } = render(<TreesAnchorRefs levels='7' p='0.65' />);
     const [row] = cells(container);
     expect(row).toHaveLength(10);
-    expect(row[1]).toBe('15.6');
-    expect(row[9]).toBe('14.9');
+    expect(row[1]).toBe('12.4');
+    expect(row[9]).toBe('12.4');
     expect(container.querySelector('thead')?.textContent).toContain('Median');
   });
 });
@@ -96,10 +96,10 @@ describe('spellRows', () => {
     const pyro = rows[1];
     const hell = rows.find((r) => r.name === 'Hellfire Orb' && r.level === 13);
     expect(Math.round(pyro.written)).toBe(23);
-    expect(pyro.written / pyro.assault).toBeCloseTo(1.55, 2);
+    expect(pyro.written / pyro.assault).toBeCloseTo(1.87, 2);
     expect(Math.round(hell?.written ?? 0)).toBe(58);
     expect(hell?.cut).toBeCloseTo(70 * 0.27 * 0.825, 10);
-    expect((hell?.cut ?? 0) / (hell?.assault ?? 1)).toBeCloseTo(0.49, 2);
+    expect((hell?.cut ?? 0) / (hell?.assault ?? 1)).toBeCloseTo(0.57, 2);
   });
 
   it('keeps the die size in the anchored dice', () => {
@@ -118,8 +118,8 @@ describe('TreesAnchorSpells', () => {
       'tier',
       '7',
       '23.1',
-      '14.9',
-      '1.55',
+      '12.4',
+      '1.87',
     ]);
     expect(container.querySelector('thead')?.textContent).toContain(
       'Dice at r 1.5',

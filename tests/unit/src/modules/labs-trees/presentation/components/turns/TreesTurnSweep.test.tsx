@@ -123,9 +123,9 @@ describe('curveRows', () => {
       levels: '13',
       five: '8,2',
     });
-    expect(row.assault).toBe(49);
+    expect(row.assault).toBe(43);
     expect(row.five).toBe(24);
-    expect(row.swing).toBe(49 / 24);
+    expect(row.swing).toBe(43 / 24);
     expect(row.k).toBe(0.27);
     expect(row.hp).toBe(47 / 94);
   });
@@ -143,13 +143,13 @@ describe('TreesOldCurve', () => {
     );
     expect(cells(container)[1]).toEqual([
       '13',
-      '49',
+      '43',
       '24',
-      '2.04',
+      '1.79',
       '0.50',
       '0.27',
-      (49 / 24 / 0.27).toFixed(2),
-      (49 / 24 / 0.5).toFixed(2),
+      (43 / 24 / 0.27).toFixed(2),
+      (43 / 24 / 0.5).toFixed(2),
     ]);
     expect(container.querySelectorAll('thead th')).toHaveLength(8);
   });

@@ -211,7 +211,7 @@ export function modifier(b: Build, level: number): number {
  * @returns {number} Rungs above Mundane.
  */
 export function quality(level: number): number {
-  return level >= 26 ? 5 : Math.min(4, 1 + Math.floor((level - 1) / 5));
+  return Math.min(5, Math.floor((level - 1) / 5));
 }
 
 /**

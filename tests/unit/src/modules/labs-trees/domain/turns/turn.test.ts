@@ -44,12 +44,12 @@ const OPEN: Fight = { p: 0.65, dr: 0, rule: 'steps' };
  * Labs martial table: level, swings, turn and share of a peer.
  */
 const LABS: ReadonlyArray<[number, number, number, number]> = [
-  [1, 2, 10, 0.52],
-  [4, 3, 16, 0.51],
-  [7, 3, 22, 0.53],
-  [10, 3, 29, 0.55],
-  [12, 4, 42, 0.78],
-  [16, 4, 51, 0.68],
+  [1, 2, 9, 0.46],
+  [4, 3, 14, 0.45],
+  [7, 3, 17, 0.41],
+  [10, 3, 24, 0.46],
+  [12, 4, 36, 0.69],
+  [16, 4, 46, 0.61],
   [22, 5, 64, 0.66],
   [28, 5, 86, 0.72],
 ];
@@ -113,15 +113,15 @@ describe('turnAt', () => {
   });
 
   it('gives the level 14 swing of 3d10 and two flats of 12 at Mundane', () => {
-    const t = turnAt({ ...PLAIN, weapon: 1 }, 14, OPEN);
+    const t = turnAt({ ...PLAIN, weapon: 2 }, 14, OPEN);
     expect(t.dice).toEqual({ count: 1, size: 10 });
     expect(t.swings).toBe(3);
     expect(t.rawAssault).toBe(3 * 5.5 + 2 * 12);
   });
 
-  it('gives the Assault of 15.6 at level 7 with half the points in Constitution', () => {
+  it('gives the Assault of 12.35 at level 7 with half the points in Constitution', () => {
     const t = turnAt({ ...PLAIN, spread: 'half' }, 7, OPEN);
-    expect(t.assault).toBeCloseTo(15.6, 10);
+    expect(t.assault).toBeCloseTo(12.35, 10);
   });
 
   it('holds the chance to hit under the sure hit', () => {
