@@ -151,27 +151,13 @@ export function shrink(dice: Dice, steps: number): Dice {
 }
 
 /**
- * Returns the sizes the largest die of a pool can still drop.
- *
- * @function room
- * @param {Pool} pool - Pool.
- * @returns {number} Sizes above the floor.
- */
-export function room(pool: Pool): number {
-  return Math.max(
-    0,
-    ...pool.dice.map((d) => SIZES.findLastIndex((s) => s <= d.size)),
-  );
-}
-
-/**
  * Applies damage reduction to a pool under one reading.
  *
  * @function reduced
  * @param {Pool} pool - Pool.
  * @param {number} dr - Damage reduction.
  * @param {DrRule} rule - Reading.
- * @returns {{pool: Pool, off: number}} Shrunk pool and the flat loss left.
+ * @returns {{pool: Pool, off: number}} Shrunk pool and the loss off the total.
  */
 export function reduced(
   pool: Pool,
@@ -179,10 +165,9 @@ export function reduced(
   rule: DrRule,
 ): { pool: Pool; off: number } {
   if (rule === 'flat') return { pool, off: dr };
-  const steps = Math.min(dr, room(pool));
   return {
-    pool: { dice: pool.dice.map((d) => shrink(d, steps)), flat: pool.flat },
-    off: dr - steps,
+    pool: { dice: pool.dice.map((d) => shrink(d, dr)), flat: pool.flat },
+    off: dr,
   };
 }
 

@@ -20,7 +20,6 @@ import {
   parsePool,
   poolText,
   reduced,
-  room,
   rung,
   shrink,
   SIZES,
@@ -77,25 +76,20 @@ describe('shrink', () => {
 });
 
 describe('steps rule', () => {
-  it('counts the sizes above the floor', () => {
-    expect(room(parsePool('4d8'))).toBe(3);
-    expect(room(parsePool('1d4 + 2d12'))).toBe(5);
-    expect(room(parsePool('5'))).toBe(0);
-  });
-
-  it('steps 4d8 + 5 to the floor and then shaves the flat', () => {
+  it('steps 4d8 + 5 a size and takes 1 off the total on every point', () => {
     const texts = [1, 2, 3, 4, 6].map((dr) => {
       const r = reduced(parsePool('4d8 + 5'), dr, 'steps');
       return poolText(r.pool) + ' less ' + r.off;
     });
     expect(texts).toEqual([
-      '4d6 + 5 less 0',
-      '4d4 + 5 less 0',
-      '4 + 5 less 0',
-      '4 + 5 less 1',
+      '4d6 + 5 less 1',
+      '4d4 + 5 less 2',
       '4 + 5 less 3',
+      '4 + 5 less 4',
+      '4 + 5 less 6',
     ]);
-    expect(through(parsePool('4d8'), 4, 'steps')).toBe(3);
+    expect(through(parsePool('4d8'), 3, 'steps')).toBe(1);
+    expect(through(parsePool('4d8'), 4, 'steps')).toBe(0);
   });
 });
 
@@ -113,9 +107,9 @@ describe('distribution', () => {
 });
 
 describe('through', () => {
-  it('deals 5 with 6d12 and 12 with 3d12 + 10 at DR 6', () => {
-    expect(through(parsePool('6d12'), 6, 'steps')).toBe(5);
-    expect(through(parsePool('3d12 + 10'), 6, 'steps')).toBe(12);
+  it('deals 0 with 6d12 and 7 with 3d12 + 10 at DR 6', () => {
+    expect(through(parsePool('6d12'), 6, 'steps')).toBe(0);
+    expect(through(parsePool('3d12 + 10'), 6, 'steps')).toBe(7);
   });
 
   it('takes only the flat loss from a spell pool', () => {
@@ -170,6 +164,6 @@ describe('fitted', () => {
   it('adds dice to pay for damage reduction', () => {
     expect(poolText(fitted(28, 6, 0, 0, 'flat'))).toBe('8d6');
     expect(poolText(fitted(28, 6, 0, 3, 'flat'))).toBe('9d6');
-    expect(poolText(fitted(28, 6, 0, 3, 'steps'))).toBe('29d6');
+    expect(poolText(fitted(28, 6, 0, 3, 'steps'))).toBe('31d6');
   });
 });

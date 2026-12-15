@@ -38,8 +38,8 @@ describe('TreesDrTable', () => {
       <TreesDrTable pools='4d8;1d10 + 8' dr='1,4' rule='steps' per='20' />,
     );
     expect(cells(container).map((r) => r.slice(2))).toEqual([
-      ['16', '3'],
-      ['19', '13'],
+      ['14', '0'],
+      ['17', '7'],
     ]);
   });
 
@@ -48,8 +48,8 @@ describe('TreesDrTable', () => {
       <TreesDrTable pools='4d8;1d10 + 8' dr='0,4' rule='steps' />,
     );
     expect(cells(container)).toEqual([
-      ['4d8', '18', '18', '3'],
-      ['1d10 + 8', '13.5', '13.5', '9'],
+      ['4d8', '18', '18', '0'],
+      ['1d10 + 8', '13.5', '13.5', '5'],
     ]);
     expect(container.querySelector('thead')?.textContent).toContain('DR 4');
   });
@@ -70,7 +70,7 @@ describe('convertRows', () => {
       dice: ['8d6', '8d6'],
       differs: false,
     });
-    expect(rows[1].dice).toEqual(['9d6', '29d6']);
+    expect(rows[1].dice).toEqual(['9d6', '31d6']);
     expect(rows[1].differs).toBe(true);
   });
 
@@ -93,7 +93,7 @@ describe('TreesDiceConvert', () => {
     );
     expect(cells(container)).toEqual([
       ['28', '0', '8d6', '8d6', 'no'],
-      ['28', '3', '9d6', '29d6', 'yes'],
+      ['28', '3', '9d6', '31d6', 'yes'],
     ]);
     expect(container.querySelectorAll('thead th')).toHaveLength(
       3 + RULES.length,
@@ -126,8 +126,8 @@ describe('TreesBraceTable', () => {
         '7',
         '22.1',
         '7.4',
-        (3.9 / (22.1 / 3)).toFixed(2),
-        (7.8 / (22.1 / 3)).toFixed(2),
+        (5.8 / (22.1 / 3)).toFixed(2),
+        (11.7 / (22.1 / 3)).toFixed(2),
       ],
     ]);
     expect(container.querySelector('thead')?.textContent).toContain(
