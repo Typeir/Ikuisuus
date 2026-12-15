@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildHp,
   extended,
+  heldRank,
   maxedDie,
   modifier,
   points,
@@ -82,6 +83,28 @@ describe('points, score and modifier', () => {
     expect(
       [1, 4, 7, 10, 12, 16, 22, 28].map((l) => modifier(PLAIN, l)),
     ).toEqual([3, 5, 7, 9, 10, 13, 17, 21]);
+  });
+
+  it('holds Expert from a score of 20 and Savant from 45', () => {
+    expect([10, 11, 23, 24].map((l) => heldRank(5, 3, l, l))).toEqual([
+      1, 2, 2, 3,
+    ]);
+    expect(
+      [16, 17, 30].map((l) => heldRank(5, 3, l, Math.ceil(l / 2))),
+    ).toEqual([1, 2, 2]);
+  });
+
+  it('keeps a rank at or under Proficient from level 1', () => {
+    expect(heldRank(5, 1, 1, 1)).toBe(1);
+    expect(heldRank(5, 0.5, 30, 0)).toBe(0.5);
+    expect(heldRank(4, 0, 30, 30)).toBe(0);
+  });
+
+  it('gives a build that takes Expert the Proficient modifier until level 11', () => {
+    const expert = { ...PLAIN, rank: 2 };
+    expect([1, 10, 11, 20].map((l) => modifier(expert, l))).toEqual([
+      3, 9, 12, 19,
+    ]);
   });
 
   it('gives 6 at level 7 with half the points in Constitution', () => {
