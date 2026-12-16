@@ -135,8 +135,8 @@ describe('labs trees parity', () => {
     cleanup();
   });
 
-  it('renders all 23 routed pages', () => {
-    expect(PAGES).toHaveLength(23);
+  it('renders all 24 routed pages', () => {
+    expect(PAGES).toHaveLength(24);
   });
 
   it.each(PAGES.map((s) => [s.join('/'), s]))(
