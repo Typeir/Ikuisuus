@@ -204,6 +204,16 @@ export function modifier(b: Build, level: number): number {
 }
 
 /**
+ * Quality rungs above Mundane by tier, from tier 1.
+ *
+ * @constant QUALITY_BY_TIER
+ * @type {readonly number[]}
+ */
+export const QUALITY_BY_TIER: readonly number[] = [
+  0, 0, 1, 1, 2, 2, 3, 3, 4, 5,
+];
+
+/**
  * Returns the quality rungs a party holds at a level.
  *
  * @function quality
@@ -211,7 +221,7 @@ export function modifier(b: Build, level: number): number {
  * @returns {number} Rungs above Mundane.
  */
 export function quality(level: number): number {
-  return Math.min(5, Math.floor((level - 1) / 5));
+  return QUALITY_BY_TIER[Math.min(10, tierOf(level)) - 1];
 }
 
 /**

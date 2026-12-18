@@ -113,9 +113,11 @@ describe('points, score and modifier', () => {
 });
 
 describe('quality and weaponDice', () => {
-  it('holds Mundane to level 5 and steps a rung every five levels', () => {
+  it('holds each grade for two tiers, then Perfected at tier 9 and True at tier 10', () => {
     expect(
-      [1, 5, 6, 10, 11, 15, 16, 25, 26, 30].map((l) => QUALITIES[quality(l)]),
+      [1, 6, 7, 12, 13, 18, 19, 24, 25, 27, 28, 30].map(
+        (l) => QUALITIES[quality(l)],
+      ),
     ).toEqual([
       'Mundane',
       'Mundane',
@@ -124,6 +126,8 @@ describe('quality and weaponDice', () => {
       'Superior',
       'Superior',
       'Supreme',
+      'Supreme',
+      'Perfected',
       'Perfected',
       'True',
       'True',
@@ -131,7 +135,7 @@ describe('quality and weaponDice', () => {
   });
 
   it('steps the two-handed dice from 1d10 at Mundane', () => {
-    expect([1, 7, 12, 16, 28].map((l) => weaponDice(4, l))).toEqual([
+    expect([1, 7, 13, 19, 28].map((l) => weaponDice(4, l))).toEqual([
       { count: 1, size: 10 },
       { count: 1, size: 12 },
       { count: 2, size: 8 },

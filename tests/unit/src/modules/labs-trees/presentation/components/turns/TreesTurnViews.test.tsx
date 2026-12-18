@@ -90,9 +90,9 @@ describe('TreesTurnTable', () => {
       '0.45',
       '0.41',
       '0.46',
-      '0.69',
-      '0.61',
-      '0.66',
+      '0.56',
+      '0.54',
+      '0.60',
       '0.72',
     ]);
     expect(rows[0].slice(0, 2)).toEqual(['1', '20']);
@@ -145,18 +145,18 @@ describe('TreesTurnSteps', () => {
   it('lists how the turn is made', () => {
     expect(stepCells(turnAt(PLAIN, 12, OPEN))).toEqual([
       12,
-      'Superior',
-      '2d8',
+      'Enhanced',
+      '1d12',
       3,
       2,
       10,
       10,
-      '47',
-      '30.6',
-      '36.4',
-      share(30.55 / peerHp(12)),
-      '0.69',
-      '1.46',
+      '39.5',
+      '25.7',
+      '29.9',
+      share(25.675 / peerHp(12)),
+      '0.56',
+      '1.77',
     ]);
   });
 
