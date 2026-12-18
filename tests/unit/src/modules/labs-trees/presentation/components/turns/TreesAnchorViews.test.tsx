@@ -82,24 +82,48 @@ describe('TreesAnchorRefs', () => {
 });
 
 describe('spellRows', () => {
-  it('reads each spell at the port level and at its tier level', () => {
+  it('reads each spell as written at the port level and as ported at its tier level', () => {
     const rows = spellRows({ p: '0.65', ratio: '1.5' });
     expect(rows).toHaveLength(10);
-    expect(rows.slice(0, 2).map((r) => [r.read, r.level])).toEqual([
-      ['port', 5],
-      ['tier', 7],
+    expect(
+      rows.slice(0, 4).map((r) => [r.read, r.level, r.pool, r.state]),
+    ).toEqual([
+      ['port', 5, '8d6', 'written'],
+      ['tier', 4, '6d6', 'ruled'],
+      ['port', 9, '8d8', 'written'],
+      ['tier', 7, '5d8', 'ruled'],
     ]);
+    expect(rows.slice(4).filter((r) => r.read === 'tier')).toSatisfy(
+      (rest: { state: string }[]) => rest.every((r) => r.state === 'draft'),
+    );
   });
 
-  it('gives the check values of Pyroblast at 7 and Hellfire Orb at 13', () => {
+  it('gives the check values of Pyroblast and Hellfire Orb as written', () => {
     const rows = spellRows({ p: '0.65', ratio: '1.5' });
-    const pyro = rows[1];
-    const hell = rows.find((r) => r.name === 'Hellfire Orb' && r.level === 13);
+    const pyro = rows[0];
+    const hell = rows.find(
+      (r) => r.name === 'Hellfire Orb' && r.read === 'port',
+    );
     expect(Math.round(pyro.written)).toBe(23);
-    expect(pyro.written / pyro.assault).toBeCloseTo(1.87, 2);
+    expect(pyro.written / pyro.assault).toBeCloseTo(2.22, 2);
     expect(Math.round(hell?.written ?? 0)).toBe(58);
     expect(hell?.cut).toBeCloseTo(70 * 0.27 * 0.825, 10);
     expect((hell?.cut ?? 0) / (hell?.assault ?? 1)).toBeCloseTo(0.57, 2);
+  });
+
+  it('puts every ported spell between 1.2 and 1.8 Assaults a target', () => {
+    const ported = spellRows({ p: '0.65', ratio: '1.5' }).filter(
+      (r) => r.read === 'tier',
+    );
+    expect(
+      ported.map((r) => Number((r.written / r.assault).toFixed(2))),
+    ).toEqual([1.78, 1.5, 1.5, 1.48, 1.27]);
+  });
+
+  it('reads the old cut from the written dice on both rows of a spell', () => {
+    const rows = spellRows({ p: '0.65', ratio: '1.5' });
+    expect(rows[1].cut).toBe(rows[0].cut);
+    expect(rows[1].written).toBeLessThan(rows[0].written);
   });
 
   it('keeps the die size in the anchored dice', () => {
@@ -113,14 +137,17 @@ describe('TreesAnchorSpells', () => {
     const { container } = render(<TreesAnchorSpells p='0.65' ratio='1.5' />);
     const rows = cells(container);
     expect(rows).toHaveLength(10);
-    expect(rows[1].slice(0, 6)).toEqual([
+    expect(rows[1].slice(0, 8)).toEqual([
       'Pyroblast',
       'tier',
-      '7',
-      '23.1',
-      '12.4',
-      '1.87',
+      '4',
+      '6d6',
+      'ruled',
+      '17.3',
+      '9.8',
+      '1.78',
     ]);
+    expect(container.querySelector('thead')?.textContent).toContain('State');
     expect(container.querySelector('thead')?.textContent).toContain(
       'Dice at r 1.5',
     );

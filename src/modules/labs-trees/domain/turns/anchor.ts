@@ -9,6 +9,8 @@
 
 import type { Build } from './build';
 import { BUILDS } from './catalogue';
+import { tierLevel } from '../spells/health';
+import { average, nearest, parsePool, poolText } from './dice';
 import { median, turnAt, type Fight } from './turn';
 
 /**
@@ -16,15 +18,21 @@ import { median, turnAt, type Fight } from './turn';
  *
  * @interface Worked
  * @property {string} name - Spell name.
- * @property {number} rank - Spell level.
+ * @property {number} rank - Spell level as written.
  * @property {string} pool - Written damage.
  * @property {number} size - Die size the spell keeps.
+ * @property {number} tier - Spell level after the port.
+ * @property {string} ported - Damage after the port.
+ * @property {boolean} ruled - Whether the ported damage is ruled.
  */
 export interface Worked {
   name: string;
   rank: number;
   pool: string;
   size: number;
+  tier: number;
+  ported: string;
+  ruled: boolean;
 }
 
 /**
@@ -47,17 +55,57 @@ export const OLD_K: ReadonlyArray<readonly [number, number]> = [
 ];
 
 /**
- * Worked spells, each a save that halves.
+ * Worked spells, each a save that halves, with the level and dice of the rated-tier port.
  *
  * @constant WORKED
  * @type {readonly Worked[]}
  */
 export const WORKED: readonly Worked[] = [
-  { name: 'Pyroblast', rank: 3, pool: '8d6', size: 6 },
-  { name: 'Cone of Cold', rank: 5, pool: '8d8', size: 8 },
-  { name: 'Mind Blast', rank: 5, pool: '6d8', size: 8 },
-  { name: 'Hellfire Orb', rank: 7, pool: '10d6 + 10d6', size: 6 },
-  { name: 'Sunburst', rank: 8, pool: '12d6', size: 6 },
+  {
+    name: 'Pyroblast',
+    rank: 3,
+    pool: '8d6',
+    size: 6,
+    tier: 2,
+    ported: '6d6',
+    ruled: true,
+  },
+  {
+    name: 'Cone of Cold',
+    rank: 5,
+    pool: '8d8',
+    size: 8,
+    tier: 3,
+    ported: '5d8',
+    ruled: true,
+  },
+  {
+    name: 'Mind Blast',
+    rank: 5,
+    pool: '6d8',
+    size: 8,
+    tier: 3,
+    ported: '5d8',
+    ruled: false,
+  },
+  {
+    name: 'Hellfire Orb',
+    rank: 7,
+    pool: '10d6 + 10d6',
+    size: 6,
+    tier: 5,
+    ported: '14d6',
+    ruled: false,
+  },
+  {
+    name: 'Sunburst',
+    rank: 8,
+    pool: '12d6',
+    size: 6,
+    tier: 5,
+    ported: '12d6',
+    ruled: false,
+  },
 ];
 
 /**
@@ -178,4 +226,71 @@ export function formationDrops(
   members: number,
 ): number {
   return Math.min(members, Math.floor((members * 2 * damage) / hp));
+}
+
+/**
+ * One worked spell read at one level.
+ *
+ * @interface SpellRow
+ * @property {string} name - Spell name.
+ * @property {string} read - How the level was read.
+ * @property {number} level - Level.
+ * @property {string} pool - Dice the row reads.
+ * @property {string} state - Whether the dice are written, ruled or a draft.
+ * @property {number} written - Expected damage of those dice.
+ * @property {number} assault - Reference Assault.
+ * @property {number} cut - Expected damage after the old curve.
+ * @property {string} dice - Dice nearest to the anchored target.
+ */
+export interface SpellRow {
+  name: string;
+  read: string;
+  level: number;
+  pool: string;
+  state: string;
+  written: number;
+  assault: number;
+  cut: number;
+  dice: string;
+}
+
+/**
+ * Works out each worked spell as written at the port level and as ported at the first level of its tier.
+ *
+ * @function workedRows
+ * @param {number} p - Chance the save fails.
+ * @param {number} ratio - Assaults the anchored cast is worth.
+ * @param {(level: number) => number} assaultAt - Reference Assault by level.
+ * @returns {SpellRow[]} Two rows per spell.
+ */
+export function workedRows(
+  p: number,
+  ratio: number,
+  assaultAt: (level: number) => number,
+): SpellRow[] {
+  const lands = landing(p, true);
+  const row = (
+    w: Worked,
+    read: string,
+    level: number,
+    pool: string,
+    state: string,
+  ): SpellRow => {
+    const assault = assaultAt(level);
+    return {
+      name: w.name,
+      read,
+      level,
+      pool,
+      state,
+      written: average(parsePool(pool)) * lands,
+      assault,
+      cut: average(parsePool(w.pool)) * oldK(portLevel(w.rank)) * lands,
+      dice: poolText(nearest((ratio * assault) / lands, w.size, 0)),
+    };
+  };
+  return WORKED.flatMap((w) => [
+    row(w, 'port', portLevel(w.rank), w.pool, 'written'),
+    row(w, 'tier', tierLevel(w.tier, 3), w.ported, w.ruled ? 'ruled' : 'draft'),
+  ]);
 }

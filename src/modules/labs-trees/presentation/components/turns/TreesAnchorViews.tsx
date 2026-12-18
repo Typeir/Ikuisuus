@@ -10,22 +10,12 @@
 import { Table } from '@/modules/labs/presentation/stopgaps/Table';
 import {
   formationDrops,
-  landing,
-  oldK,
-  portLevel,
   reference,
   referenceBuilds,
   waste,
-  WORKED,
-  type Worked,
+  workedRows,
+  type SpellRow,
 } from '../../../domain/turns/anchor';
-import {
-  average,
-  nearest,
-  parsePool,
-  poolText,
-} from '../../../domain/turns/dice';
-import { tierLevel } from '../../../domain/spells/health';
 import { parseBuild } from '../../../domain/turns/catalogue';
 import { peerHp, turnAt } from '../../../domain/turns/turn';
 import { num, numbers, numCells, numHeads } from '../spells/TreesCastingTables';
@@ -40,28 +30,6 @@ import { fightOf, share, type FightProps } from './TreesTurnViews';
 export interface AnchorProps extends FightProps {
   levels: string;
   ratios: string;
-}
-
-/**
- * One worked spell read at one level.
- *
- * @interface SpellRow
- * @property {string} name - Spell name.
- * @property {string} read - How the level was read.
- * @property {number} level - Level.
- * @property {number} written - Expected damage of the written dice.
- * @property {number} assault - Reference Assault.
- * @property {number} cut - Expected damage after the old curve.
- * @property {string} dice - Dice nearest to the anchored target.
- */
-export interface SpellRow {
-  name: string;
-  read: string;
-  level: number;
-  written: number;
-  assault: number;
-  cut: number;
-  dice: string;
 }
 
 /**
@@ -144,36 +112,20 @@ export const TreesAnchorRefs = (
 };
 
 /**
- * Works out each worked spell at the level the port read and at its tier level.
+ * Works out each worked spell as written and as ported.
  *
  * @function spellRows
  * @param {FightProps & {ratio: string}} props - Conditions and the ratio of the anchored cast.
  * @returns {SpellRow[]} Two rows per spell.
  */
 export function spellRows(props: FightProps & { ratio: string }): SpellRow[] {
-  const lands = landing(Number(props.p), true);
-  const row = (w: Worked, read: string, level: number): SpellRow => {
-    const assault = referenceAt(props, level);
-    const mean = average(parsePool(w.pool));
-    const target = (Number(props.ratio) * assault) / lands;
-    return {
-      name: w.name,
-      read,
-      level,
-      written: mean * lands,
-      assault,
-      cut: mean * oldK(portLevel(w.rank)) * lands,
-      dice: poolText(nearest(target, w.size, 0)),
-    };
-  };
-  return WORKED.flatMap((w) => [
-    row(w, 'port', portLevel(w.rank)),
-    row(w, 'tier', tierLevel(w.rank, 3)),
-  ]);
+  return workedRows(Number(props.p), Number(props.ratio), (level) =>
+    referenceAt(props, level),
+  );
 }
 
 /**
- * Renders the worked spells as written, cut by the old curve and anchored.
+ * Renders the worked spells as written and as ported, cut by the old curve and anchored.
  *
  * @param {FightProps & {ratio: string}} props - Conditions and the ratio of the anchored cast.
  * @returns {React.ReactElement} Worked spell table.
@@ -186,9 +138,11 @@ export const TreesAnchorSpells = (
       'Spell',
       'Level read',
       'Level',
-      'Written, expected',
+      'Dice',
+      'State',
+      'Expected',
       'Reference Assault',
-      'Assaults a target, written',
+      'Assaults a target',
       'Cut by old k, expected',
       'Assaults a target, cut',
       `Dice at r ${props.ratio}`,
@@ -198,8 +152,10 @@ export const TreesAnchorSpells = (
         <tr key={`${r.name}-${r.read}`}>
           <td>{r.name}</td>
           <td>{r.read}</td>
+          {numCells([r.level])}
+          <td>{r.pool}</td>
+          <td>{r.state}</td>
           {numCells([
-            r.level,
             num(r.written),
             num(r.assault),
             share(r.written / r.assault),

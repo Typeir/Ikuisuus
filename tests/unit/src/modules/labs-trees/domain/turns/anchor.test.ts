@@ -22,6 +22,7 @@ import {
   referenceBuilds,
   waste,
   WORKED,
+  workedRows,
 } from '@/modules/labs-trees/domain/turns/anchor';
 import { average, parsePool } from '@/modules/labs-trees/domain/turns/dice';
 import { turnAt } from '@/modules/labs-trees/domain/turns/turn';
@@ -50,6 +51,46 @@ describe('landing and portLevel', () => {
 
   it('reads a spell level at twice the level less one', () => {
     expect(WORKED.map((w) => portLevel(w.rank))).toEqual([5, 9, 9, 13, 15]);
+  });
+});
+
+describe('ported spells', () => {
+  it('holds the level and dice of the rated-tier port', () => {
+    expect(WORKED.map((w) => [w.tier, w.ported])).toEqual([
+      [2, '6d6'],
+      [3, '5d8'],
+      [3, '5d8'],
+      [5, '14d6'],
+      [5, '12d6'],
+    ]);
+  });
+
+  it('marks only Pyroblast and Cone of Cold as ruled', () => {
+    expect(WORKED.filter((w) => w.ruled).map((w) => w.name)).toEqual([
+      'Pyroblast',
+      'Cone of Cold',
+    ]);
+  });
+
+  it('reads two rows a spell, written at the port level and ported at the tier level', () => {
+    const rows = workedRows(0.65, 1.5, () => 10);
+    expect(rows).toHaveLength(10);
+    expect(
+      rows.slice(0, 2).map((r) => [r.read, r.level, r.pool, r.state]),
+    ).toEqual([
+      ['port', 5, '8d6', 'written'],
+      ['tier', 4, '6d6', 'ruled'],
+    ]);
+    expect(rows[1].written).toBeCloseTo(21 * 0.825, 10);
+    expect(rows[1].cut).toBe(rows[0].cut);
+    expect(rows[0].dice).toBe('5d6');
+  });
+
+  it('never ports a spell to more dice than it had', () => {
+    for (const w of WORKED)
+      expect(average(parsePool(w.ported))).toBeLessThanOrEqual(
+        average(parsePool(w.pool)),
+      );
   });
 });
 
