@@ -17,6 +17,15 @@
 .ruled {
   border-left-color: var(--color-primary);
 
+  &:has(+ &),
+  & + & {
+    display: inline-block;
+    width: min(100%, 36ch);
+    margin-right: 1.5rem;
+    font-size: 0.82rem;
+    vertical-align: top;
+  }
+
   .tag {
     color: var(--color-primary);
   }

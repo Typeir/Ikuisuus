@@ -59,6 +59,11 @@ describe('parseMdxElements', () => {
   it('names a fragment with an empty string', () => {
     expect(parseMdxElements('<>x</>')[0].name).toBe('');
   });
+
+  it('reads the braces of a formula as math', () => {
+    const source = '$$\nU_{\\text{turn}} = 1\n$$\n\n<A x="1" />';
+    expect(parseMdxElements(source).map((e) => e.name)).toEqual(['A']);
+  });
 });
 
 describe('findElements', () => {

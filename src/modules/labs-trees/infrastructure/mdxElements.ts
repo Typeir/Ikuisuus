@@ -8,6 +8,7 @@
  */
 
 import { createProcessor } from '@mdx-js/mdx';
+import remarkMath from 'remark-math';
 
 /**
  * Value of one JSX attribute after parsing.
@@ -164,7 +165,9 @@ function toElement(node: JsxNode): MdxElement {
  * @returns {MdxElement[]} Outermost elements in source order.
  */
 export function parseMdxElements(source: string): MdxElement[] {
-  const tree = createProcessor().parse(source.replace(FRONTMATTER, ''));
+  const tree = createProcessor({ remarkPlugins: [remarkMath] }).parse(
+    source.replace(FRONTMATTER, ''),
+  );
   return elementsUnder(tree as unknown as SourceNode);
 }
 

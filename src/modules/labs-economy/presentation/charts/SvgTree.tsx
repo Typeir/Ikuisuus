@@ -63,12 +63,21 @@ function propsOf(node: SvgNode): Record<string, unknown> {
  * @returns {ReactNode} Element.
  */
 function draw(node: SvgNode, key: number): ReactNode {
-  const props = { ...propsOf(node), key };
+  const props = propsOf(node);
   if (node.money)
     return (
-      <MoneyText {...props} gp={node.money.gp} sector={node.money.sector} />
+      <MoneyText
+        key={key}
+        {...props}
+        gp={node.money.gp}
+        sector={node.money.sector}
+      />
     );
-  return createElement(node.tag, props, node.text ?? node.children?.map(draw));
+  return createElement(
+    node.tag,
+    { ...props, key },
+    node.text ?? node.children?.map(draw),
+  );
 }
 
 /**

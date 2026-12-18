@@ -97,6 +97,7 @@ import {
   TreesTurnSteps,
   TreesTurnTable,
 } from './components/turns/TreesTurnViews';
+import { TreesUrSpells, TreesUrTable } from './components/turns/TreesUrViews';
 import { TreeVocation } from './components/vocation/TreeVocation';
 
 /**
@@ -144,6 +145,8 @@ export const treesComponents: Record<string, unknown> = {
   TreesWrittenRules,
   TreesTierChart,
   TreesTurnTable,
+  TreesUrSpells,
+  TreesUrTable,
   TreesTurnChart,
   TreesTurnSteps,
   TreesTurnFigure,

@@ -8,6 +8,7 @@
  */
 
 import { createProcessor } from '@mdx-js/mdx';
+import remarkMath from 'remark-math';
 import { render, type RenderResult } from '@testing-library/react';
 
 import remarkAspect from '@/lib/md/remarkAspect';
@@ -141,7 +142,9 @@ const PLUGIN_ELEMENTS: ReadonlySet<string> = new Set([
 export function pluginRewrites(
   source: string,
 ): { name: string; inside: string }[] {
-  const tree = createProcessor().parse(source) as unknown as MdNode;
+  const tree = createProcessor({ remarkPlugins: [remarkMath] }).parse(
+    source,
+  ) as unknown as MdNode;
   for (const plugin of [
     remarkAspect,
     remarkDiceRoll,

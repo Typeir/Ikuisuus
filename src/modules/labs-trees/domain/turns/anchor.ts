@@ -24,6 +24,8 @@ import { median, turnAt, type Fight } from './turn';
  * @property {number} tier - Spell level after the port.
  * @property {string} ported - Damage after the port.
  * @property {boolean} ruled - Whether the ported damage is ruled.
+ * @property {number} targets - Targets the port read the spell at.
+ * @property {number} [dulls] - Points a failed save takes off the attack rolls of a target.
  */
 export interface Worked {
   name: string;
@@ -33,6 +35,8 @@ export interface Worked {
   tier: number;
   ported: string;
   ruled: boolean;
+  targets: number;
+  dulls?: number;
 }
 
 /**
@@ -69,6 +73,7 @@ export const WORKED: readonly Worked[] = [
     tier: 2,
     ported: '6d6',
     ruled: true,
+    targets: 3,
   },
   {
     name: 'Cone of Cold',
@@ -78,6 +83,7 @@ export const WORKED: readonly Worked[] = [
     tier: 3,
     ported: '5d8',
     ruled: true,
+    targets: 4,
   },
   {
     name: 'Mind Blast',
@@ -87,6 +93,8 @@ export const WORKED: readonly Worked[] = [
     tier: 3,
     ported: '5d8',
     ruled: false,
+    targets: 3,
+    dulls: 3.5,
   },
   {
     name: 'Hellfire Orb',
@@ -96,6 +104,7 @@ export const WORKED: readonly Worked[] = [
     tier: 5,
     ported: '14d6',
     ruled: false,
+    targets: 3,
   },
   {
     name: 'Sunburst',
@@ -105,6 +114,7 @@ export const WORKED: readonly Worked[] = [
     tier: 5,
     ported: '12d6',
     ruled: false,
+    targets: 4,
   },
 ];
 
