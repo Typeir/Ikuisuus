@@ -44,6 +44,18 @@ import {
 } from './charts/Strip';
 import { AtlasBar, UnitChoice } from './controls/AtlasBar';
 import { ColourBy, ColourChoice } from './controls/ColourBy';
+import {
+  CraftArmourMark,
+  CraftArtMark,
+  CraftAttributeMark,
+  CraftBench,
+  CraftChassisMark,
+  CraftEnchantMark,
+  CraftGemMark,
+  CraftPurseMark,
+  CraftRarityMark,
+  CraftRungMark,
+} from './craft/CraftBench';
 import { ItemFilter, ItemOption, ItemSelect } from './items/ItemFilter';
 import { ItemRow, ItemTable } from './items/ItemTable';
 import { Money } from './money/Money';
@@ -113,4 +125,14 @@ export const economyComponents: Record<string, unknown> = {
   ItemOption,
   ItemTable,
   ItemRow,
+  CraftBench,
+  CraftChassis: CraftChassisMark,
+  CraftArt: CraftArtMark,
+  CraftAttribute: CraftAttributeMark,
+  CraftArmour: CraftArmourMark,
+  CraftRung: CraftRungMark,
+  CraftEnchant: CraftEnchantMark,
+  CraftGem: CraftGemMark,
+  CraftPurse: CraftPurseMark,
+  CraftRarity: CraftRarityMark,
 };

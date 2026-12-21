@@ -1,0 +1,71 @@
+.bench {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.controls {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.pick {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.label {
+  color: var(--color-text-secondary);
+}
+
+.group {
+  margin: 0.75rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+}
+
+.name {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.heirloom {
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+}
+
+.source {
+  overflow-x: auto;
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  white-space: pre;
+}
+
+.problems {
+  composes: list;
+  color: var(--color-warning);
+}
+
+@media (max-width: 640px) {
+  .pick {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

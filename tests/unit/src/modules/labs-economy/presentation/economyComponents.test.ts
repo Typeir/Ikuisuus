@@ -37,13 +37,15 @@ describe('economyComponents', () => {
     ).toEqual([]);
   });
 
-  it('maps every component name the atlas pages use', () => {
+  it('maps every component name the atlas and gear pages use', () => {
     const used = new Set(
-      mdxFiles(join(process.cwd(), 'src/labs/economy')).flatMap((f) =>
-        [...readFileSync(f, 'utf8').matchAll(/<([A-Z][A-Za-z]*)/g)].map(
-          (m) => m[1],
+      ['src/labs/economy', 'src/labs/gear']
+        .flatMap((dir) => mdxFiles(join(process.cwd(), dir)))
+        .flatMap((f) =>
+          [...readFileSync(f, 'utf8').matchAll(/<([A-Z][A-Za-z]*)/g)].map(
+            (m) => m[1],
+          ),
         ),
-      ),
     );
     expect(
       [...used].filter(

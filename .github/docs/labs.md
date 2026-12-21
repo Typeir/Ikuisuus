@@ -6,7 +6,7 @@ Admin-only MDX pages outside the content tree. Each page is one file in the `src
 
 | Path | Holds |
 | ---- | ----- |
-| `src/labs/` | Page sources. `src/labs/economy` is the economy atlas, `src/labs/trees` the vocation trees and spell tiers |
+| `src/labs/` | Page sources. `src/labs/economy` is the economy atlas, `src/labs/trees` the vocation trees and spell tiers, `src/labs/gear` the crafting bench, which uses the economy elements and has no parity test |
 | `src/app/[locale]/labs` | Index, catch-all route, guard |
 | `src/modules/labs` | Page lookup, compiler, component map, Arkhé stopgaps |
 | `src/modules/labs-economy` | Elements and chart maths of the economy pages |
