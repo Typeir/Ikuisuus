@@ -4,7 +4,7 @@
  * @module src/app/[locale]/search/layout
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 /** Renders the route at build time or on its first request, then serves it from the cache. */

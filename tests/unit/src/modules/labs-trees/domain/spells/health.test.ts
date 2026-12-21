@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/labs-trees/domain/spells/health
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-11
+ * @since 2026-12-12
  */
 
 import { describe, expect, it } from 'vitest';

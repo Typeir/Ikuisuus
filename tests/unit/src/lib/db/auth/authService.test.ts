@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/db/auth/authService.test
  * @version 3.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-03-08
  */
 
 import * as auth from '@/lib/db/auth/authService';

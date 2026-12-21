@@ -6,7 +6,7 @@
  * @module scripts/metadata/featureAspects
  * @version 1.0.0
  * @author Typeir
- * @since 3.1.0
+ * @since 2026-08-05
  */
 
 import type { MonsterFeature } from '@/lib/types/feature';

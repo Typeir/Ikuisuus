@@ -5,7 +5,7 @@
  * @module modules/mdx-editor/presentation/EditorAuthSection/EditorAuthSection
  * @version 1.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-03-12
  */
 
 'use client';

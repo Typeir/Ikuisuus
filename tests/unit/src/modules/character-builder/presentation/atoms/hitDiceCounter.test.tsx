@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/atoms/hitDiceCounter.test
  * @version 1.0.0
  * @author Typeir
- * @since 6.0.0
+ * @since 2026-05-13
  */
 
 import { UNKNOWN_DIE } from '@/lib/utils/diceUtils';

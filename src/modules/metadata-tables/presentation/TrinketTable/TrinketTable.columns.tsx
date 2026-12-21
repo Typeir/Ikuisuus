@@ -3,7 +3,7 @@
  * @module src/modules/metadata-tables/presentation/TrinketTable/TrinketTable.columns
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import { Measure } from '@/modules/library/presentation/components/Measure';

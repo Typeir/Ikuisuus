@@ -5,7 +5,7 @@
  * @module modules/character-builder/lib/utils/shardToPreview
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-09
  */
 
 import type { PreviewKind } from '@/modules/character-builder/presentation/PagePreview/pagePreviewProvider';

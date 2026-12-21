@@ -5,7 +5,7 @@
  * @module modules/library/infrastructure/compile/rehypeAspects
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-17
  */
 
 import type { Element, ElementContent, Root, RootContent } from 'hast';

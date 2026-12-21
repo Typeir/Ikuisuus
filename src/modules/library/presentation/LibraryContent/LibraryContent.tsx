@@ -5,7 +5,7 @@
  * @module modules/library/presentation/LibraryContent/LibraryContent
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-08-05
  */
 
 import ClientRenderer from '@/app/[locale]/utils/clientRendererLazy';

@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/cache/registry.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-02
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';

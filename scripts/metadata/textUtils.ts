@@ -5,7 +5,7 @@
  * @module scripts/metadata/textUtils
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-14
  */
 
 import { stripDiceWrappers } from '@/lib/md/diceExpressionParser';

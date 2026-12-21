@@ -4,7 +4,7 @@
  * @module tests/unit/src/app/[locale]/labs/[...slug]/page.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import LabPage, { generateMetadata } from '@/app/[locale]/labs/[...slug]/page';

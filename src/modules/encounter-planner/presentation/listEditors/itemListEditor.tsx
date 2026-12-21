@@ -5,7 +5,7 @@
  * @module modules/encounter-planner/presentation/listEditors/itemListEditor
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires react Client-side state and callbacks
  * @requires ../creatureRow.module.scss Shared component styles

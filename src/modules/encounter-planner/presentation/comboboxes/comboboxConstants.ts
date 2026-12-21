@@ -4,7 +4,7 @@
  * @module modules/encounter-planner/presentation/comboboxes/comboboxConstants
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 /** Vertical gap between the input bottom edge and dropdown top. */

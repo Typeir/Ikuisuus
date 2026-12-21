@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/infrastructure/navigation/walk.test
  * @version 2.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/modules/library/infrastructure/navigation/walk Module under test

@@ -3,7 +3,7 @@
  * @module modules/world-sim/infrastructure/bridge/ProjectionBridge
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-27
  */
 
 import { PerspectiveCamera, Vector3 } from 'three';

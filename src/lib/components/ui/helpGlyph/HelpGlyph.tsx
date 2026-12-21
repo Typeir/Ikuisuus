@@ -6,7 +6,7 @@
  * @module lib/components/ui/helpGlyph/HelpGlyph
  * @version 1.0.0
  * @author Typeir
- * @since 3.1.0
+ * @since 2026-08-30
  */
 
 import { cn } from '@/lib/utils/classNameMerge';

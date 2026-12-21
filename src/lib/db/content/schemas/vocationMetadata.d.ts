@@ -5,7 +5,7 @@
  * @module lib/db/content/schemas/vocationMetadata
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-04-10
  */
 
 import type { BaseMetadata } from './baseMetadata';

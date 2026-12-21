@@ -6,7 +6,7 @@
  * @module modules/world-sim/infrastructure/config/sceneTuning
  * @version 1.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-05-30
  */
 
 /** @constant {number} STARFIELD_COUNT - Number of background star particles in the skybox sphere. */

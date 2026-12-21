@@ -8,7 +8,7 @@
  * @module tests/integration/lib/utils/walk-sidebar-integration
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires fs Node.js filesystem module

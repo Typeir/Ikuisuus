@@ -4,7 +4,7 @@
  * @module lib/db/auth/postgresUserAdapter
  * @version 5.0.0
  * @author Typeir
- * @since 5.0.0
+ * @since 2026-03-08
  */
 
 import { UserEntity } from '@/lib/db/orm/entities/UserEntity';

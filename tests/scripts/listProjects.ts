@@ -5,7 +5,7 @@
  * @module tests/scripts/listProjects
  * @author Typeir
  * @version 1.0.0
- * @since 2026-08-04
+ * @since 2026-08-05
  */
 
 import { PROJECTS } from './runTests';

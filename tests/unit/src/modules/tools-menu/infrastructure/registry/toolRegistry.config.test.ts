@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/tools-menu/infrastructure/registry/toolRegistry.config.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-08-18
  */
 
 import {

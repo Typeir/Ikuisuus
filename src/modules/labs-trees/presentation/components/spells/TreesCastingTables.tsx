@@ -98,11 +98,11 @@ export function numbers(text: string): number[] {
  * Renders a row of numeric cells.
  *
  * @function numCells
- * @param {ReadonlyArray<string | number>} cells - Cell texts.
+ * @param {ReadonlyArray<React.ReactNode>} cells - Cell contents.
  * @returns {React.ReactElement[]} Cells.
  */
 export function numCells(
-  cells: ReadonlyArray<string | number>,
+  cells: ReadonlyArray<React.ReactNode>,
 ): React.ReactElement[] {
   return cells.map((c, i) => (
     <td key={i} className={NUM_CELL}>

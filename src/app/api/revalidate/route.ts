@@ -6,7 +6,7 @@
  * @module app/api/revalidate/route
  * @author Typeir
  * @version 1.1.0
- * @since 2.0.0
+ * @since 2026-03-12
  */
 
 import {

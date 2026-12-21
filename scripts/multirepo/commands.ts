@@ -5,7 +5,7 @@
  * @module scripts/multirepo/commands
  * @author Typeir
  * @version 2.0.0
- * @since 3.0.0
+ * @since 2026-03-23
  * @deprecated Use the individual files in `./commands/`.
  */
 

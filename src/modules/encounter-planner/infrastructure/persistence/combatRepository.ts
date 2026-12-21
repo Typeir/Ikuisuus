@@ -6,7 +6,7 @@
  * @module modules/encounter-planner/infrastructure/persistence/combatRepository
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-03-16
  *
  * @requires @/modules/encounter-planner/domain/storage/encounterStorageKeys EncounterStorage keys
  * @requires @/lib/utils/storePersistentData Multi-layer persistence helpers

@@ -7,7 +7,7 @@
  * @module tests/unit/src/lib/reducers/persistentUiReducer.test
  * @author Typeir
  * @version 1.0.0
- * @since 2026-09-10
+ * @since 2026-01-17
  */
 
 import { persistentUiReducer } from '@/lib/reducers/persistentUiReducer';

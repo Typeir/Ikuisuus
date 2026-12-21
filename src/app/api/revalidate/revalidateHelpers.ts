@@ -6,7 +6,7 @@
  * @module app/api/revalidate/revalidateHelpers
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-08-21
  */
 
 import { resolveDirectorySource } from '@/lib/db/content/directorySourceResolver';

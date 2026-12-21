@@ -3,7 +3,7 @@
  * @module src/modules/metadata-tables/domain/types
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-04-08
  */
 
 import type { SpellData } from '@/modules/metadata-tables/infrastructure/api-clients/spellSourceClient';

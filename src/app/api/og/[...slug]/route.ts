@@ -4,7 +4,7 @@
  * @module src/app/api/og/[...slug]/route
  * @version 3.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-11-28
  *
  * @example
  * ```

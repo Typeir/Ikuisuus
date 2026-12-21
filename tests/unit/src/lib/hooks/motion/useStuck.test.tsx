@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/hooks/motion/useStuck.test
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-09
  *
  * @requires vitest Testing framework
  *

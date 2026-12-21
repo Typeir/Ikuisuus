@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/world-sim/domain/celestials/OrbitalMechanics.test
  * @author Typeir
  * @version 1.0.0
- * @since 2026-09-10
+ * @since 2026-02-28
  */
 
 import {

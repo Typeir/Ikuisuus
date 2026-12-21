@@ -7,7 +7,7 @@
  * @module checkTestRegistry
  * @author Typeir
  * @version 1.0.0
- * @since 9.0.0
+ * @since 2026-11-28
  */
 
 import { spawnSync } from 'child_process';

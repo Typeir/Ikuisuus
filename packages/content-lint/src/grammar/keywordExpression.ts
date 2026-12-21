@@ -6,7 +6,7 @@
  * @module lib/md/keywordExpressionParser
  * @version 3.0.0
  * @author Typeir
- * @since 2026-08-19
+ * @since 2026-11-29
  */
 
 /**

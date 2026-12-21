@@ -4,7 +4,7 @@
  * @module scripts/db/migrations/032_user_auth
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import {

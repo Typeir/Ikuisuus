@@ -5,7 +5,7 @@
  * @module scripts/db/pg/seed-from-fs
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-03-11
  */
 
 import {

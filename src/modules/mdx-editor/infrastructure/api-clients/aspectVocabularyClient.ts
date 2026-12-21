@@ -4,7 +4,7 @@
  * @module modules/mdx-editor/infrastructure/api-clients/aspectVocabularyClient
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-08-17
  */
 
 import { fetcher } from '@/lib/fetch/fetcher';

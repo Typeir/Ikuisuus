@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/components/ui/tooltip/useTooltipVisibility.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-28
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react act and renderHook

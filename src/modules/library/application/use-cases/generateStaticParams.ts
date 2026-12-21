@@ -3,7 +3,7 @@
  * @module modules/library/application/use-cases/generateStaticParams
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-06-01
  */
 
 import { isIndexFile, REGEX_CONTENT_SUFFIX } from '@/lib/constants/content';

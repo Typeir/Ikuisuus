@@ -5,7 +5,7 @@
  * @module lib/hooks/data/useFeats
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-05-12
  */
 
 'use client';

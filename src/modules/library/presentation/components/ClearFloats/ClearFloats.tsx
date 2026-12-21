@@ -5,7 +5,7 @@
  * @module modules/library/presentation/components/ClearFloats/ClearFloats
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-20
  * @fileoverview Module for src/lib/components/mdx/clearFloats/clearFloats.tsx
 */
 

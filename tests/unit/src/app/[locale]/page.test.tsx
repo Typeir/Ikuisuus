@@ -4,7 +4,7 @@
  * @module tests/unit/src/app/[locale]/page.test
  * @version 2.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-01-17
  */
 
 import { describe, expect, it } from 'vitest';

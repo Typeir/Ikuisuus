@@ -4,7 +4,7 @@
  * @module lib/components/ui/textArea/index
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-12
  */
 
 export { TextArea, default } from './textArea';

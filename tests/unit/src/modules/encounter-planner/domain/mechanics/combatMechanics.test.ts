@@ -5,7 +5,7 @@
  *
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-03-12
  *
  * @requires vitest - Test framework
  * @requires @/modules/encounter-planner/domain/mechanics/combatMechanics - Combat mechanics utilities

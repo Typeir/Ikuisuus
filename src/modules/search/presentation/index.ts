@@ -3,7 +3,7 @@
  * @module modules/search/presentation/index
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 export { ArchivistPanel } from './ArchivistPanel/ArchivistPanel';

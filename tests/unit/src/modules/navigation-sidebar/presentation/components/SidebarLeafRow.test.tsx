@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/navigation-sidebar/presentation/components/SidebarLeafRow.test
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-08-28
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react Rendering and queries

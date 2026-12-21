@@ -5,7 +5,7 @@
  * @module modules/encounter-planner/presentation/importer/index
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 
 export { MonsterImporter } from './monsterImporter';

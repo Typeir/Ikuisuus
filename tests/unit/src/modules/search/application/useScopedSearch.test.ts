@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/search/application/useScopedSearch.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-01
  */
 
 import { renderHook, waitFor } from '@testing-library/react';

@@ -7,7 +7,7 @@
  * @module lib/md/keywordIndexRegistry
  * @version 4.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-11-29
  */
 
 import matter from 'gray-matter';

@@ -5,7 +5,7 @@
  * @module tests/unit/src/app/[locale]/labs/labsGuard.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { readdirSync, readFileSync } from 'fs';

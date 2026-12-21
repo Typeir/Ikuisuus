@@ -3,7 +3,7 @@
  * @module tests/unit/scripts/metadata/generateMetadata.test
  * @author Typeir
  * @version 1.0.0
- * @since 3.0.0
+ * @since 2026-04-12
  */
 
 import { readFile } from 'node:fs/promises';

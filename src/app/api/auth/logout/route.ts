@@ -4,7 +4,7 @@
  * @module app/api/auth/logout/route
  * @version 1.1.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { authError, NO_STORE } from '@/lib/auth/authResponses';

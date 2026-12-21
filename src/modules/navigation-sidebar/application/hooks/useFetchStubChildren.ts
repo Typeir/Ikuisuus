@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/application/hooks/useFetchStubChildren
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-05-04
  */
 
 'use client';

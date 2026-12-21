@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/application/api-clients/fetchStubChildren
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import type { MountableFolder } from '@/lib/constants/content';

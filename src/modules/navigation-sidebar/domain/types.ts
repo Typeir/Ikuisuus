@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/domain/types
  * @author Typeir
  * @version 1.0.0
- * @since 3.0.0
+ * @since 2026-06-01
  */
 
 import type SidebarActivePathStore from '@/modules/navigation-sidebar/infrastructure/store/sidebarActivePath';

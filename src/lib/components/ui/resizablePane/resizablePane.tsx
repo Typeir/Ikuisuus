@@ -5,7 +5,7 @@
  * @module lib/components/ui/resizablePane/resizablePane
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-05-21
  */
 
 'use client';

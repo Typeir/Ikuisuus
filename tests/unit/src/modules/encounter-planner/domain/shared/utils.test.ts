@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/encounter-planner/domain/shared/utils.test
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import {

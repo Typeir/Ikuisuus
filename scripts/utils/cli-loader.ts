@@ -4,7 +4,7 @@
  * @module scripts/utils/cli-loader
  * @author Typeir
  * @version 1.0.1
- * @since 3.0.0
+ * @since 2026-04-11
  */
 
 import { readdirSync } from 'node:fs';

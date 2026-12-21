@@ -6,7 +6,7 @@
  * @module tests/unit/src/app/api/heirlooms/route.test
  * @version 3.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/app/api/heirlooms/route Module under test

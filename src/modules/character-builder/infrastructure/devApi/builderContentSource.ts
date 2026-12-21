@@ -5,7 +5,7 @@
  * @module modules/character-builder/infrastructure/devApi/builderContentSource
  * @version 1.0.0
  * @author Typeir
- * @since 9.1.0
+ * @since 2026-11-14
  */
 
 import 'server-only';

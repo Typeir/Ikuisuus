@@ -4,7 +4,7 @@
  * @module tests/unit/src/lib/raster/encode.test
  * @version 1.0.0
  * @author Typeir
- * @since 9.0.0
+ * @since 2026-09-25
  */
 
 import { mkdtemp, readFile, rm } from 'node:fs/promises';

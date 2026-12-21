@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/shards/shardChip.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-09
  */
 
 import { ShardChip } from '@/modules/character-builder/presentation/shards/shardChip';

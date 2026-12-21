@@ -7,7 +7,7 @@
  * @module tests/unit/src/modules/library/slots/vocationProgressionServer.test
  * @version 0.1.0
  * @author Typeir
- * @since 2026-09-10
+ * @since 2026-09-11
  */
 
 import Feature from '@/modules/library/presentation/components/slots/feature/Feature';

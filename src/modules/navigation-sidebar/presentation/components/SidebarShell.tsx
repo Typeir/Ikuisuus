@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/presentation/components/SidebarShell
  * @author Typeir
  * @version 2.0.0
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 'use client';

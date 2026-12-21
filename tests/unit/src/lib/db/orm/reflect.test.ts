@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/db/orm/reflect.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-05-04
  *
  * @requires vitest Testing framework
  * @requires src/lib/db/orm/reflect Module under test

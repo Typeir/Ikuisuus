@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/db/content/filters/FilterBuilder.test
  * @version 1.0.0
  * @author Typeir
- * @since 7.2.0
+ * @since 2026-05-12
  */
 
 import {

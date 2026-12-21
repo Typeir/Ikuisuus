@@ -6,7 +6,7 @@
  * @module lib/metadata/genericSync
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-25
  */
 
 import { hasChildSync, type ChildSyncContext } from '@/lib/db/orm/childSync';

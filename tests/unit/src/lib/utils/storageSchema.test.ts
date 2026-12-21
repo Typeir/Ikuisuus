@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/utils/storageSchema.test
  * @version 1.0.0
  * @author Typeir
- * @since 10.0.0
+ * @since 2026-07-26
  */
 
 import { CHARACTER_SHEET_STORAGE_KEY } from '@/lib/types/characterSheet';

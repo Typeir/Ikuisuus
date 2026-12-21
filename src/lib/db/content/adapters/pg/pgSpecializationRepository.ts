@@ -7,7 +7,7 @@
  * @module lib/db/content/adapters/pg/pgSpecializationRepository
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-04-10
  */
 
 import 'server-only';

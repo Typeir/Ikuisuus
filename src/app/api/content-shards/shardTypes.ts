@@ -6,7 +6,7 @@
  * @module src/app/api/content-shards/shardTypes
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-01
  */
 
 import { bloodlineRepository } from '@/lib/db/content/repositories/bloodlineRepository';

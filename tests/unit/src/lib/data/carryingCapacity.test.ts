@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/data/carryingCapacity.test
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 
 import { computeCapacity } from '@/lib/data/carryingCapacity';

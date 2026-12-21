@@ -6,7 +6,7 @@
  * @module src/app/[locale]/utils/clientRendererLazy
  * @author Typeir
  * @version 1.0.0
- * @since 2026-08-04
+ * @since 2026-08-05
  */
 
 'use client';

@@ -3,7 +3,7 @@
  * @module modules/mdx-editor/infrastructure/routes/draftsRoute
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-06-01
  */
 
 import { draftRepository } from '@/lib/db/content/repositories/draftRepository';

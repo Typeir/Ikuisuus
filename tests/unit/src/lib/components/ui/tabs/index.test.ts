@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/components/ui/tabs/index.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 
 import * as Tabs from '@/lib/components/ui/tabs';

@@ -5,7 +5,7 @@
  * @module scripts/search/buildSearchIndex
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 import { promises as fs } from 'fs';

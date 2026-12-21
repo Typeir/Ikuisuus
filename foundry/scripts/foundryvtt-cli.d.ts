@@ -6,7 +6,7 @@
  * @module foundry/scripts/foundryvtt-cli.d.ts
  * @author Typeir
  * @version 1.0.0
- * @since 2026-04-17
+ * @since 2026-04-18
  */
 
 declare module '@foundryvtt/foundryvtt-cli' {

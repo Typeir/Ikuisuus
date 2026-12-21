@@ -5,7 +5,7 @@
  * @module modules/encounter-planner/presentation/comboboxes/affixCombobox
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires react Client-side state and effects
  * @requires next-intl Internationalized translations

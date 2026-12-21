@@ -3,7 +3,7 @@
  * @module modules/library/infrastructure/navigation/walkShallow
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-06-01
  */
 
 import type { DirectorySourceAdapter } from '@/lib/db/content/directorySourceAdapter';

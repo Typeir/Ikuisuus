@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/md/keywordIndexRegistry.test
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-27
  *
  * @requires vitest Testing framework
  * @requires @/lib/md/keywordIndexRegistry Module under test

@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/infrastructure/navigation/repositoryWalk.test
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-06-01
  *
  * @requires vitest Testing framework
  * @requires @/modules/library/infrastructure/navigation/repositoryWalk Module under test

@@ -6,7 +6,7 @@
  * @module modules/encounter-planner/presentation/comboboxes/genericCombobox
  * @version 2.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires react Client-side state, effects, and refs
  * @requires react-dom Portal rendering for dropdown

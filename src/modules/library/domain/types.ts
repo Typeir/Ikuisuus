@@ -3,7 +3,7 @@
  * @module modules/library/domain/types
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-06-01
  */
 
 import type { RouteMatch } from '../application/use-cases/findNearestRoute';

@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/library/presentation/components/slots/feature/Feature.test
  * @version 0.2.0
  * @author Typeir
- * @since 2026-09-02
+ * @since 2026-09-03
  */
 
 import { render, screen } from '@testing-library/react';

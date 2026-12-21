@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/search/presentation/SearchBar/useSearchBarChrome.test
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-18
  */
 
 import { useFocusShortcut } from '@/modules/search/presentation/SearchBar/useSearchBarChrome';

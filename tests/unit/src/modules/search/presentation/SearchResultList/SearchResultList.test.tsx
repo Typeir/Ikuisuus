@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/search/presentation/SearchResultList/SearchResultList.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-28
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react Rendering and queries

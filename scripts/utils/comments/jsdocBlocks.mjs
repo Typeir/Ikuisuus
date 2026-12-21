@@ -4,7 +4,7 @@
  * @module scripts/utils/comments/jsdocBlocks
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-06
+ * @since 2026-12-07
  */
 
 import { firstSentence } from './sentences.mjs';

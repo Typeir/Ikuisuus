@@ -5,7 +5,7 @@
  * @module modules/character-builder/presentation/builder/identityRows
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 'use client';

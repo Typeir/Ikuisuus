@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/library/infrastructure/compile/compileUtils.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-04
+ * @since 2026-04-28
  *
  * @requires vitest Testing framework
  */

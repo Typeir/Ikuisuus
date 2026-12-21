@@ -4,7 +4,7 @@
  * @module lib/seo/og/cardCache
  * @version 1.0.0
  * @author Typeir
- * @since 9.0.0
+ * @since 2026-11-28
  */
 
 import { createHash } from 'crypto';

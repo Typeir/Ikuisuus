@@ -6,7 +6,7 @@
  * @module modules/world-sim/domain/celestials/celestialBody.types
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-27
  */
 
 import type { Object3D, PerspectiveCamera, Scene, Vector3 } from 'three';

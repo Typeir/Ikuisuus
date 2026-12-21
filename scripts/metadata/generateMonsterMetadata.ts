@@ -5,7 +5,7 @@
  * @module scripts/metadata/generateMonsterMetadata
  * @version 4.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-03-14
  */
 
 import { createLogger } from '@/lib/logging/logger';

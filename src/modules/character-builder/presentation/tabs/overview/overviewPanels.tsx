@@ -6,7 +6,7 @@
  * @module modules/character-builder/presentation/tabs/overview/overviewPanels
  * @version 1.0.0
  * @author Typeir
- * @since 10.0.0
+ * @since 2026-07-26
  */
 
 'use client';

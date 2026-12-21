@@ -6,7 +6,7 @@
  * @module lib/db/content/contentTreeService
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-22
  */
 
 import 'server-only';

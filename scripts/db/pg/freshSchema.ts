@@ -4,7 +4,7 @@
  * @module scripts/db/pg/freshSchema
  * @author Typeir
  * @version 1.0.0
- * @since 2026-12-06
+ * @since 2026-12-07
  */
 
 import { readdirSync } from 'fs';

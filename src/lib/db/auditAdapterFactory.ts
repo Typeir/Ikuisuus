@@ -5,7 +5,7 @@
  * @module lib/db/auditAdapterFactory
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-04-08
  */
 
 import { fsAuditAdapter } from './adapters/fs/fsAuditAdapter';

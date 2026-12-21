@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/stats/initChip.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-07-20
  */
 
 import { InitChipMemo } from '@/modules/character-builder/presentation/stats/initChip';

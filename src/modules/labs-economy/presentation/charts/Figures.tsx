@@ -4,7 +4,7 @@
  * @module modules/labs-economy/presentation/charts/Figures
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import type { ReactNode } from 'react';

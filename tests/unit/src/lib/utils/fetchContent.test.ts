@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/utils/fetchContent.test
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-03-21
  */
 
 import { fetchContent } from '@/modules/library/infrastructure/content/fetchContent';

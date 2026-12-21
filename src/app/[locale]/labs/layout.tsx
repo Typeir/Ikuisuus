@@ -5,7 +5,7 @@
  * @module app/[locale]/labs/layout
  * @version 2.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { LogoutButton } from '@/lib/auth/client/LogoutButton';

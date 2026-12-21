@@ -3,7 +3,7 @@
  * @module src/modules/metadata-tables/presentation/HeirloomTable/HeirloomTable.columns
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import type {

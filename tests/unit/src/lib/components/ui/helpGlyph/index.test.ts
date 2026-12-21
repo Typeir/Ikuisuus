@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/components/ui/helpGlyph/index.test
  * @version 1.0.0
  * @author Typeir
- * @since 3.1.0
+ * @since 2026-08-30
  */
 
 import { HelpGlyph } from '@/lib/components/ui/helpGlyph';

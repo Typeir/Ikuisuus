@@ -5,7 +5,7 @@
  * @module lib/components/mdx/metadataTables/metadataTable
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires react Client-side interactivity hooks
  * @requires next/navigation Client-side routing

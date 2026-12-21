@@ -6,7 +6,7 @@
  * @module modules/library/application/context/ArticleMetadataContext
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-04
+ * @since 2026-08-05
  */
 
 'use client';

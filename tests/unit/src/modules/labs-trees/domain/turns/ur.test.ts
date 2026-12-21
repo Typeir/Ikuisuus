@@ -5,15 +5,11 @@
  * @module tests/unit/src/modules/labs-trees/domain/turns/ur
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-18
+ * @since 2026-12-19
  */
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  reference,
-  referenceBuilds,
-} from '@/modules/labs-trees/domain/turns/anchor';
 import { parseBuild } from '@/modules/labs-trees/domain/turns/catalogue';
 import { peerHp, turnAt } from '@/modules/labs-trees/domain/turns/turn';
 import {
@@ -23,7 +19,8 @@ import {
   urPrices,
   urSpells,
   accuracyUr,
-  yardOf,
+  actionUr,
+  castExtra,
 } from '@/modules/labs-trees/domain/turns/ur';
 
 const OPEN = { p: 0.65, dr: 0, rule: 'steps' as const };
@@ -44,35 +41,38 @@ function row(name: string): number[] {
 
 describe('targetFactor', () => {
   it('is one for a single target', () => {
-    expect(targetFactor(21, 31, 1, UR_KNOBS)).toBe(1);
+    expect(targetFactor(1, UR_KNOBS)).toBe(1);
   });
 
-  it('weighs each other target at the least weight when the hit is small', () => {
-    expect(targetFactor(1, 100, 3, UR_KNOBS)).toBeCloseTo(1.6, 6);
-  });
-
-  it('weighs each other target whole when the hit is a whole peer', () => {
-    expect(targetFactor(50, 31, 3, UR_KNOBS)).toBe(3);
-  });
-
-  it('gives the factor of Pyroblast at level 4', () => {
-    expect(targetFactor(21, 31, 3, UR_KNOBS)).toBeCloseTo(1.735, 3);
+  it('adds the same weight for each other target', () => {
+    expect(targetFactor(3, UR_KNOBS)).toBeCloseTo(1.6, 10);
+    expect(targetFactor(12, UR_KNOBS)).toBeCloseTo(4.3, 10);
   });
 });
 
 describe('castFactor', () => {
-  it('halves each cast after the first', () => {
-    expect([1, 2, 3].map((c) => castFactor(c, UR_KNOBS))).toEqual([
-      1, 1.5, 1.75,
-    ]);
-    expect(castFactor(0, UR_KNOBS)).toBe(0);
+  it('adds its share of the rote for each cast after the first', () => {
+    expect([1, 2, 4].map((c) => castFactor(c))).toEqual([1, 1.5, 1.75]);
+    expect(castFactor(3)).toBeCloseTo(5 / 3, 10);
+    expect(castFactor(0)).toBe(0);
   });
 });
 
-describe('yardOf', () => {
-  it('is the line until the share of a peer is lower', () => {
-    expect(yardOf(24, 31, 1.735, UR_KNOBS)).toBe(24);
-    expect(yardOf(69, 31, 1, UR_KNOBS)).toBeCloseTo(24.8, 6);
+describe('castExtra', () => {
+  it('follows the action cost of a spell level', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8].map(castExtra)).toEqual([
+      0, 0, 1, 1, 2, 2, 3, 3,
+    ]);
+    expect(castExtra(9)).toBe(Infinity);
+  });
+});
+
+describe('actionUr', () => {
+  it('splits a turn into its heavy swings and its light swings', () => {
+    const act = actionUr(FLOOR, 1, OPEN);
+    expect(act.turn).toBeCloseTo(turnAt(FLOOR, 1, OPEN).turn, 10);
+    expect(act.major + act.other).toBeCloseTo(act.turn, 10);
+    expect(act.other).toBeCloseTo(0.65 * 5.5, 10);
   });
 });
 
@@ -137,31 +137,29 @@ describe('urPrices', () => {
 });
 
 describe('urSpells', () => {
-  const at = (level: number): number =>
-    reference(referenceBuilds(), level, OPEN);
   const point = (level: number): number =>
     accuracyUr(parseBuild('Two-hander|rank=3'), level, OPEN);
 
-  it('scores Pyroblast on the raw output of tier 2 and on the port', () => {
-    const pyro = urSpells(0.65, at, point, UR_KNOBS)[0];
+  it('scores Pyroblast on the raw output of tier 2', () => {
+    const pyro = urSpells(FLOOR, OPEN, UR_KNOBS)[0];
     expect(pyro.level).toBe(4);
     expect(pyro.ur).toBeCloseTo(17.325, 6);
     expect(pyro.yard).toBe(24);
-    expect(pyro.score).toBeCloseTo(1.25, 2);
-    expect(pyro.port).toBeCloseTo(1.34, 2);
+    expect(pyro.score).toBeCloseTo(1.155, 3);
+    expect(pyro.fail).toBeCloseTo(21 / 31, 10);
   });
 
   it('scores a cast as its Ur over the line', () => {
-    for (const s of urSpells(0.65, at, point, UR_KNOBS)) {
+    for (const s of urSpells(FLOOR, OPEN, UR_KNOBS)) {
       expect(s.cast).toBeCloseTo(s.ur * s.spread, 10);
       expect(s.score).toBeCloseTo(s.cast / s.yard, 10);
     }
   });
 
   it('adds the rider of Mind Blast and leaves the others as they are', () => {
-    const rows = urSpells(0.65, at, point, UR_KNOBS);
+    const rows = urSpells(FLOOR, OPEN, UR_KNOBS);
     const mind = rows[2];
-    expect(mind.rider).toBeCloseTo(3.5 * point(7) * 0.65 * 2 * mind.spread, 10);
+    expect(mind.rider).toBeCloseTo(3.5 * point(7) * 0.65 * 3 * mind.spread, 10);
     expect(mind.whole).toBeCloseTo((mind.cast + mind.rider) / mind.yard, 10);
     expect(mind.whole).toBeGreaterThan(1);
     expect(mind.fuzz).toBeCloseTo(mind.rider / (mind.cast + mind.rider), 10);
@@ -170,8 +168,22 @@ describe('urSpells', () => {
     expect(rows[0].whole).toBe(rows[0].score);
   });
 
+  it('prices the actions a cast costs and the return on them', () => {
+    const rows = urSpells(FLOOR, OPEN, UR_KNOBS);
+    expect(rows.map((s) => s.cost)).toEqual([
+      'Major',
+      'Major + 1',
+      'Major + 1',
+      'Major + 2',
+      'Major + 2',
+    ]);
+    const act = actionUr(FLOOR, 7, OPEN);
+    expect(rows[1].spent).toBeCloseTo(act.major + act.other, 10);
+    expect(rows[1].back).toBeCloseTo(rows[1].cast / rows[1].spent, 10);
+  });
+
   it('reads the spells at the first level of their tier', () => {
-    expect(urSpells(0.65, at, point, UR_KNOBS).map((s) => s.level)).toEqual([
+    expect(urSpells(FLOOR, OPEN, UR_KNOBS).map((s) => s.level)).toEqual([
       4, 7, 7, 13, 13,
     ]);
   });

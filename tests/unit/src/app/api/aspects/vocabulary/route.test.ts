@@ -3,7 +3,7 @@
  * @module tests/unit/src/app/api/aspects/vocabulary/route.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-17
  *
  * @requires vitest Testing framework
  */

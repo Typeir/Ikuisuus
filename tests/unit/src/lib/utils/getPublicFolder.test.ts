@@ -7,7 +7,7 @@
  * @module tests/unit/src/lib/utils/getPublicFolder.test
  * @version 1.0.0
  * @author Typeir
- * @since 4.0.0
+ * @since 2026-05-12
  *
  * @requires vitest Testing framework
  * @requires path Node.js path module

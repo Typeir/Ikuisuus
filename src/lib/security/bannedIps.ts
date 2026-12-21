@@ -5,7 +5,7 @@
  * @module lib/security/bannedIps
  * @author Typeir
  * @version 2.0.0
- * @since 2.0.0
+ * @since 2026-03-03
  */
 
 import { logger } from '@/lib/logging/logger';

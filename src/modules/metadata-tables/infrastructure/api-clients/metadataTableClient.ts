@@ -5,7 +5,7 @@
  * @module modules/metadata-tables/infrastructure/api-clients/metadataTableClient
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-23
  */
 
 import { fetcher } from '@/lib/fetch/fetcher';

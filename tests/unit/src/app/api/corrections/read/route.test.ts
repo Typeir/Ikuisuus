@@ -6,7 +6,7 @@
  * @module tests/unit/src/app/api/corrections/read/route.test
  * @author Typeir
  * @version 1.0.0
- * @since 3.0.0
+ * @since 2026-03-08
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

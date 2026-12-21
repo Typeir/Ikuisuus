@@ -6,7 +6,7 @@
  * @module playwright.config
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  */
 
 import { defineConfig, devices } from '@playwright/test';

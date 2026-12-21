@@ -6,7 +6,7 @@
  * @module lib/md/libraryUrl
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-11-29
  */
 
 import { SUPPORTED_LOCALES } from './locales.ts';

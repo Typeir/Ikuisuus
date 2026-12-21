@@ -4,7 +4,7 @@
  * @module modules/character-builder/presentation/atoms/hitDiceCounter
  * @version 2.0.0
  * @author Typeir
- * @since 6.0.0
+ * @since 2026-05-13
  */
 
 'use client';

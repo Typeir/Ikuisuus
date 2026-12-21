@@ -6,7 +6,7 @@
  * @module linkifyMarkdown
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-03-16
  */
 
 /** Link specification entry */

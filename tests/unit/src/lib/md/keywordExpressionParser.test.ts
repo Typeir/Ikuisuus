@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/md/keywordExpressionParser.test
  * @version 2.0.0
  * @author Typeir
- * @since 2026-08-19
+ * @since 2026-08-20
  *
  * @requires vitest Testing framework
  * @requires @/lib/md/keywordExpressionParser Parser under test

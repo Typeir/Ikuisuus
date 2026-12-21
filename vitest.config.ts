@@ -4,7 +4,7 @@
  * @module vitestConfig
  * @author Typeir
  * @version 1.1.0
- * @since 1.0.0
+ * @since 2026-01-17
  */
 
 /** @ts-expect-error — react-oxc plugin types are incomplete */

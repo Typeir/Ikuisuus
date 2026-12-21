@@ -7,7 +7,7 @@
  * @module tests/unit/scripts/search/collectRecords.vocations.test
  * @version 0.1.0
  * @author Typeir
- * @since 2026-09-10
+ * @since 2026-09-11
  */
 
 import { collectRecords } from '@scripts/search/collectRecords';

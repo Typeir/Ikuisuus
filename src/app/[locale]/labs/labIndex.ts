@@ -5,7 +5,7 @@
  * @module app/[locale]/labs/labIndex
  * @version 0.2.0
  * @author Typeir
- * @since 2026-09-04
+ * @since 2026-09-05
  */
 
 import { listLabPages } from '@/modules/labs/infrastructure/labsContent';

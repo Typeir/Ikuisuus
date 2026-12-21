@@ -3,7 +3,7 @@
  * @module modules/library/application/use-cases/resolveAndCompileContent
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-06-01
  */
 
 import { stripContentSuffix } from '@/lib/constants/content';

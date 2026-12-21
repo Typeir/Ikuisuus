@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/labs-economy/presentation/money/unitStore.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import {

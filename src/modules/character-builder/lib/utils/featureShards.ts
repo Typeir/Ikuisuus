@@ -5,7 +5,7 @@
  * @module modules/character-builder/lib/utils/featureShards
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-12
  */
 
 import { fetcher } from '@/lib/fetch/fetcher';

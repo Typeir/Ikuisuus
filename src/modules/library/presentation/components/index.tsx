@@ -3,7 +3,7 @@
  * @module src/modules/library/presentation/components/index
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 import Image from 'next/image';
 import Link from 'next/link';

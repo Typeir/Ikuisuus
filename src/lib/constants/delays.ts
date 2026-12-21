@@ -3,7 +3,7 @@
  * @module src/lib/constants/delays
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-04-11
  *
  * Shared timeout/delay constants used across UI components.
  */

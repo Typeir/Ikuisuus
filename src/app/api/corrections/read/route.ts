@@ -3,7 +3,7 @@
  * @module app/api/corrections/read/route
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-03
  */
 
 import { draftRepository } from '@/lib/db/content/repositories/draftRepository';

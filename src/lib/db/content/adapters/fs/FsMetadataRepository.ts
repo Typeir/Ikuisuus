@@ -4,7 +4,7 @@
  * @module lib/db/content/adapters/fs/FsMetadataRepository
  * @version 1.0.0
  * @author Typeir
- * @since 7.1.0
+ * @since 2026-05-03
  */
 
 import 'server-only';

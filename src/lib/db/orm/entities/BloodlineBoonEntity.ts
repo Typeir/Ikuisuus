@@ -5,7 +5,7 @@
  * @module lib/db/orm/entities/BloodlineBoonEntity
  * @version 2.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-04-08
  */
 
 import {

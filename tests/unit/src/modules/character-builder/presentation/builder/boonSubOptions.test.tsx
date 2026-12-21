@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/builder/boonSubOptions.test
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-07-24
  */
 
 import type { BloodlineBoonSubOption } from '@/lib/db/content/schemas/bloodlineMetadata';

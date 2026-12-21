@@ -5,7 +5,7 @@
  * @module modules/library/presentation/components/slots/utils/slotReading
  * @version 0.1.0
  * @author Typeir
- * @since 2026-09-24
+ * @since 2026-09-03
  */
 
 import { SLOT_NAME_ATTRIBUTE } from '@/lib/md/desugarSlotAttributes';

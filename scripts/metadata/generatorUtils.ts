@@ -5,7 +5,7 @@
  * @module scripts/metadata/generatorUtils
  * @version 1.0.1
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-14
  */
 
 /* paw:gate:file-length ignore */

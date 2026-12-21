@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/hooks/useRoomBelow.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-01
  *
  * @requires vitest Testing framework
  * @requires @/lib/hooks/useRoomBelow Module under test

@@ -6,7 +6,7 @@
  * @module scripts/metadata/extraction/grantsExtractor
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-25
  */
 
 const SKILL_KEYS = [

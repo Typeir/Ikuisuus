@@ -6,7 +6,7 @@
  * @module lib/db/auditLog
  * @version 3.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-03-03
  */
 
 import { logger } from '@/lib/logging/logger';

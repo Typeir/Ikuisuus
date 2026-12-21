@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/components/ui/textArea/textArea.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-12
  */
 
 import { TextArea } from '@/lib/components/ui/textArea';

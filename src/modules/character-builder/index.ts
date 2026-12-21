@@ -5,7 +5,7 @@
  * @module modules/character-builder/index
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-02
  */
 
 export { AbilityScoreBlock } from './presentation/stats/abilityScoreBlock';

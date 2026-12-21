@@ -6,7 +6,7 @@
  * @module lib/utils/fetchPersistentData
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @description
  * Lookup priority order

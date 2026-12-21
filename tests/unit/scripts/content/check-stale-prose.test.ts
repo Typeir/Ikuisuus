@@ -6,7 +6,7 @@
  * @module tests/unit/scripts/content/check-stale-prose.test
  * @version 0.1.0
  * @author Typeir
- * @since 2026-09-04
+ * @since 2026-09-05
  */
 
 import { describe, expect, it } from 'vitest';

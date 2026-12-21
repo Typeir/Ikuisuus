@@ -6,7 +6,7 @@
  * @module lib/fetch/fetcher
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-12
  *
  * @requires fetch Browser Fetch API (available in Next.js client and server)
  *

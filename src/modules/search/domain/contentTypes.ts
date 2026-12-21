@@ -6,7 +6,7 @@
  *
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 import { CONTENT_SUBDIRS } from '@/lib/constants/contentPaths';

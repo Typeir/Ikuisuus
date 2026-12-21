@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/presentation/LibraryContent/LibraryContent.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-08-05
  */
 
 import type { ReactElement } from 'react';

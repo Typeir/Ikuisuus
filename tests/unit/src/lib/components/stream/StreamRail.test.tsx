@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/components/stream/StreamRail.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-28
+ * @since 2026-08-29
  */
 
 import {

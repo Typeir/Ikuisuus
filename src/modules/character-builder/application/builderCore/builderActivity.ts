@@ -4,7 +4,7 @@
  * @module modules/character-builder/application/builderCore/builderActivity
  * @version 1.0.0
  * @author Typeir
- * @since 9.1.0
+ * @since 2026-11-14
  */
 
 type Listener = (pending: number) => void;

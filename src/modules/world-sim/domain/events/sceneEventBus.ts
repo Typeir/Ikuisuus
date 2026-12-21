@@ -4,7 +4,7 @@
  * @module modules/world-sim/domain/events/sceneEventBus
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-27
  */
 
 /**

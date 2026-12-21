@@ -4,7 +4,7 @@
  * @module tests/unit/src/lib/security/getClientIp.test
  * @version 2.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-04-08
  */
 
 import { getClientIp } from '@/lib/security/getClientIp';

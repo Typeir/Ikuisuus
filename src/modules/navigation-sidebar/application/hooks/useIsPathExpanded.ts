@@ -6,7 +6,7 @@
  * @module modules/navigation-sidebar/application/hooks/useIsPathExpanded
  * @author Typeir
  * @version 1.0.0
- * @since 3.0.0
+ * @since 2026-08-28
  */
 
 'use client';

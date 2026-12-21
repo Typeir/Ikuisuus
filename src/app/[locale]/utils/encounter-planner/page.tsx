@@ -5,7 +5,7 @@
  * @module app/[locale]/utils/encounter-planner/page
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires @/modules/encounter-planner/presentation/EncounterPlanner/useEncounterPlannerState Encounter planner state hook
  * @requires @/modules/encounter-planner/presentation/combatantRow Encounter planner combatant row component

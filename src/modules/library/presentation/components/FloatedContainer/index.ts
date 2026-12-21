@@ -3,7 +3,7 @@
  * @module modules/library/presentation/components/FloatedContainer/index
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-06-01
  */
 
 export { default, FloatedContainer } from './FloatedContainer';

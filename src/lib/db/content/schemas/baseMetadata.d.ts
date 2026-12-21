@@ -5,7 +5,7 @@
  * @module lib/db/content/schemas/baseMetadata
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-25
  */
 
 /**

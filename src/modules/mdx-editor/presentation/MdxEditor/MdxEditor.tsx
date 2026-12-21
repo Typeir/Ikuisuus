@@ -4,7 +4,7 @@
  * @module modules/mdx-editor/presentation/MdxEditor/MdxEditor
  * @version 3.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-03-03
  */
 
 'use client';

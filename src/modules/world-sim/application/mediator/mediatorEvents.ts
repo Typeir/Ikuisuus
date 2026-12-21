@@ -5,7 +5,7 @@
  * @module modules/world-sim/application/mediator/mediatorEvents
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import type { RaycastService } from '@/modules/world-sim/application/services/RaycastService';

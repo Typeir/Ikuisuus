@@ -3,7 +3,7 @@
  * @module src/lib/md/renderMarkdownToHtml
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 import { remark } from 'remark';
 import gfm from 'remark-gfm';

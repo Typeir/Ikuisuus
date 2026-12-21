@@ -5,7 +5,7 @@
  * @module lib/db/adapters/pg/pgAuditAdapter
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-04-08
  */
 
 import type { AuditAdapter, AuditRecord } from '@/lib/db/auditAdapter';

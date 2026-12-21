@@ -14,7 +14,7 @@
  * @exports CombatantMechanicsSection - Manages legendary deeds and resists
  * @exports CombatantHeroicSection - Manages heroic awakening state
  * @exports CombatantConditionsManager - Manages active conditions
- * @since 2.0.0
+ * @since 2026-01-17
  */
 
 export { CombatantRow, type CombatantRowProps } from './combatantRow';

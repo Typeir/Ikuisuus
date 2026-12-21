@@ -5,7 +5,7 @@
  * @module modules/character-builder/application/context/sheetReducer
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-21
  */
 
 import type { CharacterSheet as CharacterSheetType } from '@/lib/types/character';

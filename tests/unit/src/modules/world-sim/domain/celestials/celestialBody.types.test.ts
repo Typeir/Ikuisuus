@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/world-sim/domain/celestials/celestialBody.types.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import type { OrbitalParameters } from '@/modules/world-sim/domain/celestials/celestialBody.types';

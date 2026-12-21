@@ -7,7 +7,7 @@
  * @module scripts/db/pg/deployGuard
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-09-02
  */
 
 import {

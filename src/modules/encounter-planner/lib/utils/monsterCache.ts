@@ -4,7 +4,7 @@
  * @module modules/encounter-planner/lib/utils/monsterCache
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 
 import { FetchError, fetcher } from '@/lib/fetch/fetcher';

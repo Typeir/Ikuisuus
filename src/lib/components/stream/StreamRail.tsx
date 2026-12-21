@@ -6,7 +6,7 @@
  * @module lib/components/stream/StreamRail
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-28
+ * @since 2026-08-29
  */
 
 import type { CSSProperties, JSX } from 'react';

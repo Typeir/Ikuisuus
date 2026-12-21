@@ -5,7 +5,7 @@
  * @module scripts/dev/runDev
  * @version 1.1.1
  * @author Typeir
- * @since 2025-01-01
+ * @since 2026-03-19
  */
 import { createLogger } from '@/lib/logging/logger';
 import { spawn } from 'child_process';

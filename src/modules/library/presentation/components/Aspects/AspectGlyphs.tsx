@@ -4,7 +4,7 @@
  * @module modules/library/presentation/components/Aspects/AspectGlyphs
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-17
  */
 
 'use client';

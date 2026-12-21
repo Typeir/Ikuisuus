@@ -3,7 +3,7 @@
  * @module tests/unit/src/modules/mdx-editor/infrastructure/github/openPullRequest.test
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-06-01
  */
 
 import * as ghFetchModule from '@/modules/mdx-editor/infrastructure/github/ghFetch';

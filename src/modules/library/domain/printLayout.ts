@@ -6,7 +6,7 @@
  * @module modules/library/domain/printLayout
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-07
  */
 
 /** Columns a printed article uses when its frontmatter declares none. */

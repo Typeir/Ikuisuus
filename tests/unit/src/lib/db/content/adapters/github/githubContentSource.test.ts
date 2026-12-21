@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/db/content/adapters/github/githubContentSource.test
  * @author Typeir
  * @version 4.0.0
- * @since 1.0.0
+ * @since 2026-03-21
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

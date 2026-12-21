@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/utils/contentShards.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-01
  */
 
 import { mainShard, shardFor } from '@/lib/utils/contentShards';

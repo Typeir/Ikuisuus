@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/db/content/repositories/byContentType.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-02
  */
 
 import { REPOSITORIES_BY_TYPE } from '@/lib/db/content/repositories/byContentType';

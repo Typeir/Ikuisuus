@@ -7,7 +7,7 @@
  * @module app/[locale]/layout
  * @version 2.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  */
 
 import { routing } from '@/i18n/routing';

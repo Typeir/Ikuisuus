@@ -4,11 +4,10 @@
  * @module modules/labs-economy/presentation/charts/Fuzz
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
-import { RichTip, richTipAttrs } from '@arkhe/react';
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   fuzzKey,
   fuzzSvg,
@@ -17,6 +16,7 @@ import {
 } from '@/modules/labs-economy/domain/charts/fuzz';
 import styles from './charts.module.scss';
 import { spaced } from '../blocks/Keys';
+import { FuzzTip } from './FuzzTip';
 import { SvgTree } from './SvgTree';
 
 /**
@@ -40,7 +40,6 @@ export const Fuzz = ({
   sub = '',
   ...band
 }: FuzzProps) => {
-  const tipId = useId();
   const full = <SvgTree node={fuzzSvg({ ...band, name, size: 'full' })} />;
   if (size === 'full') {
     return (
@@ -56,19 +55,13 @@ export const Fuzz = ({
     );
   }
   return (
-    <span
-      className={styles.fuzz}
-      tabIndex={0}
-      data-fuzz=''
-      {...richTipAttrs(tipId)}
-      aria-label={`${name}: usual price band`}>
-      <SvgTree node={fuzzSvg({ ...band, name, size: 'inline' })} />
-      <RichTip id={tipId} inline>
-        <b>{name}</b>
-        {sub && <div className={styles['fz-sub']}>{sub}</div>}
-        {full}
-      </RichTip>
-    </span>
+    <FuzzTip
+      name={name}
+      label={`${name}: usual price band`}
+      mark={<SvgTree node={fuzzSvg({ ...band, name, size: 'inline' })} />}
+      sub={sub}>
+      {full}
+    </FuzzTip>
   );
 };
 

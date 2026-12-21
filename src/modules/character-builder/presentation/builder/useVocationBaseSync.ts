@@ -7,7 +7,7 @@
  * @module modules/character-builder/presentation/builder/useVocationBaseSync
  * @version 3.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-25
  */
 
 'use client';

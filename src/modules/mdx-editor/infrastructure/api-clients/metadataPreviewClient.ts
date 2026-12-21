@@ -4,7 +4,7 @@
  * @module modules/mdx-editor/infrastructure/api-clients/metadataPreviewClient
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-08-15
  */
 
 import { fetcher } from '@/lib/fetch/fetcher';

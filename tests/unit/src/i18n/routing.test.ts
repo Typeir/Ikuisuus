@@ -7,7 +7,7 @@
  * @module tests/unit/src/i18n/routing.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/i18n/routing Module under test

@@ -4,7 +4,7 @@
  * @module modules/library/application/hooks/useSectionTrack
  * @author Typeir
  * @version 1.1.0
- * @since 7.0.0
+ * @since 2026-07-08
  */
 
 'use client';

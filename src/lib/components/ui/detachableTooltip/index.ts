@@ -4,7 +4,7 @@
  * @module lib/components/ui/detachableTooltip/index
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-28
  */
 
 export {

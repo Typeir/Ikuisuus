@@ -7,7 +7,7 @@
  * @module lib/constants/locales
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-01
  */
 
 /** Locale codes the app routes under. */

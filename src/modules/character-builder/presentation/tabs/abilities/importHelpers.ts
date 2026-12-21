@@ -6,7 +6,7 @@
  * @module modules/character-builder/presentation/tabs/abilities/importHelpers
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-07-20
  */
 
 import { fetcher } from '@/lib/fetch/fetcher';

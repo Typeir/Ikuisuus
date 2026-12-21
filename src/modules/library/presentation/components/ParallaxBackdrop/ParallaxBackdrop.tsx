@@ -4,7 +4,7 @@
  * @module modules/library/presentation/components/ParallaxBackdrop/ParallaxBackdrop
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-21
  */
 
 'use client';

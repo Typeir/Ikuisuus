@@ -7,7 +7,7 @@
  * @module tests/unit/scripts/metadata/generateWorldMetadata.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 import * as generatorModule from '@scripts/metadata/generateWorldMetadata';

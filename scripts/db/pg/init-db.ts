@@ -4,7 +4,7 @@
  * @module scripts/db/pg/init-db
  * @author Typeir
  * @version 2.0.0
- * @since 1.0.0
+ * @since 2026-03-09
  */
 
 import { createLogger } from '@/lib/logging/logger';

@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/components/themeSelector/themeSelector.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react React Testing Library

@@ -3,7 +3,7 @@
  * @module src/modules/metadata-tables/presentation/useSpellColumns/useSpellColumns
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-04-08
  */
 
 import { Measure } from '@/modules/library/presentation/components/Measure';

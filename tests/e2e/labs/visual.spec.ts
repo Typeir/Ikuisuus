@@ -4,7 +4,7 @@
  * @module tests/e2e/labs/visual.spec
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import type { BrowserContext, Page } from '@playwright/test';

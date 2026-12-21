@@ -4,7 +4,7 @@
  * @module lib/components/ui/pushNotification/pushNotification
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @description React context-based system; auto-dismiss times in ms (0=disabled).
  *

@@ -3,7 +3,7 @@
  * @module app/api/corrections/tree/route
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-12
  */
 
 import { listContentTree } from '@/lib/db/content/contentTreeService';

@@ -6,7 +6,7 @@
  * @module scripts/auth/seedAdmin
  * @version 2.0.0
  * @author Typeir
- * @since 2026-03-03
+ * @since 2026-03-08
  *
  * @example
  * ```bash

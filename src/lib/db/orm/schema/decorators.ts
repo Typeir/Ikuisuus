@@ -7,7 +7,7 @@
  * @module lib/db/orm/schema/decorators
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-30
  */
 
 import { EntitySchema } from '@mikro-orm/core';

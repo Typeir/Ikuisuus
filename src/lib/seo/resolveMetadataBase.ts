@@ -4,7 +4,7 @@
  * @module lib/seo/resolveMetadataBase
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-04-23
  */
 
 const LOCALHOST_FALLBACK = 'http://localhost:3000';

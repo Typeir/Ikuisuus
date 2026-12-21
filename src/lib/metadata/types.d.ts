@@ -5,7 +5,7 @@
  * @module lib/metadata/types
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-03-14
  */
 
 /**

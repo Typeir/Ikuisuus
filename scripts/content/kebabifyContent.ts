@@ -6,7 +6,7 @@
  * @module kebabifyContent
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires fs Node.js file system module
  * @requires path Node.js path utilities

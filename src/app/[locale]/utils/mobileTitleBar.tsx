@@ -6,7 +6,7 @@
  * @module app/[locale]/utils/mobileTitleBar
  * @version 1.0.0
  * @author Typeir
- * @since 1.1.0
+ * @since 2026-08-29
  */
 
 'use client';

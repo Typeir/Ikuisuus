@@ -202,6 +202,18 @@
   cursor: help;
 }
 
+.fuzz-text {
+  margin-top: 0;
+  line-height: inherit;
+  vertical-align: baseline;
+  border-bottom: 1px dotted var(--color-border);
+
+  :global([data-scope='hint-tip'][data-part='content']) {
+    line-height: 1.4;
+    text-align: left;
+  }
+}
+
 .fuzz :global([data-scope='hint-tip'][data-part='content']) {
   max-width: min(46rem, 90vw);
 

@@ -5,7 +5,7 @@
  * @module modules/character-builder/presentation/components/PipCheckbox
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-25
  */
 
 'use client';

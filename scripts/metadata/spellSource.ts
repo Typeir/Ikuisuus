@@ -4,7 +4,7 @@
  * @module scripts/metadata/spellSource
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-14
+ * @since 2026-12-15
  */
 
 import {

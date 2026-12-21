@@ -4,7 +4,7 @@
  * @module modules/character-builder/lib/utils/xpProgression
  * @version 2.0.0
  * @author Typeir
- * @since 4.0.0
+ * @since 2026-05-12
  */
 
 /**

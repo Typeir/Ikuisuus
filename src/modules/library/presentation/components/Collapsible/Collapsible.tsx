@@ -5,7 +5,7 @@
  * @module modules/library/presentation/components/Collapsible/Collapsible
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-03-19
  */
 
 import { ChevronRight } from 'lucide-react';

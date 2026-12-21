@@ -5,7 +5,7 @@
  * @module app/api/metadata/preview/route
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-15
  */
 
 import { logger } from '@/lib/logging/logger';

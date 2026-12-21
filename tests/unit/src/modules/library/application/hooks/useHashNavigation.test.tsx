@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/library/application/hooks/useHashNavigation.test
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react React Testing Library

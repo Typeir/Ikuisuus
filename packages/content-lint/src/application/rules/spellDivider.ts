@@ -3,7 +3,7 @@
  * @module application/rules/spellDivider
  * @author Typeir
  * @version 1.0.0
- * @since 2026-12-14
+ * @since 2026-12-15
  */
 import type { Rule } from '../../domain/rule.ts';
 import { findElements } from '../../grammar/spellDocument.ts';

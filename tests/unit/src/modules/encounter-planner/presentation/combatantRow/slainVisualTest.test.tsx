@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/encounter-planner/presentation/combatantRow/slainVisualTest.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest
  * @requires @testing-library/react

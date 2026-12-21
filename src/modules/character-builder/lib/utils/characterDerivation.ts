@@ -5,7 +5,7 @@
  * @module modules/character-builder/lib/utils/characterDerivation
  * @version 2.0.0
  * @author Typeir
- * @since 5.0.0
+ * @since 2026-05-12
  */
 
 import type { CharacterSheet, VocationEntry } from '@/lib/types/character';

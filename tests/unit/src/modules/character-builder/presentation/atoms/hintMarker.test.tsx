@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/atoms/hintMarker.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-25
  */
 
 import { HintMarker } from '@/modules/character-builder/presentation/atoms/hintMarker';

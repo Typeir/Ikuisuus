@@ -5,7 +5,7 @@
  * @module app/api/affixes/index/route
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @route GET /api/affixes/index
  * @query locale {string} - Locale code (e.g., 'en').

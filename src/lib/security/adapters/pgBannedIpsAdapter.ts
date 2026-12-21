@@ -5,7 +5,7 @@
  * @module lib/security/adapters/pgBannedIpsAdapter
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-04-08
  */
 
 import { BannedIpEntity } from '@/lib/db/orm/entities/BannedIpEntity';

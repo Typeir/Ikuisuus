@@ -11,7 +11,7 @@
  * @module src/modules/library/presentation/components/Meta/Meta
  * @version 1.0.0
  * @author Typeir
- * @since 4.0.0
+ * @since 2026-04-14
  */
 
 import type { JSX } from 'react';

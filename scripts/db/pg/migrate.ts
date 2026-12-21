@@ -6,7 +6,7 @@
  * @module scripts/db/pg/migrate
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-03-15
  */
 
 import { createLogger } from '@/lib/logging/logger';

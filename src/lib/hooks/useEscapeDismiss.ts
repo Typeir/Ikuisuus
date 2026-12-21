@@ -7,7 +7,7 @@
  * @module lib/hooks/useEscapeDismiss
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-28
  */
 
 'use client';

@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/slots/harness
  * @version 0.3.0
  * @author Typeir
- * @since 2026-09-02
+ * @since 2026-09-03
  */
 
 import { compileStatic } from '@/modules/library/infrastructure/compile/compileStatic';

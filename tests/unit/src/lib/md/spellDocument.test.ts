@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/md/spellDocument.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-14
+ * @since 2026-12-15
  *
  * @requires vitest Testing framework
  */

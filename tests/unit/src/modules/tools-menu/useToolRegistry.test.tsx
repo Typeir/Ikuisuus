@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/tools-menu/useToolRegistry.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import { useToolRegistry } from '@/modules/tools-menu/application/hooks/useToolRegistry';

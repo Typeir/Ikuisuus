@@ -5,7 +5,7 @@
  * @module lib/db/orm/entities/FeatEntity
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 
 import type { ChildSyncContext } from '@/lib/db/orm/childSync';

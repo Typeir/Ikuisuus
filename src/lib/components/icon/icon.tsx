@@ -6,7 +6,7 @@
  * @module lib/components/icon/icon
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  */
 
 import { logger } from '@/lib/logging/logger';

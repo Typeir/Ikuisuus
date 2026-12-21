@@ -6,7 +6,7 @@
  * @module modules/encounter-planner/application/services/partyImporter.service
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-04-13
  */
 
 import type { CharacterSheet } from '@/lib/types/character';

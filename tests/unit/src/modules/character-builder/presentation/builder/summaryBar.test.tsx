@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/builder/summaryBar.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 import { SummaryBar } from '@/modules/character-builder/presentation/builder/summaryBar';

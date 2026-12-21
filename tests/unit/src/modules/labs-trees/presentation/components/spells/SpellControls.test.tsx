@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/labs-trees/presentation/components/spells/SpellControls
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { fireEvent, render, screen } from '@testing-library/react';

@@ -5,7 +5,7 @@
  * @module tests/setup/vitest.setup
  * @version 1.0.0
  * @author Typeir
- * @since 2026-09-11
+ * @since 2026-01-17
  */
 
 import '@testing-library/jest-dom';

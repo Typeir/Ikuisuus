@@ -4,7 +4,7 @@
  * @module modules/labs-trees/presentation/treesComponents
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { dataComponents } from './components/data/treesData';
@@ -97,7 +97,11 @@ import {
   TreesTurnSteps,
   TreesTurnTable,
 } from './components/turns/TreesTurnViews';
-import { TreesUrSpells, TreesUrTable } from './components/turns/TreesUrViews';
+import {
+  TreesUrReturns,
+  TreesUrSpells,
+  TreesUrTable,
+} from './components/turns/TreesUrViews';
 import { TreeVocation } from './components/vocation/TreeVocation';
 
 /**
@@ -145,6 +149,7 @@ export const treesComponents: Record<string, unknown> = {
   TreesWrittenRules,
   TreesTierChart,
   TreesTurnTable,
+  TreesUrReturns,
   TreesUrSpells,
   TreesUrTable,
   TreesTurnChart,

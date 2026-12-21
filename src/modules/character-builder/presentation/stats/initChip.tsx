@@ -4,7 +4,7 @@
  * @module modules/character-builder/presentation/stats/initChip
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-07-20
  */
 
 'use client';

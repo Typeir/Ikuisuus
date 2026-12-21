@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/components/ui/iconButton/index.test
  * @version 1.0.0
  * @author Typeir
- * @since 3.1.0
+ * @since 2026-08-30
  */
 
 import { IconButton } from '@/lib/components/ui/iconButton';

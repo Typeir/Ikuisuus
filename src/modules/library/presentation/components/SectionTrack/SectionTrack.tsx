@@ -3,7 +3,7 @@
  * @module modules/library/presentation/components/SectionTrack/SectionTrack
  * @author Typeir
  * @version 1.4.0
- * @since 7.0.0
+ * @since 2026-07-08
  * @todo Candidate for motion.js (Motion) — CSS transitions here are hand-rolled and growing.
  */
 

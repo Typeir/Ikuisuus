@@ -5,7 +5,7 @@
  * @module modules/world-sim/infrastructure/input/CameraOrbitControls
  * @version 2.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-02-27
  */
 
 import { Spherical, Vector3 } from 'three';

@@ -3,7 +3,7 @@
  * @module tests/unit/src/app/[locale]/utils/clientRenderer.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest
  * @requires @/app/[locale]/utils/clientRenderer

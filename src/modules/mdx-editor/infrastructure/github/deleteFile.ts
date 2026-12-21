@@ -3,7 +3,7 @@
  * @module modules/mdx-editor/infrastructure/github/deleteFile
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-06-11
  */
 
 import { ghFetch } from '@/modules/mdx-editor/infrastructure/github/ghFetch';

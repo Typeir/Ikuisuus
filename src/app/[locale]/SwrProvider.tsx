@@ -5,7 +5,7 @@
  * @module app/[locale]/SwrProvider
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-12
  *
  * @requires swr SWR library for client-side data fetching
  * @requires lib/fetch/fetcher Typed global JSON fetcher

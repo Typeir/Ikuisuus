@@ -6,7 +6,7 @@
  * @module tests/unit/scripts/metadata/heirloomV2Extractor.test
  * @version 0.3.0
  * @author Typeir
- * @since 2026-09-02
+ * @since 2026-09-03
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';

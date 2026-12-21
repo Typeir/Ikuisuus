@@ -4,7 +4,7 @@
  * @module tests/e2e/specs/sidebar-persistent-state.spec
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  */
 
 import { expect, test, type Page } from '@playwright/test';

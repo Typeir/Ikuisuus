@@ -3,7 +3,7 @@
  * @module lib/hooks/motion
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-09
  *
  * @remarks Each hook only ends the subscription of a watcher in
  * `lib/utils/motion` with its component.

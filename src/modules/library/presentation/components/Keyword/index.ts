@@ -5,7 +5,7 @@
  * @module modules/library/presentation/components/Keyword/index
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-19
+ * @since 2026-08-20
  */
 
 export { default } from './Keyword';

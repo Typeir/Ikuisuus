@@ -5,7 +5,7 @@
  * @module tests/unit/src/app/api/discovery/route.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  *
  * @requires vitest Testing framework
  * @requires @/app/api/discovery/route Module under test

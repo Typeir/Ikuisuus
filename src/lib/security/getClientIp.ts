@@ -5,7 +5,7 @@
  * @module lib/security/getClientIp
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-04-08
  */
 
 import type { NextRequest } from 'next/server';

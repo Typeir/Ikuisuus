@@ -6,7 +6,7 @@
  * @module lib/utils/storePersistentData
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @description
  * Cookies are the authoritative layer; sessionStorage and localStorage are fallbacks.

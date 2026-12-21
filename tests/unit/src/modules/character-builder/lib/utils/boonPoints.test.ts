@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/lib/utils/boonPoints.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-24
  */
 
 import type { CharacterShard } from '@/lib/types/character';

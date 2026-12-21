@@ -6,7 +6,7 @@
  * @module lib/md/keywordIndex
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-27
  */
 
 /** Namespace key for references written without a namespace. */

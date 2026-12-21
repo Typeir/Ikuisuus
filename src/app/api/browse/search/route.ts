@@ -6,7 +6,7 @@
  * @module app/api/browse/search/route
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-02
  *
  * @example
  * GET /api/browse/search?q=fireball&locale=en&type=spells&limit=10

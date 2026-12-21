@@ -6,7 +6,7 @@
  * @module app/api/content/walk/route
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-05-03
  */
 
 import { isMountableFolder, MOUNTABLE_FOLDERS } from '@/lib/constants/content';

@@ -5,7 +5,7 @@
  * @module modules/world-sim/application/state/WorldSimControlsContext
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-30
  */
 
 'use client';

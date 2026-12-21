@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/db/auth/authAdapterFactory.test
  * @version 2.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-03-11
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

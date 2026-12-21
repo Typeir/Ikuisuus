@@ -5,7 +5,7 @@
  * @module modules/encounter-planner/presentation/combatantDetailsColumns
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires react ReactNode type for children
  * @requires next-intl Internationalized translations

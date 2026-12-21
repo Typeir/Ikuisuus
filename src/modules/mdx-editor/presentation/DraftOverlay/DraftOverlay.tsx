@@ -6,7 +6,7 @@
  * @module modules/mdx-editor/presentation/DraftOverlay/DraftOverlay
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-12
  */
 
 'use client';

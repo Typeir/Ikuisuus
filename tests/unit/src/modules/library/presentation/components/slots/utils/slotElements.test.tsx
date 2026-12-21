@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/library/presentation/components/slots/utils/slotElements.test
  * @version 0.1.0
  * @author Typeir
- * @since 2026-09-02
+ * @since 2026-09-03
  */
 
 import { render, screen } from '@testing-library/react';

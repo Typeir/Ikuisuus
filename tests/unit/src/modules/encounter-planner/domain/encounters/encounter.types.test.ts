@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/encounter-planner/domain/encounters/encounter.types.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import type {

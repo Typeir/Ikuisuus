@@ -3,7 +3,7 @@
  * @module modules/library/presentation/MdRawPage/MdRawPage
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-01-17
  */
 import { renderMarkdownToHtml } from '@/lib/md/renderMarkdownToHtml';
 import matter from 'gray-matter';

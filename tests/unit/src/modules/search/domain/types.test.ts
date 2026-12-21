@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/search/domain/types.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  *
  * @requires vitest Testing framework
  * @requires @/modules/search/domain/types Module under test

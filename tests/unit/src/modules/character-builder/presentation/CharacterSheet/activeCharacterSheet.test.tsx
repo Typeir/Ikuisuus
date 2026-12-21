@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/CharacterSheet/activeCharacterSheet.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 
 import { ActiveCharacterSheet } from '@/modules/character-builder/presentation/CharacterSheet/activeCharacterSheet';

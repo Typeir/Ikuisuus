@@ -6,7 +6,7 @@
  * @module modules/mdx-editor/application/hooks/useCorrectionsAuth
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-08
  */
 
 'use client';

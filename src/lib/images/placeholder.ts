@@ -4,7 +4,7 @@
  * @module lib/images/placeholder
  * @version 1.0.0
  * @author Typeir
- * @since 9.0.0
+ * @since 2026-11-28
  */
 
 import { CONTENT_SUFFIXES } from '@/lib/constants/content';

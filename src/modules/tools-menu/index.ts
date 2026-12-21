@@ -5,7 +5,7 @@
  * @module src/modules/tools-menu/index
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 export { useToolRegistry } from './application/hooks/useToolRegistry';

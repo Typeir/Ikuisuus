@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/presentation/components/Keyword/KeywordShardContext.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-29
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react renderHook

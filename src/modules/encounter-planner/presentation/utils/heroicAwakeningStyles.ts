@@ -5,7 +5,7 @@
  * @module modules/encounter-planner/presentation/utils/heroicAwakeningStyles
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires @/lib/utils/classNameMerge
  * @requires @/modules/encounter-planner/domain/combat/inProgressCombat.types

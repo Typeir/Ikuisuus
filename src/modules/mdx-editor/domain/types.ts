@@ -8,7 +8,7 @@
  * @module modules/mdx-editor/domain/types
  * @version 1.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-06-01
  */
 
 import type { DraftMetadata } from '@/lib/db/content/schemas/draftMetadata';

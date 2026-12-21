@@ -6,7 +6,7 @@
  * @module runTests
  * @author Typeir
  * @version 1.1.0
- * @since 1.0.0
+ * @since 2026-02-10
  */
 
 import { spawn } from 'child_process';

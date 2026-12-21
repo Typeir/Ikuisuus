@@ -5,7 +5,7 @@
  * @module lib/hooks/data/useSpellsForImport
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-07-20
  */
 
 'use client';

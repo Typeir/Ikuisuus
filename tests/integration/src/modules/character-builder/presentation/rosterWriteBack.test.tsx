@@ -5,7 +5,7 @@
  * @module tests/integration/character-builder/presentation/rosterWriteBack
  * @version 1.0.0
  * @author Typeir
- * @since 10.0.0
+ * @since 2026-07-26
  */
 
 import { CharacterSheetProvider } from '@/lib/context/CharacterSheetContext';

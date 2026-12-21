@@ -5,7 +5,7 @@
  * @module modules/character-builder/domain/character/characterEntity
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 import type { HitDieRollEntry } from '@/lib/types/hitDice';
 import type { CarryingInputs } from '../carrying-capacity/types';

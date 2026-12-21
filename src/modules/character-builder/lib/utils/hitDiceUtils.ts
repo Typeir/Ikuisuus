@@ -5,7 +5,7 @@
  * @module modules/character-builder/lib/utils/hitDiceUtils
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-07-24
  */
 
 import type { CharacterSheet } from '@/lib/types/character';

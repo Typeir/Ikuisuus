@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/components/ui/virtualList/virtualList.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-20
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react Rendering

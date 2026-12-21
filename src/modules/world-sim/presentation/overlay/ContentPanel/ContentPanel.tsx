@@ -6,7 +6,7 @@
  * @deprecated Use WorldSimContentPanel from '@/modules/world-sim/presentation/overlay/WorldSimContentPanel/WorldSimContentPanel' instead
  * @version 1.0.0 (deprecated)
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-28
  */
 
 'use client';

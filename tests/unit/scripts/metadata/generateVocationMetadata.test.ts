@@ -6,7 +6,7 @@
  * @module tests/unit/scripts/metadata/generateVocationMetadata.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-09-07
+ * @since 2026-07-20
  */
 
 import { parseFeatureTable } from '@scripts/metadata/generateVocationMetadata';

@@ -5,7 +5,7 @@
  * @module modules/library/presentation/components/BlendedImage/BlendedImage
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @fileoverview Module for src/lib/components/mdx/blendedImage.tsx
  */

@@ -4,20 +4,16 @@
  * @module modules/labs-trees/presentation/components/turns/TreesUrViews
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-18
+ * @since 2026-12-19
  */
 
 import { Table } from '@/modules/labs/presentation/stopgaps/Table';
-import { parseBuild } from '../../../domain/turns/catalogue';
-import {
-  accuracyUr,
-  UR_KNOBS,
-  urPrices,
-  urSpells,
-} from '../../../domain/turns/ur';
+import { BUILDS, parseBuild } from '../../../domain/turns/catalogue';
+import { UR_KNOBS, urPrices, urSpells } from '../../../domain/turns/ur';
+import { urBands } from '../../../domain/turns/urFuzz';
 import { num, numbers, numCells, numHeads } from '../spells/TreesCastingTables';
-import { referenceAt } from './TreesAnchorViews';
 import { fightOf, share, type FightProps } from './TreesTurnViews';
+import { UrFuzz } from './TreesUrFuzz';
 
 /**
  * Renders plain bonuses priced in Ur by level.
@@ -60,46 +56,80 @@ const FLOOR = 'Two-hander|rank=3';
  * @param {FightProps} props - Conditions.
  * @returns {React.ReactElement} Worked spell table.
  */
-export const TreesUrSpells = (props: FightProps): React.ReactElement => (
+export const TreesUrSpells = (props: FightProps): React.ReactElement => {
+  const floor = parseBuild(FLOOR);
+  const bands = urBands(floor, BUILDS, fightOf(props), UR_KNOBS);
+  return (
+    <Table>
+      {numHeads([
+        'Spell',
+        'Level',
+        'Dice',
+        'Ur on a target',
+        'Targets',
+        'Factor of the targets',
+        'Ur of the cast',
+        'AUr of the rider',
+        'Total',
+        'Share that is AUr',
+        'Raw output of the tier',
+        'Score',
+        'Score on Ur alone',
+        'Failed save, share of a peer',
+      ])}
+      <tbody>
+        {urSpells(floor, fightOf(props), UR_KNOBS).map((r, i) => (
+          <tr key={r.name}>
+            <td>{r.name}</td>
+            {numCells([r.level])}
+            <td>{r.pool}</td>
+            {numCells([
+              num(r.ur),
+              r.targets,
+              share(r.spread),
+              num(r.cast),
+              r.rider ? num(r.rider) : '',
+              <UrFuzz
+                key='total'
+                value={num(r.cast + r.rider)}
+                band={bands[i]}
+              />,
+              share(r.fuzz),
+              num(r.yard),
+              <UrFuzz key='score' value={share(r.whole)} band={bands[i]} />,
+              share(r.score),
+              share(r.fail),
+            ])}
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+};
+
+/**
+ * Renders what each worked spell gives back for the actions it costs.
+ *
+ * @param {FightProps} props - Conditions.
+ * @returns {React.ReactElement} Return table.
+ */
+export const TreesUrReturns = (props: FightProps): React.ReactElement => (
   <Table>
     {numHeads([
       'Spell',
       'Level',
-      'Dice',
-      'Ur on a target',
-      'Targets',
-      'Factor of the targets',
-      'Ur of the cast',
-      'Raw output of the tier',
-      'Score',
-      'AUr of the rider',
-      'Score with the rider',
-      'Share that is AUr',
-      'Score of the port',
+      'Actions it costs',
+      'Ur given up',
+      'Total of the cast',
+      'Return',
     ])}
     <tbody>
-      {urSpells(
-        Number(props.p),
-        (level) => referenceAt(props, level),
-        (level) => accuracyUr(parseBuild(FLOOR), level, fightOf(props)),
-        UR_KNOBS,
-      ).map((r) => (
+      {urSpells(parseBuild(FLOOR), fightOf(props), UR_KNOBS).map((r) => (
         <tr key={r.name}>
           <td>{r.name}</td>
           {numCells([r.level])}
-          <td>{r.pool}</td>
-          {numCells([
-            num(r.ur),
-            r.targets,
-            share(r.spread),
-            num(r.cast),
-            num(r.yard),
-            share(r.score),
-            r.rider ? num(r.rider) : '',
-            r.rider ? share(r.whole) : '',
-            r.rider ? share(r.fuzz) : '',
-            share(r.port),
-          ])}
+          <td>{r.cost}</td>
+          {numCells([num(r.spent), num(r.cast + r.rider), share(r.back)])}
         </tr>
       ))}
     </tbody>

@@ -5,7 +5,7 @@
  * @module modules/library/presentation/components/slots/item/Heirloom
  * @version 0.5.0
  * @author Typeir
- * @since 2026-09-02
+ * @since 2026-09-03
  */
 
 'use client';

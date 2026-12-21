@@ -6,7 +6,7 @@
  * @module lib/db/content/adapters/pg/pgMonsterRepository
  * @version 5.0.0
  * @author Typeir
- * @since 5.0.0
+ * @since 2026-03-08
  */
 
 import 'server-only';

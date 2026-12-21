@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/components/ui/modal/useModalA11y.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-25
  */
 
 import { useModalA11y } from '@/lib/components/ui/modal/useModalA11y';

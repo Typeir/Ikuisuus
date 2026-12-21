@@ -5,7 +5,7 @@
  * @module modules/character-builder/presentation/builder/boonSubOptions
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-07-24
  */
 
 'use client';

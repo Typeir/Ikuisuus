@@ -3,7 +3,7 @@
  * @module lib/components/dotMatrix/DotMatrixBackground
  * @author Typeir
  * @version 0.2.0
- * @since 1
+ * @since 2026-04-29
  */
 
 import React from 'react';

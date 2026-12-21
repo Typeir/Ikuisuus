@@ -4,7 +4,7 @@
  * @module lib/components/ui/draggable/Draggable
  * @author Typeir
  * @version 2.0.0
- * @since 2.0.0
+ * @since 2026-02-28
  */
 
 'use client';

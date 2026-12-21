@@ -6,7 +6,7 @@
  * @module lib/utils/getServerPersistentData
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @description
  * Reads persistent UI state stored in a server cookie set by PersistentUiContext on the client.

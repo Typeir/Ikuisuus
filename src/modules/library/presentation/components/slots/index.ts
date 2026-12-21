@@ -6,7 +6,7 @@
  * @module modules/library/presentation/components/slots
  * @version 0.4.0
  * @author Typeir
- * @since 2026-09-02
+ * @since 2026-09-03
  */
 
 import { SLOT_ELEMENT_NAMES } from '@/modules/library/domain/slots';

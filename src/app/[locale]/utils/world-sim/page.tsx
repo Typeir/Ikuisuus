@@ -5,7 +5,7 @@
  * @module app/[locale]/utils/world-sim/page
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-27
  *
  * @requires @/modules/world-sim/application/state/WorldSimContext World sim provider and state hooks
  * @requires @/modules/world-sim/application/state/WorldSimControlsContext World sim controls provider

@@ -3,7 +3,7 @@
  * @module src/app/[locale]/not-found
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 import { NotFoundContent } from '@/lib/components/notFoundContent/notFoundContent';
 

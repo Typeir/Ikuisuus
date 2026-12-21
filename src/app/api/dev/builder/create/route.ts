@@ -6,7 +6,7 @@
  * @module src/app/api/dev/builder/create/route
  * @version 1.0.0
  * @author Typeir
- * @since 9.1.0
+ * @since 2026-11-14
  *
  * @example
  * POST /api/dev/builder/create { "payload": { "bloodline": "empyrean", "vocations": [{ "vocation": "wizard", "level": 3 }] } }

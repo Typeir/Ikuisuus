@@ -5,7 +5,7 @@
  * @module tests/e2e/specs/tools-menu
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import { expect, test } from '@playwright/test';

@@ -5,7 +5,7 @@
  * @module lib/db/content/schemas
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-08
  */
 
 export type { BaseMetadata } from './baseMetadata';

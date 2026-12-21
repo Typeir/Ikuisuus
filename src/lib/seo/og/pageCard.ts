@@ -4,7 +4,7 @@
  * @module lib/seo/og/pageCard
  * @version 1.0.0
  * @author Typeir
- * @since 9.0.0
+ * @since 2026-11-28
  */
 
 import { fnv1a32 } from '@/lib/metadata/contentHash';

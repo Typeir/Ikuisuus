@@ -5,7 +5,7 @@
  * @module lib/db/content/adapters/github/githubDirectorySource
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-12
  */
 
 import 'server-only';

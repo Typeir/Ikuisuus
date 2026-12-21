@@ -5,7 +5,7 @@
  * @module lib/db/orm/orm
  * @version 1.0.0
  * @author Typeir
- * @since 5.0.0
+ * @since 2026-03-11
  */
 
 import { MikroORM, type EntityManager } from '@mikro-orm/postgresql';

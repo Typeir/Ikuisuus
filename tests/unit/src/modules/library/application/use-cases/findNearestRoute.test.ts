@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/application/use-cases/findNearestRoute.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/modules/library/application/use-cases/findNearestRoute Module under test

@@ -4,7 +4,7 @@
  * @module tests/unit/src/lib/db/orm/entities/SessionEntity.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { SessionEntity } from '@/lib/db/orm/entities/SessionEntity';

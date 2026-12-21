@@ -5,7 +5,7 @@
  *
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-04-28
  *
  * @requires vitest - Test framework
  * @requires hast-util-from-html - HTML fragment parser

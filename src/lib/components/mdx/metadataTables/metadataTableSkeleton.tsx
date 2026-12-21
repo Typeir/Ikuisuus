@@ -5,7 +5,7 @@
  * @module lib/components/mdx/metadataTables/metadataTableSkeleton
  * @version 3.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  */
 
 import type { JSX } from 'react';

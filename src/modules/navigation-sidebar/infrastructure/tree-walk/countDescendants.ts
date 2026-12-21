@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/infrastructure/tree-walk/countDescendants
  * @author Typeir
  * @version 1.0.0
- * @since 3.0.0
+ * @since 2026-06-01
  */
 
 import type { Item } from '@/modules/navigation-sidebar/domain/types';

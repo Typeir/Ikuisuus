@@ -6,7 +6,7 @@
  * @module tests/unit/src/app/api/specializations/route.test
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-04-10
  */
 
 import type { SpecializationRepository } from '@/lib/db/content/repositories/specializationRepository';

@@ -6,7 +6,7 @@
  * @module modules/library/application/use-cases/loadArticleMetadata
  * @version 2.0.0
  * @author Typeir
- * @since 2026-08-04
+ * @since 2026-08-05
  */
 
 import { bloodlineRepository } from '@/lib/db/content/repositories/bloodlineRepository';

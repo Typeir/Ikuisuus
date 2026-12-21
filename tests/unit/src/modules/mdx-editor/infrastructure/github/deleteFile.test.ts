@@ -3,7 +3,7 @@
  * @module tests/unit/src/modules/mdx-editor/infrastructure/github/deleteFile.test
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-06-11
  */
 
 import { deleteFile } from '@/modules/mdx-editor/infrastructure/github/deleteFile';

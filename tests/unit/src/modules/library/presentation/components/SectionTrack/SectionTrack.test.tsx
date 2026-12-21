@@ -3,7 +3,7 @@
  * @module tests/unit/src/modules/library/presentation/components/SectionTrack/SectionTrack.test
  * @author Typeir
  * @version 1.0.0
- * @since 7.0.0
+ * @since 2026-07-08
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';

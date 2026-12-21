@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/library/presentation/components/Keyword/Keyword.test
  * @version 2.0.0
  * @author Typeir
- * @since 2026-08-19
+ * @since 2026-08-20
  *
  * @requires vitest Testing framework
  * @requires @testing-library/react Rendering utilities

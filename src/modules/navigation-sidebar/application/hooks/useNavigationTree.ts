@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/application/hooks/useNavigationTree
  * @author Typeir
  * @version 1.0.0
- * @since 9.0.0
+ * @since 2026-12-07
  */
 
 'use client';

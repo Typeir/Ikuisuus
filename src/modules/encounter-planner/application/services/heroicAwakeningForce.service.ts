@@ -6,7 +6,7 @@
  * @module modules/encounter-planner/application/services/heroicAwakeningForce.service
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-03-16
  */
 
 import type { AffixEntry } from '@/modules/encounter-planner/domain/encounters/encounter.types';

@@ -6,7 +6,7 @@
  * @module modules/metadata-tables/infrastructure/api-clients/spellSourceClient
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-03-23
  */
 
 import type { FilterExpression } from '@/lib/db/content/filters';

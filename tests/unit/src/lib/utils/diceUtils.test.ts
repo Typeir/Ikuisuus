@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/utils/diceUtils.test
  * @version 1.0.0
  * @author Typeir
- * @since 6.0.0
+ * @since 2026-05-13
  */
 
 import { rollDie } from '@/lib/utils/diceUtils';

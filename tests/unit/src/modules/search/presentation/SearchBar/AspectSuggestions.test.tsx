@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/search/presentation/SearchBar/AspectSuggestions.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-18
  */
 
 import { AspectSuggestions } from '@/modules/search/presentation/SearchBar/AspectSuggestions';

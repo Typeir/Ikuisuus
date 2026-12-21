@@ -145,9 +145,11 @@ Allowed: comments a tool reads (`eslint-`, `@ts-`, `prettier-ignore`, `webpackIg
  * @module src/modules/tools-menu/application/hooks/useToolRegistry
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-12-20
  */
 ```
+
+`@since` is the day git first held the file, as `YYYY-MM-DD`. It is never a version.
 
 `@requires` is optional and takes one clause per dependency. Skip it unless the dependency is non-obvious.
 

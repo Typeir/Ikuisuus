@@ -5,7 +5,7 @@
  * @module modules/encounter-planner/presentation/combatantRow/utils/context/combatantContext
  * @version 1.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-01-17
  */
 
 'use client';

@@ -6,7 +6,7 @@
  * @module modules/encounter-planner/presentation/combatantRow/combatantNameSection
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires react React hooks for memos
  * @requires next-intl useTranslations for internationalized translations

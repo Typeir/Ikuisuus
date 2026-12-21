@@ -3,7 +3,7 @@
  * @module lib/components/ui/tooltip/withTooltip
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-07-10
  */
 
 'use client';

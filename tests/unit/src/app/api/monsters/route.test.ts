@@ -6,7 +6,7 @@
  * @module tests/unit/src/app/api/monsters/route.test
  * @version 3.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/app/api/monsters/route Module under test

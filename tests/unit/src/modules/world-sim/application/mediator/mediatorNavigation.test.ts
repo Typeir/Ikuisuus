@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/world-sim/application/mediator/mediatorNavigation.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 import {

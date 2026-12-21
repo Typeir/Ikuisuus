@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/library/presentation/components/Aspects/Aspect.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-17
  */
 
 import { Aspect } from '@/modules/library/presentation/components/Aspects/Aspect';

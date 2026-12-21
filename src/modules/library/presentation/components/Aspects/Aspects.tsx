@@ -4,7 +4,7 @@
  * @module modules/library/presentation/components/Aspects/Aspects
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-04
+ * @since 2026-08-05
  */
 
 'use client';

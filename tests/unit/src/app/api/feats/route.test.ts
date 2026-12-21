@@ -6,7 +6,7 @@
  * @module tests/unit/src/app/api/feats/route.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 
 import type { FeatRepository } from '@/lib/db/content/repositories/featRepository';

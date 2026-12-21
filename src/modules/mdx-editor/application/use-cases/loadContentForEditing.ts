@@ -3,7 +3,7 @@
  * @module modules/mdx-editor/application/use-cases/loadContentForEditing
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-06-01
  */
 
 import { FetchError, fetcher } from '@/lib/fetch/fetcher';

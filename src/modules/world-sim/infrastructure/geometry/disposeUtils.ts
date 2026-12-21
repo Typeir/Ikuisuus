@@ -6,7 +6,7 @@
  * @module modules/world-sim/infrastructure/geometry/disposeUtils
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-28
  */
 
 import type { BufferGeometry, Material, Object3D, Texture } from 'three';

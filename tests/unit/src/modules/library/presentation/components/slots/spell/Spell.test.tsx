@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/library/presentation/components/slots/spell/Spell.test
  * @version 0.3.0
  * @author Typeir
- * @since 2026-09-03
+ * @since 2026-09-05
  */
 
 import { render, screen } from '@testing-library/react';

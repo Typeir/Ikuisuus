@@ -4,7 +4,7 @@
  * @module tests/unit/src/lib/md/plainText.test
  * @version 1.0.0
  * @author Typeir
- * @since 9.0.0
+ * @since 2026-12-10
  */
 
 import { stripMarkdownSyntax, stripShortcodes } from '@/lib/md/plainText';

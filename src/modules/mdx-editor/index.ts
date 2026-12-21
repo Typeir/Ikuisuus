@@ -3,7 +3,7 @@
  * @module modules/mdx-editor/index
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-06-01
  */
 
 export { DraftBanner } from '@/modules/mdx-editor/presentation/DraftBanner/DraftBanner';

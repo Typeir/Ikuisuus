@@ -5,7 +5,7 @@
  * @module tests/setup/serverOnlyStub
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-02
  */
 
 export {};

@@ -4,7 +4,7 @@
  * @module lib/db/auth/fsUserAdapter
  * @version 3.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-04-08
  */
 
 import { createFsJsonStore } from './fsJsonStore';

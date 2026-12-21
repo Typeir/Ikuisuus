@@ -4,7 +4,7 @@
  * @module tests/e2e/labs/support/globalSetup
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { chromium, type FullConfig } from '@playwright/test';

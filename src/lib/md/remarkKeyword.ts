@@ -7,7 +7,7 @@
  * @module lib/md/remarkKeyword
  * @version 2.0.0
  * @author Typeir
- * @since 2026-08-19
+ * @since 2026-08-20
  */
 
 import type { Root } from 'mdast';

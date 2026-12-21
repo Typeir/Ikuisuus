@@ -5,7 +5,7 @@
  * @module tests/unit/src/app/[locale]/labs/layout.test
  * @version 2.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  *
  * @requires vitest
  * @requires @/app/[locale]/labs/layout

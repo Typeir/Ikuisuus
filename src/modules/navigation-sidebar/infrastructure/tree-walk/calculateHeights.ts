@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/infrastructure/tree-walk/calculateHeights
  * @author Typeir
  * @version 1.0.0
- * @since 3.0.0
+ * @since 2026-06-01
  */
 
 import { BASE_HEIGHT } from '@/modules/navigation-sidebar/domain/constants';

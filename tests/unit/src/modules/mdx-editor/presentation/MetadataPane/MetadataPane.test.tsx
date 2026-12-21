@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/mdx-editor/presentation/MetadataPane/MetadataPane.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-15
  */
 
 import { cleanup, render, screen, waitFor } from '@testing-library/react';

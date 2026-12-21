@@ -3,7 +3,7 @@
  * @module src/app/[locale]/[...rest]/page
  * @author Typeir
  * @version 1.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 import {notFound} from 'next/navigation';
  

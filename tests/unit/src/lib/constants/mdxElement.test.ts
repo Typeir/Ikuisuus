@@ -4,7 +4,7 @@
  * @module tests/unit/src/lib/constants/mdxElement.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-09-10
+ * @since 2026-09-11
  */
 
 import { ELEMENT_NAME_ATTRIBUTE } from '@/lib/constants/mdxElement';

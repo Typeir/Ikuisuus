@@ -4,7 +4,7 @@
  * @module tests/integration/src/modules/labs-economy/parity/dom
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 /** Elements that add a space at both ends of their text. */

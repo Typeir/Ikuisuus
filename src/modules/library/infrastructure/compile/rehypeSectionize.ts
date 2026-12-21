@@ -4,7 +4,7 @@
  * @module modules/library/infrastructure/compile/rehypeSectionize
  * @version 2.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-04-28
  */
 
 import { toPlainMeasure } from '@/lib/units/nativeMeasure';

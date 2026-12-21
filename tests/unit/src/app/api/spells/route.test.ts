@@ -6,7 +6,7 @@
  * @module tests/unit/src/app/api/spells/route.test
  * @version 3.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/app/api/spells/route Module under test

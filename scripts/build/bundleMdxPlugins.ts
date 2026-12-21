@@ -5,7 +5,7 @@
  * @module scripts/build/bundleMdxPlugins
  * @version 1.0.0
  * @author Typeir
- * @since 2026-07-28
+ * @since 2026-07-30
  */
 
 import { build } from 'esbuild';

@@ -7,7 +7,7 @@
  * @module tests/integration/frontmatter-extraction
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-08-15
  *
  * @requires vitest Testing framework
  * @requires @scripts/metadata/generateTrinketMetadata Trinket metadata generator

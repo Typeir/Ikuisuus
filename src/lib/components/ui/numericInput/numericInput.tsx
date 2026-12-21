@@ -6,7 +6,7 @@
  * @module lib/components/ui/numericInput/numericInput
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @description
  * Controlled numeric input with on-blur clamping, optional step buttons, clear button,

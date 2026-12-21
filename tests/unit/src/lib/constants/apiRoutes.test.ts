@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/constants/apiRoutes.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-01-17
  *
  * @requires vitest Testing framework
  * @requires @/lib/constants/apiRoutes Enum under test

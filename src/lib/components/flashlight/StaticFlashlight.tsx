@@ -6,7 +6,7 @@
  * @module lib/components/flashlight/StaticFlashlight
  * @author Typeir
  * @version 1.0.0
- * @since 9.0.0
+ * @since 2026-08-18
  */
 
 'use client';

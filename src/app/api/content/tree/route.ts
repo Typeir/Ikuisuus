@@ -4,7 +4,7 @@
  * @module app/api/content/tree/route
  * @version 1.0.0
  * @author Typeir
- * @since 2026-04-30
+ * @since 2026-05-03
  */
 
 import {

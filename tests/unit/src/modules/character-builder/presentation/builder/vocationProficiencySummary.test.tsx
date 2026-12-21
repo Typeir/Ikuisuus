@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/builder/vocationProficiencySummary.test
  * @version 2.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-07-24
  */
 
 import type { VocationOption } from '@/lib/types/vocations';

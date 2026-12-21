@@ -6,7 +6,7 @@
  * @module scripts/search/recordFilters
  * @version 1.0.0
  * @author Typeir
- * @since 2026-09-10
+ * @since 2026-09-11
  */
 
 /** Shape of an aspect token */

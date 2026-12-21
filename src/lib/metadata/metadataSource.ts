@@ -6,7 +6,7 @@
  * @module lib/metadata/metadataSource
  * @version 2.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-21
  */
 
 import { readMetadataFiles as readMetadataRecords } from '@/lib/db/content/adapters/fs/readMetadataFiles';

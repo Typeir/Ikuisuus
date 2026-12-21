@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/hooks/data/useSpellsForImport.test
  * @version 1.0.0
  * @author Typeir
- * @since 7.0.0
+ * @since 2026-07-20
  */
 
 import { useSpellsForImport } from '@/lib/hooks/data/useSpellsForImport';

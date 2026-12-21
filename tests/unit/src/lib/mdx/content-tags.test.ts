@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/mdx/content-tags.test
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-01-17
  */
 
 import {

@@ -4,7 +4,7 @@
  * @module modules/labs-trees/domain/spells/encounter
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-11
+ * @since 2026-12-12
  */
 
 import { xpFor } from '@/modules/library/domain/derive';

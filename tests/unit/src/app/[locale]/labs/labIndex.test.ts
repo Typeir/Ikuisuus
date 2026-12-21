@@ -4,7 +4,7 @@
  * @module tests/unit/src/app/[locale]/labs/labIndex.test
  * @version 0.3.0
  * @author Typeir
- * @since 2026-09-04
+ * @since 2026-09-05
  */
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';

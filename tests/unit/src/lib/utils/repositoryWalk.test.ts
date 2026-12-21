@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/utils/repositoryWalk.test
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-05-03
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';

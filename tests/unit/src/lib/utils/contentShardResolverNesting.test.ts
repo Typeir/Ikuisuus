@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/utils/contentShardResolverNesting.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-31
  *
  * @requires vitest Testing framework
  * @requires @/lib/utils/contentShardResolver Module under test

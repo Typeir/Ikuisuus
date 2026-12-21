@@ -5,7 +5,7 @@
  * @module lib/services/api/searchService
  * @author Typeir
  * @version 3.0.0
- * @since 2.0.0
+ * @since 2026-03-23
  */
 
 import { fetcher } from '@/lib/fetch/fetcher';

@@ -7,7 +7,7 @@
  * @module modules/library/infrastructure/navigation/repositoryWalk
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-05-03
  *
  * @requires ./walk Pure walk utilities
  * @requires ../db/content/directorySourceResolver Environment adapter factory

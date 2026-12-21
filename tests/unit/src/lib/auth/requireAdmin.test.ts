@@ -5,7 +5,7 @@
  * @module tests/unit/src/lib/auth/requireAdmin.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-09
+ * @since 2026-12-10
  */
 
 import { currentSession, requireLabsAdmin } from '@/lib/auth/requireAdmin';

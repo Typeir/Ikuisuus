@@ -3,7 +3,7 @@
  * @module modules/library/domain/sectionTrack
  * @author Typeir
  * @version 1.0.0
- * @since 7.0.0
+ * @since 2026-07-08
  */
 
 /**

@@ -4,7 +4,7 @@
  * @module app/api/auth/validate/route
  * @version 2.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-08
  */
 
 import { authError, NO_STORE } from '@/lib/auth/authResponses';

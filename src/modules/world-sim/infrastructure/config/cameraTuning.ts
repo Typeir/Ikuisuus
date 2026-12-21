@@ -6,7 +6,7 @@
  * @module modules/world-sim/infrastructure/config/cameraTuning
  * @version 1.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-05-30
  */
 
 /** @constant {number} ORBIT_SENSITIVITY - Mouse-drag rotation rate (radians per pixel of pointer travel). */

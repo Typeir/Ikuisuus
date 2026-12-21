@@ -3,7 +3,7 @@
  * @module lib/constants/content
  * @author Typeir
  * @version 2.0.0
- * @since 2.0.0
+ * @since 2026-01-17
  */
 /** Markdown file extension constant */
 export const FILE_EXT_MD = '.md';

@@ -3,7 +3,7 @@
  * @module modules/library/presentation/components/slots/sheet/sheetSpy
  * @version 3.1.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-10
  */
 
 'use client';

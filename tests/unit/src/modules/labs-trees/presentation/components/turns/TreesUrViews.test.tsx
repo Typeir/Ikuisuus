@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/labs-trees/presentation/components/turns/TreesUrViews
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-18
+ * @since 2026-12-19
  */
 
 import { render } from '@testing-library/react';
@@ -15,6 +15,7 @@ import { parseBuild } from '@/modules/labs-trees/domain/turns/catalogue';
 import { urPrices } from '@/modules/labs-trees/domain/turns/ur';
 import {
   TreesUrSpells,
+  TreesUrReturns,
   TreesUrTable,
 } from '@/modules/labs-trees/presentation/components/turns/TreesUrViews';
 
@@ -61,18 +62,40 @@ describe('TreesUrSpells', () => {
       '6d6',
       '17.3',
       '3',
-      '1.74',
-      '30.1',
+      '1.60',
+      '27.7',
+      '',
+      '27.7',
+      '0.00',
       '24',
-      '1.25',
-      '',
-      '',
-      '',
-      '1.34',
+      '1.16',
+      '1.16',
+      '0.68',
     ]);
-    expect(rows[2].slice(-5)).toEqual(['0.84', '9.8', '1.12', '0.25', '1.07']);
+    const blast = rows[2].slice(-9);
+    expect([
+      ...blast.slice(0, 3),
+      blast[4],
+      blast[5],
+      ...blast.slice(7),
+    ]).toEqual(['1.60', '29.7', '14.5', '0.33', '36', '0.83', '0.54']);
+    expect(blast[3]?.startsWith('44.2*Mind Blast')).toBe(true);
+    expect(blast[6]?.startsWith('1.23*Mind Blast')).toBe(true);
+    expect(blast[6]).toContain('Score 1.10 to 1.32');
+    expect(container.querySelectorAll('[data-fuzz]')).toHaveLength(2);
     expect(container.querySelector('thead')?.textContent).toContain(
       'Raw output of the tier',
     );
+  });
+});
+
+describe('TreesUrReturns', () => {
+  it('renders what each worked spell gives back for its actions', () => {
+    const { container } = render(<TreesUrReturns p='0.65' />);
+    const rows = cells(container);
+    expect(rows).toHaveLength(5);
+    expect(rows[0].slice(0, 3)).toEqual(['Pyroblast', '4', 'Major']);
+    expect(rows[3][2]).toBe('Major + 2');
+    expect(container.querySelector('thead')?.textContent).toContain('Return');
   });
 });

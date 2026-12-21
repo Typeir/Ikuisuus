@@ -4,7 +4,7 @@
  * @module tests/unit/scripts/utils/comments/sourceComments.test
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-06
+ * @since 2026-12-07
  */
 
 import { describe, expect, it } from 'vitest';

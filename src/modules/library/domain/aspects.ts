@@ -5,7 +5,7 @@
  * @module modules/library/domain/aspects
  * @version 1.0.0
  * @author Typeir
- * @since 2026-08-04
+ * @since 2026-08-05
  */
 
 import type { LucideIcon } from 'lucide-react';

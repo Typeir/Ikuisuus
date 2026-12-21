@@ -5,7 +5,7 @@
  * @module modules/mdx-editor/application/use-cases/submitEditFromClient
  * @version 1.0.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-06-01
  */
 
 import { FetchError, fetcher } from '@/lib/fetch/fetcher';

@@ -3,7 +3,7 @@
  * @module tests/unit/src/modules/library/application/use-cases/buildLibraryMetadata.test
  * @author Typeir
  * @version 1.0.0
- * @since 6.0.0
+ * @since 2026-06-01
  */
 
 import { buildPageMetadata, extractDescriptionFromMdx } from '@/lib/seo';

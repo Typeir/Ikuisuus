@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/character-builder/lib/utils/shardToPreview.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-09
  */
 
 import { shardToPreview } from '@/modules/character-builder/lib/utils/shardToPreview';

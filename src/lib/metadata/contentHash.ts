@@ -6,7 +6,7 @@
  * @module lib/metadata/contentHash
  * @version 2.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-12
  */
 
 /** @property {number} FNV_OFFSET - FNV-1a 32-bit offset basis */

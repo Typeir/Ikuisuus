@@ -5,7 +5,7 @@
  * @module tests/unit/src/app/api/content-shards/[type]/[slug]/route.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-01
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';

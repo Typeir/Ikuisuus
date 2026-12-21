@@ -6,7 +6,7 @@
  * @module tests/unit/src/lib/components/mdx/metadataTables/useRowSafeComponents.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-08
  */
 
 import { useRowSafeComponents } from '@/lib/components/mdx/metadataTables/useRowSafeComponents';

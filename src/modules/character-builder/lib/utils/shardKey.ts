@@ -5,7 +5,7 @@
  * @module modules/character-builder/lib/utils/shardKey
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-08-17
  */
 
 import { toPlainMeasure } from '@/lib/units/nativeMeasure';

@@ -4,7 +4,7 @@
  * @module modules/labs-trees/domain/turns/ur
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-18
+ * @since 2026-12-19
  */
 
 import { tierLevel } from '../spells/health';
@@ -17,21 +17,13 @@ import { peerHp, SURE, swingPools, turnAt, type Fight } from './turn';
  * Knobs of the transformations.
  *
  * @interface UrKnobs
- * @property {number} extra - Least weight of a target after the first.
- * @property {number} power - Power the hit share is raised to before it lifts that weight.
- * @property {number} later - Weight of each cast against the cast before it.
+ * @property {number} extra - Weight of each target after the first.
  * @property {number} output - Raw output of a tier, in Ur for each tier.
- * @property {number} port - Reference Assaults the line of the port was worth.
- * @property {number} cap - Share of a peer the line may not pass on one target.
- * @property {number} lasts - Turns a rider is read to last.
+ * @property {number} lasts - Rounds a lasting effect is read to last.
  */
 export interface UrKnobs {
   extra: number;
-  power: number;
-  later: number;
   output: number;
-  port: number;
-  cap: number;
   lasts: number;
 }
 
@@ -62,10 +54,13 @@ export interface UrPrice {
  * @property {number} cast - Ur of the cast over its targets.
  * @property {number} yard - Raw output of its tier.
  * @property {number} score - Cast over the raw output.
- * @property {number} port - Score on the line of the port.
  * @property {number} rider - Ur its rider keeps off, over its targets.
  * @property {number} whole - Score with the rider.
  * @property {number} fuzz - Share of its worth that is approximate Ur.
+ * @property {number} fail - Share of a peer one target loses on a failed save.
+ * @property {string} cost - Actions the cast costs at its tier.
+ * @property {number} spent - Ur the floor build makes with those actions.
+ * @property {number} back - Total Ur over the Ur given up.
  */
 export interface UrSpell {
   name: string;
@@ -77,10 +72,13 @@ export interface UrSpell {
   cast: number;
   yard: number;
   score: number;
-  port: number;
   rider: number;
   whole: number;
   fuzz: number;
+  fail: number;
+  cost: string;
+  spent: number;
+  back: number;
 }
 
 /**
@@ -91,33 +89,20 @@ export interface UrSpell {
  */
 export const UR_KNOBS: Readonly<UrKnobs> = {
   extra: 0.3,
-  power: 6,
-  later: 0.5,
   output: 12,
-  port: 2.3,
-  cap: 0.8,
-  lasts: 2,
+  lasts: 3,
 };
 
 /**
  * Returns the factor of hitting several targets.
  *
  * @function targetFactor
- * @param {number} hit - Damage of one hit before the save.
- * @param {number} peer - Hit points of a peer.
  * @param {number} targets - Targets.
  * @param {UrKnobs} k - Knobs.
  * @returns {number} One for the first target plus a weight for each other.
  */
-export function targetFactor(
-  hit: number,
-  peer: number,
-  targets: number,
-  k: UrKnobs,
-): number {
-  const share = Math.min(1, hit / peer);
-  const weight = k.extra + (1 - k.extra) * share ** k.power;
-  return 1 + weight * (targets - 1);
+export function targetFactor(targets: number, k: UrKnobs): number {
+  return 1 + k.extra * (targets - 1);
 }
 
 /**
@@ -125,33 +110,10 @@ export function targetFactor(
  *
  * @function castFactor
  * @param {number} casts - Casts.
- * @param {UrKnobs} k - Knobs.
- * @returns {number} One for the first cast plus a falling weight for each other.
+ * @returns {number} One for the first cast plus its share of the rote for each other.
  */
-export function castFactor(casts: number, k: UrKnobs): number {
-  return Array.from({ length: casts }, (_, i) => k.later ** i).reduce(
-    (total, w) => total + w,
-    0,
-  );
-}
-
-/**
- * Returns the Ur of a cast on the line.
- *
- * @function yardOf
- * @param {number} raw - Ur of the line before the cap.
- * @param {number} peer - Hit points of a peer.
- * @param {number} spread - Factor of the targets.
- * @param {UrKnobs} k - Knobs.
- * @returns {number} The line, held under its share of a peer.
- */
-export function yardOf(
-  raw: number,
-  peer: number,
-  spread: number,
-  k: UrKnobs,
-): number {
-  return Math.min(raw, k.cap * peer * spread);
+export function castFactor(casts: number): number {
+  return casts > 0 ? 2 - 1 / casts : 0;
 }
 
 /**
@@ -167,6 +129,39 @@ export function accuracyUr(b: Build, level: number, f: Fight): number {
   return (
     turnAt(b, level, { ...f, p: f.p + 0.05 }).turn - turnAt(b, level, f).turn
   );
+}
+
+/**
+ * Returns the actions a cast costs past its Major action.
+ *
+ * @function castExtra
+ * @param {number} tier - Spell level.
+ * @returns {number} Further actions, infinite from tier 9.
+ */
+export function castExtra(tier: number): number {
+  return tier > 8 ? Infinity : Math.ceil(tier / 2) - 1;
+}
+
+/**
+ * Prices the actions of a turn by what a build swings with them.
+ *
+ * @function actionUr
+ * @param {Build} b - Build.
+ * @param {number} level - Level.
+ * @param {Fight} f - Conditions.
+ * @returns {{major: number, other: number, turn: number}} Ur of the heavy swings, of one light swing and of the turn.
+ */
+export function actionUr(
+  b: Build,
+  level: number,
+  f: Fight,
+): { major: number; other: number; turn: number } {
+  const pools = swingPools(b, level);
+  const p = Math.max(0, Math.min(SURE, f.p + b.aim));
+  const other = p * average({ dice: pools.assault[0].dice, flat: 0 });
+  const swings = pools.assault.length + (b.minor === null ? 0 : 1);
+  const turn = turnAt(b, level, f).turn;
+  return { major: turn - other * (swings - pools.flats), other, turn };
 }
 
 /**
@@ -221,26 +216,23 @@ export function urPrices(
  * Takes each worked spell from its Ur to its score.
  *
  * @function urSpells
- * @param {number} p - Chance the save fails.
- * @param {(level: number) => number} assaultAt - Reference Assault by level.
- * @param {(level: number) => number} pointAt - Ur of a point of accuracy by level.
+ * @param {Build} b - Build a rider and the actions are priced on.
+ * @param {Fight} f - Conditions, with the chance the save fails.
  * @param {UrKnobs} k - Knobs.
  * @returns {UrSpell[]} One row per spell.
  */
-export function urSpells(
-  p: number,
-  assaultAt: (level: number) => number,
-  pointAt: (level: number) => number,
-  k: UrKnobs,
-): UrSpell[] {
+export function urSpells(b: Build, f: Fight, k: UrKnobs): UrSpell[] {
   return WORKED.map((w) => {
     const level = tierLevel(w.tier, 3);
     const hit = average(parsePool(w.ported));
-    const ur = hit * landing(p, true);
-    const spread = targetFactor(hit, peerHp(level), w.targets, k);
-    const yard = yardOf(k.output * w.tier, peerHp(level), spread, k);
-    const old = yardOf(k.port * assaultAt(level), peerHp(level), spread, k);
-    const rider = (w.dulls ?? 0) * pointAt(level) * p * k.lasts * spread;
+    const ur = hit * landing(f.p, true);
+    const spread = targetFactor(w.targets, k);
+    const yard = k.output * w.tier;
+    const rider =
+      (w.dulls ?? 0) * accuracyUr(b, level, f) * f.p * k.lasts * spread;
+    const act = actionUr(b, level, f);
+    const extra = castExtra(w.tier);
+    const spent = Math.min(act.turn, act.major + extra * act.other);
     return {
       name: w.name,
       level,
@@ -251,10 +243,15 @@ export function urSpells(
       cast: ur * spread,
       yard,
       score: (ur * spread) / yard,
-      port: (ur * spread) / old,
       rider,
       whole: (ur * spread + rider) / yard,
       fuzz: rider / (ur * spread + rider),
+      fail: hit / peerHp(level),
+      cost: Number.isFinite(extra)
+        ? `Major${extra ? ` + ${extra}` : ''}`
+        : 'All',
+      spent,
+      back: (ur * spread + rider) / spent,
     };
   });
 }

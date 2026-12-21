@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/utils/motion/watchResize.test
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-09-09
  *
  * @requires vitest Testing framework
  */

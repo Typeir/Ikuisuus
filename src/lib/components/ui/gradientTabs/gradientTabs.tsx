@@ -5,7 +5,7 @@
  * @module lib/components/ui/gradientTabs/gradientTabs
  * @author Typeir
  * @version 1.1.0
- * @since 1.0.0
+ * @since 2026-05-09
  */
 
 'use client';

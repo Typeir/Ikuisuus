@@ -4,7 +4,7 @@
  *
  * @module scripts/assets/compressAssets
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-01-17
  * @author Typeir
  * @updated 2026-04-23
  *

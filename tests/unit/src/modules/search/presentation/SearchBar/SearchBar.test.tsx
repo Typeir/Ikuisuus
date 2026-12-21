@@ -6,7 +6,7 @@
  * @module tests/unit/src/modules/search/presentation/SearchBar/SearchBar.test
  * @author Typeir
  * @version 1.0.0
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 import type { SearchContentType, SearchResult } from '@/modules/search/domain';

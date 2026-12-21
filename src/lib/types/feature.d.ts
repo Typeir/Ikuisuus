@@ -4,7 +4,7 @@
  *
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-04-13
  * @module src/lib/types/feature
  */
 

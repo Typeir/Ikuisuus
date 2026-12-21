@@ -4,7 +4,7 @@
  * @module scripts/build/fetchContent
  * @version 1.1.0
  * @author Typeir
- * @since 2026-01-01
+ * @since 2026-04-02
  */
 
 import { deployRef, isDeployBuild } from '@/lib/deploy/deployEnv';

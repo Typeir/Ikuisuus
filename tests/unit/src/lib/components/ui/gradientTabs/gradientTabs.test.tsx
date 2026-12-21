@@ -3,7 +3,7 @@
  * @module tests/unit/src/lib/components/ui/gradientTabs/gradientTabs.test
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-05-09
  */
 
 import { GradientTabs } from '@/lib/components/ui/gradientTabs/gradientTabs';

@@ -5,7 +5,7 @@
  * @module modules/character-builder/lib/utils/proficiencyUtils
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-08
  */
 
 import type { CharacterSkill, CharacterTool, TierLevel } from '@/lib/types/character';

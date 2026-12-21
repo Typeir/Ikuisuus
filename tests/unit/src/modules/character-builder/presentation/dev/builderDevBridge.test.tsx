@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/dev/builderDevBridge.test
  * @version 1.0.0
  * @author Typeir
- * @since 9.1.0
+ * @since 2026-11-14
  */
 
 import { CharacterSheetProvider } from '@/lib/context/CharacterSheetContext';

@@ -4,7 +4,7 @@
  * @module src/modules/library/application/hooks/useHashNavigation
  * @version 1.2.0
  * @author Typeir
- * @since 2.0.0
+ * @since 2026-01-17
  */
 'use client';
 

@@ -4,7 +4,7 @@
  * @module lib/seo/og/imageSource
  * @version 2.0.0
  * @author Typeir
- * @since 9.0.0
+ * @since 2026-11-28
  */
 
 import { publicFilePath, resolvePlaceholder } from '@/lib/images/placeholder';

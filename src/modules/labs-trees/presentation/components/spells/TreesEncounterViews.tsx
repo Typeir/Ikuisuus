@@ -4,7 +4,7 @@
  * @module modules/labs-trees/presentation/components/spells/TreesEncounterViews
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-11
+ * @since 2026-12-12
  */
 
 import { NUM_CELL, Table } from '@/modules/labs/presentation/stopgaps/Table';

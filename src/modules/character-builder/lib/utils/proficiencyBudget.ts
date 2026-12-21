@@ -7,7 +7,7 @@
  * @module modules/character-builder/lib/utils/proficiencyBudget
  * @version 3.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-25
  */
 
 import type { CharacterSheet } from '@/lib/types/character';

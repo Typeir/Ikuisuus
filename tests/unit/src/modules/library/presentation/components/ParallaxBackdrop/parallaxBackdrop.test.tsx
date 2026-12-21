@@ -4,7 +4,7 @@
  * @module tests/unit/src/modules/library/presentation/components/ParallaxBackdrop/parallaxBackdrop.test
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-02-10
  */
 
 import { act, cleanup, render, screen } from '@testing-library/react';

@@ -5,7 +5,7 @@
  * @module tests/unit/src/modules/character-builder/presentation/stats/toolsTable.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-08
  */
 
 import type { CharacterTool } from '@/lib/types/character';

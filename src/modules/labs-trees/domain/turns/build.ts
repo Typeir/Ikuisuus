@@ -4,7 +4,7 @@
  * @module modules/labs-trees/domain/turns/build
  * @version 1.0.0
  * @author Typeir
- * @since 2026-12-14
+ * @since 2026-12-15
  */
 
 import { tierOf } from '../spells/model';

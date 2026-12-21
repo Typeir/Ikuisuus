@@ -6,7 +6,7 @@
  * @module foundry/scripts/compilePacks
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-04-18
  */
 
 import { createLogger } from '@/lib/logging/logger';

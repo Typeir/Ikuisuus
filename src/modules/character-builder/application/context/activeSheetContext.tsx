@@ -4,7 +4,7 @@
  * @module modules/character-builder/application/context/activeSheetContext
  * @version 2.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-05-20
  */
 
 'use client';

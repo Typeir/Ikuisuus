@@ -3,7 +3,7 @@
  * @module app/fonts/index
  * @author Typeir
  * @version 2.3.0
- * @since 1.0.0
+ * @since 2026-04-28
  */
 import localFont from 'next/font/local';
 

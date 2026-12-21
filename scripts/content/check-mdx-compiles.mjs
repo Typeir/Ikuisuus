@@ -6,7 +6,7 @@
  * @module scripts/content/check-mdx-compiles
  * @version 1.0.0
  * @author Typeir
- * @since 2026-09-07
+ * @since 2026-09-08
  */
 
 import { compile } from '@mdx-js/mdx';

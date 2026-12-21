@@ -4,7 +4,7 @@
  * @module tests/unit/scripts/utils/nuke-jsdoc.test
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-09-06
  */
 
 import { describe, expect, it } from 'vitest';

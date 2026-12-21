@@ -5,7 +5,7 @@
  * @module src/modules/tools-menu/application/hooks/useToolRegistry
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 'use client';

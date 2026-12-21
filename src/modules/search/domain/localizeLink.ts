@@ -4,7 +4,7 @@
  * @module modules/search/domain/localizeLink
  * @version 1.0.0
  * @author Typeir
- * @since 8.0.0
+ * @since 2026-07-22
  */
 
 import { SUPPORTED_LOCALES } from '@/lib/constants/locales';

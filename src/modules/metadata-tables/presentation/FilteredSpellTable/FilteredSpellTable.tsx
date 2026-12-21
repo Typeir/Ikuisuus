@@ -4,7 +4,7 @@
  * @module src/modules/metadata-tables/presentation/FilteredSpellTable/FilteredSpellTable
  * @author Typeir
  * @version 2.0.0
- * @since 2.0.0
+ * @since 2026-04-08
  */
 'use client';
 

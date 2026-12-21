@@ -5,7 +5,7 @@
  * @module scripts/metadata/sharedData
  * @version 1.0.0
  * @author Typeir
- * @since 3.0.0
+ * @since 2026-03-14
  */
 
 import { readFile } from 'fs/promises';

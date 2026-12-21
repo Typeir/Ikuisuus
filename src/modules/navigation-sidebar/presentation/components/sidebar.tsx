@@ -4,7 +4,7 @@
  * @module modules/navigation-sidebar/presentation/components/sidebar
  * @author Typeir
  * @version 2.0.0
- * @since 2.0.0
+ * @since 2026-06-08
  */
 'use client';
 

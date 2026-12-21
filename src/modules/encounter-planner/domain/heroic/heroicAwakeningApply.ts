@@ -6,7 +6,7 @@
  * @module modules/encounter-planner/domain/heroic/heroicAwakeningApply
  * @version 1.0.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-03-16
  */
 
 import { rollDie } from '@/lib/utils/diceUtils';

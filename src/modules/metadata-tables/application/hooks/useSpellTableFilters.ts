@@ -4,7 +4,7 @@
  * @module modules/metadata-tables/application/hooks/useSpellTableFilters
  * @author Typeir
  * @version 1.0.0
- * @since 7.2.0
+ * @since 2026-05-12
  */
 
 import type { FilterExpression } from '@/lib/db/content/filters';

@@ -6,7 +6,7 @@
  * @module src/modules/tools-menu/infrastructure/registry/toolRegistry.config
  * @version 1.1.0
  * @author Typeir
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 /**

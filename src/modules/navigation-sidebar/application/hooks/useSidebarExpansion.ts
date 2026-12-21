@@ -3,7 +3,7 @@
  * @module modules/navigation-sidebar/application/hooks/useSidebarExpansion
  * @author Typeir
  * @version 1.0.0
- * @since 1.0.0
+ * @since 2026-06-01
  */
 
 'use client';
