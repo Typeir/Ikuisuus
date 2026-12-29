@@ -1,7 +1,7 @@
 /**
  * Unit tests for FloatedContainer component
  *
- * @module tests/unit/src/modules/library/presentation/components/FloatedContainer/floatedContainer.test
+ * @module tests/unit/src/modules/library/presentation/components/FloatedContainer/FloatedContainer.test
  */
 
 import { FloatedContainer } from '@/modules/library/presentation/components/FloatedContainer';

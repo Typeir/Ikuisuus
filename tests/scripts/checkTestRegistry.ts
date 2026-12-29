@@ -56,7 +56,7 @@ export type RegistryReport = {
  * @returns {string} Root-relative path with forward slashes
  */
 function relative(file: string): string {
-  return path.relative(ROOT, path.resolve(ROOT, file)).split(path.sep).join('/');
+  return path.relative(ROOT, path.resolve(ROOT, file.replace(/\\/g, '/'))).split(path.sep).join('/');
 }
 
 /**

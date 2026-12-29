@@ -1,7 +1,7 @@
 /**
  * @fileoverview ParallaxBackdrop tests.
  *
- * @module tests/unit/src/modules/library/presentation/components/ParallaxBackdrop/parallaxBackdrop.test
+ * @module tests/unit/src/modules/library/presentation/components/ParallaxBackdrop/ParallaxBackdrop.test
  * @version 2.0.0
  * @author Typeir
  * @since 1.0.0

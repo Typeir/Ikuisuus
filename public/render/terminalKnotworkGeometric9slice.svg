@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="243" height="243" viewBox="0 0 243 243">
+  <g id="corner" fill="none" stroke="#686866" stroke-linejoin="miter">
+    <g stroke-width="3.3">
+      <path d="M52.8,4.5L82.5,4.5L82.5,11.5L71,11.5L71,17.3L86.5,17.3L97.5,3.5"/>
+      <path d="M4.6,5.6L4.6,82.5L11.5,82.5L11.5,71L17.3,71L17.3,86.5L3.5,97.5"/>
+    </g>
+    <g stroke-width="2.6">
+      <path d="M63.5,22.6L63.5,11L57.5,11L57.5,17.6"/>
+    </g>
+    <g stroke-width="2.1">
+      <path d="M3,7L24.5,7"/>
+      <path d="M34.5,7L52,7"/>
+      <path d="M30.4,5.9L30.4,22.6"/>
+      <path d="M8.6,11L26,11L26,28"/>
+      <path d="M9.6,16L9.6,43.2L14.4,43.2"/>
+      <path d="M9.6,28L40.6,28L40.6,25.2"/>
+      <path d="M35.6,18.2L35.6,12L55,12"/>
+      <path d="M39.4,17L45.4,17L45.4,31"/>
+      <path d="M50,12L50,28.6"/>
+      <path d="M33,22.6L64.6,22.6"/>
+      <path d="M52.9,3L52.9,38.8L36,38.8L36,50"/>
+      <path d="M14.6,38.6L14.6,32.6L50.6,32.6"/>
+      <path d="M20,32.6L20,64.4"/>
+      <path d="M20,37L25,37L25,50L21.5,64.4L10.6,64.4"/>
+      <path d="M30.4,35L30.4,50"/>
+      <path d="M11.4,47L11.4,64.4"/>
+      <path d="M5,47L18.5,47"/>
+      <path d="M5,51L18.5,51"/>
+      <path d="M13,55.4L18.5,55.4"/>
+      <path d="M13,59.4L18.5,59.4"/>
+    </g>
+    <g fill="#686866" stroke="none">
+      <path d="M14.1,15.700000000000001h2.2v2.2h-2.2Z"/>
+      <path d="M19.099999999999998,15.700000000000001h2.2v2.2h-2.2Z"/>
+      <path d="M14.1,20.5h2.2v2.2h-2.2Z"/>
+      <path d="M19.099999999999998,20.5h2.2v2.2h-2.2Z"/>
+    </g>
+  </g>
+  <use href="#corner" transform="matrix(-1 0 0 1 243 0)"/>
+  <use href="#corner" transform="matrix(1 0 0 -1 0 243)"/>
+  <use href="#corner" transform="matrix(-1 0 0 -1 243 243)"/>
+  <path id="edges" fill="none" stroke="#686866" stroke-width="3.3" d="M97.5,3.5H145.5M97.5,239.5H145.5M3.5,97.5V145.5M239.5,97.5V145.5"/>
+</svg>

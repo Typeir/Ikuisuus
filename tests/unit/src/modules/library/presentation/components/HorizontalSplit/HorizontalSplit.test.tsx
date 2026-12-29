@@ -1,7 +1,7 @@
 /**
  * Unit tests for HorizontalSplit component
  *
- * @module tests/unit/src/modules/library/presentation/components/HorizontalSplit/horizontalSplit.test
+ * @module tests/unit/src/modules/library/presentation/components/HorizontalSplit/HorizontalSplit.test
  */
 
 import { describe, it, expect } from 'vitest';

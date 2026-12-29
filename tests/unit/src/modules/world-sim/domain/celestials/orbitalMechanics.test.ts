@@ -3,7 +3,7 @@
  * @description Tests Keplerian orbit computations, Kepler's equation solver,
  * and surface-position-to-world conversion with known analytical results.
  *
- * @module tests/unit/src/modules/world-sim/domain/celestials/OrbitalMechanics.test
+ * @module tests/unit/src/modules/world-sim/domain/celestials/orbitalMechanics.test
  * @author Typeir
  * @version 1.0.0
  * @since 2026-09-10
