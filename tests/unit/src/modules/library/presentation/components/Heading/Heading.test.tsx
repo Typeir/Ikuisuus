@@ -3,7 +3,7 @@
  *
  * @fileoverview Tests for semantic HTML heading components with auto-anchor generation.
  *
- * @module tests/unit/src/modules/library/presentation/components/Heading/heading.test
+ * @module tests/unit/src/modules/library/presentation/components/Heading/Heading.test
  * @version 1.0.0
  * @author Typeir
  * @since 1.0.0

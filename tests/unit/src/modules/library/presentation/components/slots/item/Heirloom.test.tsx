@@ -1,7 +1,7 @@
 /**
  * @fileoverview Unit tests for the Heirloom wrapper.
  *
- * @module tests/unit/src/modules/library/presentation/components/slots/item/heirloom.test
+ * @module tests/unit/src/modules/library/presentation/components/slots/item/Heirloom.test
  * @version 0.2.0
  * @author Typeir
  * @since 2026-09-02

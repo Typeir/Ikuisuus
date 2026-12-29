@@ -1,6 +1,6 @@
 /**
  * @fileoverview Unit tests for Hash Navigation Provider component
- * @module tests/unit/src/modules/library/presentation/components/HashNavigationProvider/hashNavigationProvider.test
+ * @module tests/unit/src/modules/library/presentation/components/HashNavigationProvider/HashNavigationProvider.test
  * @description Validates HashNavigationProvider export and component signature.
  *
  * @version 1.0.0
