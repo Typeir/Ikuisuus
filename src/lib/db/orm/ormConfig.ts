@@ -86,6 +86,7 @@ export const ormConfig = defineConfig({
     SpellEntity,
     SpellComponentEmbed,
     SpellListEntity,
+    MaterialEntity,
     TrinketEntity,
     TrinketSavingThrowEmbed,
     RuleEntity,

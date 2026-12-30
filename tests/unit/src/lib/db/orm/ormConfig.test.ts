@@ -25,12 +25,12 @@ afterEach(() => {
 });
 
 describe('ormConfig', () => {
-  it('should include all 39 entity and embeddable schemas', async () => {
+  it('should include all 40 entity and embeddable schemas', async () => {
     vi.resetModules();
     const { ormConfig } = await import('@/lib/db/orm/ormConfig');
 
     expect(ormConfig.entities).toBeDefined();
-    expect(ormConfig.entities).toHaveLength(39);
+    expect(ormConfig.entities).toHaveLength(40);
   });
 
   it('should register every entity as a resolved EntitySchema', async () => {
@@ -52,6 +52,7 @@ describe('ormConfig', () => {
     );
 
     expect(names).toContain('MonsterEntity');
+    expect(names).toContain('MaterialEntity');
     expect(names).toContain('FeatFeatureEntity');
     expect(names).toContain('MonsterDefenceEmbed');
     expect(new Set(names).size).toBe(names.length);
