@@ -1,6 +1,6 @@
 /**
  * @fileoverview Specialization parser unit tests.
- * @description Covers level-heading feature ranges, always-prepared spell
+ * @description Covers always-prepared spell
  * tables and specialization spellcasting detection.
  *
  * @module tests/unit/scripts/metadata/specializationParsers.test
@@ -11,23 +11,9 @@
 
 import {
   parseAlwaysPreparedSpells,
-  parseFeatures,
   parseSpecializationSpellcasting,
 } from '@scripts/metadata/specializationParsers';
 import { describe, expect, it } from 'vitest';
-
-const FEATURES_SOURCE = `# Arcane Trickster
-
-## 3rd Level – Cunning Spellcasting
-
-You cast.
-
-### Sleight
-
-## 3rd Level – Steady Aim
-
-Aim.
-`;
 
 const PREPARED_SOURCE = `
 ## 3rd Level – Domain Spells
@@ -37,37 +23,25 @@ const PREPARED_SOURCE = `
 | 3     | [Fireball](/en/library/spells/fireball), [Haste](/en/library/spells/haste) |
 `;
 
-describe('parseFeatures', () => {
-  it('reads level headings with their 1-indexed line ranges', () => {
-    const features = parseFeatures(FEATURES_SOURCE);
-
-    expect(features).toHaveLength(2);
-    expect(features[0]).toEqual({
-      level: 3,
-      name: 'Cunning Spellcasting',
-      heading: '3rd Level – Cunning Spellcasting',
-      startLine: 3,
-      endLine: 7,
-    });
-    expect(features[1]).toEqual({
-      level: 3,
-      name: 'Steady Aim',
-      heading: '3rd Level – Steady Aim',
-      startLine: 9,
-      endLine: 11,
-    });
-  });
-
-  it('returns an empty list without level headings', () => {
-    expect(parseFeatures('# Bare\n\nNo headings.\n')).toEqual([]);
-  });
-});
-
 describe('parseAlwaysPreparedSpells', () => {
   it('reads the level-spells table when the prepared keyword is present', () => {
     expect(parseAlwaysPreparedSpells(PREPARED_SOURCE)).toEqual([
       { level: 3, spells: ['Fireball', 'Haste'] },
     ]);
+  });
+
+  it('returns undefined for a prepared list without a table', () => {
+    expect(
+      parseAlwaysPreparedSpells('Your domain spells are always prepared.\n'),
+    ).toBeUndefined();
+  });
+
+  it('stops at the end of the table', () => {
+    expect(
+      parseAlwaysPreparedSpells(
+        `${PREPARED_SOURCE}\n| Level | Spells |\n| 5 | Fly |\n`,
+      ),
+    ).toHaveLength(1);
   });
 
   it('returns undefined without the always-prepared keyword', () => {

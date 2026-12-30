@@ -13,6 +13,8 @@ import type { MonsterFeature } from '@/lib/types/feature';
 import { extractDerivedAspects, extractStrataTags } from './aspectExtractors';
 import { FEET_PER_STRIDE, RANGE_BANDS } from './aspectPatterns';
 import { GameData } from './gameData';
+import type { GoldenBlock } from './golden/types';
+import { proseView } from './golden/views';
 import type { SharedData } from './sharedData';
 import {
   extractAbilitySaveTags,
@@ -265,29 +267,31 @@ export interface RangedFeature {
  * Tags features that declare a 1-based inclusive line range.
  *
  * @param {RangedFeature[]} features - Features to tag, mutated in place
- * @param {string[]} lines - Lines of the source file
+ * @param {readonly GoldenBlock[]} blocks - Blocks of the page
  * @param {SharedData} sharedData - Shared game data
  * @returns {void}
  */
 export function tagRangedFeatures(
   features: RangedFeature[],
-  lines: string[],
+  blocks: readonly GoldenBlock[],
   sharedData: SharedData,
 ): void {
   for (const feature of features) {
     if (!feature.startLine || !feature.endLine) continue;
 
-    const body = stripCitations(
-      lines
-        .slice(Math.max(0, feature.startLine - 1), feature.endLine)
-        .join('\n'),
-    );
+    const view = proseView(blocks, {
+      from: feature.startLine,
+      to: feature.endLine,
+    });
+    const body = stripCitations(view.text);
+    const unread = stripCitations(view.loose);
     if (!body.trim()) continue;
 
     const aspects = [
-      ...extractDamageTags(body, sharedData),
-      ...extractConditionTags(body, sharedData),
-      ...extractAbilitySaveTags(body, sharedData),
+      ...view.stated,
+      ...extractDamageTags(unread, sharedData),
+      ...extractConditionTags(unread, sharedData),
+      ...extractAbilitySaveTags(unread, sharedData),
       ...extractMovementTags(body, sharedData),
       ...extractMonsterMechanicTags(body),
       ...extractDerivedAspects(body, sharedData),

@@ -1,7 +1,7 @@
 /**
  * @fileoverview Vocation spellcasting parser unit tests.
  * @description Covers casting ability and progression detection,
- * specialization slug extraction, archetype labels and feature line ranges.
+ * specialization slug extraction and archetype labels.
  *
  * @module tests/unit/scripts/metadata/vocationSpellcasting.test
  * @version 1.0.0
@@ -12,7 +12,6 @@
 import {
   classifyArchetype,
   classifyProgression,
-  findFeatureLineRange,
   parseSpecializations,
   parseSpellcastingAbility,
 } from '@scripts/metadata/vocationSpellcasting';
@@ -53,6 +52,20 @@ describe('parseSpellcastingAbility', () => {
       parseSpellcastingAbility(
         'Your spell accuracy and damage are keyed to your **WIS**.',
       ),
+    ).toBe('Wisdom');
+  });
+
+  it('prefers a declaration over an incidental modifier', () => {
+    expect(
+      parseSpellcastingAbility(
+        'Add your Strength modifier. **WIS** is your casting ability.',
+      ),
+    ).toBe('Wisdom');
+  });
+
+  it('reads the accuracy of a spell attack', () => {
+    expect(
+      parseSpellcastingAbility('accuracy = Tier + your Wisdom modifier'),
     ).toBe('Wisdom');
   });
 
@@ -113,33 +126,5 @@ describe('classifyArchetype', () => {
     expect(classifyArchetype('Half')).toBe('Half Caster');
     expect(classifyArchetype('Pact')).toBe('Pact Caster');
     expect(classifyArchetype('Third')).toBe('Third Caster');
-  });
-});
-
-describe('findFeatureLineRange', () => {
-  const LINES = [
-    '# Warrior',
-    '',
-    '## 1st Level – Rage',
-    '',
-    'You rage.',
-    '',
-    '### Sub Detail',
-    '',
-    '## 2nd Level – Reckless Attack',
-    '',
-    'You attack.',
-  ];
-
-  it('locates a feature block and stops at the next equal-level heading', () => {
-    expect(findFeatureLineRange(LINES, 'Rage')).toEqual({
-      startLine: 3,
-      endLine: 7,
-      heading: '1st Level – Rage',
-    });
-  });
-
-  it('returns null when the feature is absent', () => {
-    expect(findFeatureLineRange(LINES, 'Spellcasting')).toBeNull();
   });
 });

@@ -9,65 +9,58 @@
  * @since 2026-04-10
  */
 
-import { isIndexFile } from '@/lib/constants/content';
-import { createLogger } from '@/lib/logging/logger';
 import { formatDie } from '@/lib/utils/diceUtils';
-import { promises as fs } from 'fs';
-import matter from 'gray-matter';
-import { progressionFromText } from './progressionText';
-import { unslotVocation } from './vocationForms';
 import path from 'path';
 import {
-    applyAuthoredFeatureAspects,
+  applyAuthoredFeatureAspects,
+  extractAllTags,
+  getMetaSubdir,
+  parseDescription,
+  runGenerator,
   stampAnchors,
-    blankFrontmatter,
-    extractAllTags,
-    getMetaSubdir,
-    parseDescription,
-    parseTitle,
-    runGenerator,
-    runWithCli,
-    type SharedData,
-    type StorageAdapter,
+  type SharedData,
+  type StorageAdapter,
 } from '.';
 import { extractFeatureGrants } from './extraction/grantsExtractor';
 import { tagRangedFeatures, type RangedFeature } from './featureAspects';
 import { GameData } from './gameData';
-import { SLUG, TEXT } from './parsingPatterns';
+import { findComponents } from './golden/findBlocks';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
 import {
-    parseCoreTraits,
-    parseFeatureTable,
-    parseFixedTrades,
-    parseHitDie,
-    parseProficiencies,
-    parseSavingThrows,
-    parseSkillProficiencies,
-} from './vocationParsers';
+  pageTitle,
+  proseView,
+  sourceLines,
+  sourceOfRecord,
+  type ProseView,
+} from './golden/views';
+import { SLUG } from './parsingPatterns';
+import { declaredGrants } from './vocationGrants';
+import { findFeature, pageHeadings } from './vocationHeadings';
+import { readCoreTraits } from './vocationParsers';
+import { readProgression } from './vocationProgression';
 import {
-    classifyArchetype,
-    classifyProgression,
-    findFeatureLineRange,
-    parseSpecializations,
-    parseSpellcastingAbility,
+  classifyArchetype,
+  classifyProgression,
+  parseSpecializations,
+  parseSpellcastingAbility,
 } from './vocationSpellcasting';
-
-export { parseFeatureTable } from './vocationParsers';
-
-const log = createLogger({ component: 'VocationMetadataGenerator' });
 
 /**
  * Generates tags for a vocation based on its properties.
  *
  * @param {Record<string, unknown>} metadata - Parsed vocation metadata
- * @param {string} raw - Raw MDX content
+ * @param {ProseView} view - Text of the page
  * @param {SharedData} sharedData - Shared game data
+ * @param {string | undefined} source - Source book
  * @returns {string[]} Sorted, deduplicated tag array
  */
 function buildVocationTags(
   metadata: Record<string, unknown>,
-  raw: string,
+  view: ProseView,
   filePath: string,
   sharedData: SharedData,
+  source: string | undefined,
 ): string[] {
   const tags = new Set<string>();
 
@@ -94,7 +87,9 @@ function buildVocationTags(
     tags.add('spellcasting:none');
   }
 
-  const contentTags = extractAllTags(raw, filePath, sharedData);
+  const contentTags = extractAllTags(view, filePath, sharedData, {
+    source,
+  });
   for (const tag of contentTags) {
     tags.add(tag);
   }
@@ -103,142 +98,109 @@ function buildVocationTags(
 }
 
 /**
- * Parses a single vocation main.mdx file into metadata.
+ * Reads the spellcasting of a vocation.
  *
- * @param {string} filePath - Absolute path to main.mdx
- * @param {SharedData} sharedData - Shared game data constants
- * @returns {Promise<Record<string, unknown> | null>} Parsed metadata or null
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string[]} headers - Headers of the progression table
+ * @returns {{ ability: string; progression: string } | undefined} Attribute and progression
  */
-async function parseVocationFile(
+function readSpellcasting(
+  { blocks }: GoldenRecord,
+  headers: string[],
+): { ability: string; progression: string } | undefined {
+  const page = proseView(blocks).text;
+  const section = findComponents(blocks, 'Feature').find(
+    ({ heading }) => heading?.text.trim() === 'Spellcasting',
+  );
+  const ability = parseSpellcastingAbility(
+    section ? proseView([section]).text : page,
+  );
+  const progression = classifyProgression(headers, page);
+  return ability && progression ? { ability, progression } : undefined;
+}
+
+/**
+ * Projects a golden record to a vocation record.
+ *
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {Record<string, unknown>} Vocation metadata without its specializations
+ */
+export function projectVocation(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): Promise<Record<string, unknown> | null> {
-  const baseName = path.basename(filePath);
-  const parentDir = path.basename(path.dirname(filePath));
-  if (!isIndexFile(baseName, parentDir)) return null;
+): Record<string, unknown> {
+  const { blocks, slots, frontmatter } = golden;
+  const slug = path.basename(path.dirname(filePath));
+  const lines = sourceLines(blocks);
+  const headings = pageHeadings(blocks);
+  const description = parseDescription(lines.join('\n'));
+  const traits = readCoreTraits(slots);
+  const progression = readProgression(blocks);
+  const grantsByName = declaredGrants(frontmatter);
 
-  const grandParentDir = path.basename(path.dirname(path.dirname(filePath)));
-
-  if (grandParentDir !== 'vocations') return null;
-
-  try {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const body = unslotVocation(blankFrontmatter(raw));
-    const title = parseTitle(body.split(TEXT.lineSplit).map((l) => l.trim()));
-    const slug = parentDir;
-
-    const traits = parseCoreTraits(body);
-    const description = parseDescription(body);
-    const hitDie = parseHitDie(
-      traits['Hit Point Die'] || traits['Hit Die'] || '',
-    );
-    const savingThrows = parseSavingThrows(
-      traits['Saving Throw Proficiencies'] || '',
-    );
-    const skillProficiencies = parseSkillProficiencies(
-      traits['Skill Proficiencies'] || '',
-    );
-    const armorProficiencies = parseProficiencies(
-      traits['Armor Training'] || traits['Armor Proficiencies'] || '',
-    );
-    const weaponProficiencies = parseProficiencies(
-      traits['Weapon Proficiencies'] || '',
-    );
-    const toolProficiencies = parseFixedTrades(
-      traits['Trade Proficiencies'] || traits['Tool Proficiencies'] || '',
-    );
-    const primaryAbility = parseProficiencies(traits['Primary Ability'] || '');
-
-    const { features, hasSpellSlots, headers } =
-      progressionFromText(body) ?? parseFeatureTable(body);
-    const rawLines = body.split(/\r?\n/);
-    const vocationFrontmatter = matter(raw).data as Record<string, unknown>;
-    const vocationGrantsRaw =
-      vocationFrontmatter.grants ?? vocationFrontmatter.Grants;
-    const vocationGrantsMap =
-      vocationGrantsRaw &&
-      !Array.isArray(vocationGrantsRaw) &&
-      typeof vocationGrantsRaw === 'object'
-        ? (vocationGrantsRaw as Record<string, string[]>)
-        : undefined;
-
-    const featuresWithLines = features.map((f) => {
-      const range = findFeatureLineRange(rawLines, f.name);
-      const prose = range
-        ? rawLines.slice(range.startLine - 1, range.endLine).join('\n')
-        : '';
-      const grants = extractFeatureGrants(f.name, prose, vocationGrantsMap);
-      const base = range ? { ...f, ...range } : f;
-      return grants.length > 0 ? { ...base, grants } : base;
-    });
-
-    tagRangedFeatures(
-      featuresWithLines as RangedFeature[],
-      rawLines,
-      sharedData,
-    );
-    stampAnchors(featuresWithLines as Array<{ name?: string; heading?: string }>);
-    applyAuthoredFeatureAspects(
-      featuresWithLines as Array<{ name?: string; heading?: string; tags?: string[] }>,
-      matter(raw).data as Record<string, unknown>,
-    );
-
-    let spellcasting: { ability: string; progression: string } | undefined;
-    if (hasSpellSlots) {
-      const ability = parseSpellcastingAbility(body);
-      const progression = classifyProgression(headers, body);
-      if (ability && progression) {
-        spellcasting = { ability, progression };
-      }
-    }
-
-    const specializations = await parseSpecializations(filePath);
-    const archetype = classifyArchetype(spellcasting?.progression ?? null);
-
-    const link = `/library/character-creation/vocations/${slug}/main`;
-    const file = path
-      .relative(process.cwd(), filePath)
-      .replace(SLUG.pathBackslash, '/');
-
-    const metadata: Record<string, unknown> = {
-      slug,
-      title,
-      file,
-      link,
-      archetype,
-      primaryAbility,
-      hitDie,
-      savingThrows,
-      armorProficiencies,
-      weaponProficiencies,
-      toolProficiencies,
-      skillProficiencies,
-      spellcasting,
-      specializations,
-      features: featuresWithLines,
-      tags: [],
-      indexVersion: 1,
+  const features = progression.features.map((feature) => {
+    const place = findFeature(headings, lines, feature.name);
+    const prose = place
+      ? lines.slice(place.startLine - 1, place.endLine).join('\n')
+      : '';
+    const grants = extractFeatureGrants(feature.name, prose, grantsByName);
+    return {
+      ...feature,
+      ...(place ?? {}),
+      ...(grants.length > 0 ? { grants } : {}),
     };
+  });
+  tagRangedFeatures(features as RangedFeature[], blocks, sharedData);
+  stampAnchors(features);
+  applyAuthoredFeatureAspects(features, frontmatter);
 
-    metadata.tags = buildVocationTags(metadata, raw, filePath, sharedData);
+  const spellcasting = progression.hasSpellSlots
+    ? readSpellcasting(golden, progression.headers)
+    : undefined;
+  const metadata: Record<string, unknown> = {
+    slug,
+    title: pageTitle(blocks),
+    file: path.relative(process.cwd(), filePath).replace(SLUG.pathBackslash, '/'),
+    link: `/library/character-creation/vocations/${slug}/main`,
+    archetype: classifyArchetype(spellcasting?.progression ?? null),
+    ...traits,
+    spellcasting,
+    features,
+    indexVersion: 1,
+    ...(description ? { description } : {}),
+  };
+  return {
+    ...metadata,
+    tags: buildVocationTags(
+      metadata,
+      proseView(blocks),
+      filePath,
+      sharedData,
+      sourceOfRecord(golden),
+    ),
+  };
+}
 
-    if (description) {
-      metadata.description = description;
-    }
+/** Reads the golden record of a vocation and its projection. */
+const readVocation = goldenReader('vocation', projectVocation);
 
-    log.message(`✅ Parsed vocation: ${title} (${slug})`, {
-      features: features.length,
-      specializations: specializations.length,
-      archetype,
-    });
-
-    return metadata;
-  } catch (error) {
-    log.error(`Failed to parse ${filePath}`, {
-      error: (error as Error).message,
-    });
-    return null;
-  }
+/**
+ * Reads one vocation file with the specializations beside it.
+ *
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {Promise<{ golden: GoldenRecord; metadata: Record<string, unknown> }>} Golden record and metadata
+ */
+export async function parseVocationFile(
+  filePath: string,
+  sharedData: SharedData,
+): Promise<{ golden: GoldenRecord; metadata: Record<string, unknown> }> {
+  const { golden, metadata } = await readVocation(filePath, sharedData);
+  const specializations = await parseSpecializations(filePath);
+  return { golden, metadata: { ...metadata, specializations } };
 }
 
 /**
@@ -275,11 +237,12 @@ function resolveVocationOutputPath(
  * @param {StorageAdapter} [options.storage] - Optional DB storage
  * @returns {Promise<void>}
  */
-async function main(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
   } = {},
 ): Promise<void> {
   await runGenerator({
@@ -289,25 +252,9 @@ async function main(
     parseFile: parseVocationFile,
     recursive: true,
     resolveOutputPath: resolveVocationOutputPath,
-    processResult: (result: any) => {
-      if (result === null) return { metadata: null, count: 0 };
-      return { metadata: result, count: 1 };
-    },
     contentDir: options.contentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     metadataVersion: '1.0.0',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(main).catch((error: any) => {
-    log.error('Fatal error during vocation metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { main, parseVocationFile };
-

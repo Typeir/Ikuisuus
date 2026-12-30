@@ -12,9 +12,6 @@
 /**
  * Markdown table detection and parsing patterns.
  *
- * @property {RegExp} featuresHeader - Feature table header row
- * @property {RegExp} coreTraits - Core traits table start
- * @property {RegExp} traitHeader - Trait label table start
  * @property {RegExp} separator - Separator row
  * @property {RegExp} spellSlotColumn - Spell slot column
  * @property {RegExp} classLevelHeader - "| (Class)?
@@ -23,11 +20,6 @@
  * @property {RegExp} markdownLink - Markdown link
  */
 export const TABLE = {
-  featuresHeader: /^\|\s*Level\s*\|/i,
-  /** Matches "Features" or "Vocation Features" column header for index detection */
-  featuresColumn: /^(?:(?:Vocation|Class)\s+)?Features$/i,
-  coreTraits: /^\|\s*Core\s+\w+\s+Traits/i,
-  traitHeader: /^\|\s*Trait\s*\|/i,
   separator: /^\|[-\s|]+\|$/,
   spellSlotColumn: /\d+(st|nd|rd|th)/,
   classLevelHeader:
@@ -40,12 +32,10 @@ export const TABLE = {
 /**
  * Feature and level heading patterns.
  *
- * @property {RegExp} levelHeading - Collapsible block
  * @property {RegExp} hitDie - Hit die token
  * @property {RegExp} skillCount - Skill count
  */
 export const FEATURE = {
-  levelHeading: /##\s+(\d+)\w*\s+Level\s+[–—-]\s+(.+)/,
   hitDie: /d(\d+)/i,
   skillCount:
     /(?:Choose|Pick)\s+(?:any\s+)?(\d+|one|two|three|four|five|six|seven|eight|nine|ten)/i,
@@ -60,10 +50,7 @@ export const FEATURE = {
  * @property {RegExp} keyedTo - "keyed to your **WIS**"
  * @property {RegExp} accuracySlot - the ability named in an `accuracy` slot
  * @property {RegExp} modifierRef - "your Wisdom modifier"
- * @property {RegExp} section - Spellcasting block boundary
  * @property {RegExp} pactMagic - Pact Magic keyword
- * @property {RegExp} spellSlotsLabel - "Spell Slots" table header
- * @property {RegExp} slotLevelLabel - "Slot Level" table header
  * @property {RegExp} alwaysPrepared - Domain/Oath/Circle always-prepared keywords
  * @property {RegExp} specHeading - Spellblade/Arcane Trickster heading
  */
@@ -75,13 +62,9 @@ export const CASTING = {
   abilityIs: /casting ability (?:for [^.]*? )?is \*{0,2}(\w+)/i,
   abilityReversed: /\*{0,2}(\w+)\*{0,2} is your casting ability/i,
   keyedTo: /keyed to (?:your )?\*{0,2}(\w+)/i,
-  accuracySlot: /accuracy="[^"]*?your (\w+) modifier/i,
+  accuracySlot: /accuracy = [^\n]*?your (\w+) modifier/i,
   modifierRef: /your (\w+) modifier/i,
-  section:
-    /##\s+\d+\w*\s+Level\s+[–—-]\s+Spellcasting[\s\S]*?(?=<\/Collapsible>|<\/Feature>|##\s+\d)/i,
   pactMagic: /pact magic/i,
-  spellSlotsLabel: /Spell Slots/i,
-  slotLevelLabel: /Slot Level/i,
   alwaysPrepared:
     /(?:domain spells|oath spells|circle spells|expanded spell list|always.?prepared)/i,
   specHeading:

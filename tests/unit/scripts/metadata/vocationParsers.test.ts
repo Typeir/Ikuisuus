@@ -1,7 +1,6 @@
 /**
  * @fileoverview Vocation parser unit tests.
- * @description Covers core traits parsing, proficiency splits and the feature
- * progression table reader extracted from the vocation metadata generator.
+ * @description Covers the core trait slots and the proficiency splits.
  *
  * @module tests/unit/scripts/metadata/vocationParsers.test
  * @version 1.0.0
@@ -10,47 +9,52 @@
  */
 
 import {
-  parseCoreTraits,
-  parseFeatureTable,
   parseFixedTrades,
   parseHitDie,
   parseProficiencies,
   parseSavingThrows,
   parseSkillProficiencies,
+  readCoreTraits,
 } from '@scripts/metadata/vocationParsers';
 import { describe, expect, it } from 'vitest';
 
-const CORE_TRAITS = `
-| Core Rogue Traits                |
-| -------------------------------- |
-| **Primary Ability** | Dexterity  |
-| **Hit Point Die**   | d8         |
-| **Saving Throw Proficiencies** | Dexterity and Intelligence |
-| **Weapon Proficiencies** | Simple weapons |
+/** Slots of a vocation. */
+const slots = (values: Record<string, string>) =>
+  Object.fromEntries(
+    Object.entries(values).map(([name, text]) => [name, { text }]),
+  );
 
-## Features
-`;
-
-const FEATURE_TABLE = `
-| Level | Tier Bonus | Features                                | Rages |
-| ----- | ---------- | --------------------------------------- | ----- |
-| 1     | +1         | Rage, Unarmored Defense, Weapon Mastery | 2     |
-| 2     | +1         | Danger Sense, Reckless Attack           | 2     |
-| 3     | +1         | -                                       | 3     |
-`;
-
-describe('parseCoreTraits', () => {
-  it('reads the core traits table into a key/value map', () => {
-    expect(parseCoreTraits(CORE_TRAITS)).toEqual({
-      'Primary Ability': 'Dexterity',
-      'Hit Point Die': 'd8',
-      'Saving Throw Proficiencies': 'Dexterity and Intelligence',
-      'Weapon Proficiencies': 'Simple weapons',
+describe('readCoreTraits', () => {
+  it('reads the slots of a vocation', () => {
+    expect(
+      readCoreTraits(
+        slots({
+          primaryAbility: 'Dexterity',
+          hitDie: 'd8 per Rogue level',
+          saves: 'Dexterity and Intelligence',
+          skills: 'Choose 2: Athletics or Stealth',
+          weapons: 'Simple weapons',
+          armor: 'Light armor, Shields',
+          trades: '[Thieves Tools](/items/tools/thievery)',
+        }),
+      ),
+    ).toEqual({
+      primaryAbility: ['Dexterity'],
+      hitDie: 8,
+      savingThrows: ['Dexterity', 'Intelligence'],
+      skillProficiencies: { count: 2, choices: ['Athletics', 'Stealth'] },
+      weaponProficiencies: ['Simple weapons'],
+      armorProficiencies: ['Light armor', 'Shields'],
+      toolProficiencies: ['Thieves Tools'],
     });
   });
 
-  it('returns an empty map for prose without a traits table', () => {
-    expect(parseCoreTraits('No table here.')).toEqual({});
+  it('gives empty traits for a vocation without slots', () => {
+    expect(readCoreTraits({})).toMatchObject({
+      hitDie: 0,
+      savingThrows: [],
+      armorProficiencies: [],
+    });
   });
 });
 
@@ -132,16 +136,12 @@ describe('parseFixedTrades', () => {
       '[_Tinkers Kit_](/en/library/items/tools/tinkering), [_Tinkers Kit_](/en/library/items/tools/tinkering)';
     expect(parseFixedTrades(value)).toEqual(['_Tinkers Kit_']);
   });
-});
 
-describe('parseFeatureTable', () => {
-  it('extracts features from a standard layout and skips placeholder rows', () => {
-    const { features, hasSpellSlots } = parseFeatureTable(FEATURE_TABLE);
-
-    expect(features).toHaveLength(5);
-    expect(features[0]).toEqual({ level: 1, name: 'Rage' });
-    expect(features[3]).toEqual({ level: 2, name: 'Danger Sense' });
-    expect(features[4]).toEqual({ level: 2, name: 'Reckless Attack' });
-    expect(hasSpellSlots).toBe(false);
+  it('leaves out a trade the player chooses', () => {
+    expect(
+      parseFixedTrades(
+        '[Smithing](/items/tools/smithing) (or [Pottery](/items/tools/pottery))',
+      ),
+    ).toEqual(['Smithing']);
   });
 });

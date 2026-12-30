@@ -10,36 +10,35 @@
  * @since 2026-04-10
  */
 
-import { createLogger } from '@/lib/logging/logger';
-import { promises as fs } from 'fs';
-import matter from 'gray-matter';
-import { parentVocationOf, unslotVocation } from './vocationForms';
 import path from 'path';
 import {
-    applyAuthoredFeatureAspects,
+  applyAuthoredFeatureAspects,
+  extractAllTags,
+  findTitleIndex,
+  parseDescription,
+  runGenerator,
   stampAnchors,
-    blankFrontmatter,
-    extractAllTags,
-    filePathToSlug,
-    findTitleIndex,
-    parseDescription,
-    parseTitle,
-    runGenerator,
-    runWithCli,
-    type SharedData,
-    type StorageAdapter,
+  type SharedData,
+  type StorageAdapter,
 } from '.';
 import { extractFeatureGrants } from './extraction/grantsExtractor';
 import { tagRangedFeatures, type RangedFeature } from './featureAspects';
-import { SLUG, TEXT } from './parsingPatterns';
-import { FLAVOR, SPECIALIZATION_TYPES } from './vocationPatterns';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
 import {
-    parseAlwaysPreparedSpells,
-    parseFeatures,
-    parseSpecializationSpellcasting,
+  pageTitle,
+  proseView,
+  sourceLines,
+  sourceOfRecord,
+} from './golden/views';
+import { SLUG, TEXT } from './parsingPatterns';
+import {
+  parseAlwaysPreparedSpells,
+  parseSpecializationSpellcasting,
 } from './specializationParsers';
-
-const log = createLogger({ component: 'SpecializationMetadataGenerator' });
+import { declaredGrants } from './vocationGrants';
+import { levelFeatures, pageHeadings } from './vocationHeadings';
+import { FLAVOR, SPECIALIZATION_TYPES } from './vocationPatterns';
 
 /**
  * Determines the specialization type from the title text.
@@ -75,111 +74,71 @@ function parseFlavor(lines: string[]): string | undefined {
 }
 
 /**
- * Parses a single specialization MDX file into metadata.
+ * Projects a golden record to a specialization record.
  *
- * @param {string} filePath - Absolute path to the .specialization.mdx file
- * @param {SharedData} sharedData - Shared game data constants
- * @returns {Promise<Record<string, unknown> | null>} Parsed metadata or null
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {Record<string, unknown>} Specialization metadata
  */
-async function parseSpecializationFile(
+export function projectSpecialization(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): Promise<Record<string, unknown> | null> {
-  try {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const body = unslotVocation(blankFrontmatter(raw));
-    const lines = body.split(TEXT.lineSplit).map((l) => l.trim());
-    const title = parseTitle(lines);
-    const slug = filePathToSlug(filePath);
+): Record<string, unknown> {
+  const { slug, blocks, slots, frontmatter } = golden;
+  const lines = sourceLines(blocks);
+  const body = lines.join('\n');
+  const title = pageTitle(blocks);
+  const vocation =
+    slots.vocation?.text ?? path.basename(path.dirname(filePath));
+  const specializationType = classifySpecializationType(title);
+  const description = parseDescription(body);
+  const preparedSpells = parseAlwaysPreparedSpells(body);
+  const spellcasting = parseSpecializationSpellcasting(body);
+  const grantsByName = declaredGrants(frontmatter);
 
-    const parentDir = path.basename(path.dirname(filePath));
-    const vocation = parentVocationOf(blankFrontmatter(raw)) ?? parentDir;
+  const features = levelFeatures(pageHeadings(blocks), lines).map((feature) => {
+    const prose = lines
+      .slice(feature.startLine - 1, feature.endLine)
+      .join('\n');
+    const grants = extractFeatureGrants(feature.name, prose, grantsByName);
+    return { ...feature, ...(grants.length > 0 ? { grants } : {}) };
+  });
+  tagRangedFeatures(features as RangedFeature[], blocks, sharedData);
+  stampAnchors(features);
+  applyAuthoredFeatureAspects(features, frontmatter);
 
-    const specializationType = classifySpecializationType(title);
-    const flavor = parseFlavor(lines);
-    const description = parseDescription(body);
-    const features = parseFeatures(body);
-    const rawLines = body.split(TEXT.lineSplit);
-    const specFrontmatter = matter(raw).data as Record<string, unknown>;
-    const specGrantsRaw = specFrontmatter.grants ?? specFrontmatter.Grants;
-    const specGrantsMap =
-      specGrantsRaw && !Array.isArray(specGrantsRaw) && typeof specGrantsRaw === 'object'
-        ? (specGrantsRaw as Record<string, string[]>)
-        : undefined;
-    const featuresWithGrants = features.map((f) => {
-      const prose = rawLines.slice(f.startLine - 1, f.endLine).join('\n');
-      const grants = extractFeatureGrants(f.name, prose, specGrantsMap);
-      return grants.length > 0 ? { ...f, grants } : f;
-    });
+  const tags = new Set([
+    `vocation:${vocation}`,
+    `specialization:${specializationType.toLowerCase()}`,
+    ...(spellcasting
+      ? [
+          `spellcasting:${spellcasting.progression.toLowerCase()}`,
+          `spellcasting-ability:${spellcasting.ability.toLowerCase()}`,
+        ]
+      : []),
+    ...(preparedSpells ? ['mechanic:always-prepared-spells'] : []),
+    ...extractAllTags(proseView(blocks), filePath, sharedData, {
+      source: sourceOfRecord(golden),
+    }),
+  ]);
 
-    tagRangedFeatures(
-      featuresWithGrants as RangedFeature[],
-      rawLines,
-      sharedData,
-    );
-    stampAnchors(featuresWithGrants as Array<{ name?: string; heading?: string }>);
-    applyAuthoredFeatureAspects(
-      featuresWithGrants as Array<{ name?: string; heading?: string; tags?: string[] }>,
-      matter(raw).data as Record<string, unknown>,
-    );
-    const preparedSpells = parseAlwaysPreparedSpells(body);
-    const spellcasting = parseSpecializationSpellcasting(body);
-
-    const file = path
-      .relative(process.cwd(), filePath)
-      .replace(SLUG.pathBackslash, '/');
-    const link = `/library/character-creation/vocations/${vocation}/${slug}`;
-
-    const tags = new Set<string>();
-    tags.add(`vocation:${vocation}`);
-    tags.add(`specialization:${specializationType.toLowerCase()}`);
-
-    if (spellcasting) {
-      tags.add(`spellcasting:${spellcasting.progression.toLowerCase()}`);
-      tags.add(`spellcasting-ability:${spellcasting.ability.toLowerCase()}`);
-    }
-
-    if (preparedSpells) {
-      tags.add('mechanic:always-prepared-spells');
-    }
-
-    const contentTags = extractAllTags(raw, filePath, sharedData);
-    for (const tag of contentTags) {
-      tags.add(tag);
-    }
-
-    const metadata: Record<string, unknown> = {
-      slug,
-      title,
-      file,
-      link,
-      vocation,
-      specializationType,
-      flavor,
-      spellcasting,
-      preparedSpells,
-      features: featuresWithGrants,
-      tags: [...tags].sort(),
-      indexVersion: 1,
-    };
-
-    if (description) {
-      metadata.description = description;
-    }
-
-    log.message(`✅ Parsed specialization: ${title} (${vocation}/${slug})`, {
-      features: features.length,
-      type: specializationType,
-      hasSpellcasting: !!spellcasting,
-    });
-
-    return metadata;
-  } catch (error) {
-    log.error(`Failed to parse ${filePath}`, {
-      error: (error as Error).message,
-    });
-    return null;
-  }
+  return {
+    slug,
+    title,
+    file: path.relative(process.cwd(), filePath).replace(SLUG.pathBackslash, '/'),
+    link: `/library/character-creation/vocations/${vocation}/${slug}`,
+    vocation,
+    specializationType,
+    flavor: parseFlavor(lines),
+    spellcasting,
+    preparedSpells,
+    features,
+    tags: [...tags].sort(),
+    indexVersion: 1,
+    ...(description ? { description } : {}),
+  };
 }
 
 /**
@@ -191,38 +150,23 @@ async function parseSpecializationFile(
  * @param {StorageAdapter} [options.storage] - Optional DB storage
  * @returns {Promise<void>}
  */
-async function main(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
   } = {},
 ): Promise<void> {
   await runGenerator({
     name: 'Specialization Metadata Generator',
     contentType: 'specializations',
     filePattern: options.filePattern || /\.specialization\.mdx$/,
-    parseFile: parseSpecializationFile,
+    parseFile: goldenReader('specialization', projectSpecialization),
     recursive: true,
-    processResult: (result: any) => {
-      if (result === null) return { metadata: null, count: 0 };
-      return { metadata: result, count: 1 };
-    },
     contentDir: options.contentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     metadataVersion: '1.0.1',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(main).catch((error: any) => {
-    log.error('Fatal error during specialization metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { main, parseSpecializationFile };
-

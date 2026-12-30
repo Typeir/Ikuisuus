@@ -10,42 +10,9 @@
  */
 
 import { stripInlineMarkdown } from '@/lib/utils/stripInlineMarkdown';
-import { clean } from './textUtils';
+import type { GoldenSlot } from './golden/types';
 import { LIST, TEXT } from './parsingPatterns';
-import { CASTING, FEATURE, TABLE } from './vocationPatterns';
-
-/**
- * Parses the Core Traits table into structured proficiency data.
- *
- * @param {string} raw - Full MDX file content
- * @returns {Record<string, string>} Map of trait name → value
- */
-function parseCoreTraits(raw: string): Record<string, string> {
-  const traits: Record<string, string> = {};
-  const lines = raw.split(TEXT.lineSplit);
-
-  let inTable = false;
-  for (const line of lines) {
-    if (TABLE.coreTraits.test(line) || TABLE.traitHeader.test(line)) {
-      inTable = true;
-      continue;
-    }
-    if (inTable && TABLE.separator.test(line)) continue;
-    if (inTable && line.startsWith('|')) {
-      const cells = line
-        .split('|')
-        .map((c) => c.trim())
-        .filter(Boolean);
-      if (cells.length >= 2) {
-        const key = cells[0].replace(TEXT.boldStrip, '').trim();
-        traits[key] = cells[1].trim();
-      }
-    } else if (inTable && !line.startsWith('|')) {
-      inTable = false;
-    }
-  }
-  return traits;
-}
+import { FEATURE } from './vocationPatterns';
 
 /**
  * Extracts the hit die's face count from a traits value.
@@ -164,81 +131,49 @@ function parseFixedTrades(value: string): string[] {
 }
 
 /**
- * Splits a markdown table row into cells, dropping only the empty fragments the
- * outer pipes produce.
+ * Core traits of a vocation.
  *
- * @param {string} line - Raw table row (starts and ends with `|`)
- * @returns {string[]} Trimmed cells with interior blanks preserved
+ * @property {string[]} primaryAbility - Primary attributes
+ * @property {number} hitDie - Faces of the hit die
+ * @property {string[]} savingThrows - Attributes the vocation saves with
+ * @property {string[]} armorProficiencies - Armor
+ * @property {string[]} weaponProficiencies - Weapons
+ * @property {string[]} toolProficiencies - Trades every member has
+ * @property {{ count: number; choices: string[] }} skillProficiencies - Skills to choose from
  */
-function splitTableRow(line: string): string[] {
-  const parts = line.split('|').map((c) => c.trim());
-  if (parts[0] === '') parts.shift();
-  if (parts[parts.length - 1] === '') parts.pop();
-  return parts;
+export interface CoreTraits {
+  primaryAbility: string[];
+  hitDie: number;
+  savingThrows: string[];
+  armorProficiencies: string[];
+  weaponProficiencies: string[];
+  toolProficiencies: string[];
+  skillProficiencies: { count: number; choices: string[] };
 }
 
 /**
- * Parses the vocation feature table and extracts feature entries.
+ * Reads the core traits off the slots of a vocation.
  *
- * @param {string} raw - Full MDX file content
- * @returns {{ features: Array<{ level: number; name: string }>; hasSpellSlots: boolean; headers: string[] }}
+ * @param {Record<string, GoldenSlot>} slots - Slots of the vocation
+ * @returns {CoreTraits} Traits
  */
-export function parseFeatureTable(raw: string): {
-  features: Array<{ level: number; name: string }>;
-  hasSpellSlots: boolean;
-  headers: string[];
-} {
-  const lines = raw.split(TEXT.lineSplit);
-  const features: Array<{ level: number; name: string }> = [];
-  let headers: string[] = [];
-  let inTable = false;
-  let headerParsed = false;
-  /** Column index of the "Features" / "Vocation Features" header */
-  let featureColIdx = -1;
-
-  for (const line of lines) {
-    if (!inTable && TABLE.featuresHeader.test(line)) {
-      inTable = true;
-      headers = splitTableRow(line);
-      featureColIdx = headers.findIndex((h) => TABLE.featuresColumn.test(h));
-      if (featureColIdx < 0) {
-        featureColIdx = 2;
-      }
-      continue;
-    }
-    if (inTable && TABLE.separator.test(line)) {
-      headerParsed = true;
-      continue;
-    }
-    if (inTable && headerParsed && line.startsWith('|')) {
-      const cells = splitTableRow(line);
-
-      const level = parseInt(cells[0], 10);
-      if (isNaN(level) || !cells[featureColIdx]) continue;
-
-      const featureCell = cells[featureColIdx]
-        .replace(TABLE.markdownLink, '$1')
-        .replace(TEXT.boldStrip, '');
-
-      const featureNames = featureCell
-        .split(LIST.commaSplit)
-        .map((f) => f.trim())
-        .filter((f) => f && f !== '-' && f !== '\\-' && f !== '–');
-
-      for (const name of featureNames) {
-        features.push({ level, name: clean(name) });
-      }
-    } else if (inTable && headerParsed && !line.startsWith('|')) {
-      break;
-    }
-  }
-
-  const hasSpellSlots = headers.some((h) => TABLE.spellSlotColumn.test(h));
-  const hasPactSlots = headers.some(
-    (h) => CASTING.spellSlotsLabel.test(h) || CASTING.slotLevelLabel.test(h),
-  );
-
-  return { features, hasSpellSlots: hasSpellSlots || hasPactSlots, headers };
+export function readCoreTraits(slots: Record<string, GoldenSlot>): CoreTraits {
+  const text = (name: string): string => slots[name]?.text ?? '';
+  return {
+    primaryAbility: parseProficiencies(text('primaryAbility')),
+    hitDie: parseHitDie(text('hitDie')),
+    savingThrows: parseSavingThrows(text('saves')),
+    armorProficiencies: parseProficiencies(text('armor')),
+    weaponProficiencies: parseProficiencies(text('weapons')),
+    toolProficiencies: parseFixedTrades(text('trades')),
+    skillProficiencies: parseSkillProficiencies(text('skills')),
+  };
 }
 
-export { parseCoreTraits, parseFixedTrades, parseHitDie, parseProficiencies, parseSavingThrows, parseSkillProficiencies };
+export {
+  parseFixedTrades,
+  parseHitDie,
+  parseProficiencies,
+  parseSavingThrows,
+  parseSkillProficiencies,
+};

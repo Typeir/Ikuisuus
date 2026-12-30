@@ -1,7 +1,7 @@
 /**
- * @fileoverview Vocation spellcasting and feature-range parsers.
- * @description Detects casting ability and progression, reads
- * specialization slugs and archetypes, and locates feature heading blocks.
+ * @fileoverview Vocation spellcasting parsers.
+ * @description Detects casting ability and progression, and reads
+ * specialization slugs and archetypes.
  *
  * @module scripts/metadata/vocationSpellcasting
  * @version 1.0.0
@@ -20,15 +20,14 @@ import { CASTING, TABLE } from './vocationPatterns';
 const SPECIALIZATION_SUFFIX = '.specialization.mdx';
 
 /**
- * Detects casting ability from the Spellcasting feature collapsible block.
+ * Detects the casting ability a text declares.
  *
- * @param {string} raw - Full MDX file content
+ * @description Tries a declaration first and an incidental mention last.
+ *
+ * @param {string} text - Text of the Spellcasting feature, or of the whole page
  * @returns {string | null} Casting ability name or null
  */
-function parseSpellcastingAbility(raw: string): string | null {
-  /* Ordered from the declaration a page makes on purpose to the incidental
-     mention it falls back on: a bare `your Wisdom modifier` anywhere in the
-     file is the last resort, since any feature may say it. */
+function parseSpellcastingAbility(text: string): string | null {
   const abilityPatterns = [
     CASTING.abilityBold,
     CASTING.abilityIs,
@@ -38,11 +37,8 @@ function parseSpellcastingAbility(raw: string): string | null {
     CASTING.modifierRef,
   ];
 
-  const spellcastingSection = raw.match(CASTING.section);
-  const searchText = spellcastingSection ? spellcastingSection[0] : raw;
-
   for (const pattern of abilityPatterns) {
-    const match = searchText.match(pattern);
+    const match = text.match(pattern);
     const found = match ? abilityName(match[1]) : undefined;
     if (found) return found;
   }
@@ -106,60 +102,9 @@ function classifyArchetype(progression: string | null): string {
   return 'Third Caster';
 }
 
-/**
- * Scans MDX lines for a heading matching `featureName` and returns the 1-indexed
- * start and end lines of its heading block (up to the next equal-or-higher heading).
- *
- * @param {string[]} lines - MDX file split by newline
- * @param {string} featureName - Feature display name to search for
- * @returns {{ startLine: number; endLine: number; heading: string } | null} Line range and the raw heading text (level prefix kept
- */
-function findFeatureLineRange(
-  lines: string[],
-  featureName: string,
-): { startLine: number; endLine: number; heading: string } | null {
-  const target = featureName.replace(/\*\*/g, '').trim().toLowerCase();
-  let startIdx = -1;
-  let headingLevel = 0;
-  let heading = '';
-
-  for (let i = 0; i < lines.length; i++) {
-    const m = /^(#{1,6})\s+(.+)$/.exec(lines[i]);
-    if (!m) continue;
-    const headingText = m[2].replace(/\*\*/g, '').trim().toLowerCase();
-    const stripped = headingText
-      .replace(/^\d+(?:st|nd|rd|th)?\s+level\b\s*[-–—:]?\s*/i, '')
-      .trim();
-    if (headingText === target || stripped === target) {
-      startIdx = i;
-      headingLevel = m[1].length;
-      heading = m[2].replace(/\*\*/g, '').trim();
-      break;
-    }
-  }
-
-  if (startIdx < 0) return null;
-
-  let endIdx = lines.length - 1;
-  for (let i = startIdx + 1; i < lines.length; i++) {
-    const m = /^(#{1,6})\s+/.exec(lines[i]);
-    if (m && m[1].length <= headingLevel) {
-      endIdx = i - 1;
-      break;
-    }
-  }
-
-  while (endIdx > startIdx && lines[endIdx].trim() === '') {
-    endIdx--;
-  }
-
-  return { startLine: startIdx + 1, endLine: endIdx + 1, heading };
-}
-
 export {
   classifyArchetype,
   classifyProgression,
-  findFeatureLineRange,
   parseSpecializations,
   parseSpellcastingAbility,
 };
