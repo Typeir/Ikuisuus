@@ -18,13 +18,13 @@
  */
 
 import { compileGolden } from '@scripts/metadata/golden/compileGolden';
+import { blankFrontmatter } from '@/lib/md/blankFrontmatter';
 import { pageTitle } from '@scripts/metadata/golden/views';
 import { parseMetadataFromSource } from '@scripts/metadata/sourceParser';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  blankFrontmatter,
   loadSharedData,
   parseDescription,
 } from '../../../../scripts/metadata';
