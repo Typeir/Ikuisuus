@@ -1,5 +1,5 @@
 /**
- * @fileoverview Reads a spell file into the fields and the prose its metadata is made of.
+ * @fileoverview Reads the fields of a spell from its golden record.
  *
  * @module scripts/metadata/spellSource
  * @version 1.0.0
@@ -7,55 +7,49 @@
  * @since 2026-12-15
  */
 
-import {
-  findElements,
-  readElements,
-  spellLevelOf,
-  type SourceElement,
-} from '@/lib/md/spellDocument';
 import { toNativeMeasure } from '@/lib/units/nativeMeasure';
 import { spellListEntries } from '@/modules/library/domain/spellLists';
 import { clean, plain, type SharedData } from '.';
+import { findComponents } from './golden/findBlocks';
+import type { GoldenRecord, GoldenSlot } from './golden/types';
 import { CASTING_TIME, COMPONENTS, DURATION } from './spellPatterns';
 
+/** Slots of the `<Spell>` element. */
+type SpellSlots = Readonly<Record<string, GoldenSlot>>;
+
 /**
- * Text of an attribute, or undefined for a flag, an empty value or an absent one.
+ * Text of a slot.
  *
- * @param {SourceElement | undefined} element - Element
- * @param {string} name - Attribute name
- * @returns {string | undefined} Trimmed text
+ * @param {SpellSlots} slots - Slots of the spell
+ * @param {string} name - Slot name
+ * @returns {string | undefined} Text, or undefined for an empty or an absent slot
  */
-function written(
-  element: SourceElement | undefined,
-  name: string,
-): string | undefined {
-  const value = element?.attributes[name];
-  return typeof value === 'string' && value.trim() !== ''
-    ? value.trim()
-    : undefined;
+function written(slots: SpellSlots, name: string): string | undefined {
+  return slots[name]?.text || undefined;
 }
 
 /**
- * Whether an element carries a flag.
+ * Reads the level of a spell.
  *
- * @param {SourceElement | undefined} element - Element
- * @param {string} name - Attribute name
- * @returns {boolean} True for a bare flag or the text `true`
+ * @param {string | undefined} text - Level slot
+ * @returns {number | undefined} Level, 0 for a cantrip, undefined when unreadable
  */
-function flagged(element: SourceElement | undefined, name: string): boolean {
-  const value = element?.attributes[name];
-  return value === true || value === 'true';
+function readLevel(text: string | undefined): number | undefined {
+  if (!text) return undefined;
+  if (/^cantrip$/i.test(text)) return 0;
+  const level = Number(text);
+  return Number.isInteger(level) ? level : undefined;
 }
 
 /**
- * Reads the level and the rarity off the `<Spell>` element.
+ * Reads the level and the rarity off the slots.
  *
- * @param {SourceElement | undefined} spell - The `<Spell>` element
+ * @param {SpellSlots} slots - Slots of the spell
  * @param {SharedData} sharedData - Shared game data
  * @returns {{ level?: number, quality?: string }} Level, and the rarity above common
  */
 function readSpellHeader(
-  spell: SourceElement | undefined,
+  slots: SpellSlots,
   sharedData: SharedData,
 ): { level?: number; quality?: string } {
   const qualities = sharedData?.spellData?.qualities || [
@@ -64,10 +58,10 @@ function readSpellHeader(
     'Mythic',
     'Ancient',
   ];
-  const level = spellLevelOf(spell);
-  if (level === null) return {};
+  const level = readLevel(written(slots, 'level'));
+  if (level === undefined) return {};
   if (level === 0) return { level };
-  const rarity = (written(spell, 'rarity') ?? '').toLowerCase();
+  const rarity = (written(slots, 'rarity') ?? '').toLowerCase();
   const quality = qualities.find((name) =>
     rarity.startsWith(name.toLowerCase()),
   );
@@ -75,13 +69,13 @@ function readSpellHeader(
 }
 
 /**
- * Reads the components off the `<Spell>` element.
+ * Reads the components off the slots.
  *
- * @param {SourceElement | undefined} spell - The `<Spell>` element
+ * @param {SpellSlots} slots - Slots of the spell
  * @returns {{ verbal?: boolean, somatic?: boolean, material?: boolean, materialDescription?: string }} Components, empty when none is written
  */
-function readComponents(spell: SourceElement | undefined) {
-  const content = written(spell, 'components');
+function readComponents(slots: SpellSlots) {
+  const content = written(slots, 'components');
   if (content === undefined) return {};
 
   const result: {
@@ -145,12 +139,12 @@ function parseCastingTimeToArray(rawCastingTime: string): string[] {
 }
 
 /**
- * Reads the casting time, the range and the duration off the `<Spell>` element.
+ * Reads the casting time, the range and the duration off the slots.
  *
- * @param {SourceElement | undefined} spell - The `<Spell>` element
- * @returns {{ castingTime?: string[], castingTimeRaw?: string, range?: string, duration?: string, concentration?: boolean }} Properties written on the element
+ * @param {SpellSlots} slots - Slots of the spell
+ * @returns {{ castingTime?: string[], castingTimeRaw?: string, range?: string, duration?: string, concentration?: boolean }} Properties written as slots
  */
-function readSpellProperties(spell: SourceElement | undefined) {
+function readSpellProperties(slots: SpellSlots) {
   const result: {
     castingTime?: string[];
     castingTimeRaw?: string;
@@ -159,16 +153,16 @@ function readSpellProperties(spell: SourceElement | undefined) {
     concentration?: boolean;
   } = {};
 
-  const cost = written(spell, 'cost');
+  const cost = written(slots, 'cost');
   if (cost !== undefined) {
     result.castingTimeRaw = plain(cost);
     result.castingTime = parseCastingTimeToArray(result.castingTimeRaw);
   }
 
-  const range = written(spell, 'range');
+  const range = written(slots, 'range');
   if (range !== undefined) result.range = toNativeMeasure(clean(range));
 
-  const duration = written(spell, 'duration');
+  const duration = written(slots, 'duration');
   if (duration !== undefined) {
     const durationText = clean(duration);
     result.concentration = DURATION.concentration.test(durationText);
@@ -181,87 +175,17 @@ function readSpellProperties(spell: SourceElement | undefined) {
 }
 
 /**
- * Stat lines the taggers read, by the `<Spell>` attribute that holds each.
- */
-const STAT_LABELS: Readonly<Record<string, string>> = {
-  cost: 'Casting Time',
-  components: 'Components',
-  duration: 'Duration',
-  range: 'Range',
-  targets: 'Targets',
-};
-
-/**
- * Writes the label an Overcast clause continues, with the gates its tag states.
- *
- * @param {SourceElement} overcast - The `<Overcast>` element
- * @returns {string} Lead such as `**Overcast (4th+) (per +1):**`
- */
-function overcastLead(overcast: SourceElement): string {
-  const at = written(overcast, 'at');
-  const per = written(overcast, 'per');
-  const gates = [at, per && `per ${per}`]
-    .filter(Boolean)
-    .map((gate) => ` (${gate})`);
-  return `**Overcast${gates.join('')}:**${overcast.inline ? ' ' : ''}`;
-}
-
-/**
- * Writes an opening tag as the text the taggers read.
- *
- * @param {SourceElement} element - Element
- * @returns {string} A labelled stat line per `<Spell>` attribute, the lead of an Overcast, else the bare values
- */
-function tagProse(element: SourceElement): string {
-  if (element.name === 'SpellLists') return '';
-  if (element.name === 'Overcast') return overcastLead(element);
-  return Object.entries(element.attributes)
-    .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-    .map(([name, value]) => {
-      const label = element.name === 'Spell' ? STAT_LABELS[name] : undefined;
-      return label ? `> **${label}**: ${value}` : `> ${value}`;
-    })
-    .join('\n');
-}
-
-/**
- * Writes a spell as prose: each tag gives way to the rules text its attributes hold.
- *
- * @param {string} content - File text without frontmatter
- * @param {readonly SourceElement[]} tree - Elements of the file
- * @returns {string} Text with no component tag
- */
-function spellProse(content: string, tree: readonly SourceElement[]): string {
-  const edits: { start: number; end: number; text: string }[] = [];
-  const visit = (element: SourceElement): void => {
-    edits.push({ ...element.tagSpan, text: tagProse(element) });
-    if (element.closed && element.span.end > element.tagSpan.end) {
-      const end = element.bodyStart + element.body.length;
-      edits.push({ start: end, end: element.span.end, text: '' });
-    }
-    element.children.forEach(visit);
-  };
-  tree.forEach(visit);
-  return edits
-    .sort((left, right) => right.start - left.start)
-    .reduce(
-      (text, edit) =>
-        `${text.slice(0, edit.start)}${edit.text}${text.slice(edit.end)}`,
-      content,
-    );
-}
-
-/**
  * Reads the spell lists the `<SpellLists>` element names.
  *
- * @param {readonly SourceElement[]} tree - Elements of the file
+ * @param {GoldenRecord} golden - Golden record
  * @returns {Array<{ name: string, link: string, specialization?: string }>} Spell list references
  */
-function readSpellLists(
-  tree: readonly SourceElement[],
-): { name: string; link: string; specialization?: string }[] {
-  const members = written(findElements(tree, 'SpellLists')[0], 'members');
-  const slugs = members?.match(/[A-Za-z0-9/-]+/g) ?? [];
+function readSpellLists({ blocks }: GoldenRecord): { name: string; link: string; specialization?: string }[] {
+  const members = findComponents(blocks, 'SpellLists')[0]?.attributes.members;
+  const slugs =
+    typeof members === 'string'
+      ? (members.match(/[A-Za-z0-9/-]+/g) ?? [])
+      : [];
   return spellListEntries(slugs, 'en').map((entry) => {
     const [, specialization] = entry.slug.split('/');
     return {
@@ -273,7 +197,7 @@ function readSpellLists(
 }
 
 /**
- * A spell file as its metadata reads it.
+ * Fields of a spell.
  *
  * @interface SpellSource
  * @property {{ level?: number, quality?: string }} header - Level, and the rarity above common
@@ -281,7 +205,6 @@ function readSpellLists(
  * @property {ReturnType<typeof readComponents>} components - Components, empty when none is written
  * @property {boolean} ritual - Whether the spell carries the ritual flag
  * @property {ReturnType<typeof readSpellLists>} spellLists - Spell list references
- * @property {string} prose - File text with every tag written as the text the taggers read
  */
 export interface SpellSource {
   header: { level?: number; quality?: string };
@@ -289,28 +212,25 @@ export interface SpellSource {
   components: ReturnType<typeof readComponents>;
   ritual: boolean;
   spellLists: ReturnType<typeof readSpellLists>;
-  prose: string;
 }
 
 /**
- * Reads a spell file.
+ * Reads the fields of a spell.
  *
- * @param {string} content - File text without frontmatter
+ * @param {GoldenRecord} golden - Golden record
  * @param {SharedData} sharedData - Shared game data
- * @returns {SpellSource} Fields of the `<Spell>` element, its spell lists and its prose
+ * @returns {SpellSource} Fields of the slots, and the spell lists
  */
 export function readSpellSource(
-  content: string,
+  golden: GoldenRecord,
   sharedData: SharedData,
 ): SpellSource {
-  const tree = readElements(content);
-  const spell = findElements(tree, 'Spell')[0];
+  const { slots } = golden;
   return {
-    header: readSpellHeader(spell, sharedData),
-    properties: readSpellProperties(spell),
-    components: readComponents(spell),
-    ritual: flagged(spell, 'ritual'),
-    spellLists: readSpellLists(tree),
-    prose: spellProse(content, tree),
+    header: readSpellHeader(slots, sharedData),
+    properties: readSpellProperties(slots),
+    components: readComponents(slots),
+    ritual: slots.ritual?.text === 'true',
+    spellLists: readSpellLists(golden),
   };
 }

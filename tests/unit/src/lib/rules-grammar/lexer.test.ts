@@ -45,6 +45,11 @@ describe('lexSentence', () => {
     expect(damage.damage).toEqual({ types: ['fire', 'frost', 'dark'] });
   });
 
+  it('reads types in brackets as one damage', () => {
+    const [damage] = lex('fire or frost) damage');
+    expect(damage.damage).toEqual({ types: ['fire', 'frost'] });
+  });
+
   it('reads a type word alone as a word', () => {
     expect(types('a fire burns')).toEqual(['Determiner', 'Word', 'Word', 'Stop']);
   });

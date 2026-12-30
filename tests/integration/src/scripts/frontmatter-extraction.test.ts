@@ -17,7 +17,8 @@
  * npm run test:file tests/integration/src/scripts/frontmatter-extraction.test.ts
  */
 
-import { parseTrinketFile } from '@scripts/metadata/generateTrinketMetadata';
+import { parseTrinketSource } from '@scripts/metadata/generateTrinketMetadata';
+import { readFileSync } from 'fs';
 import path from 'path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -59,7 +60,7 @@ const SAMPLE = [
  * Shared data loaded once before all tests
  * @type {Object}
  */
-let sharedData: unknown;
+let sharedData: Awaited<ReturnType<typeof loadSharedData>>;
 
 describe('Frontmatter isolation', () => {
   beforeAll(async () => {
@@ -104,29 +105,32 @@ describe('Frontmatter isolation', () => {
 
   describe('trinket generator', () => {
     it('extracts the item type from below the title', async () => {
-      const result = (await parseTrinketFile(
+      const result = parseTrinketSource(
+        readFileSync(TRINKET_FIXTURE, 'utf8'),
         TRINKET_FIXTURE,
         sharedData,
-      )) as Record<string, unknown>;
+      ) as Record<string, unknown>;
 
       expect(result.itemType).toBe('Adventuring Gear');
     });
 
     it('extracts prose as the description', async () => {
-      const result = (await parseTrinketFile(
+      const result = parseTrinketSource(
+        readFileSync(TRINKET_FIXTURE, 'utf8'),
         TRINKET_FIXTURE,
         sharedData,
-      )) as Record<string, unknown>;
+      ) as Record<string, unknown>;
 
       expect(result.description).toContain('carved bone whistle');
       expect(String(result.description)).not.toContain('contentType');
     });
 
     it('leaks no frontmatter field into any value', async () => {
-      const result = (await parseTrinketFile(
+      const result = parseTrinketSource(
+        readFileSync(TRINKET_FIXTURE, 'utf8'),
         TRINKET_FIXTURE,
         sharedData,
-      )) as Record<string, unknown>;
+      ) as Record<string, unknown>;
 
       expect(JSON.stringify(result)).not.toContain('source: Ikuisuus');
     });

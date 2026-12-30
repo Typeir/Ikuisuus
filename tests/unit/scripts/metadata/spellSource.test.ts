@@ -1,6 +1,6 @@
 /**
  * @fileoverview Spell Source Reader Unit Tests
- * @description Tests the fields and the prose read off a spell file, and the metadata made of them.
+ * @description Tests the fields read off a spell, and the metadata made of them.
  *
  * @module tests/unit/scripts/metadata/spellSource.test
  * @version 1.0.0
@@ -11,15 +11,21 @@
  */
 
 import { parseSpellSource } from '@scripts/metadata/generateSpellMetadata';
-import { loadSharedData } from '@scripts/metadata/sharedData';
-import { readSpellSource } from '@scripts/metadata/spellSource';
-import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  readSpellSource,
+  type SpellSource,
+} from '@scripts/metadata/spellSource';
+import { describe, expect, it } from 'vitest';
+import { golden, SHARED_DATA } from './golden/goldenFixture';
 
-let sharedData: Awaited<ReturnType<typeof loadSharedData>>;
-
-beforeAll(async () => {
-  sharedData = await loadSharedData();
-});
+/**
+ * Reads the fields of a source.
+ *
+ * @param {string} source - Spell source
+ * @returns {SpellSource} Fields
+ */
+const read = (source: string): SpellSource =>
+  readSpellSource(golden(source), SHARED_DATA);
 
 const BODY = `# Cone of Cold
 
@@ -69,9 +75,18 @@ ${BODY}`;
 
 const PATH = 'src/content/en/spells/cone-of-cold.spell.mdx';
 
+/**
+ * Tags of a spell file.
+ *
+ * @param {string} source - Spell source
+ * @returns {unknown} Tags
+ */
+const tagsOf = (source: string): unknown =>
+  parseSpellSource(source, PATH, SHARED_DATA).tags;
+
 describe('readSpellSource', () => {
   it('should read the level and the rarity above common', () => {
-    expect(readSpellSource(BODY, sharedData).header).toEqual({
+    expect(read(BODY).header).toEqual({
       level: 5,
       quality: 'Legendary',
     });
@@ -80,19 +95,19 @@ describe('readSpellSource', () => {
   it('should read a cantrip as level 0 with no rarity', () => {
     const cantrip =
       '<Spell level="cantrip" rarity="legendary">\n\nProse.\n\n</Spell>';
-    expect(readSpellSource(cantrip, sharedData).header).toEqual({ level: 0 });
+    expect(read(cantrip).header).toEqual({ level: 0 });
   });
 
   it('should read no rarity for a common spell', () => {
     const common = '<Spell level="2" rarity="common">\n\nProse.\n\n</Spell>';
-    expect(readSpellSource(common, sharedData).header).toEqual({
+    expect(read(common).header).toEqual({
       level: 2,
       quality: undefined,
     });
   });
 
   it('should read the casting time, the range and the duration', () => {
-    expect(readSpellSource(BODY, sharedData).properties).toEqual({
+    expect(read(BODY).properties).toEqual({
       castingTimeRaw: '1 Major Action',
       castingTime: ['action'],
       range: expect.stringContaining('Self'),
@@ -102,7 +117,7 @@ describe('readSpellSource', () => {
   });
 
   it('should read the components and the material', () => {
-    expect(readSpellSource(BODY, sharedData).components).toEqual({
+    expect(read(BODY).components).toEqual({
       verbal: true,
       somatic: true,
       material: true,
@@ -111,54 +126,52 @@ describe('readSpellSource', () => {
   });
 
   it('should read the ritual flag', () => {
-    expect(readSpellSource(BODY, sharedData).ritual).toBe(true);
+    expect(read(BODY).ritual).toBe(true);
     expect(
-      readSpellSource('<Spell level="1"></Spell>', sharedData).ritual,
+      read('<Spell level="1"></Spell>').ritual,
     ).toBe(false);
   });
 
   it('should read the spell lists with their specialization', () => {
-    const lists = readSpellSource(BODY, sharedData).spellLists;
+    const lists = read(BODY).spellLists;
     expect(lists).toHaveLength(2);
     expect(lists[1]).toMatchObject({ specialization: 'want-of-knowledge' });
   });
 
-  it('should write the head as stat lines and keep no tag in the prose', () => {
-    const { prose } = readSpellSource(BODY, sharedData);
-    expect(prose).toContain('> **Casting Time**: 1 Major Action\n');
-    expect(prose).toContain('> **Range**: Self ([= 12 stride;ADJ =] cone)\n');
-    expect(prose).not.toMatch(/<\/?[A-Z]/);
+  it('should tag the reach of the range slot', () => {
+    expect(tagsOf(FILE)).toEqual(
+      expect.arrayContaining(['range:self', 'delivery:self', 'delivery:cone']),
+    );
   });
 
-  it('should write each Overcast under the label its gates make', () => {
-    const { prose } = readSpellSource(BODY, sharedData);
-    expect(prose).toContain(
-      '**Overcast (per +1):** the spell gains [% 1d8 %] damage.',
+  it('should tag the save and the damage of the prose', () => {
+    expect(tagsOf(FILE)).toEqual(
+      expect.arrayContaining(['save:con', 'damage:frost']),
     );
-    expect(prose).toContain('**Overcast (6th+):**\n');
   });
 
-  it('should keep the targets of a named part in the prose', () => {
-    expect(readSpellSource(BODY, sharedData).prose).toContain(
-      '> creatures within a [= 4 stride;ADJ =]-radius sphere',
+  it('should tag the area a named part targets', () => {
+    const slots = FILE.replace(' cone)"', ')"').replace(
+      'targets="creatures within the cone"',
+      'targets="one creature"',
     );
+    expect(tagsOf(slots)).toContain('delivery:area');
   });
 
   it('should read nothing off a file with no spell element', () => {
-    expect(readSpellSource('# Fly\n\nProse.\n', sharedData)).toEqual({
+    expect(read('# Fly\n\nProse.\n')).toEqual({
       header: {},
       properties: {},
       components: {},
       ritual: false,
       spellLists: [],
-      prose: '# Fly\n\nProse.\n',
     });
   });
 });
 
 describe('parseSpellSource', () => {
   it('should build the metadata from the element and not from its prose form', () => {
-    const metadata = parseSpellSource(FILE, PATH, sharedData) as Record<
+    const metadata = parseSpellSource(FILE, PATH, SHARED_DATA) as Record<
       string,
       unknown
     >;
@@ -173,7 +186,7 @@ describe('parseSpellSource', () => {
   });
 
   it('should tag the ritual flag, the area of a named part and its condition', () => {
-    const { tags } = parseSpellSource(FILE, PATH, sharedData) as {
+    const { tags } = parseSpellSource(FILE, PATH, SHARED_DATA) as {
       tags: string[];
     };
     expect(tags).toEqual(

@@ -88,7 +88,7 @@ function cutPieces(
 }
 
 /**
- * Counts the pieces of a damage phrase such as `fire, frost or dark damage`.
+ * Counts the pieces of a damage phrase such as `fire or dark damage` or `(fire) damage`.
  *
  * @param {Piece[]} pieces - Pieces of the sentence
  * @param {number} at - First piece
@@ -108,6 +108,7 @@ function damagePhrase(
     else if (found.length === 0 || !TYPE_JOINT.has(word)) break;
     index += 1;
   }
+  if (pieces[index]?.word === ')') index += 1;
   return found.length > 0 && pieces[index]?.word === 'damage'
     ? { length: index - at + 1, types: found }
     : null;

@@ -8,56 +8,61 @@
  * @since 2026-03-14
  */
 
-import { createLogger } from '@/lib/logging/logger';
-import { promises as fs } from 'fs';
-import matter from 'gray-matter';
 import path from 'path';
 import {
+  applyAuthoredAspects,
+  extractAbilitySaveTags,
+  extractConditionTags,
+  extractDamageTags,
+  extractOrganizationalTags,
   GameData,
-  filePathToSlug,
   parseDescription,
-  parseTitle,
   runGenerator,
-  runWithCli,
   type SharedData,
   type StorageAdapter,
 } from '.';
 import { extractDerivedAspects, extractStrataTags } from './aspectExtractors';
+import { readGolden } from './golden/compileGolden';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
+import {
+  pageTitle,
+  proseView,
+  sourceLines,
+  sourceOfRecord,
+} from './golden/views';
+import { SLUG } from './parsingPatterns';
+import { SPELL_TAGS } from './spellPatterns';
 import { readSpellSource } from './spellSource';
 import { MONSTER_MECHANICS } from './taggingPatterns';
-import {
-  applyAuthoredAspects,
-  extractDamageTags,
-  extractOrganizationalTags,
-  stripCitations,
-} from './taggingUtils';
-import { SPELL_TAGS } from './spellPatterns';
-
-const log = createLogger({ component: 'SpellMetadataGenerator' });
+import { stripCitations } from './taggingUtils';
 
 /**
  * Generates gameplay tags from spell content.
  *
- * @param {string} fullText - Complete spell text
+ * @param {GoldenRecord} golden - Golden record
  * @param {object} metadata - Parsed spell metadata
  * @param {SharedData} sharedData - Shared game data
  * @returns {string[]} Deduplicated tag array
  */
 function generateSpellTags(
-  fullText: string,
+  { blocks, slots }: GoldenRecord,
   metadata: Record<string, unknown>,
   sharedData: SharedData,
 ): string[] {
   const tags: string[] = [];
-  const prose = stripCitations(fullText).replace(/[*_]+/g, ' ');
-  const lowerText = prose.toLowerCase();
+  const view = proseView(blocks);
+  const range = slots.range ? `Range: ${slots.range.text}\n` : '';
+  const bare = (text: string): string =>
+    stripCitations(text).replace(/[*_]+/g, ' ');
+  const prose = bare(`${range}${view.text}`);
+  const unread = bare(view.loose);
 
   if (metadata.level !== undefined) {
     tags.push(
       metadata.level === 0 ? 'level:cantrip' : `level:${metadata.level}`,
     );
   }
-  /* `school:` is authored in frontmatter, not derived. */
   if (metadata.quality)
     tags.push(`rarity:${(metadata.quality as string).toLowerCase()}`);
   if (metadata.concentration) tags.push('tempo:sustained');
@@ -72,17 +77,16 @@ function generateSpellTags(
   if (metadata.somatic) tags.push('component:somatic');
   if (metadata.material) tags.push('component:material');
 
-  tags.push(...extractDamageTags(prose, sharedData));
-
-  const conditions = GameData.getConditions(sharedData);
-  for (const condition of conditions) {
-    if (new RegExp(`\\b${condition}\\b`, 'i').test(lowerText))
-      tags.push(`condition:${condition.toLowerCase()}`);
-  }
+  tags.push(
+    ...view.stated,
+    ...extractDamageTags(unread, sharedData),
+    ...extractConditionTags(unread, sharedData),
+    ...extractAbilitySaveTags(unread, sharedData),
+  );
 
   const mechanics = GameData.getMechanicTypes(sharedData);
   for (const mechanic of mechanics) {
-    if (new RegExp(`\\b${mechanic}\\b`, 'i').test(lowerText))
+    if (new RegExp(`\\b${mechanic}\\b`, 'i').test(prose))
       tags.push(`mechanic:${mechanic.toLowerCase()}`);
   }
 
@@ -97,115 +101,85 @@ function generateSpellTags(
   tags.push(...extractDerivedAspects(prose, sharedData));
   tags.push(...extractStrataTags(tags, sharedData));
 
-  const abilities = GameData.getAbilities(sharedData);
-  for (const ability of abilities) {
-    if (
-      new RegExp(
-        `\\b(?:${ability.long}|${ability.short})\\s+saving\\s+throw\\b`,
-        'i',
-      ).test(fullText)
-    ) {
-      tags.push(`save:${ability.short.toLowerCase()}`);
-    }
-  }
-
   return Array.from(new Set(tags));
 }
 
 /**
- * Parses a single spell MDX file and extracts metadata.
+ * Projects a golden record to a spell record.
  *
- * @param {string} filePath - Path to spell .mdx file
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
  * @param {SharedData} sharedData - Shared game data
- * @returns {Promise<object>} Parsed spell metadata
+ * @returns {Record<string, unknown>} Spell metadata
  */
-async function parseSpellFile(
+export function projectSpell(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): Promise<object> {
-  return parseSpellSource(
-    await fs.readFile(filePath, 'utf8'),
-    filePath,
-    sharedData,
-  );
+): Record<string, unknown> {
+  const { slug, frontmatter, blocks } = golden;
+  const { header, properties, components, spellLists, ritual } =
+    readSpellSource(golden, sharedData);
+  const source = sourceOfRecord(golden);
+  const description = parseDescription(sourceLines(blocks).join('\n'));
+  const fields = { ...header, ...properties, ...components, ritual };
+  const tags = [
+    ...new Set([
+      ...generateSpellTags(golden, fields, sharedData),
+      ...extractOrganizationalTags(filePath, process.cwd(), source),
+    ]),
+  ].sort();
+
+  return {
+    slug,
+    title: pageTitle(blocks),
+    file: path.relative(process.cwd(), filePath).replace(SLUG.pathBackslash, '/'),
+    link: `/library/spells/${slug}`,
+    ...header,
+    ...properties,
+    components: Object.keys(components).length > 0 ? components : undefined,
+    tags: applyAuthoredAspects(tags, frontmatter),
+    ...(source ? { source } : {}),
+    ...(spellLists.length > 0 ? { spellLists } : {}),
+    ...(description ? { description } : {}),
+  };
+}
+
+/** Reads the golden record of a spell and its projection. */
+const readSpell = goldenReader('spell', projectSpell);
+
+/**
+ * Reads one spell file.
+ *
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared game data
+ * @returns {Promise<Record<string, unknown>>} Spell metadata
+ */
+export async function parseSpellFile(
+  filePath: string,
+  sharedData: SharedData,
+): Promise<Record<string, unknown>> {
+  return (await readSpell(filePath, sharedData)).metadata;
 }
 
 /**
- * Parses spell metadata from raw MDX source, no file read.
+ * Parses spell metadata from raw MDX source.
  *
- * @param {string} raw - Complete file text including frontmatter
- * @param {string} filePath - Path the source belongs to, for slug and org tags
+ * @param {string} raw - MDX source
+ * @param {string} filePath - Path of the file
  * @param {SharedData} sharedData - Shared game data
- * @returns {object} Parsed spell metadata
+ * @returns {Record<string, unknown>} Spell metadata
  */
 export function parseSpellSource(
   raw: string,
   filePath: string,
   sharedData: SharedData,
-): object {
-  const { data: frontmatter, content: authored } = matter(raw);
-  const read = readSpellSource(authored, sharedData);
-  const content = read.prose;
-  const lines = content.split('\n');
-  const source =
-    typeof frontmatter.source === 'string' ? frontmatter.source : undefined;
-
-  const slug = filePathToSlug(filePath);
-  const title = parseTitle(lines);
-
-  const {
-    header: headerData,
-    properties,
-    components,
-    spellLists,
-    ritual,
-  } = read;
-  const description = parseDescription(content);
-
-  const tags = applyAuthoredAspects(
-    Array.from(
-      new Set([
-        ...generateSpellTags(
-          content,
-          {
-            ...headerData,
-            ...properties,
-            ...components,
-            ritual,
-          },
-          sharedData,
-        ),
-        ...extractOrganizationalTags(filePath, process.cwd(), source),
-      ]),
-    ).sort(),
-    frontmatter,
+): Record<string, unknown> {
+  return projectSpell(
+    readGolden(raw, filePath, sharedData, 'spell'),
+    filePath,
+    sharedData,
   );
-
-  const relativePath = path
-    .relative(process.cwd(), filePath)
-    .replace(/\\/g, '/');
-
-  const metadata: Record<string, unknown> = {
-    slug,
-    title,
-    file: relativePath,
-    link: `/library/spells/${slug}`,
-    ...headerData,
-    ...properties,
-    components: Object.keys(components).length ? components : undefined,
-    tags,
-    ...(source && { source }),
-  };
-
-  if (spellLists.length > 0) {
-    metadata.spellLists = spellLists;
-  }
-
-  if (description) {
-    metadata.description = description;
-  }
-
-  return metadata;
 }
 
 /**
@@ -217,32 +191,22 @@ export function parseSpellSource(
  * @param {StorageAdapter} [options.storage] - Optional DB storage
  * @returns {Promise<void>}
  */
-async function generateSpellMetadata(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
   } = {},
 ): Promise<void> {
   await runGenerator({
     name: 'Spell Metadata Generator',
     contentType: 'spells',
     filePattern: options.filePattern || /\.spell\.mdx$/i,
-    parseFile: parseSpellFile,
+    parseFile: readSpell,
     contentDir: options.contentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     metadataVersion: '2.0.1',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(generateSpellMetadata).catch((error) => {
-    log.error('Fatal error during spell metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { generateSpellMetadata, generateSpellMetadata as main, parseSpellFile };
