@@ -44,7 +44,7 @@ Inline form, in a list item or a table cell:
 - <Draft source="R251">Burning ends when the sufferer uses a Major Action.</Draft>
 ```
 
-The component is `src/modules/library/presentation/components/Draft`. It renders the text with a dashed outline and puts the source in `data-draft-source` and `title`.
+The component is `src/modules/library/presentation/components/Draft`. It renders the text in red Consolas with a dashed outline, and puts the source in `data-draft-source` and `title`.
 
 ## Language
 

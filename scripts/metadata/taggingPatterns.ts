@@ -114,7 +114,7 @@ export const MONSTER_MECHANICS = {
  * @property {RegExp} reroll - Reroll keyword
  * @property {RegExp} consumable - Consumable keyword
  * @property {RegExp} consumableDestroyed - "burns away", "destroyed", "inert"
- * @property {RegExp} attunement - Attunement keyword
+ * @property {RegExp} tuning - Tuning keyword
  * @property {RegExp} proficiency - Proficiency keyword
  */
 export const ITEM_MECHANICS = {
@@ -141,6 +141,6 @@ export const ITEM_MECHANICS = {
   reroll: /\breroll/i,
   consumable: /\bconsumable\b/i,
   consumableDestroyed: /burns? away|destroyed|inert/i,
-  attunement: /\battunement\b/i,
+  tuning: /\btuning\b/i,
   tier: /\bproficiency\b/i,
 } as const;

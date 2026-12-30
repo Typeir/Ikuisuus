@@ -287,7 +287,7 @@ export function extractItemMechanicTags(text: string): string[] {
     ITEM_MECHANICS.consumableDestroyed.test(text)
   )
     tags.push('property:consumable');
-  if (ITEM_MECHANICS.attunement.test(text))
+  if (ITEM_MECHANICS.tuning.test(text))
     tags.push('property:attunement-required');
   if (ITEM_MECHANICS.tier.test(text))
     tags.push('property:proficiency-required');

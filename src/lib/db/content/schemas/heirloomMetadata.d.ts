@@ -39,7 +39,7 @@ export interface HeirloomCharges {
  * @property {boolean} [requiresAttunement] - Whether attunement is required
  * @property {string} [attunementRequirements] - Specific attunement restrictions (e.g. "by a paladin")
  * @property {string[]} [weaponProperties] - Weapon property keywords (e.g. ["finesse", "martial", "versatile"])
- * @property {string[]} [mastery] - Weapon mastery keywords (e.g. ["slow", "cleave"])
+ * @property {string[]} [mastery] - Weapon mastery keywords (e.g. ["hamper", "cleave"])
  * @property {string} [weaponDamage] - Weapon damage dice expression (e.g. "1d10").
  * @property {string} [weaponDamageType] - Weapon damage type (e.g. "slashing").
  * @property {string} [versatileDamage] - Versatile damage dice expression (e.g. "1d12").

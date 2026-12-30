@@ -2,7 +2,7 @@
 
 A material is one page, `src/content/en/items/materials/<slug>.material.mdx`. It is built on the trinket stack.
 
-Typeir asked for the type on 29 Dec 2026 (R266). The folder, the slots and the chart axes are Claude's choices until he rules.
+Typeir asked for the type on 29 Dec 2026 (R266). He confirmed the folder on 30 Dec 2026 (R267). The slots are Claude's choices until he rules.
 
 ## Page
 
@@ -61,6 +61,8 @@ The card draws the six grades on the x axis and the lowest Lethality that drops 
 | Render | `MaterialChart.tsx` with `SvgTree` of labs-economy | React, `@arkhe/react` for tips |
 
 No price is plotted. The material prices of the economy pages are Claude's numbers.
+
+This chart is a stand-in. The one Typeir wants plots scarcity against the road, as in "Rarity and the road" of `src/labs/economy/standard.mdx`, with one dot for each major capital (R267). It needs reference points, and none exist yet.
 
 ## Move To Arkhé
 

@@ -193,10 +193,16 @@ describe('extractItemMechanicTags', () => {
     );
   });
 
-  it('should detect attunement', () => {
-    expect(extractItemMechanicTags('Requires attunement')).toContain(
+  it('should detect tuning', () => {
+    expect(extractItemMechanicTags('Requires tuning')).toContain(
       'property:attunement-required',
     );
+  });
+
+  it('should leave the attunement budget of casting untagged', () => {
+    expect(
+      extractItemMechanicTags('The casting can spend no more attunement'),
+    ).not.toContain('property:attunement-required');
   });
 
   it('should detect consumable', () => {
