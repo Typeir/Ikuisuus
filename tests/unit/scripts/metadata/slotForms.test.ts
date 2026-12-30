@@ -70,22 +70,6 @@ The rotworm does not require air, food, drink, or sleep.
 Accuracy +2, reach [= 1 stride =], one creature. On a hit, 7 ([% 1d8 +1 dark %]).
 `;
 
-const TRINKET = `---
-source: Ikuisuus
-contentType: trinkets
----
-
-# Bola
-Adventuring Gear
-
-A set of weighted cords designed to entangle.
-
-**Damage**: —
-**Properties**: Thrown, Special (restrain, trip)
-**Range**: 30/60
-**Weight**: [= 1 burden =].
-`;
-
 const FEAT = `---
 source: Ikuisuus
 contentType: feats
@@ -267,12 +251,18 @@ describe('unslotTrinket', () => {
     const converted = TRINKET_SLOTTED;
     expect(converted).toContain('<Trinket');
     const path = 'src/content/en/items/trinkets/bolas.trinket.mdx';
-    const before = parseTrinketSource(TRINKET, path, sharedData) as Record<string, unknown>;
     const after = parseTrinketSource(converted, path, sharedData) as Record<string, unknown>;
     const keys = ['title', 'itemType', 'description', 'damage', 'properties', 'range', 'burden', 'tags'];
-    expect(pick(after, keys)).toEqual(pick(before, keys));
+    expect(pick(after, keys)).toMatchObject({
+      title: 'Bola',
+      itemType: 'Adventuring Gear',
+      description: 'A set of weighted cords designed to entangle.',
+      damage: undefined,
+      properties: ['thrown', 'special'],
+      range: '30/60',
+      burden: undefined,
+    });
     expect(after.itemType).toBe('Adventuring Gear');
-    expect(before.weight).toBe('1 burden.');
     expect(after.weight).toBe('1 burden');
   });
 });

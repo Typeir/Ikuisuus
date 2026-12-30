@@ -9,29 +9,16 @@
  */
 
 import { resolveReusableSource } from '@/lib/content/reusable/resolveReusableSource';
-import remarkAspect from '@/lib/md/remarkAspect';
-import remarkDiceRoll from '@/lib/md/remarkDiceRoll';
-import remarkKeyword from '@/lib/md/remarkKeyword';
-import remarkUnit from '@/lib/md/remarkUnit';
 import { DEFAULT_KEYWORD_LOCALE } from '@/lib/constants/locales';
-import desugarSlotAttributes from '@/lib/md/desugarSlotAttributes';
-import stampElementNames from '@/lib/md/stampElementNames';
-import { BLOCK_COMPONENTS, SLOT_HOSTS } from '@/modules/library/domain/slots';
 import { resolveDocumentKeywords } from '@/lib/md/resolveShardByRef';
-import remarkLibraryLink from '@/lib/md/remarkLibraryLink';
 import {
   evaluate,
   type EvaluateOptions,
   type MDXComponents,
 } from 'next-mdx-remote-client/rsc';
-import rehypeKatex from 'rehype-katex';
-import remarkGfm from 'remark-gfm';
-import remarkMath from 'remark-math';
 import type { CompileOptions } from '../../domain/compileOptions';
 import { buildMdxOptions } from './compileUtils';
-import rehypeAspects from './rehypeAspects';
-import rehypeSectionize from './rehypeSectionize';
-import rehypeTableColumns from './rehypeTableColumns';
+import { createPageChain } from './pageChain';
 
 /**
  * Compile MDX using file-wide (static) imports.
@@ -63,25 +50,7 @@ export async function compileStatic(opts: CompileOptions) {
       parseFrontmatter,
       mdxOptions: buildMdxOptions(
         mdxOptions,
-        {
-          remarkPlugins: [
-            [desugarSlotAttributes, { hosts: SLOT_HOSTS }],
-            stampElementNames,
-            [remarkLibraryLink, { locale }],
-            remarkGfm,
-            remarkMath,
-            remarkAspect,
-            remarkDiceRoll,
-            remarkUnit,
-            [remarkKeyword, { resolutions }],
-          ],
-          rehypePlugins: [
-            rehypeKatex,
-            rehypeTableColumns,
-            [rehypeSectionize, { entryComponents: BLOCK_COMPONENTS }],
-            [rehypeAspects, aspects],
-          ],
-        },
+        createPageChain({ locale, resolutions, aspects }),
         baseUrl,
       ),
     } as unknown as EvaluateOptions,

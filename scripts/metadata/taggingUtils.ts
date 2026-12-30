@@ -21,6 +21,7 @@ import {
 } from './aspectPatterns';
 import { GameData } from './gameData';
 import { SLUG } from './parsingPatterns';
+import type { ProseView } from './golden/views';
 import type { SharedData } from './sharedData';
 import {
   FRONTMATTER,
@@ -42,6 +43,7 @@ export interface TagExtractionOptions {
   factions?: string[];
   locations?: string[];
   requireFlightMeasurement?: boolean;
+  source?: string;
 }
 
 /**
@@ -561,7 +563,7 @@ export function applyAspectDenyList(
  * @returns {string[]} Sorted, deduplicated array of all extracted tags
  */
 export function extractAllTags(
-  content: string,
+  view: string | ProseView,
   filePath: string,
   sharedData: SharedData,
   options: TagExtractionOptions = {},
@@ -571,14 +573,19 @@ export function extractAllTags(
     factions = sharedData.worldData?.factions ?? [],
     locations = sharedData.worldData?.locations ?? [],
     requireFlightMeasurement = false,
+    source,
   } = options;
+  const { text: content, loose, stated } =
+    typeof view === 'string' ? { text: view, loose: view, stated: [] } : view;
 
   const allTags: string[] = [];
   const prose = stripCitations(content);
+  const unread = stripCitations(loose);
 
-  allTags.push(...extractDamageTags(prose, sharedData));
-  allTags.push(...extractConditionTags(prose, sharedData));
-  allTags.push(...extractAbilitySaveTags(prose, sharedData));
+  allTags.push(...stated);
+  allTags.push(...extractDamageTags(unread, sharedData));
+  allTags.push(...extractConditionTags(unread, sharedData));
+  allTags.push(...extractAbilitySaveTags(unread, sharedData));
   allTags.push(
     ...extractMovementTags(prose, sharedData, requireFlightMeasurement),
   );
@@ -601,7 +608,7 @@ export function extractAllTags(
     ...extractOrganizationalTags(
       filePath,
       process.cwd(),
-      content.match(FRONTMATTER.source)?.[1]?.trim(),
+      source ?? content.match(FRONTMATTER.source)?.[1]?.trim(),
     ),
   );
   allTags.push(...extractContentTypeTags(filePath, content));

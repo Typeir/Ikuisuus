@@ -9,28 +9,38 @@
  */
 
 import { createLogger } from '@/lib/logging/logger';
+import { existsSync } from 'fs';
 import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
 import type { StorageAdapter } from '.';
+import { main as generateBloodline } from './generateBloodlineMetadata';
+import { main as generateFeat } from './generateFeatMetadata';
+import { main as generateHeirloom } from './generateHeirloomMetadata';
+import { main as generateMaterial } from './generateMaterialMetadata';
+import { main as generateMonster } from './generateMonsterMetadata';
+import { main as generateRules } from './generateRulesMetadata';
+import { main as generateSpecialization } from './generateSpecializationMetadata';
+import { main as generateSpell } from './generateSpellMetadata';
+import { main as generateTrinket } from './generateTrinketMetadata';
+import { main as generateVocation } from './generateVocationMetadata';
+import { main as generateWorld } from './generateWorldMetadata';
 
 const log = createLogger({ component: 'MetadataOrchestrator' });
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 /**
  * Configuration for a content type generator.
  *
  * @property {string} dir - Relative content directory
  * @property {RegExp} pattern - File matching pattern
- * @property {string | null} generator - Generator filename (.ts)
+ * @property {(options: GeneratorOptions) => Promise<void>} generate - Generator
+ * @property {boolean} [optional] - Whether the directory may be absent
  * @property {string} contentType - Content type classification
  * @property {string} subType - Content sub-type
  */
 interface ContentTypeConfig {
   dir: string;
   pattern: RegExp;
-  generator: string | null;
+  generate: (options: GeneratorOptions) => Promise<void>;
+  optional?: boolean;
   contentType: string;
   subType: string;
 }
@@ -39,77 +49,80 @@ const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
   monsters: {
     dir: 'src/content/en/monsters',
     pattern: /\.sheet\.mdx$/,
-    generator: 'generateMonsterMetadata.ts',
+    generate: generateMonster,
+    optional: true,
     contentType: 'monster',
     subType: 'sheet',
   },
   heirlooms: {
     dir: 'src/content/en/items/heirlooms',
     pattern: /\.heirloom\.mdx$/,
-    generator: 'generateHeirloomMetadata.ts',
+    generate: generateHeirloom,
+    optional: true,
     contentType: 'item',
     subType: 'heirloom',
   },
   spells: {
     dir: 'src/content/en/spells',
     pattern: /\.spell\.mdx$/,
-    generator: 'generateSpellMetadata.ts',
+    generate: generateSpell,
     contentType: 'spell',
     subType: 'standard',
   },
   trinkets: {
     dir: 'src/content/en/items/trinkets',
     pattern: /\.trinket\.mdx$/,
-    generator: 'generateTrinketMetadata.ts',
+    generate: generateTrinket,
     contentType: 'trinket',
     subType: 'consumable',
   },
   materials: {
     dir: 'src/content/en/items/materials',
     pattern: /\.material\.mdx$/,
-    generator: 'generateMaterialMetadata.ts',
+    generate: generateMaterial,
+    optional: true,
     contentType: 'material',
     subType: 'reagent',
   },
   bloodlines: {
     dir: 'src/content/en/character-creation/bloodlines',
     pattern: /\.bloodline\.mdx$/,
-    generator: 'generateBloodlineMetadata.ts',
+    generate: generateBloodline,
     contentType: 'character-creation',
     subType: 'bloodline',
   },
   vocations: {
     dir: 'src/content/en/character-creation/vocations',
     pattern: /\.vocation\.mdx$/,
-    generator: 'generateVocationMetadata.ts',
+    generate: generateVocation,
     contentType: 'character-creation',
     subType: 'vocation',
   },
   specializations: {
     dir: 'src/content/en/character-creation/vocations',
     pattern: /\.specialization\.mdx$/,
-    generator: 'generateSpecializationMetadata.ts',
+    generate: generateSpecialization,
     contentType: 'character-creation',
     subType: 'specialization',
   },
   feats: {
     dir: 'src/content/en/character-creation/feats',
     pattern: /\.feat\.mdx$/,
-    generator: 'generateFeatMetadata.ts',
+    generate: generateFeat,
     contentType: 'character-creation',
     subType: 'feat',
   },
   world: {
     dir: 'src/content/en/world',
     pattern: /\.lore\.mdx$/,
-    generator: 'generateWorldMetadata.ts',
+    generate: generateWorld,
     contentType: 'world',
     subType: 'lore',
   },
   rules: {
     dir: 'src/content/en/rules',
     pattern: /\.rule\.mdx$/,
-    generator: 'generateRulesMetadata.ts',
+    generate: generateRules,
     contentType: 'rules',
     subType: 'rule',
   },
@@ -120,21 +133,21 @@ const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
   boons: {
     dir: 'src/content/en/character-creation/bloodlines',
     pattern: /\.boon\.mdx$/,
-    generator: 'generateRulesMetadata.ts',
+    generate: generateRules,
     contentType: 'rules',
     subType: 'boon',
   },
   'vocation-rules': {
     dir: 'src/content/en/character-creation/vocations',
     pattern: /\.rule\.mdx$/,
-    generator: 'generateRulesMetadata.ts',
+    generate: generateRules,
     contentType: 'rules',
     subType: 'rule',
   },
   tools: {
     dir: 'src/content/en/items/tools',
     pattern: /\.tool\.mdx$/,
-    generator: 'generateRulesMetadata.ts',
+    generate: generateRules,
     contentType: 'rules',
     subType: 'tool',
   },
@@ -151,6 +164,7 @@ interface GeneratorOptions {
   contentDir?: string;
   filePattern?: RegExp;
   storage?: StorageAdapter;
+  fileFilter?: string;
 }
 
 /**
@@ -160,10 +174,10 @@ class MetadataOrchestrator {
   /**
    * Parse CLI arguments to determine which generators to run.
    *
+   * @param {string[]} args - Arguments
    * @returns {string[] | null} Content types to generate, or null for all
    */
-  static parseArgs(): string[] | null {
-    const args = process.argv.slice(2);
+  static parseArgs(args: string[]): string[] | null {
     const types: string[] = [];
 
     for (const arg of args) {
@@ -202,38 +216,22 @@ class MetadataOrchestrator {
     options: GeneratorOptions = {},
   ): Promise<void> {
     const config = CONTENT_TYPES[contentType];
-    if (!config?.generator) {
-      log.debug('No specific generator configured, skipping', { contentType });
+    if (!config) throw new Error(`Unknown content type: ${contentType}`);
+    const contentDir = options.contentDir ?? path.resolve(config.dir);
+    if (!existsSync(contentDir)) {
+      if (!config.optional) {
+        throw new Error(`${contentType}: ${config.dir} does not exist`);
+      }
+      log.warning(`Skipped ${contentType}: ${config.dir} does not exist`);
       return;
     }
 
-    log.message('Running specialized generator', {
-      generator: config.generator,
+    log.message(`Running ${contentType} generator`);
+    await config.generate({
+      ...options,
+      contentDir,
+      filePattern: config.pattern,
     });
-
-    try {
-      const generatorPath = path.resolve(__dirname, config.generator);
-      const generatorUrl = pathToFileURL(generatorPath).href;
-      const genModule = await import(
-        /* webpackIgnore: true */
-        generatorUrl
-      );
-
-      const generatorOptions = {
-        contentDir:
-          options.contentDir || path.resolve(__dirname, '..', '..', config.dir),
-        filePattern: config.pattern,
-        ...options,
-      };
-
-      await genModule.main(generatorOptions);
-      log.message('Completed generator', { generator: config.generator });
-    } catch (error) {
-      log.error('Failed to run generator', {
-        generator: config.generator,
-        error: (error as Error).message,
-      });
-    }
   }
 
   /**
@@ -254,46 +252,43 @@ class MetadataOrchestrator {
     });
 
     for (const contentType of typesToGenerate) {
-      const config = CONTENT_TYPES[contentType];
-      if (config?.generator) {
-        await this.runSpecificGenerator(contentType, options);
-      }
+      await this.runSpecificGenerator(contentType, options);
     }
 
     log.message('Metadata generation complete');
   }
 }
 
-if (import.meta.url === pathToFileURL(__filename).href) {
+/**
+ * Runs the generators the arguments name.
+ *
+ * @param {string[]} args - Arguments: type flags, `--file <name>`, `--persist`
+ * @returns {Promise<void>} Resolves when every generator is done
+ */
+export async function run(args: string[]): Promise<void> {
   const orchestrator = new MetadataOrchestrator();
-  const contentTypes = MetadataOrchestrator.parseArgs();
-  const persist = process.argv.includes('--persist');
-
-  (async () => {
-    let storage: StorageAdapter | null = null;
-    try {
-      if (persist) {
-        const { createStorageFromEnv } = await import(
-          /* webpackIgnore: true */
-          '../core/metadataStorage'
-        );
-        storage = (await createStorageFromEnv()) as unknown as StorageAdapter;
-        log.message('Database persistence enabled via --persist flag');
-      }
-      await orchestrator.generate(contentTypes, {
-        storage: storage ?? undefined,
-      });
-    } catch (error) {
-      log.error('Fatal error during metadata orchestration', {
-        error: (error as Error).message,
-        stack: (error as Error).stack,
-      });
-      process.exitCode = 1;
-    } finally {
-      if (storage) await storage.close();
+  let storage: StorageAdapter | null = null;
+  try {
+    if (args.includes('--persist')) {
+      const { createStorageFromEnv } = await import('../core/metadataStorage');
+      storage = (await createStorageFromEnv()) as unknown as StorageAdapter;
+      log.message('Database persistence enabled via --persist flag');
     }
-  })();
+    await orchestrator.generate(MetadataOrchestrator.parseArgs(args), {
+      storage: storage ?? undefined,
+      fileFilter: args.includes('--file')
+        ? args[args.indexOf('--file') + 1]
+        : undefined,
+    });
+  } catch (error) {
+    log.error('Fatal error during metadata orchestration', {
+      error: (error as Error).message,
+      stack: (error as Error).stack,
+    });
+    process.exitCode = 1;
+  } finally {
+    if (storage) await storage.close();
+  }
 }
 
 export { MetadataOrchestrator };
-

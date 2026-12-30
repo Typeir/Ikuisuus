@@ -18,6 +18,7 @@ import path from 'path';
 import { fnv1a32 } from '../../src/lib/metadata/contentHash';
 import { getMatchingFiles } from '@/lib/utils/getMatchingFiles';
 import { ensureDirectory, safeWriteFile } from './fileUtils';
+import { isGoldenOutput, writeGolden } from './golden/sidecar';
 import { UTILITY } from './parsingPatterns';
 import { calculateReadingTime } from './parsingUtils';
 import { endTimer, startTimer } from './performanceUtils';
@@ -26,9 +27,9 @@ import { loadSharedData, type SharedData } from './sharedData';
 const log = createLogger({ component: 'metadata-generator' });
 
 /**
- * Resolved project root (two levels up from scripts/metadata/).
+ * Project root; every script runs from it.
  */
-const PROJECT_ROOT = path.resolve(__dirname, '..', '..');
+const PROJECT_ROOT = process.cwd();
 
 /**
  * Cached metadata backend value.
@@ -188,7 +189,11 @@ export interface GeneratorConfig {
   contentType: string;
   filePattern: RegExp;
   parseFile: (filePath: string, sharedData: SharedData) => Promise<unknown>;
-  processResult?: (result: unknown) => { metadata: unknown; count?: number };
+  processResult?: (result: unknown) => {
+    metadata: unknown;
+    golden?: unknown;
+    count?: number;
+  };
   contentDir?: string;
   storage?: StorageAdapter;
   locale?: string;
@@ -294,9 +299,15 @@ export async function runGenerator(config: GeneratorConfig): Promise<void> {
         try {
           const parseResult = await parseFile(filePath, sharedData);
 
-          const processed = processResult
+          const processed: {
+            metadata: unknown;
+            golden?: unknown;
+            count?: number;
+          } = processResult
             ? processResult(parseResult)
-            : { metadata: parseResult };
+            : isGoldenOutput(parseResult)
+              ? parseResult
+              : { metadata: parseResult };
 
           if (processed.metadata === null || processed.metadata === undefined) {
             return {
@@ -341,6 +352,10 @@ export async function runGenerator(config: GeneratorConfig): Promise<void> {
             );
           }
 
+          if (processed.golden) {
+            await writeGolden(metadataFilePath, processed.golden);
+          }
+
           if (storage && metadataWithHash) {
             const records = Array.isArray(metadataWithHash)
               ? metadataWithHash
@@ -367,7 +382,7 @@ export async function runGenerator(config: GeneratorConfig): Promise<void> {
           return {
             filePath,
             success: true,
-            ...processed,
+            count: processed.count,
             metadata: metadataWithHash,
           };
         } catch (error) {
@@ -405,6 +420,7 @@ export async function runGenerator(config: GeneratorConfig): Promise<void> {
     log.message(`Wrote ${successful.length} metadata files (.meta/)`);
 
     if (failed.length > 0) {
+      process.exitCode = 1;
       log.warning(`${failed.length} processing errors encountered`);
       failed.forEach((failure) => {
         const fileName =

@@ -90,6 +90,7 @@ export async function importAllAsync() {
     rehypeKatexMod,
     rehypeSectionizeMod,
     rehypeTableColumnsMod,
+    pageChainMod,
   ] = await Promise.all([
     import('next-mdx-remote-client/rsc'),
     import('./rehypeAspects'),
@@ -103,10 +104,12 @@ export async function importAllAsync() {
     import('rehype-katex'),
     import('./rehypeSectionize'),
     import('./rehypeTableColumns'),
+    import('./pageChain'),
   ]);
 
   return {
     evaluate: mdxRemote.evaluate,
+    createPageChain: pageChainMod.createPageChain,
     rehypeAspects: defaultOf(rehypeAspectsMod),
     remarkAspect: defaultOf(remarkAspectMod),
     remarkDiceRoll: defaultOf(remarkDiceRollMod),

@@ -123,6 +123,7 @@
     "name": "unit:md",
     "environment": "node",
     "include": [
+      "tests/unit/src/lib/rules-grammar/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/md/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/mdx/**/*.test.{ts,tsx}",
       "tests/unit/src/lib/content/**/*.test.{ts,tsx}",

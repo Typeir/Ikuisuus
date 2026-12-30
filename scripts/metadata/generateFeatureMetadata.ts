@@ -267,16 +267,8 @@ async function main(
   const contentDir =
     options.contentDir ||
     (backend === 'pg'
-      ? path.resolve(__dirname, '..', '..', '.meta', 'en', 'monsters')
-      : path.resolve(
-          __dirname,
-          '..',
-          '..',
-          'src',
-          'content',
-          'en',
-          'monsters',
-        ));
+      ? path.resolve('.meta', 'en', 'monsters')
+      : path.resolve('src', 'content', 'en', 'monsters'));
 
   let metadataFiles = await getMatchingFiles(contentDir, /\.metadata\.json$/);
 
@@ -304,7 +296,7 @@ async function main(
         : (metadata.file ?? '');
       const sheetPath =
         backend === 'pg' && metaFile
-          ? path.resolve(__dirname, '..', '..', metaFile)
+          ? path.resolve(metaFile)
           : metaPath.replace(/\.metadata\.json$/, '.sheet.mdx');
 
       try {
@@ -353,19 +345,13 @@ async function main(
   endTimer(timerKey);
 }
 
-const isDirectRun =
-  import.meta.url === `file://${process.argv[1]}` ||
-  import.meta.url === new URL(`file://${process.argv[1]}`).href;
-
-if (isDirectRun) {
-  runWithCli(main).catch((error: any) => {
-    log.error('Fatal error during feature metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
+/**
+ * Runs the generator from the command line.
+ *
+ * @returns {Promise<void>} Resolves when every sheet is enriched
+ */
+export async function run(): Promise<void> {
+  await runWithCli(main);
 }
 
 export { main };
-

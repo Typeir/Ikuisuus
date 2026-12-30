@@ -10,318 +10,208 @@
  */
 
 import { toNativeMeasure } from '@/lib/units/nativeMeasure';
-import { createLogger } from '@/lib/logging/logger';
-import { promises as fs } from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
-import { unslotTrinket } from './slotForms';
 import {
   GameData,
-  blankFrontmatter,
-  clean,
   applyAuthoredAspects,
+  clean,
   extractAllTags,
-  filePathToSlug,
-  findContentImage,
-  findTitleIndex,
   normalizeWeight,
-  parseTitle,
   plain,
   runGenerator,
-  runWithCli,
   type SharedData,
   type StorageAdapter,
 } from '.';
-import { MECHANICS, PROPERTY } from './trinketPatterns';
+import { readGolden } from './golden/compileGolden';
+import { findBlocks, findComponents } from './golden/findBlocks';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenBlock, GoldenRecord } from './golden/types';
+import {
+  effectsOf,
+  findImage,
+  pageTitle,
+  proseView,
+  sentencesOf,
+  sourceOfRecord,
+} from './golden/views';
 
-const log = createLogger({ component: 'TrinketMetadataGenerator' });
+/** Label an item writes its damage type under. */
+const DAMAGE_TYPE_LINE = /^\*\*Damage Type\*\*:\s*(.+)$/m;
+
+/** A stat line of an item. */
+const STAT_LINE = /^\*\*\w[^:]*:/;
+
+/** A property with its effect in brackets. */
+const SPECIAL_PROPERTY = /special\s*\(([^)]+)\)/i;
 
 /**
- * Extracts the prose description from a trinket MDX file.
+ * Splits a list and drops its markup.
  *
- * @description Lines are reduced to what the page prints.
- *
- * @param {string} content - Full MDX file content
- * @returns {string | undefined} Joined prose lines or undefined
+ * @param {string} text - Comma-separated text
+ * @returns {string[]} Lower-case entries
  */
-function parseTrinketDescription(content: string): string | undefined {
-  const lines = content.split('\n');
-  const descLines: string[] = [];
-  let foundContent = false;
-
-  const itemTypeIdx = findItemTypeIndex(lines);
-  const start = itemTypeIdx === -1 ? 0 : itemTypeIdx + 1;
-
-  for (let i = start; i < lines.length; i++) {
-    const l = lines[i].trim();
-
-    if (/^\*\*\w/.test(l) && l.includes(':')) break;
-
-    if (!l) {
-      if (foundContent) break;
-      continue;
-    }
-
-    if (l.startsWith('#') || l.startsWith('<') || l.startsWith('>')) continue;
-
-    foundContent = true;
-    descLines.push(plain(l));
-  }
-
-  return descLines.length > 0 ? descLines.join('\n') : undefined;
+function listOf(text: string): string[] {
+  return text
+    .split(',')
+    .map((entry) => plain(entry).toLowerCase())
+    .filter(Boolean);
 }
 
 /**
- * Parses trinket-specific metadata from content.
+ * Reads the first prose of a trinket.
  *
- * @param {string} content - Full MDX file content
- * @param {SharedData} sharedData - Shared game data
- * @returns {Record<string, unknown>} Parsed trinket properties
+ * @param {GoldenBlock} host - Trinket block
+ * @returns {string | undefined} Description, one line per source line
  */
-function parseTrinketProperties(
-  content: string,
+function readDescription(host: GoldenBlock): string | undefined {
+  const first = host.prose.find(({ text }) => !text.startsWith('>'));
+  if (!first || STAT_LINE.test(first.text)) return undefined;
+  return first.text.split('\n').map(plain).filter(Boolean).join('\n');
+}
+
+/**
+ * Reads the stats the slots state.
+ *
+ * @param {GoldenRecord['slots']} slots - Slots of the trinket
+ * @returns {Record<string, unknown>} Damage, properties, range and weight
+ */
+function readStats(slots: GoldenRecord['slots']): Record<string, unknown> {
+  const stats: Record<string, unknown> = {};
+  const damage = clean(slots.damage?.text ?? '');
+  if (damage && damage !== '—' && damage !== '-') stats.damage = damage;
+  if (slots.properties) {
+    const text = clean(slots.properties.text);
+    stats.properties = listOf(
+      text.replace(new RegExp(SPECIAL_PROPERTY.source, 'gi'), 'special'),
+    );
+    const special = text.match(SPECIAL_PROPERTY);
+    if (special) stats.specialEffects = listOf(special[1]);
+  }
+  if (slots.range) stats.range = toNativeMeasure(clean(slots.range.text));
+  if (slots.burden) {
+    Object.assign(stats, normalizeWeight(clean(slots.burden.text)));
+  }
+  return stats;
+}
+
+/**
+ * Reads the save and the conditions the prose states.
+ *
+ * @param {GoldenBlock} host - Trinket block
+ * @param {SharedData} sharedData - Shared data
+ * @returns {Record<string, unknown>} First save with a difficulty, and the conditions inflicted
+ */
+function readMechanics(
+  host: GoldenBlock,
   sharedData: SharedData,
 ): Record<string, unknown> {
-  const lines = content.split('\n');
-  const result: Record<string, unknown> = {};
-
-  for (const line of lines) {
-    const trimmed = line.trim();
-
-    if (trimmed.startsWith('**Damage**:')) {
-      const damageMatch = trimmed.match(PROPERTY.damage);
-      if (damageMatch) {
-        const damageText = clean(damageMatch[1]);
-        if (damageText !== '—' && damageText !== '-') {
-          result.damage = damageText;
-        }
-      }
-    }
-
-    if (trimmed.startsWith('**Damage Type**:')) {
-      const typeMatch = trimmed.match(PROPERTY.damageType);
-      if (typeMatch) {
-        result.damageType = clean(typeMatch[1]).toLowerCase();
-      }
-    }
-
-    if (trimmed.startsWith('**Properties**:')) {
-      const propsMatch = trimmed.match(PROPERTY.properties);
-      if (propsMatch) {
-        const propsText = clean(propsMatch[1]);
-        const cleanedText = propsText.replace(
-          PROPERTY.specialNotation,
-          'special',
-        );
-        result.properties = cleanedText
-          .split(',')
-          .map((p) => plain(p).toLowerCase())
-          .filter(Boolean);
-      }
-    }
-
-    if (trimmed.startsWith('**Range**:')) {
-      const rangeMatch = trimmed.match(PROPERTY.range);
-      if (rangeMatch) {
-        result.range = toNativeMeasure(clean(rangeMatch[1]));
-      }
-    }
-
-    if (trimmed.startsWith('**Weight**:')) {
-      const weightMatch = trimmed.match(PROPERTY.weight);
-      if (weightMatch) {
-        Object.assign(result, normalizeWeight(clean(weightMatch[1])));
-      }
-    }
-  }
-
-  const savingThrowMatch = content.match(MECHANICS.dcSavingThrow);
-  if (savingThrowMatch) {
-    result.savingThrow = {
-      dc: parseInt(savingThrowMatch[1], 10),
-      ability: savingThrowMatch[2].toLowerCase(),
+  const clauses = sentencesOf([host]).flatMap(({ clause }) => clause ?? []);
+  const mechanics: Record<string, unknown> = {};
+  const save = clauses.find(
+    (clause) => clause.rule === 'save' && /^\d+$/.test(clause.dc ?? ''),
+  );
+  if (save?.rule === 'save') {
+    const ability = GameData.getAbilities(sharedData).find(
+      ({ short }) => short.toLowerCase() === save.stat,
+    );
+    mechanics.savingThrow = {
+      dc: Number(save.dc),
+      ability: ability?.long.toLowerCase() ?? save.stat,
     };
   }
-
-  const specialEffectsMatch = content.match(MECHANICS.specialEffects);
-  if (specialEffectsMatch) {
-    result.specialEffects = specialEffectsMatch[1]
-      .split(',')
-      .map((effect) => plain(effect).toLowerCase())
-      .filter(Boolean);
-  }
-
-  const conditionKeywords = GameData.getConditions(sharedData);
-  const inflictedConditions: string[] = [];
-  const lowerContent = content.toLowerCase();
-
-  for (const condition of conditionKeywords) {
-    const patterns = [
-      new RegExp(
-        `\\b(become|becomes|is|are|fall|falls|be)\\s+${condition}\\b`,
-        'i',
-      ),
-      new RegExp(`\\b${condition}\\s+(until|for)\\b`, 'i'),
-    ];
-    if (patterns.some((pattern) => pattern.test(lowerContent))) {
-      inflictedConditions.push(condition.toLowerCase().trim());
-    }
-  }
-
-  if (inflictedConditions.length > 0) {
-    result.inflictsConditions = inflictedConditions.map((c) =>
-      c
-        .split(',')
-        .map((part) => part.trim())
-        .join(', '),
-    );
-  }
-
-  return result;
+  const conditions = new Set(
+    clauses.flatMap((clause) =>
+      effectsOf(clause).flatMap((effect) => effect.conditions),
+    ),
+  );
+  if (conditions.size > 0) mechanics.inflictsConditions = [...conditions];
+  return mechanics;
 }
 
 /**
- * Returns the index of the item-type line
+ * Projects a golden record to a trinket record.
  *
- * @param {string[]} lines - Full MDX file lines
- * @returns {number} Zero-based index of the item-type line, or -1
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {object} Trinket metadata
  */
-function findItemTypeIndex(lines: string[]): number {
-  const titleIdx = findTitleIndex(lines);
-  if (titleIdx === -1) return -1;
-
-  for (let i = titleIdx + 1; i < lines.length; i++) {
-    const l = lines[i].trim();
-    if (!l) continue;
-    if (l.startsWith('_') || l.startsWith('*') || l.startsWith('<')) return -1;
-    return i;
-  }
-  return -1;
-}
-
-/**
- * Parses the item type from the line below the title.
- *
- * @param {string} content - Full MDX content
- * @returns {string | undefined} Item type
- */
-function parseItemType(content: string): string | undefined {
-  const lines = content.split('\n');
-  const idx = findItemTypeIndex(lines);
-  if (idx === -1) return undefined;
-
-  return clean(lines[idx]) || undefined;
-}
-
-/**
- * Parses a single trinket MDX file.
- *
- * @param {string} filePath - Path to .mdx file
- * @param {SharedData} sharedData - Shared game data
- * @returns {Promise<object | null>} Parsed metadata or null on error
- */
-async function parseTrinketFile(
+export function projectTrinket(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): Promise<object | null> {
-  return parseTrinketSource(
-    await fs.readFile(filePath, 'utf-8'),
+): object {
+  const { slug, frontmatter, blocks, slots } = golden;
+  const host =
+    findComponents(blocks, 'Trinket')[0] ??
+    findBlocks(blocks, ({ prose }) => prose.length > 0)[0];
+  const damageType = proseView(blocks).text.match(DAMAGE_TYPE_LINE)?.[1];
+  const description = host && readDescription(host);
+  const image = findImage(blocks);
+
+  return {
+    slug,
+    title: pageTitle(blocks),
+    file: path.relative(process.cwd(), filePath).replace(/\\/g, '/'),
+    link: `/library/items/trinkets/${slug}`,
+    itemType: clean(slots.category?.text ?? '') || 'adventuring gear',
+    ...(damageType ? { damageType: clean(damageType).toLowerCase() } : {}),
+    ...readStats(slots),
+    ...(host ? readMechanics(host, sharedData) : {}),
+    tags: applyAuthoredAspects(
+      extractAllTags(proseView(blocks), filePath, sharedData, {
+        contentType: 'generic',
+        source: sourceOfRecord(golden),
+      }),
+      frontmatter,
+    ),
+    ...(description ? { description } : {}),
+    ...(image ? { image } : {}),
+  };
+}
+
+/**
+ * Parses trinket metadata from raw MDX source.
+ *
+ * @param {string} raw - MDX source
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {object} Trinket metadata
+ */
+export function parseTrinketSource(
+  raw: string,
+  filePath: string,
+  sharedData: SharedData,
+): object {
+  return projectTrinket(
+    readGolden(raw, filePath, sharedData, 'trinket'),
     filePath,
     sharedData,
   );
 }
 
 /**
- * Parses trinket metadata from raw MDX source
+ * Generates the metadata of every trinket.
  *
- * @param {string} raw - Complete file text including frontmatter
- * @param {string} filePath - Path the source belongs to, for slug and org tags
- * @param {SharedData} sharedData - Shared game data
- * @returns {object | null} Parsed metadata or null on error
+ * @param {{ contentDir?: string; filePattern?: RegExp; storage?: StorageAdapter; fileFilter?: string }} [options] - Generator options
+ * @returns {Promise<void>} Resolves when every file is written
  */
-export function parseTrinketSource(
-  raw: string,
-  filePath: string,
-  sharedData: SharedData,
-): object | null {
-  try {
-    const body = unslotTrinket(blankFrontmatter(raw));
-    const lines = body.split('\n').map((l) => l.trim());
-
-    const slug = filePathToSlug(filePath);
-    const title = parseTitle(lines);
-    const itemType = parseItemType(body);
-    const description = parseTrinketDescription(body);
-    const properties = parseTrinketProperties(body, sharedData);
-
-    const metadata: Record<string, unknown> = {
-      slug,
-      title,
-      file: path.relative(process.cwd(), filePath).replace(/\\/g, '/'),
-      link: `/library/items/trinkets/${slug}`,
-      itemType: itemType || 'adventuring gear',
-      ...properties,
-      tags: applyAuthoredAspects(
-        extractAllTags(raw, filePath, sharedData, { contentType: 'generic' }),
-        matter(raw).data,
-      ),
-    };
-
-    if (description) {
-      metadata.description = description;
-    }
-
-    const image = findContentImage(lines);
-    if (image) {
-      metadata.image = image;
-    }
-
-    return metadata;
-  } catch (error) {
-    log.warning('Error parsing trinket file', {
-      file: filePath,
-      error: (error as Error).message,
-    });
-    return null;
-  }
-}
-
-/**
- * Main entry point for trinket metadata generation.
- *
- * @param {object} [options] - Configuration
- * @param {string} [options.contentDir] - Override content directory
- * @param {RegExp} [options.filePattern] - Override file pattern
- * @param {StorageAdapter} [options.storage] - Optional DB storage
- * @returns {Promise<void>}
- */
-async function main(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
   } = {},
 ): Promise<void> {
   await runGenerator({
     name: 'Trinket Metadata Generator',
     contentType: 'trinkets',
     filePattern: options.filePattern || /\.trinket\.mdx$/,
-    parseFile: parseTrinketFile,
-    processResult: (result) => ({ metadata: result, count: 1 }),
+    parseFile: goldenReader('trinket', projectTrinket),
     contentDir: options.contentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     metadataVersion: '2.0.0',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(main).catch((error) => {
-    log.error('Fatal error during trinket metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { main, parseTrinketFile };
