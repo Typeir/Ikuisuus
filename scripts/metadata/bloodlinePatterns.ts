@@ -11,51 +11,21 @@
 /**
  * HTML and MDX markup patterns for table-cell content.
  *
- * @property {RegExp} listItem - HTML list item
- * @property {RegExp} tooltipText - Tooltip display
- * @property {RegExp} htmlTag - Any HTML tag for stripping
- * @property {RegExp} tooltipWrapper - Full Tooltip wrapper with both spans
  * @property {RegExp} markdownLink - Markdown link
  */
 export const MARKUP = {
-  listItem: /<li>([\s\S]*?)<\/li>/g,
-  tooltipText: /<Tooltip><span>(.*?)<\/span>/,
-  htmlTag: /<[^>]+>/g,
-  tooltipWrapper:
-    /<Tooltip>\s*<span>(.*?)<\/span>\s*<span>[\s\S]*?<\/span>\s*<\/Tooltip>/gi,
   markdownLink: /\[([^\]]+)\]\(([^)]+)\)/g,
-} as const;
-
-/**
- * Section boundary detection patterns.
- *
- * @property {RegExp} boons - Boons section start
- * @property {RegExp} h2Heading - Any H2 heading (section boundary)
- * @property {RegExp} coreFeatures - Core Features section with content capture
- */
-export const SECTION = {
-  boons: /^##\s+Boons\b/i,
-  h2Heading: /^##\s+/,
-  coreFeatures: /## Core Features\s*\n([\s\S]*?)(?=\n---|\n## )/,
 } as const;
 
 /**
  * Boon heading parsing patterns.
  *
- * @property {RegExp} spanHeading - Span-annotated
- * @property {RegExp} plainHeading - Plain heading
  * @property {RegExp} inlineCost - Inline BP cost suffix
  * @property {RegExp} bpValue - Numeric BP value
- * @property {RegExp} budgetPattern - Budget declaration
- * @property {RegExp} headingGuard - H5/H6 heading level guard
  */
 export const BOON = {
-  spanHeading: /^#{5,6}\s+(.+?)\s*<span>(.*?)<\/span>\s*$/i,
-  plainHeading: /^#{5,6}\s+(.+)$/,
   inlineCost: /^(.*?)[\s\-–—]*\(([^)]+BP[^)]*)\)\s*$/i,
   bpValue: /(?:^|\b)(\d{1,3})\s*BP\b/i,
-  budgetPattern: /budget of \*\*(\d+)\s+Boon Points?\*\*/i,
-  headingGuard: /^#{5,6}\s+/,
 } as const;
 
 /**
