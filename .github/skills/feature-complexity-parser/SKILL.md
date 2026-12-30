@@ -136,4 +136,4 @@ reading raw text directly.
 | `scripts/metadata/extraction/metaHandlers.ts` | Handler registry and implementations    |
 | `.github/skills/feature-extraction/SKILL.md`  | Pipeline architecture and Meta tag docs |
 | `src/lib/types/feature.d.ts`                  | MonsterFeature type with `meta` field   |
-| `scripts/metadata/generateFeatureMetadata.ts` | Orchestrator that calls handlers        |
+| `scripts/metadata/monster/readFeatures.ts`    | Reads the features and calls handlers   |

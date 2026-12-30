@@ -10,15 +10,15 @@ description: >
 
 ## Overview
 
-.sheet.mdx stat blocks → MonsterFeature[] for Foundry + API. Three-stage:
-automatic parse → body enrichment → `<Meta>` overrides for complex mechanics.
+.sheet.mdx stat blocks → MonsterFeature[] for Foundry + API. Three stages:
+outline of the golden record → fields from slots, clauses and prose → `<Meta>`
+overrides for complex mechanics.
 
 ## Quick Start — Single Monster Iteration
 
 ```bash
-# Generate base metadata + features for one monster
-npx tsx scripts/metadata/generateMonsterMetadata.ts --file <slug>.sheet.mdx
-npx tsx scripts/metadata/generateFeatureMetadata.ts --file <slug>.sheet.mdx
+# Generate the metadata of one monster, features included
+npm run generate-metadata -- --monsters --file <slug>.sheet.mdx
 
 # Inspect output
 cat .meta/en/monsters/<slug>.metadata.json | node -e "
@@ -33,28 +33,21 @@ cat .meta/en/monsters/<slug>.metadata.json | node -e "
 
 ```
 .sheet.mdx
-  → classifySections()        # traits, actions, reactions, deeds, spellcasting
-  → extractFeaturesFromSection()  # switch on section type
-    → extractTraits / extractActions / extractDeedActs / ...
-      → enrichFromBody()      # attack, damage, save, range, autoFail, crit, reaction
-  → resolveMultiattackRefs()  # link multiattack to child feature IDs
-  → parseMetaTags() + merge   # apply <Meta> directives by featureId
+  → readGolden()       # page chain → golden record
+  → findStatBlocks()   # <Monster> and <Statlet> with their slots
+  → outlineOf()        # one entry per feature: trigger, deed kind, cost, text
+  → fillFeature()      # attack, damage, save, range, recharge, spellcasting
+  → applyMetaHandler() # <Meta> directives by featureId
   → MonsterFeature[]
 ```
 
-## `enrichFromBody()` — What It Extracts
+## What `fillFeature()` Reads
 
-| Pattern                             | Field Set                      | Example                              |
-| ----------------------------------- | ------------------------------ | ------------------------------------ |
-| `_Melee Weapon Attack:_ +X to hit`  | `attack`                       | `+22 to hit, reach 10 ft.`           |
-| `_Hit:_ N (XdY + Z) type damage`    | `damage`, `damageType`         | `51 (7d10 + 10) bludgeoning`         |
-| `plus N (XdY) type damage`          | `damageFlat`, `damageFlatType` | `plus 31 (7d8) radiant`              |
-| `DC N Ability saving throw`         | `saving_throw`                 | `DC 25 Strength saving throw`        |
-| `N-foot radius/cone/line`           | `target`                       | `30-foot-radius sphere`              |
-| `automatically fails`               | `auto_fail_saves` + flag       | `automatically fails all saves`      |
-| `each subsequent/consecutive`       | `escalation` flag              | `each subsequent hit deals +1d6`     |
-| `critically strikes on a roll of N` | `meta.critRange`               | `critically strikes on a roll of 18` |
-| `uses her/his/its reaction`         | `trigger = 'reaction'`         | `can use her reaction to force`      |
+| Source | Fields |
+| ------ | ------ |
+| Slots of the feature, such as `accuracy` and `recharge` | `attack`, `recharge` |
+| Clauses of the prose grammar | `saving_throw`, `damage`, `damageType` |
+| Sentences the grammar does not read (`monster/prose.ts`) | The same fields, `target`, `auto_fail_saves`, `meta.critRange` |
 
 ## `<Meta>` Tag System
 
@@ -98,7 +91,7 @@ tag in the MDX source immediately after the feature heading.
 ### Decision Tree: Parser vs Meta
 
 ```
-Can enrichFromBody() extract the key data?
+Can fillFeature() extract the key data?
   YES → No Meta needed. The automatic pipeline handles it.
   NO  → Does the mechanic fit a known handler?
     YES → Add <Meta> with customHandler="handler_name"
@@ -123,12 +116,12 @@ For a monster to be "Foundry-plausible", verify each feature has:
 
 | File                                          | Purpose                                              |
 | --------------------------------------------- | ---------------------------------------------------- |
-| `scripts/metadata/extraction/monsterFeatureExtractor.ts`    | Core extraction: traits, actions, `enrichFromBody()` |
-| `scripts/metadata/extraction/monsterDeedExtractor.ts`       | Deed extraction: act, stratagem, lair, phase         |
-| `scripts/metadata/extraction/monsterSectionClassifier.ts`   | Section classification from H2/H3 headings           |
-| `scripts/metadata/extraction/monsterTokens.ts`              | Token recognizers: attack, hit, save, recharge       |
-| `scripts/metadata/extraction/metaTagParser.ts`              | `<Meta>` tag parser from raw MDX                     |
+| `scripts/metadata/monster/readFeatures.ts` | Features of one page, `<Meta>` directives merged |
+| `scripts/metadata/monster/outline.ts` | Entries, triggers and deed costs from headings and blocks |
+| `scripts/metadata/monster/featureFields.ts` | `fillFeature()`: attack, save, damage, recharge |
+| `scripts/metadata/monster/prose.ts` | Recognizers for sentences the grammar does not read |
+| `scripts/metadata/extraction/metaHandlers.ts` | Handlers of `<Meta>` directives |
 | `src/modules/library/presentation/components/Meta/Meta.tsx`        | Noop React component for MDX rendering               |
-| `scripts/metadata/generateFeatureMetadata.ts` | Orchestrator: scan, extract, merge, write            |
+| `scripts/metadata/generateMonsterMetadata.ts` | Projection and generator |
 | `scripts/metadata/cliRunner.ts`               | CLI: `--file` and `--persist` flag handling          |
 | `src/lib/types/feature.d.ts`                    | Type definitions: `MonsterFeature`, `FeatureFlag`    |

@@ -119,7 +119,7 @@ URL:    /library/monsters/albedo-the-bleak-bloom
 
 ### Stage 4: Metadata Generation (`generate-metadata`)
 
-**Script**: `scripts/metadata/generateMetadata.ts` (orchestrator)  
+**Script**: `scripts/metadata/runMetadata.ts generate`, which bundles and runs `scripts/metadata/generateMetadata.ts` (orchestrator)  
 **Generators**:
 
 - `scripts/metadata/generateMonsterMetadata.ts`
@@ -142,31 +142,22 @@ URL:    /library/monsters/albedo-the-bleak-bloom
 - `src/content/en/character-creation/vocations/main.mdx`
 - `src/content/en/character-creation/specializations/*.mdx`
 
-**Output**: `.metadata.json` files alongside source files
+**Output**: `.metadata.json` and `.golden.json` files under `.meta/{locale}/`. The stage stops the build when a file does not compile or has an unknown slot
 
 **Process**:
 
-1. **Monster Generator**:
-   - Parses Damocles stat block format (italic lines, tables, blockquotes)
-   - Extracts: AC, HP, Lethality, abilities, resistances, damage types
-   - Handles multi-variant files (arrays of stat blocks)
-   - Tags: creature type, size, legendary deeds, spellcasting
+1. Compile each file through `createPageChain()`, the plugin list the site uses for the page
+2. Collect the syntax tree into a golden record: slots, blocks, typed dice, units and keywords, and the clauses the prose grammar reads
+3. Project the golden record to the record of the kind
 
-2. **Heirloom Generator**:
-   - Parses item properties (rarity, attunement, weapon stats)
-   - Extracts: damage, range, properties, mastery
-   - Tags: item type, weapon properties, magical effects
-
-3. **Spell Generator**:
-   - Parses spell header (level, school, quality)
-   - Extracts: casting time (as array), components, concentration
-   - Tags: damage types, conditions, spell school, mechanics
+See [Metadata Generation](./metadata-generation.md).
 
 **Shared Architecture** (see `scripts/metadata/`):
 
 - `runGenerator()` - Standardized orchestration via `GeneratorConfig`
 - `GameData` / `ItemData` - Access to `scripts/core/shared-data.json`
-- `parsingUtils` functions - Common extraction patterns
+- `golden/` - Collector, golden record and text views
+- `src/lib/rules-grammar` - Prose grammar
 - `taggingUtils` functions - Unified tag generation
 - `startTimer()` / `endTimer()` - Timing and profiling
 

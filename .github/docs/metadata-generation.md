@@ -6,7 +6,7 @@
 
 The metadata system extracts structured data from human-readable MDX content files and serves it in stages:
 
-1. **Build-Time Generation**: Parse `.mdx` files → generate `.metadata.json` files (optionally persist to PostgreSQL with `--persist`)
+1. **Build-Time Generation**: Compile `.mdx` files through the page chain → golden record → `.metadata.json` files (optionally persist to PostgreSQL with `--persist`)
 2. **Domain Schema**: Typed record per content type in `src/lib/db/content/schemas/`
 3. **Storage Adapters + Repositories**: `fs` and `pg` adapters behind one repository port per content type
 4. **Runtime API Layer**: Next.js routes resolve the repository for the requested locale
@@ -107,155 +107,144 @@ The metadata system extracts structured data from human-readable MDX content fil
 
 ### Overview
 
-Metadata generators parse MDX content files during the build pipeline and output `.metadata.json` files alongside the source files. This happens before Next.js compilation.
+One pipeline. The page chain that compiles a page for the site also compiles it for the generators. A collector at the end of that chain reads the syntax tree into a golden record, and one projection per kind turns the golden record into the metadata record. This happens in `pre-init`, before `next build`.
 
-### Shared Architecture (`scripts/metadata/`)
+```
+.mdx
+  → createPageChain()            the plugin list of the page
+      ├── site: compileStatic / compileDynamic → page
+      └── generators: collectGolden, before remarkKeyword
+            → GoldenRecord        → .meta/…/{file}.golden.json
+              → projection        → .meta/…/{file}.metadata.json
+```
 
-All generators import utilities from the `scripts/metadata` barrel as `from '.'`. `src/lib/metadata/` holds runtime helpers only (`contentHash`, `fnv1a32`, `syncMetadata`) and must not be used by generators.
+| Part | Where |
+| ---- | ----- |
+| Plugin list | [`pageChain.ts`](../../src/modules/library/infrastructure/compile/pageChain.ts). A plugin added here reaches the page and the metadata |
+| Collector | [`golden/collector.ts`](../../scripts/metadata/golden/collector.ts). Reads only, never changes the tree |
+| Golden record | [`golden/types.ts`](../../scripts/metadata/golden/types.ts) |
+| Slot names | `SLOT_HOSTS` in [`slots.ts`](../../src/modules/library/domain/slots.ts). There is no second slot table |
+| Projections | `project{Type}` in `scripts/metadata/generate{Type}Metadata.ts`, with `monster/` and `heirloom/` beside them |
+| Prose grammar | [`src/lib/rules-grammar`](../../src/lib/rules-grammar/index.ts) |
+| Command entry | [`runMetadata.ts`](../../scripts/metadata/runMetadata.ts). It bundles the command to ESM first, because `tsx` cannot load `@mdx-js/mdx` |
 
-**Key Functions**:
+### Golden Record
 
-1. **`runGenerator(config: GeneratorConfig)`** - Standardized orchestration
+| Field | Content |
+| ----- | ------- |
+| `kind`, `slug`, `frontmatter` | As the file states them |
+| `slots` | Slots of the host element, such as `<Spell range="…">` |
+| `blocks` | Components and headed sections in source order, nested. Each has its component name, heading, slots, attributes, prose, and its dice, units and keywords as typed values |
+| `prose[].sentences[]` | Line, clean text, and the clause the grammar read |
 
-   ```typescript
-   // 1. Start performance timer
-   // 2. Load shared data (via loadSharedData())
-   // 3. Scan content directory for files matching pattern
-   // 4. Process files in parallel with Promise.allSettled()
-   // 5. Collect results, handle errors
-   // 6. Write .metadata.json files (or persist to DB via --persist flag)
-   // 7. Report statistics and timing
-   ```
+Clean text has no MDX. Each dice, unit and keyword is one placeholder: `‹DICE›`, `‹UNIT›`, `‹KEYWORD›`. The typed values stand beside it.
 
-   Required keys: `name`, `contentType`, `filePattern`, `parseFile`, `processResult`. Optional keys: `contentDir`, `recursive`, `locale`, `storage`, `metadataVersion`. `processResult` returns `{ metadata, count }` and is what handles array-valued generators such as monsters.
+The database does not get the golden record. No reader outside the scripts opens `.golden.json`.
 
-2. **`GameData`** - Single source of truth for d20 data
+### Prose Grammar
 
-   ```typescript
-   GameData.getDamageTypes(sharedData); // ['acid', 'bludgeoning', ..., 'true']
-   GameData.getConditions(sharedData); // ['blinded', 'charmed', ..., 'stunned']
-   GameData.getAbilities(sharedData); // ['str', 'dex', 'con', 'wis', 'cha']
-   GameData.getSizes(sharedData); // ['tiny', 'small', ..., 'gargantuan']
-   GameData.getCreatureTypes(sharedData); // ['aberration', ..., 'undead']
-   ```
+Chevrotain, one sentence at a time. A rule must read the whole sentence, or there is no clause. A clause gives the `save:`, `damage:` and `condition:` tags. A sentence without a clause goes to the tag extractors of `taggingUtils.ts` as clean text; a parsed one does not.
 
-3. **`ItemData`** - Equipment and item data
+| Rule | Form |
+| ---- | ---- |
+| `save` | `{Targets} save {STAT} [against {DC}]`, then `, halving …`, `, taking …`, `, {participle} …` or `or …` |
+| `failing`, `saving` | `Failing targets …`, `Saving targets …` |
+| `resist` | `They can [# kw:resist #] {STAT} [at advantage] [when …]` |
+| `adjustment` | `{Targets} gain a bonus or penalty {dice} to {rolls}` |
+| `sway` | `When targets {outcome} on {roll}, you can sway or chance …` |
+| `briefly` | `{effect} [# kw:briefly #]` |
+| `overcast` | In an `<Overcast>`: `{…} gains {…}`, `{…} increases by {…}`, `target one additional …` |
 
-   ```typescript
-   ItemData.getRarities(sharedData); // ['common', 'uncommon', ..., 'legendary']
-   ItemData.getWeaponProperties(sharedData); // ['ammunition', 'finesse', 'unwieldy', ...]
-   ItemData.getMasteryProperties(sharedData); // ['cleave', 'graze', 'nick', ...]
-   ItemData.getSpellSchools(sharedData); // ['Abjuration', ..., 'Transmutation']
-   ```
+Terms come from [`shared-data.json`](../../scripts/core/shared-data.json) through [`golden/vocabulary.ts`](../../scripts/metadata/golden/vocabulary.ts), never from the grammar. The grammar imports nothing from the generators.
 
-4. **Text utilities** (`clean`, `filePathToSlug`, `toKebabCase`)
+Add a rule for a template of the rules, or for a variant that five sentences use. Leave a one-off unparsed.
 
-   ```typescript
-   clean(text); // Trim, normalize whitespace
-   filePathToSlug(path); // Extract slug from file path
-   ```
+### Commands
 
-5. **Parsing utilities** (`parseTitle`, `parseProperties`, `parseNumericValue`, etc.)
+| Command | Does |
+| ------- | ---- |
+| `npm run generate-metadata` | Every kind |
+| `npm run generate-metadata -- --spells --file bless.spell.mdx` | One kind, one file |
+| `npm run metadata:coverage` | Parsed and unparsed sentences per kind, the common unparsed shapes, the rare clause shapes. Not a gate |
+| `npm run metadata:consistency` | Malformed patterns, each with line, closest pattern and reason. Exits non-zero with a finding. Not a gate |
 
-   ```typescript
-   parseTitle(content); // Extract first # heading
-   parseKeyBullets(blockText); // Key-value pair extraction
-   parseNumericValue(text); // '42', '3d6 + 10' → numbers
-   parseCharges(text); // 'X charges (Y per day)'
-   ```
+The last two take files or directories; without one they read `src/content/en`.
 
-6. **Tagging utilities** (`extractAllTags`, `extractDamageTags`, etc.)
+### Failure
 
-   ```typescript
-   extractAllTags(content, sharedData, options); // Combined tag extraction
-   extractDamageTags(content, sharedData); // ['damage:fire', 'damage:necrotic']
-   extractConditionTags(content, sharedData); // ['condition:stunned', ...]
-   extractMonsterMechanicTags(abilityName, text); // ['mechanic:legendary-actions']
-   ```
+| Case | Result |
+| ---- | ------ |
+| A file does not compile | Error with file and line, non-zero exit |
+| A slot the schema does not have | Error with file and line, non-zero exit |
+| `monsters`, `heirlooms` or `materials` directory absent | Logged skip |
+| A sentence no rule reads | Counted by `metadata:coverage` |
+| A draft in `/api/metadata/preview` does not compile | Read as plain markdown, because the author is still typing |
 
-7. **File utilities** (`safeReadFile`, `safeWriteFile`, `getMatchingFiles`)
-
-   ```typescript
-   safeReadFile(filePath); // Returns content or null (no throw)
-   safeWriteFile(filePath, data); // Creates dirs, handles errors
-   getMatchingFiles(dir, pattern); // Recursive file search
-   ```
-
-8. **Performance utilities** (`startTimer`, `endTimer`)
-   ```typescript
-   startTimer(); // Begin measurement
-   endTimer(startTime, label); // Log duration and memory delta
-   ```
-
-### Generator Implementation Pattern
-
-All generators follow this TypeScript template:
+### Generator
 
 ```typescript
-// scripts/metadata/generateMyContentMetadata.ts
-import { promises as fs } from 'fs';
-import { filePathToSlug, parseTitle } from '.';
-import {
-  runGenerator,
-  runWithCli,
-  type CliOptions,
-  type SharedData,
-} from '.';
-
 /**
- * Parses one content file into metadata rows.
+ * Projects a golden record to a record of the kind.
  *
- * @param {string} filePath - Absolute path to the .mdx file
- * @param {SharedData} sharedData - Loaded shared game data
- * @returns {Promise<object | object[] | null>} Metadata row, rows, or null to skip
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {object} Metadata
  */
-async function parseMyContentFile(
+export function projectMyContent(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): Promise<object | null> {
-  const content = await fs.readFile(filePath, 'utf-8');
-  return { slug: filePathToSlug(filePath), title: parseTitle(content) };
+): object {
+  const { slug, blocks, slots, frontmatter } = golden;
+  return {
+    slug,
+    title: pageTitle(blocks),
+    range: slots.range?.text,
+    tags: applyAuthoredAspects(
+      extractAllTags(proseView(blocks), filePath, sharedData, {
+        source: sourceOfRecord(golden),
+      }),
+      frontmatter,
+    ),
+  };
 }
 
 /**
- * Runs the generator.
+ * Generates the metadata of every file of the kind.
  *
- * @param {CliOptions} options - CLI options from runWithCli
- * @returns {Promise<void>}
+ * @param {CliOptions} [options] - Generator options
+ * @returns {Promise<void>} Resolves when every file is written
  */
-async function main(options: CliOptions = {}) {
+export async function main(options: CliOptions = {}): Promise<void> {
   await runGenerator({
     name: 'My Content Metadata Generator',
     contentType: 'my-content',
-    filePattern: /\.mdx$/,
-    parseFile: parseMyContentFile,
-    processResult: (result) =>
-      result === null
-        ? { metadata: null, count: 0 }
-        : { metadata: result, count: 1 },
+    filePattern: /\.my-content\.mdx$/,
+    parseFile: goldenReader('my-content', projectMyContent),
     fileFilter: options.fileFilter,
     storage: options.storage,
-    recursive: true,
     metadataVersion: '1.0.0',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(main).catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
-}
-
-export { main, parseMyContentFile };
 ```
 
-The entrypoint guard is mandatory. Tests import generator modules; an unconditional `main()` call runs generation during the test suite.
+A projection reads slots, blocks and clauses. It does not match markdown with patterns.
+
+| Helper | Gives |
+| ------ | ----- |
+| `findComponents(blocks, 'Feature')` | Blocks of a component, at any depth |
+| `proseView(blocks, range?)` | `text`, `loose` (sentences without a clause) and `stated` (tags of the clauses), for the tag extractors |
+| `sentencesOf(blocks)`, `effectsOf(clause)`, `clauseTags(clause)` | Sentences and what their clauses state |
+| `pageTitle(blocks)`, `findImage(blocks)`, `sourceOfRecord(golden)` | Page fields |
+| `GameData`, `ItemData` | Terms of `shared-data.json` |
+
+`src/lib/metadata/` holds runtime helpers only and must not be used by generators.
 
 ### Monster Generator (`scripts/metadata/generateMonsterMetadata.ts`)
 
 **Input**: `src/content/en/monsters/*.sheet.mdx`  
-**Output**: `src/content/en/monsters/*.metadata.json`
+**Output**: `.meta/en/monsters/*.metadata.json`, with `*.golden.json` beside it
 
 **Special Handling**: Monster files can contain **multiple stat blocks** (arrays)
 
@@ -310,44 +299,7 @@ The entrypoint guard is mandatory. Tests import generator modules; an unconditio
 }
 ```
 
-**Key Parsing Functions**:
-
-```javascript
-parseStatBlock(content); // Extract size/type from "Gargantuan aberration"
-findDefenceHpSpeed(lines); // "| **Defence** | **Deflect** | **Dodge** | **Hit Points** | **Speed** |"
-parseHitPoints(line); // "**Hit Points** 780 (60d10 + 420)"
-parseSpeed(line); // "**Speed** 40 ft., fly 80 ft."
-parseAbilities(tableRows); // Parse ability score table
-parseLethality(line); // "**Lethality** 23 (50,000 XP)"
-```
-
-**Example** (from actual codebase):
-
-```mdx
-# Albedo, the Bleak Bloom
-
-_Hiisi of False Life and Eternal Growth_
-
-_Gargantuan Aberration (Hiisi), Lawful Evil_
-
-| **Defence** | **Deflect** | **Dodge** | **Hit Points** | **Speed** |
-| --------------- | ----------------- | -------------------------------------- |
-| 20 (natural)    | 780 (60d10 + 420) | 40 ft., climb 30 ft., **swim 120 ft.** |
-
-| STR     | DEX     | CON     | INT     | WIS     | CHA     |
-| ------- | ------- | ------- | ------- | ------- | ------- |
-| 24 (+7) | 14 (+2) | 24 (+7) | 20 (+5) | 26 (+8) | 28 (+9) |
-
-- **Saving Throws**: Con +14, Wis +15, Cha +16
-- **Skills**: Descry +15, Insight +15, Athletics +14
-- **Damage Resistances**: Acid, Necrotic, Psychic; Bludgeoning, Piercing, and Slashing from Nonmagical Attacks
-- **Damage Immunities**: Poison
-- **Condition Immunities**: Terrified, Paralyzed, Poisoned, Prone, Banishment
-- **Senses**: Truesight 120 ft., Tremorsense 120 ft., passive Descry 25, passive Discern 25
-- **Languages**: Empyrean; telepathy 300 ft.
-- **Lethality**: 23 (32,000 XP)
-- **Proficiency Bonus**: +7
-```
+**Reads**: the slots of `<Monster>` and `<Statlet>`, and the `<Feature>`, `<Action>`, `<Trait>` and `<Attack>` blocks under each heading ([`monster/`](../../scripts/metadata/monster/readFeatures.ts)).
 
 **Generated Metadata** (partial):
 
@@ -408,7 +360,7 @@ _Gargantuan Aberration (Hiisi), Lawful Evil_
 ### Heirloom Generator (`scripts/metadata/generateHeirloomMetadata.ts`)
 
 **Input**: `src/content/en/items/heirlooms/*.mdx`  
-**Output**: `src/content/en/items/heirlooms/*.metadata.json`
+**Output**: `.meta/en/items/heirlooms/*.metadata.json`, with `*.golden.json` beside it
 
 **Special Handling**: Single object per file (not arrays)
 
@@ -448,31 +400,7 @@ _Gargantuan Aberration (Hiisi), Lawful Evil_
 }
 ```
 
-**Key Parsing Functions**:
-
-```javascript
-parseRarityAndAttunement(italicLine); // "*Weapon (longsword), rare (requires attunement)*"
-parseWeaponProperties(content); // Extract damage, range, properties
-parseMasteryProperties(content); // Extract weapon mastery
-parseCharges(content); // "X charges (recharge Y)"
-```
-
-**Example** (from actual codebase):
-
-```mdx
-# Blackbone Crusher
-
-_Mythic Artifact (requires attunement)_  
-_Greatsword +4 (Two-Handed, Large, Unwieldy, Magical, Mastery: Push, Enhanced Sunder)_
-
-## Item Properties
-
-- **Type**: Greatsword (Two-Handed, Large, Unwieldy)
-- **Damage**: 4d8 bludgeoning + 4
-- **Range**: 25 ft. (extended whip-like reach)
-- **Weight**: 45 lbs
-  ...
-```
+**Reads**: the slots of `<Heirloom>` ([`heirloom/card.ts`](../../scripts/metadata/heirloom/card.ts)), its base (`heirloom/base.ts`) and its feature blocks.
 
 **Generated Metadata** (partial):
 
@@ -505,7 +433,7 @@ _Greatsword +4 (Two-Handed, Large, Unwieldy, Magical, Mastery: Push, Enhanced Su
 ### Spell Generator (`scripts/metadata/generateSpellMetadata.ts`)
 
 **Input**: `src/content/en/spells/*.mdx`  
-**Output**: `src/content/en/spells/*.metadata.json`
+**Output**: `.meta/en/spells/*.metadata.json`, with `*.golden.json` beside it
 
 **Special Handling**: Casting time parsed as array + raw text
 
@@ -532,14 +460,7 @@ _Greatsword +4 (Two-Handed, Large, Unwieldy, Magical, Mastery: Push, Enhanced Su
 }
 ```
 
-**Key Parsing Functions**:
-
-```javascript
-parseSpellHeader(content); // Extract level, school, quality from italic line
-parseCastingTimeToArray(text); // NEW: Extract action economy keywords
-parseComponents(line); // "**Components:** V, S, M (bat guano)"
-parseDuration(line); // Check for 'Concentration'
-```
+**Reads**: the slots of `<Spell>` ([`spellSource.ts`](../../scripts/metadata/spellSource.ts)); aspects from the frontmatter.
 
 **Casting Time Priority** (parseCastingTimeToArray):
 
@@ -548,23 +469,6 @@ parseDuration(line); // Check for 'Concentration'
 3. **Reaction** - Third priority
 4. **Time Durations** - 'minute', 'hour', 'day' etc.
 5. **Ritual** - If 'ritual' mentioned
-
-**Example** (from actual codebase):
-
-```mdx
-# Forbidden Sun
-
-This spell is not innate to any class...
-
-> **Forbidden Sun**  
-> _5th-Level Legendary Evocation_  
-> **Casting Time**: 1 action or reaction (trigger: a creature within 120 feet casts a spell or uses a magic item)  
-> **Range**: 120 feet  
-> **Components**: S  
-> **Duration**: Concentration, up to 1 minute
->
-> You summon a miniature sun that hovers in the air...
-```
 
 **Generated Metadata**:
 
@@ -633,10 +537,10 @@ const schools = ItemData.getSpellSchools(sharedData);
 **Orchestrator** (`scripts/metadata/generateMetadata.ts`):
 
 ```typescript
-// CONTENT_TYPES map: key -> { dir, pattern, generator, contentType, subType }
+// CONTENT_TYPES map: key -> { dir, pattern, generate, optional, contentType, subType }
 // Each entry names a content directory, the file pattern it owns, and the
-// generator module that parses it. Adding a content type means adding an entry.
-// Supports --type flag to run a single generator
+// main() of its generator. `optional` allows an absent directory. Adding a content type means adding an entry.
+// Supports one flag per type, such as --spells, and --file <name>
 // Supports --persist flag to also write to PostgreSQL
 ```
 
@@ -647,7 +551,7 @@ The orchestrator discovers nothing. Registration is the `CONTENT_TYPES` entry; a
 ```json
 {
   "scripts": {
-    "generate-metadata": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/generateMetadata.ts"
+    "generate-metadata": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/runMetadata.ts generate"
   }
 }
 ```
@@ -876,6 +780,6 @@ Records: a level-1 heading or a quoted heading (statlet) whose slug is in `recor
 ## Related Documentation
 
 - [Build Pipeline](./build-pipeline.md) - Pre-init stages and dependencies
-- [Metadata Library](../../scripts/metadata/index.ts) - `runGenerator`, `GameData`, parsing/tagging/file utilities
+- [Metadata Library](../../scripts/metadata/index.ts) - `runGenerator`, `GameData`, tagging/file utilities
 - [Content System](./content-system.md) - MDX structure and routing
 - [Metadata Table](./metadata-table.md) - Metadata-based table system

@@ -29,66 +29,64 @@ Suffixes in use: `.sheet.mdx`, `.heirloom.mdx`, `.spell.mdx`, `.trinket.mdx`,
 `scripts/metadata/generate{Type}Metadata.ts`
 
 ```typescript
-import { promises as fs } from 'fs';
-import { filePathToSlug, parseTitle, runGenerator, runWithCli } from '.';
-import type { CliOptions, SharedData } from '.';
+import type { SharedData, StorageAdapter } from '.';
+import { extractAllTags, runGenerator } from '.';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
+import { pageTitle, proseView } from './golden/views';
 
 /**
- * Parses one file into metadata rows.
+ * Projects a golden record to a {type} record.
  *
- * @param {string} filePath - Absolute path to the .mdx file
- * @param {SharedData} sharedData - Loaded shared game data
- * @returns {Promise<object | object[] | null>} Metadata row, rows, or null
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared data
+ * @returns {object} Metadata
  */
-async function parse{Type}File(
+export function project{Type}(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): Promise<object | null> {
-  const content = await fs.readFile(filePath, 'utf-8');
-  if (path.basename(filePath) === 'main.mdx') return null;
-  return { slug: filePathToSlug(filePath), title: parseTitle(content) };
+): object {
+  const { slug, blocks, slots } = golden;
+  return {
+    slug,
+    title: pageTitle(blocks),
+    range: slots.range?.text,
+    tags: extractAllTags(proseView(blocks), filePath, sharedData, {}),
+  };
 }
 
 /**
- * Runs the generator.
+ * Generates the metadata of every {type}.
  *
- * @param {CliOptions} options - CLI options from runWithCli
- * @returns {Promise<void>}
+ * @param {{ storage?: StorageAdapter; fileFilter?: string }} [options] - Generator options
+ * @returns {Promise<void>} Resolves when every file is written
  */
-async function main(options: CliOptions = {}) {
+export async function main(
+  options: { storage?: StorageAdapter; fileFilter?: string } = {},
+): Promise<void> {
   await runGenerator({
     name: '{Type} Metadata Generator',
     contentType: '{type}',
     filePattern: /\.{type}\.mdx$/,
-    parseFile: parse{Type}File,
-    processResult: (result) =>
-      result === null
-        ? { metadata: null, count: 0 }
-        : { metadata: result, count: 1 },
+    parseFile: goldenReader('{type}', project{Type}),
     fileFilter: options.fileFilter,
     storage: options.storage,
     recursive: true,
     metadataVersion: '1.0.0',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(main).catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
-}
-
-export { main, parse{Type}File };
 ```
 
-Imports come from `.`, never `@/lib/metadata`. The entrypoint guard is
-mandatory: tests import generator modules and an unguarded `main()` runs
-generation inside the test suite.
+Imports come from `.` and `./golden`, never `@/lib/metadata`. A projection
+reads slots, blocks and clauses; it does not match markdown with patterns. A
+module has no code that runs on import: tests import it, and the orchestrator
+calls `main`. New slots go into `SLOT_HOSTS`
+(`src/modules/library/domain/slots.ts`) first, or the command fails.
 
-`processResult` is required. Return `{ metadata: result, count: 1 }` for one row
-per file; return the array and `count: result.length` when one file emits many
-rows (monsters). Return `{ metadata: null, count: 0 }` to skip.
+`processResult` is optional. Give it when one file emits many rows (monsters):
+return the array and `count: result.length`.
 
 ## 3. Orchestrator Registration
 
@@ -99,7 +97,7 @@ const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
   {type}: {
     dir: 'src/content/en/{dir}',
     pattern: /\.{type}\.mdx$/,
-    generator: 'generate{Type}Metadata.ts',
+    generate: generate{Type},
     contentType: '{type}',
     subType: '{subType}',
   },

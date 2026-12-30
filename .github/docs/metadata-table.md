@@ -442,7 +442,7 @@ Tables automatically respond to light/dark theme changes via `html[data-theme=".
 1. **Generate Metadata**: Run metadata generation during build
    ```bash
    npm run generate-metadata                              # All types
-   npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/generateMonsterMetadata.ts --file ancient-dragon.sheet.mdx
+   npm run generate-metadata -- --monsters --file ancient-dragon.sheet.mdx
    ```
 
 2. **Create main.mdx**: Add index file with table component
