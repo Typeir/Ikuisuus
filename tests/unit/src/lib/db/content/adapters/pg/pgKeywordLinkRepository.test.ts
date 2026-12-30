@@ -42,7 +42,7 @@ afterEach(() => {
 });
 
 /** Every file-level table carrying the shard columns. */
-const TABLE_COUNT = 10;
+const TABLE_COUNT = 11;
 
 /** Defines a shard. */
 const PRODUCER = {

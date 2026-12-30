@@ -19,6 +19,7 @@ export type ContentType =
   | 'heirlooms'
   | 'spells'
   | 'trinkets'
+  | 'materials'
   | 'bloodlines'
   | 'vocations'
   | 'specializations';

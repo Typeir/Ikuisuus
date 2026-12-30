@@ -66,6 +66,17 @@
       "weight": "Weight"
     }
   },
+  "materials": {
+    "noMaterials": "No materials found.",
+    "columns": {
+      "name": "Name",
+      "form": "Form",
+      "quality": "Quality",
+      "availability": "Availability",
+      "price": "Price",
+      "burden": "Burden"
+    }
+  },
   "feats": {
     "noFeats": "No feats found.",
     "columns": {

@@ -13,5 +13,6 @@ export { MonsterTable } from './presentation/MonsterTable';
 export { SpellTable } from './presentation/SpellTable';
 export { SpellTableSkeleton } from './presentation/SpellTableSkeleton';
 export { TrinketTable } from './presentation/TrinketTable';
+export { MaterialTable } from './presentation/MaterialTable';
 export { useSpellColumns } from './presentation/useSpellColumns';
 

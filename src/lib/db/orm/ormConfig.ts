@@ -44,6 +44,7 @@ import {
     SpellComponentEmbed,
     SpellEntity,
     SpellListEntity,
+    MaterialEntity,
     TrinketEntity,
     TrinketSavingThrowEmbed,
     VocationEntity,

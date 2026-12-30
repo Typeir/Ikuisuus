@@ -37,6 +37,8 @@ const SUPPLEMENTARY_STATEMENTS: string[] = [
      ON spells USING GIN (tags)`,
   `CREATE INDEX IF NOT EXISTS trinkets_tags_gin_idx
      ON trinkets USING GIN (tags)`,
+  `CREATE INDEX IF NOT EXISTS materials_tags_gin_idx
+     ON materials USING GIN (tags)`,
   `CREATE INDEX IF NOT EXISTS bloodlines_tags_gin_idx
      ON bloodlines USING GIN (tags)`,
   `CREATE INDEX IF NOT EXISTS bloodline_boons_bloodline_id_idx

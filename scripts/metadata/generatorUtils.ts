@@ -78,6 +78,7 @@ const CONTENT_PATHS: Record<string, string[]> = {
   heirlooms: ['src', 'content', 'en', 'items', 'heirlooms'],
   spells: ['src', 'content', 'en', 'spells'],
   trinkets: ['src', 'content', 'en', 'items', 'trinkets'],
+  materials: ['src', 'content', 'en', 'items', 'materials'],
   bloodlines: ['src', 'content', 'en', 'character-creation', 'bloodlines'],
   vocations: ['src', 'content', 'en', 'character-creation', 'vocations'],
   specializations: ['src', 'content', 'en', 'character-creation', 'vocations'],
@@ -113,6 +114,7 @@ export function getMetaSubdir(contentType: string): string {
     heirlooms: path.join('items', 'heirlooms'),
     spells: 'spells',
     trinkets: path.join('items', 'trinkets'),
+    materials: path.join('items', 'materials'),
     bloodlines: path.join('character-creation', 'bloodlines'),
     vocations: path.join('character-creation', 'vocations'),
     specializations: path.join(

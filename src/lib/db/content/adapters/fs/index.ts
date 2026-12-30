@@ -17,6 +17,7 @@ export { fsMonsterRepository } from './fsMonsterRepository';
 export { fsSpecializationRepository } from './fsSpecializationRepository';
 export { fsSpellRepository } from './fsSpellRepository';
 export { fsTrinketRepository } from './fsTrinketRepository';
+export { fsMaterialRepository } from './fsMaterialRepository';
 export { fsVocationRepository } from './fsVocationRepository';
 export { readMetadataFiles } from './readMetadataFiles';
 

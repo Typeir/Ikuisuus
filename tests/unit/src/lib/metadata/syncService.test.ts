@@ -23,6 +23,7 @@ vi.mock('@/lib/db/orm/entities', () => ({
   SpecializationEntity: class {},
   SpellEntity: class {},
   SpellListEntity: class {},
+  MaterialEntity: class {},
   TrinketEntity: class {},
   VocationEntity: class {},
   WorldEntity: class {},

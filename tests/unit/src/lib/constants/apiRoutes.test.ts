@@ -22,7 +22,7 @@ describe('ApiRoutes', () => {
 
     it('should have correct number of routes', () => {
       const routeCount = Object.keys(ApiRoutes).length;
-      expect(routeCount).toBe(6);
+      expect(routeCount).toBe(7);
     });
   });
 

@@ -31,7 +31,7 @@ The labs layout builds the navigation tree from the routes with `labsTree` and r
 - A page compiles through the library's `compileStatic`, so keywords, dice, units and library links work as they do in content.
 - Write a link to another labs page as `/labs/...` with no locale. The compiler adds the locale of the request.
 - Elements come from `labsComponents`: the library set, then `proseComponents`, then `economyComponents`, then `treesComponents`. A name has one owner; a test fails on a second.
-- Prose elements are shared by every lab: `Lede`, `Small`, `Faint`, `Quote`, `Ruled`, `Draft`, `Flag`, `Note`, in `src/modules/labs/presentation/prose`. Do not add a lab-local copy. A component that needs the class and not the element imports `prose.module.scss`.
+- Prose elements are shared by every lab: `Lede`, `Small`, `Faint`, `Quote`, `Ruled`, `Proposed`, `Flag`, `Note`, in `src/modules/labs/presentation/prose`. Do not add a lab-local copy. A component that needs the class and not the element imports `prose.module.scss`.
 - Numbers, tables and labels live in the MDX. A component holds no content.
 - A client component ships in a public chunk. Pass admin-only text to it as props or children from the MDX.
 

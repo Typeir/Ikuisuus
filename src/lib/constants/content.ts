@@ -24,6 +24,7 @@ export const CONTENT_SUFFIXES = [
   '.list',
   '.heirloom',
   '.trinket',
+  '.material',
   '.bloodline',
   '.lore',
   '.spell',

@@ -18,6 +18,7 @@ const PATH_VARIANTS = [
   '.sheet.mdx',
   '.heirloom.mdx',
   '.trinket.mdx',
+  '.material.mdx',
   '.md',
 ] as const;
 

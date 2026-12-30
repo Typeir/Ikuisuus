@@ -297,4 +297,4 @@ export const CLAUSE_BREAK = /[.;!?\n]/;
  * A markdown link that cites another content entity.
  */
 export const ENTITY_CITATION =
-  /\[([^\]]*)\]\((?:[^)]*\/)?(?:spells|monsters|heirlooms|trinkets|feats|bloodlines|vocations|specializations)\/[^)]*\)/gi;
+  /\[([^\]]*)\]\((?:[^)]*\/)?(?:spells|monsters|heirlooms|trinkets|materials|feats|bloodlines|vocations|specializations)\/[^)]*\)/gi;

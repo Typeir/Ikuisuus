@@ -76,7 +76,8 @@ export function costOf(
   const charm = levels > 0 ? n * materialOf(c, levels) : 0;
   const enchanted = item * surplus ** levels + charm;
   const stones = Object.values(choice.gems);
-  const socketed = enchanted * surplus ** stones.length;
+  const setting = stones.length > 0 ? n * materialOf(c, stones.length) : 0;
+  const socketed = enchanted * surplus ** stones.length + setting;
   const jewels = stones.reduce((sum, q) => sum + jewel * materialOf(c, q), 0);
   return {
     steps: [
@@ -87,7 +88,7 @@ export function costOf(
       [`${stones.length} jewels`, socketed + jewels],
     ],
     bought: socketed + jewels,
-    crafted: inputs + body + charm + jewels,
+    crafted: inputs + body + charm + setting + jewels,
     gathered: inputs,
     dc: rung.dc ?? 0,
   };

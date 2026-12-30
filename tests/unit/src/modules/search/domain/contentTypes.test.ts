@@ -27,6 +27,7 @@ const EXPECTED_TYPES: SearchContentType[] = [
   'heirlooms',
   'spells',
   'trinkets',
+  'materials',
   'bloodlines',
   'vocations',
   'specializations',

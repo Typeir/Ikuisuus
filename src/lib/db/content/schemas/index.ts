@@ -38,6 +38,7 @@ export type {
 
 export type { DraftInput, DraftMetadata, DraftStatus } from './draftMetadata';
 export type { TrinketIndexEntry, TrinketMetadata } from './trinketMetadata';
+export type { MaterialIndexEntry, MaterialMetadata } from './materialMetadata';
 
 export type {
     AlwaysPreparedSpells,

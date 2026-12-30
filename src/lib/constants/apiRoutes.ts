@@ -25,6 +25,8 @@ export enum ApiRoutes {
 
   /** Trinkets metadata endpoint */
   Trinkets = '/api/trinkets',
+  /** Materials metadata endpoint */
+  Materials = '/api/materials',
 
   /** Find nearest route for 404 suggestions */
   FindNearestRoute = '/api/find-nearest-route',

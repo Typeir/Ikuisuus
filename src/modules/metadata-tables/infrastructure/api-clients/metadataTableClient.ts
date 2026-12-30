@@ -42,3 +42,14 @@ export function fetchHeirloomMetadata<T>(locale: string): Promise<T[]> {
 export function fetchTrinketMetadata<T>(locale: string): Promise<T[]> {
   return fetcher<T[]>(`/api/trinkets?locale=${locale}`);
 }
+
+/**
+ * Fetches material metadata rows for the given locale.
+ *
+ * @template T
+ * @param {string} locale - Current locale
+ * @returns {Promise<T[]>} Material metadata rows
+ */
+export function fetchMaterialMetadata<T>(locale: string): Promise<T[]> {
+  return fetcher<T[]>(`/api/materials?locale=${locale}`);
+}

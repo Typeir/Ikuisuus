@@ -19,6 +19,7 @@ import Feat from './feat/Feat';
 import Feature, { Action, Attack, Curse, Pool, Trait } from './feature/Feature';
 import Heirloom, { Trinket } from './item/Heirloom';
 import Lore from './utils/Lore';
+import Material from './item/Material';
 import Monster from './monster/Monster';
 import Overcast from './spell/Overcast';
 import Statlet from './item/Statlet';
@@ -44,6 +45,7 @@ export const slotComponents: Record<string, unknown> = {
   Attack,
   Spell,
   Trinket,
+  Material,
   Monster,
   Vocation,
   Specialization,

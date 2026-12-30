@@ -13,6 +13,7 @@ import { parseHeirloomSource } from './generateHeirloomMetadata';
 import { parseMonsterSource } from './generateMonsterMetadata';
 import { parseSpellSource } from './generateSpellMetadata';
 import { parseTrinketSource } from './generateTrinketMetadata';
+import { parseMaterialSource } from './generateMaterialMetadata';
 import { parseTitle } from './parsingUtils';
 import type { SharedData } from './sharedData';
 import { applyAuthoredAspects, extractAllTags } from './taggingUtils';
@@ -26,6 +27,7 @@ export type SourceContentKind =
   | 'heirloom'
   | 'spell'
   | 'trinket'
+  | 'material'
   | 'generic';
 
 /**
@@ -48,6 +50,7 @@ const DECLARED_EXTRACTORS: Readonly<Record<string, SourceContentKind>> = {
   heirloom: 'heirloom',
   spell: 'spell',
   trinket: 'trinket',
+  material: 'material',
 };
 
 /**
@@ -59,6 +62,7 @@ const CONTENT_TYPE_KINDS: Readonly<Record<string, SourceContentKind>> = {
   heirlooms: 'heirloom',
   spells: 'spell',
   trinkets: 'trinket',
+  materials: 'material',
 };
 
 /**
@@ -70,6 +74,7 @@ const FALLBACK_PATHS: Readonly<Record<SourceContentKind, string>> = {
   heirloom: 'src/content/en/heirlooms/untitled.heirloom.mdx',
   spell: 'src/content/en/spells/untitled.mdx',
   trinket: 'src/content/en/trinkets/untitled.trinket.mdx',
+  material: 'src/content/en/items/materials/untitled.material.mdx',
   generic: 'src/content/en/untitled.mdx',
 };
 
@@ -84,6 +89,7 @@ export function kindOfPath(filePath: string): SourceContentKind {
   if (normalized.endsWith('.sheet.mdx')) return 'monster';
   if (normalized.endsWith('.heirloom.mdx')) return 'heirloom';
   if (normalized.endsWith('.trinket.mdx')) return 'trinket';
+  if (normalized.endsWith('.material.mdx')) return 'material';
   if (normalized.includes('/spells/') && normalized.endsWith('.mdx')) {
     return 'spell';
   }
@@ -140,6 +146,10 @@ export function parseMetadataFromSource(
       return { kind, records: [parseSpellSource(raw, filePath, sharedData)] };
     case 'trinket': {
       const record = parseTrinketSource(raw, filePath, sharedData);
+      return { kind, records: record ? [record] : [] };
+    }
+    case 'material': {
+      const record = parseMaterialSource(raw, filePath, sharedData);
       return { kind, records: record ? [record] : [] };
     }
     default: {

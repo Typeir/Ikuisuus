@@ -82,7 +82,9 @@
     "damageThreshold": "Damage Threshold",
     "stability": "Stability",
     "poise": "Poise",
-    "material": "Material"
+    "material": "Material",
+    "form": "Form",
+    "availability": "Availability"
   },
   "heirloom": {
     "kind": "Heirloom",
@@ -148,6 +150,21 @@
   },
   "trinket": {
     "requiresAttunement": "requires attunement"
+  },
+  "material": {
+    "chartTitle": "Quality grades, with the lowest Lethality that drops each",
+    "lethality": "Lethality",
+    "drops": "Drops from",
+    "tiers": "Tiers {from} to {to}",
+    "tier": "Tier {from}",
+    "grades": {
+      "mundane": "Mundane",
+      "enhanced": "Enhanced",
+      "superior": "Superior",
+      "supreme": "Supreme",
+      "perfected": "Perfected",
+      "true": "True"
+    }
   },
   "feat": {
     "repeatable": "repeatable",

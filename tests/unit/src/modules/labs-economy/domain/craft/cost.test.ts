@@ -73,7 +73,7 @@ describe('costOf', () => {
     expect(cost.bought).toBeCloseTo(1.56, 2);
   });
 
-  it('matches the quality page for an Enhanced longsword, +1 and one socket', () => {
+  it('prices an Enhanced longsword at +1, and one socket with its materials', () => {
     expect(price({ rung: 'Enhanced' }).bought).toBeCloseTo(46.68, 1);
     expect(
       price({ rung: 'Enhanced', enchants: { Keen: 1 } }).bought,
@@ -90,9 +90,9 @@ describe('costOf', () => {
       '1 sockets',
       '1 jewels',
     ]);
-    expect(full.steps[3][1]).toBeCloseTo(546.12, 1);
-    expect(full.bought).toBeCloseTo(546.12 + 21, 1);
-    expect(full.crafted).toBeCloseTo(1.56 + 42 + 42 + 21, 1);
+    expect(full.steps[3][1]).toBeCloseTo(546.12 + 42, 1);
+    expect(full.bought).toBeCloseTo(546.12 + 42 + 21, 1);
+    expect(full.crafted).toBeCloseTo(1.56 + 42 + 42 + 42 + 21, 1);
     expect(full.gathered).toBeCloseTo(1.56, 2);
   });
 

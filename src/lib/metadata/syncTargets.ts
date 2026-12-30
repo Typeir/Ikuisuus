@@ -16,6 +16,7 @@ import {
   RuleEntity,
   SpecializationEntity,
   SpellEntity,
+  MaterialEntity,
   TrinketEntity,
   VocationEntity,
   WorldEntity,
@@ -67,6 +68,11 @@ export const SYNC_TARGETS: Readonly<Record<string, SyncTarget>> = {
   [ContentType.Trinkets]: {
     entityClass: TrinketEntity,
     subdir: join('items', 'trinkets'),
+    readRecords: readMetadataFiles,
+  },
+  [ContentType.Materials]: {
+    entityClass: MaterialEntity,
+    subdir: join('items', 'materials'),
     readRecords: readMetadataFiles,
   },
   [ContentType.Bloodlines]: {

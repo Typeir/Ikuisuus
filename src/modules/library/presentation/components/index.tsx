@@ -16,6 +16,7 @@ import {
     FilteredSpellTable,
     HeirloomTable,
     LethalityTable,
+    MaterialTable,
     MonsterTable,
     SpellTable,
     TrinketTable,
@@ -27,6 +28,7 @@ import BlendedImage from './BlendedImage';
 import ClearFloats from './ClearFloats';
 import Collapsible from './Collapsible';
 import DiceRoll from './DiceRoll';
+import Draft from './Draft';
 import FlexRenderer from './FlexRenderer';
 import FloatedContainer from './FloatedContainer';
 import { HashNavigationProvider } from './HashNavigationProvider';
@@ -49,6 +51,7 @@ export const components = {
   BlendedImage,
   Collapsible,
   DiceRoll,
+  Draft,
   Keyword,
   Unit,
   UnitSwitcher,

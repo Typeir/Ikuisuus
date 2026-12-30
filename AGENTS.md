@@ -14,6 +14,7 @@ Next.js site for the Damocles tabletop rules and world. The MDX content is the `
 | No `: any` and no `as any`. Where a type or `unknown` cannot work, put `/* paw:gate:antipatterns:any-type ignore-nextline */` (or `:force-cast`) above the line and the reason in the JSDoc | — | `health:check` and the commit gate. They do not see `any` as a type argument |
 | Entities use the `Orm*` decorators from `src/lib/db/orm/schema`, never MikroORM's own: class names are minified | — | The compiler requires `type` and `entity`. `health:check` and the commit gate reject the import |
 | A database failure returns an error status, never an empty `200` | — | None |
+| Text you write into `src/content` goes inside `<Draft source="...">`, in Simplified Technical English, from a ruling. A rename, deletion, move or listed replacement needs none | [Draft Text](.github/docs/draft-text.md) | None |
 | Pre-existing errors? Fix anyway. | — | `health:check` 0 critical |
 
 ## Commands
@@ -39,7 +40,7 @@ Read the row before changing that area. Full list: [.github/docs](.github/docs/R
 | ---- | --- |
 | `scripts/build`, `scripts/assets`, `pre-init` | [Build Pipeline](.github/docs/build-pipeline.md) |
 | `scripts/metadata`, `src/app/api` | [Metadata Generation](.github/docs/metadata-generation.md), [Metadata Table](.github/docs/metadata-table.md) |
-| `src/content`, `messages`, routing | [Content System](.github/docs/content-system.md), [MDX Format](.github/instructions/mdx-content.instructions.md), [Damocles Authoring](.github/instructions/damocles-authoring.instructions.md) |
+| `src/content`, `messages`, routing | [Content System](.github/docs/content-system.md), [MDX Format](.github/instructions/mdx-content.instructions.md), [Damocles Authoring](.github/instructions/damocles-authoring.instructions.md), [Draft Text](.github/docs/draft-text.md) |
 | Keywords, content linter | [Keywords](.github/docs/keyword-system.md), [Content Lint](.github/docs/content-lint.md) |
 | `globals.scss`, themes | [Theme System](.github/docs/theme-system.md) |
 | `src/modules/world-sim` | [World Sim](.github/docs/world-sim-module.md) |

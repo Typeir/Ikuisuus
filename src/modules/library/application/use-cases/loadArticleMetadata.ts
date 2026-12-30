@@ -16,6 +16,7 @@ import { monsterRepository } from '@/lib/db/content/repositories/monsterReposito
 import { specializationRepository } from '@/lib/db/content/repositories/specializationRepository';
 import { spellRepository } from '@/lib/db/content/repositories/spellRepository';
 import { trinketRepository } from '@/lib/db/content/repositories/trinketRepository';
+import { materialRepository } from '@/lib/db/content/repositories/materialRepository';
 import { vocationRepository } from '@/lib/db/content/repositories/vocationRepository';
 import { logger } from '@/lib/logging/logger';
 import { toPlainMeasure } from '@/lib/units/nativeMeasure';
@@ -80,6 +81,12 @@ const KINDS: ContentKind[] = [
     contentType: 'trinkets',
     shardKeys: [],
     load: (locale, slug) => trinketRepository.getBySlug(locale, slug),
+  },
+  {
+    prefix: ['items', 'materials'],
+    contentType: 'materials',
+    shardKeys: [],
+    load: (locale, slug) => materialRepository.getBySlug(locale, slug),
   },
   {
     prefix: ['character-creation', 'feats'],

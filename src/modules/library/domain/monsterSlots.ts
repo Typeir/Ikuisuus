@@ -38,7 +38,7 @@ export const MONSTER_SLOTS = {
   senses: 'Senses',
   languages: 'Languages',
   damageThreshold: 'DamageThreshold',
-  material: 'Material',
+  material: 'MadeOf',
   saveDc: 'SaveDc',
   lethality: 'Lethality',
   xp: 'Xp',

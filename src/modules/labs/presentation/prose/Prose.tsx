@@ -93,7 +93,7 @@ export const Ruled = ({
  * @param {TaggedProseProps} props - Tag and text.
  * @returns {React.ReactElement} The callout.
  */
-export const Draft = ({
+export const Proposed = ({
   tag,
   children,
 }: TaggedProseProps): React.ReactElement => (
@@ -133,7 +133,7 @@ export const proseComponents: Record<string, unknown> = {
   Faint,
   Quote,
   Ruled,
-  Draft,
+  Proposed,
   Flag,
   Note,
   Disclosure,

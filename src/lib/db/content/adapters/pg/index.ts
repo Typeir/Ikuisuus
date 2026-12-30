@@ -17,5 +17,6 @@ export { pgMonsterRepository } from './pgMonsterRepository';
 export { pgSpecializationRepository } from './pgSpecializationRepository';
 export { pgSpellRepository } from './pgSpellRepository';
 export { pgTrinketRepository } from './pgTrinketRepository';
+export { pgMaterialRepository } from './pgMaterialRepository';
 export { pgVocationRepository } from './pgVocationRepository';
 

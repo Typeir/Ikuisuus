@@ -32,6 +32,8 @@ export { spellRepository } from './spellRepository';
 export type { SpellRepository } from './spellRepository';
 export { trinketRepository } from './trinketRepository';
 export type { TrinketRepository } from './trinketRepository';
+export { materialRepository } from './materialRepository';
+export type { MaterialRepository } from './materialRepository';
 export { vocationRepository } from './vocationRepository';
 export type { VocationRepository } from './vocationRepository';
 export { worldRepository } from './worldRepository';

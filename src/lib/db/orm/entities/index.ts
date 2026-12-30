@@ -48,6 +48,7 @@ export {
 } from './SpellEntity';
 export { RuleEntity } from './RuleEntity';
 export { TrinketEntity, TrinketSavingThrowEmbed } from './TrinketEntity';
+export { MaterialEntity } from './MaterialEntity';
 export { UserEntity } from './UserEntity';
 export { WorldEntity } from './WorldEntity';
 export {

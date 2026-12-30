@@ -16,6 +16,7 @@ export const CONTENT_SUBDIRS = {
   heirlooms: 'items/heirlooms',
   spells: 'spells',
   trinkets: 'items/trinkets',
+  materials: 'items/materials',
   bloodlines: 'character-creation/bloodlines',
   vocations: 'character-creation/vocations',
   specializations: 'character-creation/vocations',

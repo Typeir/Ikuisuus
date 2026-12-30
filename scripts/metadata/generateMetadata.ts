@@ -64,6 +64,13 @@ const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
     contentType: 'trinket',
     subType: 'consumable',
   },
+  materials: {
+    dir: 'src/content/en/items/materials',
+    pattern: /\.material\.mdx$/,
+    generator: 'generateMaterialMetadata.ts',
+    contentType: 'material',
+    subType: 'reagent',
+  },
   bloodlines: {
     dir: 'src/content/en/character-creation/bloodlines',
     pattern: /\.bloodline\.mdx$/,
@@ -165,6 +172,7 @@ class MetadataOrchestrator {
         types.push('heirlooms');
       if (arg === '--spells' || arg === '--spell') types.push('spells');
       if (arg === '--trinkets' || arg === '--trinket') types.push('trinkets');
+      if (arg === '--materials' || arg === '--material') types.push('materials');
       if (arg === '--bloodlines' || arg === '--bloodline')
         types.push('bloodlines');
       if (arg === '--vocations' || arg === '--vocation')

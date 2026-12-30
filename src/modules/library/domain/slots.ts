@@ -9,6 +9,7 @@
  */
 
 import { BLOODLINE_SLOT_NAMES, BLOODLINE_SLOTS, type BloodlineSlotName } from './bloodlineSlots';
+import { MATERIAL_SLOT_NAMES, MATERIAL_SLOTS, type MaterialSlotName } from './materialSlots';
 import { MONSTER_SLOT_NAMES, MONSTER_SLOTS, type MonsterSlotName } from './monsterSlots';
 
 /**
@@ -203,7 +204,8 @@ export type SlotName =
   | VocationSlotName
   | BloodlineSlotName
   | FeatSlotName
-  | AttackSlotName;
+  | AttackSlotName
+  | MaterialSlotName;
 
 /**
  * Every authored element name.
@@ -217,7 +219,8 @@ export type SlotElementName =
   | (typeof VOCATION_SLOTS)[VocationSlotName]
   | (typeof BLOODLINE_SLOTS)[BloodlineSlotName]
   | (typeof FEAT_SLOTS)[FeatSlotName]
-  | (typeof ATTACK_SLOTS)[AttackSlotName];
+  | (typeof ATTACK_SLOTS)[AttackSlotName]
+  | (typeof MATERIAL_SLOTS)[MaterialSlotName];
 
 /**
  * A slot value as MDX hands it to the parent
@@ -242,6 +245,7 @@ export const SLOT_ELEMENT_NAMES: Record<SlotName, SlotElementName> = {
   ...BLOODLINE_SLOTS,
   ...FEAT_SLOTS,
   ...ATTACK_SLOTS,
+  ...MATERIAL_SLOTS,
 };
 
 /**
@@ -313,6 +317,7 @@ export const SLOT_NAMES: SlotName[] = [
     ...BLOODLINE_SLOT_NAMES,
     ...FEAT_SLOT_NAMES,
     ...ATTACK_SLOT_NAMES,
+    ...MATERIAL_SLOT_NAMES,
   ]),
 ];
 
@@ -347,9 +352,11 @@ export const SLOT_HOSTS: Readonly<
   Bloodline: BLOODLINE_SLOTS,
   Feat: FEAT_SLOTS,
   Attack: ATTACK_SLOTS,
+  Material: MATERIAL_SLOTS,
 };
 
 export { SLOT_LABEL_OVERRIDES, slotLabelKey } from './slotLabels';
+export { MATERIAL_SLOTS, MATERIAL_SLOT_NAMES, type MaterialSlotName } from './materialSlots';
 export { BLOODLINE_SLOTS, BLOODLINE_SLOT_NAMES, BLOODLINE_TABLES, type BloodlineSlotName } from './bloodlineSlots';
 export {
   ABILITY_SLOTS,

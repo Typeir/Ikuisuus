@@ -20,6 +20,7 @@ vi.mock('@/lib/db/orm/entities', () => ({
   RuleEntity: class RuleEntity {},
   SpecializationEntity: class SpecializationEntity {},
   SpellEntity: class SpellEntity {},
+  MaterialEntity: class MaterialEntity {},
   TrinketEntity: class TrinketEntity {},
   VocationEntity: class VocationEntity {},
   WorldEntity: class WorldEntity {},
@@ -37,6 +38,7 @@ describe('SYNC_TARGETS', () => {
     [ContentType.Heirlooms, 'HeirloomEntity', join('items', 'heirlooms')],
     [ContentType.Spells, 'SpellEntity', 'spells'],
     [ContentType.Trinkets, 'TrinketEntity', join('items', 'trinkets')],
+    [ContentType.Materials, 'MaterialEntity', join('items', 'materials')],
     [
       ContentType.Bloodlines,
       'BloodlineEntity',

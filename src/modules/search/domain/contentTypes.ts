@@ -27,7 +27,7 @@ export const SEARCH_EXCLUDED_TYPES = [
  * Union of all searchable content types
  *
  * @typedef {(
- *   | 'monsters' | 'heirlooms' | 'spells' | 'trinkets' | 'bloodlines'
+ *   | 'monsters' | 'heirlooms' | 'spells' | 'trinkets' | 'materials' | 'bloodlines'
  *   | 'vocations' | 'specializations' | 'feats' | 'world' | 'rules'
  * )} SearchContentType
  */
@@ -83,6 +83,12 @@ export const CONTENT_TYPE_META: Record<SearchContentType, ContentTypeMeta> = {
     icon: 'FlaskConical',
     colorTokenKey: '--search-type-trinket',
     urlSegment: CONTENT_SUBDIRS.trinkets,
+  },
+  materials: {
+    label: 'Materials',
+    icon: 'Shapes',
+    colorTokenKey: '--search-type-trinket',
+    urlSegment: CONTENT_SUBDIRS.materials,
   },
   bloodlines: {
     label: 'Bloodlines',

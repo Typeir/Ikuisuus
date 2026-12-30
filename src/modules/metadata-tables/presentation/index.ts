@@ -14,5 +14,6 @@ export { MonsterTable } from './MonsterTable';
 export { SpellTable } from './SpellTable';
 export { SpellTableSkeleton } from './SpellTableSkeleton';
 export { TrinketTable } from './TrinketTable';
+export { MaterialTable } from './MaterialTable';
 export { useSpellColumns } from './useSpellColumns';
 

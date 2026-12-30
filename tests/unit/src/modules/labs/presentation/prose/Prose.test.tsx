@@ -12,7 +12,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import {
-  Draft,
+  Proposed,
   Faint,
   Flag,
   Lede,
@@ -46,9 +46,9 @@ describe('Prose', () => {
     const { container } = render(
       <>
         <Ruled tag='Ruled 7 Dec'>Rule.</Ruled>
-        <Draft tag='Claude'>Draft.</Draft>
+        <Proposed tag='Claude'>Draft.</Proposed>
         <Ruled>Bare rule.</Ruled>
-        <Draft>Bare draft.</Draft>
+        <Proposed>Bare draft.</Proposed>
         <Flag>Flag.</Flag>
         <Note>Note.</Note>
       </>,
@@ -68,7 +68,7 @@ describe('Prose', () => {
       Faint,
       Quote,
       Ruled,
-      Draft,
+      Proposed,
       Flag,
       Note,
       Disclosure,

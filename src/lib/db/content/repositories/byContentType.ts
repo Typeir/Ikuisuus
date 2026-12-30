@@ -21,6 +21,7 @@ import { ruleRepository } from './ruleRepository';
 import { specializationRepository } from './specializationRepository';
 import { spellRepository } from './spellRepository';
 import { trinketRepository } from './trinketRepository';
+import { materialRepository } from './materialRepository';
 import { vocationRepository } from './vocationRepository';
 import { worldRepository } from './worldRepository';
 
@@ -48,6 +49,7 @@ export const REPOSITORIES_BY_TYPE: Record<
   specializations: specializationRepository,
   spells: spellRepository,
   trinkets: trinketRepository,
+  materials: materialRepository,
   vocations: vocationRepository,
   world: worldRepository,
 };

@@ -19,6 +19,7 @@ import { RuleEntity } from '@/lib/db/orm/entities/RuleEntity';
 import { SpecializationEntity } from '@/lib/db/orm/entities/SpecializationEntity';
 import { SpellEntity } from '@/lib/db/orm/entities/SpellEntity';
 import { TrinketEntity } from '@/lib/db/orm/entities/TrinketEntity';
+import { MaterialEntity } from '@/lib/db/orm/entities/MaterialEntity';
 import { VocationEntity } from '@/lib/db/orm/entities/VocationEntity';
 import { WorldEntity } from '@/lib/db/orm/entities/WorldEntity';
 import { getEM } from '@/lib/db/orm/orm';
@@ -41,6 +42,7 @@ const ENTITIES = [
   SpecializationEntity,
   SpellEntity,
   TrinketEntity,
+  MaterialEntity,
   VocationEntity,
   WorldEntity,
 ] as unknown as EntityClass<KeywordLinkRow>[];

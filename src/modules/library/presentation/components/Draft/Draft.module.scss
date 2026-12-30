@@ -1,0 +1,13 @@
+/**
+ * @fileoverview Styles for text an agent wrote that the author has not accepted.
+ */
+
+.draft {
+  outline: var(--border-width-xs) dashed var(--color-accent);
+  outline-offset: 0.15rem;
+
+  &:has(> :is(p, ul, ol, div, table, blockquote, h2, h3, h4, h5, h6)) {
+    display: block;
+    margin-block: 0.75rem;
+  }
+}
