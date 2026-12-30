@@ -26,40 +26,45 @@ contentType: monsters
 ---
 
 # Sample Creature
-_Medium Beast, Neutral_
 
-| **Armor Class** | **Hit Points** | **Speed** |
-| ---------------- | -------------- | ---------- |
-| 10 (natural) | 10 ([% 2d8 +1 %]) | [= 6 stride =] |
-
-| STR | DEX | CON | INT | WIS | CHA |
-| --- | --- | --- | --- | --- | --- |
-| 10 (+0) | 10 (+0) | 10 (+0) | 10 (+0) | 10 (+0) | 10 (+0) |
-
-- **Saving Throws**: None
-- **Damage Resistances**: None
-- **Damage Immunities**: None
-- **Damage Vulnerabilities**: None
-- **Condition Immunities**: None
-- **Senses**: passive Perception 10
-- **Languages**: None
-- **Lethality**: 1 (200 XP)
-- **Tier Bonus**: +2
-
----
+<Monster
+  size="Medium"
+  type="Beast"
+  alignment="Neutral"
+  defence="10 (natural)"
+  hitPoints="10 ([% 2d8 +1 %])"
+  speed="[= 6 stride =]"
+  str="0"
+  dex="0"
+  con="0"
+  wis="0"
+  cha="0"
+  senses="passive Descry 10"
+  lethality="1"
+  xp="200"
+  tierBonus="+2">
 
 ## Traits
 
+<Trait>
+
 #### Lorem Ipsum
+
 ${LOREM}
 
----
+</Trait>
 
-## Actions
+## Attacks
+
+<Attack accuracy="+2" range="[= 1 stride =]">
 
 #### Lorem Strike
-_Melee Weapon Attack:_ +2 to hit, reach [= 1 stride =], one target.
-_Hit:_ 3 ([% 1d4 +1 bludgeoning %]).
+
+On a hit, 3 ([% 1d4 +1 bludgeoning %]).
+
+</Attack>
+
+</Monster>
 `;
 
 const HEIRLOOM = `---
@@ -69,25 +74,25 @@ contentType: heirlooms
 
 # Sample Heirloom
 
-_Common (requires attunement)_
-_Longsword +0 (Versatile)_
+<Heirloom
+  rarity="common"
+  attunement="required"
+  base="Longsword"
+  damage="[% 1d8 slashing %]"
+  versatile="[% 1d10 %]"
+  burden="[= 2 burden =]">
 
 ${LOREM}
 
----
+<Feature>
 
-## Item Properties
+#### Lorem Feature
 
-- **Type**: Longsword (Martial, Versatile)
-- **Damage**: [% 1d8 slashing %] ([% 1d10 %])
-- **Weight**: [= 2 burden =]
+${LOREM}
 
----
+</Feature>
 
-## Special Features
-
-- **Lorem Feature**:
-  ${LOREM}
+</Heirloom>
 `;
 
 const SPELL = `---
@@ -126,14 +131,12 @@ contentType: trinkets
 ---
 
 # Sample Trinket
-Adventuring Gear
+
+<Trinket category="Adventuring Gear" burden="[= 1 burden =]">
 
 ${LOREM}
 
-**Damage**: —
-**Properties**: None
-**Range**: —
-**Weight**: [= 1 burden =].
+</Trinket>
 `;
 
 const RULE = `---

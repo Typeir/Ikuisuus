@@ -31,7 +31,7 @@ export function wordsOf(text: string, tokens: readonly ProseToken[]): string {
 /**
  * Collects the damage, conditions and saves a run of tokens states.
  *
- * @description A negation covers the rest of its part of the sentence.
+ * @description A negation covers the rest of its part of the sentence, and a condition after `already` is one the target has.
  *
  * @param {string} text - Text of the unit
  * @param {readonly ProseToken[]} tokens - Tokens in order
@@ -43,6 +43,7 @@ export function effectOf(
 ): EffectTerm {
   const damage: DamageTerm[] = [];
   const conditions = new Set<string>();
+  const having = new Set<string>();
   const saves = new Set<string>();
   let negated = false;
 
@@ -52,7 +53,8 @@ export function effectOf(
     if (negated) return;
     if (token.damage) damage.push(token.damage);
     if (tokenMatcher(token, T.Condition) && token.term) {
-      conditions.add(token.term);
+      const present = /^already$/i.test(tokens[index - 1]?.image ?? '');
+      (present ? having : conditions).add(token.term);
     }
     const stat = tokens[index + 1]?.term;
     if (tokenMatcher(token, T.Save) && stat) saves.add(stat);
@@ -62,6 +64,7 @@ export function effectOf(
     text: wordsOf(text, tokens),
     damage,
     conditions: [...conditions],
+    ...(having.size > 0 ? { having: [...having] } : {}),
     saves: [...saves],
     brief: tokens.some((token) => tokenMatcher(token, T.Briefly)),
   };

@@ -49,6 +49,7 @@ async function listFiles(root: string): Promise<string[]> {
  *
  * @param {readonly string[]} args - Files or directories; none means the whole corpus
  * @returns {Promise<string[]>} Paths of MDX files
+ * @throws {Error} When there is none
  */
 export async function corpusFiles(args: readonly string[]): Promise<string[]> {
   const named = args.length > 0 ? args : [CONTENT_ROOT];
@@ -57,5 +58,7 @@ export async function corpusFiles(args: readonly string[]): Promise<string[]> {
       (await fs.stat(name)).isDirectory() ? listFiles(name) : [name],
     ),
   );
-  return [...new Set(lists.flat())];
+  const files = [...new Set(lists.flat())];
+  if (files.length === 0) throw new Error(`No MDX files in ${named.join(', ')}`);
+  return files;
 }

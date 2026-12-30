@@ -15,7 +15,7 @@ import {
 import { SLOT_NAME_ATTRIBUTE } from '@/lib/md/desugarSlotAttributes';
 import { ELEMENT_NAME_ATTRIBUTE } from '@/lib/constants/mdxElement';
 import { lineOf, writeFlow, type FlowText, type PlacedPhrase } from './flow';
-import { isSlot, isUnknownSlot } from './hostProps';
+import { isSlot, isSlotElement, isUnknownSlot } from './hostProps';
 import {
   attributesOf,
   gatherPhrasing,
@@ -183,6 +183,12 @@ class PageReader {
 
     const component = node.name ?? '';
     const line = lineOf(node) || frame.block.line;
+    if (slot === undefined && isSlotElement(component)) {
+      this.problems.push({
+        line,
+        message: `<${component}> is a slot that no component around it has`,
+      });
+    }
     const block = emptyBlock(component, line, node.position?.end.line ?? line);
     for (const [name, value] of Object.entries(attributes)) {
       if (isSlot(component, name)) {

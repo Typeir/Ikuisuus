@@ -116,7 +116,7 @@ class SentenceParser extends SaveParser {
   public growth = this.RULE('growth', (): ClauseBody => {
     this.CONSUME(T.Determiner);
     this.AT_LEAST_ONE({
-      GATE: () => !this.sees(T.Gain, T.Increase, T.Comma),
+      GATE: () => !this.sees(T.Gain, T.Increase, T.Comma, T.Negation),
       DEF: () => this.CONSUME(T.Any),
     });
     const form = this.OR([

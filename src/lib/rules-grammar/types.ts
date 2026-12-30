@@ -101,6 +101,7 @@ export interface DamageTerm {
  * @property {string} text - The words, as written
  * @property {DamageTerm[]} damage - Damage stated
  * @property {string[]} conditions - Conditions stated, negated ones left out
+ * @property {string[]} [having] - Conditions named as already there
  * @property {string[]} saves - Stats of saves nested in the words
  * @property {boolean} brief - Whether the `briefly` keyword limits it
  */
@@ -108,6 +109,7 @@ export interface EffectTerm {
   text: string;
   damage: DamageTerm[];
   conditions: string[];
+  having?: string[];
   saves: string[];
   brief: boolean;
 }

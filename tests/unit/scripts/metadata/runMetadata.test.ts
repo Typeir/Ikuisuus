@@ -7,6 +7,7 @@
  * @since 2026-12-30
  */
 
+import { MetadataOrchestrator } from '@scripts/metadata/generateMetadata';
 import { spawnSync } from 'node:child_process';
 import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -99,4 +100,48 @@ describe('generate-metadata', () => {
     },
     TIMEOUT,
   );
+
+  it(
+    'exits non-zero for a slot element the component does not have',
+    async () => {
+      const { status, output } = await generate(
+        '# Pot\n\n<Trinket>\n\n<Duration>5</Duration>\n\nA pot.\n\n</Trinket>\n',
+      );
+      expect(output).toContain('test.trinket.mdx:5 <Duration> is a slot');
+      expect(status).toBe(1);
+    },
+    TIMEOUT,
+  );
+});
+
+describe('MetadataOrchestrator', () => {
+  it.each([[['--trinkts']], [['trinkets']], [['--file']], [['--file', '--spells']]])(
+    'refuses %j',
+    (args) => {
+      expect(() => MetadataOrchestrator.parseArgs(args)).toThrow();
+    },
+  );
+
+  it('reads types in either number, and none as all', () => {
+    expect(
+      MetadataOrchestrator.parseArgs(['--spell', '--lore', '--file', 'a.mdx']),
+    ).toEqual(['spells', 'world']);
+    expect(MetadataOrchestrator.parseArgs(['--persist'])).toBeNull();
+  });
+
+  it('refuses a file name no type has', async () => {
+    await expect(
+      new MetadataOrchestrator().generate(['trinkets'], {
+        fileFilter: 'no-such.trinket.mdx',
+      }),
+    ).rejects.toThrow('No file "no-such.trinket.mdx"');
+  });
+
+  it('refuses an empty directory of a type that must have files', async () => {
+    const contentDir = path.join(project, 'empty');
+    await mkdir(contentDir);
+    await expect(
+      new MetadataOrchestrator().runSpecificGenerator('spells', { contentDir }),
+    ).rejects.toThrow('has no file of the type');
+  });
 });

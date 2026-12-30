@@ -75,7 +75,7 @@ export function clauseTags(clause: ClauseBody): string[] {
     ),
     ...effects.flatMap((effect) => [
       ...effect.saves.map((stat) => `save:${stat}`),
-      ...effect.conditions.map((name) => `condition:${name}`),
+      ...[...effect.conditions, ...(effect.having ?? [])].map((name) => `condition:${name}`),
       ...effect.damage.flatMap(({ types }) =>
         types.map((type) => `damage:${type}`),
       ),

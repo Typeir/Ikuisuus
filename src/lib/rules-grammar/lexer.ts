@@ -28,6 +28,9 @@ const TYPE_JOINT = new Set([',', 'or', 'and']);
 /** Dice in plain text. */
 const PLAIN_DICE = /^\d+d\d+$/;
 
+/** Words after a condition that name who has it, or the condition itself. */
+const CONDITION_HOLDER = /^(?:condition|target|creature|enem|all|foe)/;
+
 /** Form of a verb that opens a participle phrase. */
 const PARTICIPLE = /^(?!\w*thing$|during$)[a-z]{3,}(?:ing|ed)$/;
 
@@ -118,13 +121,51 @@ function damagePhrase(
 }
 
 /**
- * Tells whether plain dice such as `20 (4d8 + 3)` stand directly before a piece.
+ * Finds the untyped dice shortcode directly before a piece.
+ *
+ * @param {Piece | undefined} before - Piece before it
+ * @returns {{ dice?: string }} Its dice, or nothing
+ */
+function diceOf(before: Piece | undefined): { dice?: string } {
+  return before?.atom?.kind === 'dice' && !before.atom.dice.damageType
+    ? { dice: before.atom.dice.dice }
+    : {};
+}
+
+/**
+ * Tells whether a condition word only describes a thing, as in `a poisoned weapon`.
+ *
+ * @param {Piece[]} pieces - Pieces of the sentence
+ * @param {number} at - Condition word
+ * @returns {boolean} Whether it does
+ */
+function describesThing(pieces: Piece[], at: number): boolean {
+  const next = pieces[at + 1]?.word ?? '';
+  return (
+    /^an?$/.test(pieces[at - 1]?.word ?? '') &&
+    wordType(next) === T.Word &&
+    /^\p{L}/u.test(next) &&
+    !CONDITION_HOLDER.test(next)
+  );
+}
+
+/**
+ * Tells whether dice such as `20 (4d8 + 3)` or an amount such as `+ WIS` stand directly before a piece.
  *
  * @param {Piece[]} pieces - Pieces of the sentence
  * @param {number} at - Piece
+ * @param {GrammarVocabulary['stats']} stats - Attributes
  * @returns {boolean} Whether they do
  */
-function followsDice(pieces: Piece[], at: number): boolean {
+function followsDice(
+  pieces: Piece[],
+  at: number,
+  stats: GrammarVocabulary['stats'],
+): boolean {
+  if (diceOf(pieces[at - 1]).dice) return true;
+  if (stats[pieces[at - 1]?.word ?? ''] && pieces[at - 2]?.word === '+') {
+    return true;
+  }
   let index = at - 1;
   if (pieces[index]?.word === ')') {
     while (index > 0 && pieces[index].word !== '(') index -= 1;
@@ -248,20 +289,22 @@ export function lexSentence(
     const phrase = damagePhrase(pieces, at, types);
     if (phrase) {
       push(T.Damage, piece, pieces[at + phrase.length - 1], {
-        damage: { types: phrase.types },
+        damage: { ...diceOf(pieces[at - 1]), types: phrase.types },
       });
       at += phrase.length - 1;
       continue;
     }
-    if (types.has(word) && followsDice(pieces, at)) {
-      push(T.Damage, piece, piece, { damage: { types: [word] } });
+    if (types.has(word) && followsDice(pieces, at, vocabulary.stats)) {
+      push(T.Damage, piece, piece, {
+        damage: { ...diceOf(pieces[at - 1]), types: [word] },
+      });
       continue;
     }
     if (vocabulary.stats[word]) {
       push(T.Stat, piece, piece, { term: vocabulary.stats[word] });
       continue;
     }
-    if (conditions.has(word)) {
+    if (conditions.has(word) && !describesThing(pieces, at)) {
       push(T.Condition, piece, piece, { term: word });
       continue;
     }

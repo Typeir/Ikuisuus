@@ -17,6 +17,9 @@ import * as T from './tokens';
 import type { ProseToken } from './tokens';
 import type { EffectTerm, Subject } from './types';
 
+/** Verb that makes others save, as in `causes targets to save`. */
+const CAUSE = /^(?:caus|forc)(?:es?|ing)$/i;
+
 /**
  * Finds where the lead of a sentence ends and the part that holds a token begins.
  *
@@ -25,6 +28,12 @@ import type { EffectTerm, Subject } from './types';
  * @returns {number} Index of the first token of the main part
  */
 function leadLength(tokens: readonly ProseToken[], pivot: number): number {
+  if (tokenMatcher(tokens[pivot - 1] ?? tokens[pivot], T.To)) {
+    const cause = tokens
+      .slice(0, pivot)
+      .findLastIndex(({ image }) => CAUSE.test(image));
+    if (cause > 0) return cause + 1;
+  }
   let at = pivot;
   while (at > 0 && !tokenMatcher(tokens[at - 1], T.Separator)) {
     if (at < pivot && tokenMatcher(tokens[at], T.And) && at + 1 === pivot) break;
@@ -163,7 +172,9 @@ export abstract class PhraseParser extends EmbeddedActionsParser {
       { ALT: () => tokens.push(this.CONSUME(T.Condition) as ProseToken) },
     ]);
     this.MANY2({
-      GATE: () => !this.sees(...stops, T.Negation, T.Unless),
+      GATE: () =>
+        !this.sees(...stops, T.Negation, T.Unless) &&
+        !(this.sees(T.To) && tokenMatcher(this.LA(2), T.Save)),
       DEF: () => tokens.push(this.CONSUME(T.Any) as ProseToken),
     });
     return this.ACTION(() => {

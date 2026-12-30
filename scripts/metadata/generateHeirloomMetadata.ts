@@ -96,6 +96,19 @@ function readSaveTypes(
 }
 
 /**
+ * Lists the damage types the clauses of the page deal.
+ *
+ * @param {GoldenRecord} golden - Golden record
+ * @returns {string[]} Damage types
+ */
+function readClauseDamage({ blocks }: GoldenRecord): string[] {
+  return sentencesOf(blocks)
+    .flatMap(({ clause }) => (clause ? effectsOf(clause) : []))
+    .flatMap(({ damage }) => damage)
+    .flatMap(({ types }) => types);
+}
+
+/**
  * Sorts a list without repeats.
  *
  * @param {readonly string[]} list - List
@@ -222,7 +235,10 @@ export function projectHeirloom(
     hitModifier: modifier === undefined ? undefined : Number(modifier),
     range: range === undefined ? undefined : toNativeMeasure(range),
     ...(header.burden ? normalizeWeight(header.burden) : {}),
-    damageTypesDealt: parseDamageTypesDealt(view.text, sharedData),
+    damageTypesDealt: sorted([
+      ...(parseDamageTypesDealt(view.loose, sharedData) ?? []),
+      ...readClauseDamage(golden),
+    ]),
     savingThrowTypes: readSaveTypes(golden, view.loose, sharedData),
     charges: parseCharges(view.text),
     features: features.length > 0 ? features : undefined,

@@ -48,6 +48,12 @@ describe('corpusFiles', () => {
     expect(await corpusFiles([file, root])).toHaveLength(2);
   });
 
+  it('refuses a directory without MDX files', async () => {
+    const empty = path.join(root, 'empty');
+    await mkdir(empty);
+    await expect(corpusFiles([empty])).rejects.toThrow('No MDX files in');
+  });
+
   it('refuses a file that does not exist', async () => {
     await expect(corpusFiles([`${root}/none.mdx`])).rejects.toThrow('ENOENT');
   });

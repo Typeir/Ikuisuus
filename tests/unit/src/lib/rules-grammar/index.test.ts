@@ -179,6 +179,57 @@ describe('overcast templates', () => {
   });
 });
 
+describe('terms a clause states', () => {
+  it('starts the targets after the verb that makes them save', () => {
+    expect(
+      read(
+        'Make a melee attack with your weapon that deals [% 10d12 +75 fire %] and causes targets to save STR or be hurled into the upper atmosphere.',
+      ),
+    ).toMatchObject({
+      targets: 'targets',
+      lead: { damage: [{ dice: '10d12', types: ['fire'] }] },
+    });
+  });
+
+  it('keeps a condition the target already has apart', () => {
+    expect(
+      read(
+        'If they were already [# kw:condition:frightened #], they instead become [# kw:condition:prone #] [# kw:briefly #].',
+      ),
+    ).toMatchObject({
+      effect: { conditions: ['prone'], having: ['frightened'] },
+    });
+  });
+
+  it('gives a thing no condition', () => {
+    const clause = read(
+      'A creature hit by a poisoned weapon or ammunition saves CON against DC 10 or takes [% 1d4 poison %].',
+    );
+    expect(clause).toMatchObject({ rule: 'save', stat: 'con' });
+    expect(clause).not.toHaveProperty('having');
+  });
+
+  it('keeps the dice of a damage type written after them', () => {
+    expect(read('the damage gains [% 1d4 %] psychic.', true)).toMatchObject({
+      effect: { damage: [{ dice: '1d4', types: ['psychic'] }] },
+    });
+  });
+
+  it('reads a type after an attribute that is added', () => {
+    expect(
+      read('Everything in the line saves STR, halving Martial Arts die + WIS bludgeoning.'),
+    ).toMatchObject({
+      outcome: { effect: { damage: [{ types: ['bludgeoning'] }] } },
+    });
+  });
+
+  it('gives no clause for growth that is denied', () => {
+    expect(
+      read('The bonus does not increase the quality of the output further.', true),
+    ).toBeNull();
+  });
+});
+
 describe('sentences no template covers', () => {
   it.each([
     'They cannot take reactions unless they save WIS against DC 12.',

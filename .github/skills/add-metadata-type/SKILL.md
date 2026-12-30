@@ -105,14 +105,8 @@ const CONTENT_TYPES: Record<string, ContentTypeConfig> = {
 };
 ```
 
-`parseArgs()` also hardcodes one flag per type:
-
-```typescript
-if (arg === '--{type}' || arg === '--{singular}') types.push('{type}');
-```
-
-Without the flag branch, `npm run generate-metadata -- --{type}` generates nothing
-and exits clean.
+The key is the flag: `npm run generate-metadata -- --{type}`. Add the singular to
+`FLAG_ALIASES`. An unknown flag is an error.
 
 ## 4. Schema
 

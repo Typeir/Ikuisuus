@@ -27,6 +27,21 @@ const HOST_PROPS: Readonly<Record<string, readonly string[]>> = {
   Spell: ['name'],
 };
 
+/** Element names of the slots of every host. */
+const SLOT_ELEMENTS = new Set(
+  Object.values(SLOT_HOSTS).flatMap((slots) => Object.values(slots)),
+);
+
+/**
+ * Whether an element is written as a slot; the page gives one a slot name only inside a host that has it.
+ *
+ * @param {string} element - Element name
+ * @returns {boolean} True for the element of a slot that is not a host itself
+ */
+export function isSlotElement(element: string): boolean {
+  return SLOT_ELEMENTS.has(element) && !Object.hasOwn(SLOT_HOSTS, element);
+}
+
 /**
  * Whether a component accepts a slot.
  *

@@ -115,6 +115,7 @@ export abstract class SaveParser extends PhraseParser {
           },
         ]),
     });
+    this.OPTION5(() => this.CONSUME(T.To));
     this.CONSUME(T.Save);
     const stat = this.CONSUME(T.Stat) as ProseToken;
     const dc = this.OPTION1(() => this.SUBRULE(this.difficulty));

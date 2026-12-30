@@ -66,7 +66,7 @@ export const DISTANCE = {
  * @property {RegExp} multiattack - "multiattack"
  * @property {RegExp} attackSegment - "two claw attacks"
  * @property {RegExp} condition - "while raging", "when transformed"
- * @property {RegExp} deedCost - "(Costs 2 Deeds)"
+ * @property {RegExp} deedCost - "(Costs 2 Deeds)" or "(Recharge 6, Costs 2 Deeds)"
  * @property {RegExp} phaseThreshold - "Wounded (75%)"
  * @property {RegExp} phaseSlain - "Slain"
  * @property {RegExp} declareResolve - "**Declare** ..."
@@ -81,7 +81,7 @@ export const MONSTER = {
   attackSegment:
     /(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+((?:\w+\s+)*\w+)\s+attacks?/i,
   condition: /(?:while|when|if)\s+(.+?)(?:\.|,|$)/i,
-  deedCost: /\(Costs?\s+(\d+)\s+Deeds?\)/i,
+  deedCost: /\((?:[^()]*,\s*)?Costs?\s+(\d+)(?:\s+Deeds?)?\)/i,
   phaseThreshold: /(Wounded|Bloodied|Doomed)\s*\((\d+)%/i,
   phaseSlain: /\bSlain\b/i,
   declareResolve: /\*\*(Declare|Resolve).*?\*\*:?/i,
@@ -117,7 +117,7 @@ export const SPELLCASTING = {
 export const ENRICHMENT = {
   saveDamage:
     /tak(?:es?|ing)\s+\*{0,2}(\d+)\s*(?:\(([^)]+)\)\s*\*{0,2}\s*)?(\w+)\s+damage/i,
-  rechargeSuffix: /\(Recharge\s+(\d+)(?:[–\-](\d+))?\)/i,
+  rechargeSuffix: /\(Recharge\s+(\d+)(?:[–\-](\d+))?(?:,[^()]*)?\)/i,
   escalation: /each\s+(?:subsequent|consecutive|additional)/i,
   reactionTrigger: /\buses?\s+(?:her|his|its|their)\s+reaction\b/i,
   critRange:

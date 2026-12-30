@@ -9,6 +9,7 @@
  */
 
 import { createLogger } from '@/lib/logging/logger';
+import { getMatchingFiles } from '@/lib/utils/getMatchingFiles';
 import { existsSync } from 'fs';
 import path from 'path';
 import type { StorageAdapter } from '.';
@@ -167,6 +168,23 @@ interface GeneratorOptions {
   fileFilter?: string;
 }
 
+/** Flag names of each type beside its key. */
+const FLAG_ALIASES: Readonly<Record<string, string>> = {
+  monster: 'monsters',
+  heirloom: 'heirlooms',
+  spell: 'spells',
+  trinket: 'trinkets',
+  material: 'materials',
+  bloodline: 'bloodlines',
+  vocation: 'vocations',
+  specialization: 'specializations',
+  feat: 'feats',
+  lore: 'world',
+  rule: 'rules',
+  boon: 'boons',
+  tool: 'tools',
+};
+
 /**
  * Central metadata generation orchestrator.
  */
@@ -176,31 +194,27 @@ class MetadataOrchestrator {
    *
    * @param {string[]} args - Arguments
    * @returns {string[] | null} Content types to generate, or null for all
+   * @throws {Error} When an argument is unknown or `--file` has no name
    */
   static parseArgs(args: string[]): string[] | null {
     const types: string[] = [];
-
-    for (const arg of args) {
-      if (arg === '--monsters' || arg === '--monster') types.push('monsters');
-      if (arg === '--heirlooms' || arg === '--heirloom')
-        types.push('heirlooms');
-      if (arg === '--spells' || arg === '--spell') types.push('spells');
-      if (arg === '--trinkets' || arg === '--trinket') types.push('trinkets');
-      if (arg === '--materials' || arg === '--material') types.push('materials');
-      if (arg === '--bloodlines' || arg === '--bloodline')
-        types.push('bloodlines');
-      if (arg === '--vocations' || arg === '--vocation')
-        types.push('vocations');
-      if (arg === '--specializations' || arg === '--specialization')
-        types.push('specializations');
-      if (arg === '--feats' || arg === '--feat') types.push('feats');
-      if (arg === '--world' || arg === '--lore') types.push('world');
-      if (arg === '--rules' || arg === '--rule') types.push('rules');
-      if (arg === '--boons' || arg === '--boon') types.push('boons');
-      if (arg === '--vocation-rules') types.push('vocation-rules');
-      if (arg === '--tools' || arg === '--tool') types.push('tools');
+    for (let at = 0; at < args.length; at += 1) {
+      const arg = args[at];
+      if (arg === '--persist') continue;
+      if (arg === '--file') {
+        at += 1;
+        if (!args[at] || args[at].startsWith('--')) {
+          throw new Error('--file needs a file name');
+        }
+        continue;
+      }
+      const name = arg.replace(/^--/, '');
+      const type = FLAG_ALIASES[name] ?? name;
+      if (!arg.startsWith('--') || !Object.hasOwn(CONTENT_TYPES, type)) {
+        throw new Error(`Unknown argument: ${arg}`);
+      }
+      types.push(type);
     }
-
     return types.length > 0 ? types : null;
   }
 
@@ -226,12 +240,36 @@ class MetadataOrchestrator {
       return;
     }
 
+    if (!options.fileFilter && !config.optional) {
+      const files = await getMatchingFiles(contentDir, config.pattern, true);
+      if (files.length === 0) {
+        throw new Error(`${contentType}: ${config.dir} has no file of the type`);
+      }
+    }
+
     log.message(`Running ${contentType} generator`);
     await config.generate({
       ...options,
       contentDir,
       filePattern: config.pattern,
     });
+  }
+
+  /**
+   * Refuses a file name no content type has.
+   *
+   * @param {string[]} types - Content types
+   * @param {string} name - File name
+   * @returns {Promise<void>} Resolves when a type has the file
+   * @throws {Error} When none has it
+   */
+  private async requireFile(types: string[], name: string): Promise<void> {
+    for (const { dir, pattern } of types.map((type) => CONTENT_TYPES[type])) {
+      if (!dir || !existsSync(path.resolve(dir))) continue;
+      const files = await getMatchingFiles(path.resolve(dir), pattern, true);
+      if (files.some((file) => path.basename(file) === name)) return;
+    }
+    throw new Error(`No file "${name}" of the type ${types.join(', ')}`);
   }
 
   /**
@@ -246,6 +284,10 @@ class MetadataOrchestrator {
     options: GeneratorOptions = {},
   ): Promise<void> {
     const typesToGenerate = contentTypes || Object.keys(CONTENT_TYPES);
+
+    if (options.fileFilter) {
+      await this.requireFile(typesToGenerate, options.fileFilter);
+    }
 
     log.message('Starting metadata generation', {
       contentTypes: typesToGenerate,

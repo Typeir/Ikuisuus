@@ -175,7 +175,10 @@ The last two take files or directories; without one they read `src/content/en`.
 | Case | Result |
 | ---- | ------ |
 | A file does not compile | Error with file and line, non-zero exit |
-| A slot the schema does not have | Error with file and line, non-zero exit |
+| A slot the schema does not have, or a slot element outside a component that has it | Error with file and line, non-zero exit |
+| An element name that is neither a slot nor a component | Not checked: the schema cannot tell it from a page component |
+| An unknown flag, `--file` without a name, or a name no type has | Error, non-zero exit |
+| A directory of any other type without files | Error, non-zero exit |
 | `monsters`, `heirlooms` or `materials` directory absent | Logged skip |
 | A sentence no rule reads | Counted by `metadata:coverage` |
 | A draft in `/api/metadata/preview` does not compile | Read as plain markdown, because the author is still typing |

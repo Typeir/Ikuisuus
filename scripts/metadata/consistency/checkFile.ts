@@ -36,7 +36,7 @@ export function checkFile(
   });
   const findings: Finding[] = [
     ...problems.map(({ line, message }): Finding => {
-      const slot = / has no slot /.test(message);
+      const slot = / has no slot | is a slot /.test(message);
       return {
         miss: slot ? 'unknown-slot' : 'not-compiled',
         line,
