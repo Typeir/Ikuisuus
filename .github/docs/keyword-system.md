@@ -86,7 +86,8 @@ let a second locale contest every shared value.
 
 ```
 authored MDX
-  → remarkKeyword                    resolves ref against the registry
+  → remarkKeyword                    writes <Keyword term display namespace />
+  → bindComponents                   gives it its target when the page runs
       ├── no registry supplied       <Keyword term display>            (unlinked)
       ├── resolves                   <Keyword term display href>       (linked)
       └── malformed                  plain text, unchanged
@@ -159,7 +160,7 @@ to a rules page leave stale prose baked into every consumer.
 | Grammar, parser, `extractKeywordRefs`       | Built                                            |
 | `keywordIndex` / `keywords` declaration     | Built                                            |
 | Registry discovery, merge, collisions       | Built                                            |
-| `remarkKeyword` resolution to `href`        | Built, wired into both server compile paths      |
+| `bindComponents` resolution to `href`       | Built, wired into `compileStatic`                |
 | `consumes` stamping                         | Built. 838 sidecars carry the key, 70 non-empty  |
 | Migration 027 columns and GIN index         | Built                                            |
 | `consumers` reverse index                   | Declared everywhere, populated nowhere           |

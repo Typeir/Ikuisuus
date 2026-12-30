@@ -25,7 +25,7 @@ import { extractFeatureGrants } from './extraction/grantsExtractor';
 import { tagRangedFeatures, type RangedFeature } from './featureAspects';
 import { GameData } from './gameData';
 import { findComponents } from './golden/findBlocks';
-import { goldenReader } from './golden/goldenFile';
+import { goldenReader, type GoldenOutput } from './golden/goldenFile';
 import type { GoldenRecord } from './golden/types';
 import {
   pageTitle,
@@ -192,15 +192,15 @@ const readVocation = goldenReader('vocation', projectVocation);
  *
  * @param {string} filePath - Path of the file
  * @param {SharedData} sharedData - Shared data
- * @returns {Promise<{ golden: GoldenRecord; metadata: Record<string, unknown> }>} Golden record and metadata
+ * @returns {Promise<GoldenOutput<Record<string, unknown>>>} Golden record, metadata and page
  */
 export async function parseVocationFile(
   filePath: string,
   sharedData: SharedData,
-): Promise<{ golden: GoldenRecord; metadata: Record<string, unknown> }> {
-  const { golden, metadata } = await readVocation(filePath, sharedData);
+): Promise<GoldenOutput<Record<string, unknown>>> {
+  const { metadata, ...output } = await readVocation(filePath, sharedData);
   const specializations = await parseSpecializations(filePath);
-  return { golden, metadata: { ...metadata, specializations } };
+  return { ...output, metadata: { ...metadata, specializations } };
 }
 
 /**

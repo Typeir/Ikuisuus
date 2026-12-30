@@ -39,13 +39,13 @@ describe('compileGolden', () => {
 
   it('names the line of a source that does not compile', () => {
     expect(() =>
-      readGolden(BROKEN, 'a/broken.spell.mdx', SHARED_DATA, 'spell'),
+      readGolden(BROKEN, 'a/broken.spell.mdx', SHARED_DATA, { kind: 'spell' }),
     ).toThrow(/^a\/broken\.spell\.mdx:\d+ /);
   });
 
   it('names the line of an unknown slot', () => {
     expect(() =>
-      readGolden(UNKNOWN, 'a/odd.spell.mdx', SHARED_DATA, 'spell'),
+      readGolden(UNKNOWN, 'a/odd.spell.mdx', SHARED_DATA, { kind: 'spell' }),
     ).toThrow('a/odd.spell.mdx:4 <Spell> has no slot "flavour"');
   });
 

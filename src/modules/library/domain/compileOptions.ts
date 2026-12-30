@@ -17,7 +17,6 @@ type EvaluateMdxOptions = EvaluateOptions['mdxOptions'];
  * @interface CompileOptions
  * @property {string} source - Raw MDX content to compile.
  * @property {Record<string, unknown>} [components] - Optional MDX component registry.
- * @property {EvaluateMdxOptions} [mdxOptions] - Optional MDX plugin options.
  * @property {string} [baseUrl] - Optional base URL for relative links.
  * @property {boolean} [parseFrontmatter=true] - Whether frontmatter should be parsed.
  * @property {{ keys: string[]; records: string[] }} [aspects] - Aspect index
@@ -26,7 +25,6 @@ type EvaluateMdxOptions = EvaluateOptions['mdxOptions'];
 export interface CompileOptions {
   source: string;
   components?: Record<string, unknown>;
-  mdxOptions?: EvaluateMdxOptions;
   baseUrl?: string;
   parseFrontmatter?: boolean;
   aspects?: { keys: string[]; records: string[] };

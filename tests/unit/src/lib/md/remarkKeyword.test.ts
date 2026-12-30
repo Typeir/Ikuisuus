@@ -12,6 +12,10 @@
  * @requires @/lib/md/remarkKeyword Plugin under test
  */
 
+import {
+  resolveKeyword,
+  type KeywordResolutions,
+} from '@/lib/md/keywordResolution';
 import remarkKeyword from '@/lib/md/remarkKeyword';
 import { describe, expect, it } from 'vitest';
 
@@ -37,6 +41,21 @@ const attributesOf = (node: unknown): Record<string, string> =>
     ((node as { attributes?: { name: string; value: string }[] }).attributes ??
       []).map((attribute) => [attribute.name, attribute.value]),
   );
+
+/**
+ * Adds the target a page gives a keyword to its attributes.
+ *
+ * @param {unknown} node - Keyword element
+ * @param {KeywordResolutions} resolutions - Targets
+ * @returns {Record<string, string>} Props the keyword renders with
+ */
+const targetOf = (
+  node: unknown,
+  resolutions: KeywordResolutions,
+): Record<string, string> => {
+  const { term, ...rest } = attributesOf(node);
+  return { term, ...rest, ...resolveKeyword({ term, ...rest }, resolutions) };
+};
 
 describe('remarkKeyword', () => {
   describe('exports', () => {
@@ -217,9 +236,9 @@ describe('remarkKeyword', () => {
         },
       };
       const tree = rootWithText('[# kw:condition:bleeding;the dog bleeds #]');
-      remarkKeyword({ resolutions })(tree);
+      remarkKeyword()(tree);
 
-      expect(attributesOf(tree.children[0])).toMatchObject({
+      expect(targetOf(tree.children[0], resolutions)).toMatchObject({
         term: 'bleeding',
         display: 'the dog bleeds',
         namespace: 'condition',
@@ -236,9 +255,9 @@ describe('remarkKeyword', () => {
         },
       };
       const tree = rootWithText('[# kw:condition:prone #]');
-      remarkKeyword({ resolutions })(tree);
+      remarkKeyword()(tree);
 
-      expect(attributesOf(tree.children[0])).toMatchObject({
+      expect(targetOf(tree.children[0], resolutions)).toMatchObject({
         href: 'library/rules/steel-and-strife/conditions#prone',
         templateId: 'kw-condition-prone',
         heading: 'Prone',
@@ -254,16 +273,16 @@ describe('remarkKeyword', () => {
         },
       };
       const tree = rootWithText('[# kw:Resist #]');
-      remarkKeyword({ resolutions })(tree);
+      remarkKeyword()(tree);
 
-      expect(attributesOf(tree.children[0]).templateId).toBe('kw--resist');
+      expect(targetOf(tree.children[0], resolutions).templateId).toBe('kw--resist');
     });
 
     it('should omit href for a reference nothing resolved', () => {
       const tree = rootWithText('[# kw:condition:prone #]');
-      remarkKeyword({ resolutions: {} })(tree);
+      remarkKeyword()(tree);
 
-      expect(attributesOf(tree.children[0])).not.toHaveProperty('href');
+      expect(targetOf(tree.children[0], {})).not.toHaveProperty('href');
     });
   });
 });

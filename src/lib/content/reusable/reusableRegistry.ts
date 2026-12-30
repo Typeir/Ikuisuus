@@ -39,7 +39,7 @@ export interface ReusableEntry {
 }
 
 /** Cached discovery result, keyed by content root. */
-const cache = new Map<string, Map<string, ReusableEntry>>();
+const cache = new Map<string, Promise<Map<string, ReusableEntry>>>();
 
 /**
  * Converts a file path into a PascalCase component name.
@@ -72,19 +72,14 @@ async function listMdxFiles(dir: string): Promise<string[]> {
 }
 
 /**
- * Discovers every reusable file beneath a content root.
+ * Reads every reusable file beneath a content root.
  *
  * @param {string} contentRoot - Absolute path to the content directory
  * @returns {Promise<Map<string, ReusableEntry>>} Entries keyed by component name
  */
-export async function discoverReusables(
+async function readReusables(
   contentRoot: string,
 ): Promise<Map<string, ReusableEntry>> {
-  const cached = cache.get(contentRoot);
-  if (cached) {
-    return cached;
-  }
-
   const files = await listMdxFiles(contentRoot);
   const found = new Map<string, ReusableEntry>();
 
@@ -112,8 +107,24 @@ export async function discoverReusables(
     );
   }
 
-  cache.set(contentRoot, found);
   return found;
+}
+
+/**
+ * Discovers every reusable file beneath a content root, once for all callers.
+ *
+ * @param {string} contentRoot - Absolute path to the content directory
+ * @returns {Promise<Map<string, ReusableEntry>>} Entries keyed by component name
+ */
+export function discoverReusables(
+  contentRoot: string,
+): Promise<Map<string, ReusableEntry>> {
+  const cached = cache.get(contentRoot);
+  if (cached) return cached;
+  const pending = readReusables(contentRoot);
+  cache.set(contentRoot, pending);
+  pending.catch(() => cache.delete(contentRoot));
+  return pending;
 }
 
 /**

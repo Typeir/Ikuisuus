@@ -13,7 +13,7 @@ import 'server-only';
 import { getFile } from '@/lib/db/content/fileTreeService';
 import { extractKeywordRefs } from './extractKeywordRefs';
 import { bearingAnchor } from './keywordIndexRegistry';
-import type { KeywordResolutions } from './remarkKeyword';
+import type { KeywordResolutions } from './keywordResolution';
 import type { ResolvedShard } from '@/lib/types/api';
 import {
   loadKeywordGraph,

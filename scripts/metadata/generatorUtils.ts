@@ -20,6 +20,7 @@ import { getMatchingFiles } from '@/lib/utils/getMatchingFiles';
 import { ensureDirectory, safeWriteFile } from './fileUtils';
 import { isGoldenOutput, writeGolden } from './golden/sidecar';
 import { UTILITY } from './parsingPatterns';
+import { storeCompiledPage } from '@/modules/library/infrastructure/compile/pageStore';
 import { calculateReadingTime } from './parsingUtils';
 import { endTimer, startTimer } from './performanceUtils';
 import { loadSharedData, type SharedData } from './sharedData';
@@ -302,6 +303,7 @@ export async function runGenerator(config: GeneratorConfig): Promise<void> {
           const processed: {
             metadata: unknown;
             golden?: unknown;
+            page?: { source: string; code: string };
             count?: number;
           } = processResult
             ? processResult(parseResult)
@@ -354,6 +356,10 @@ export async function runGenerator(config: GeneratorConfig): Promise<void> {
 
           if (processed.golden) {
             await writeGolden(metadataFilePath, processed.golden);
+          }
+          if (processed.page) {
+            const { source, code } = processed.page;
+            await storeCompiledPage(source, locale, code);
           }
 
           if (storage && metadataWithHash) {

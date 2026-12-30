@@ -43,7 +43,7 @@ export interface BloodlineApiItem {
   boons: BloodlineBoon[];
 }
 
-import type { KeywordResolutions } from '@/lib/md/remarkKeyword';
+import type { KeywordResolutions } from '@/lib/md/keywordResolution';
 
 /**
  * Response shape for `/api/content-shards/[type]/[slug]`.

@@ -7,6 +7,8 @@
  * @since 2026-12-30
  */
 
+import { inlineReusables } from '@/lib/content/reusable/inlineReusables';
+import { loadReusables } from '@/lib/content/reusable/resolveReusableSource';
 import { promises as fs } from 'fs';
 import type { SharedData } from '../sharedData';
 import { readGolden } from './compileGolden';
@@ -26,10 +28,12 @@ export type Projection<T> = (
  *
  * @property {GoldenRecord} golden - Golden record
  * @property {T} metadata - Record of the kind
+ * @property {{ source: string; code: string }} page - Compiled page and the source it stands for
  */
 export interface GoldenOutput<T> {
   golden: GoldenRecord;
   metadata: T;
+  page: { source: string; code: string };
 }
 
 /**
@@ -45,7 +49,15 @@ export function goldenReader<T>(
 ): (filePath: string, sharedData: SharedData) => Promise<GoldenOutput<T>> {
   return async (filePath, sharedData) => {
     const raw = await fs.readFile(filePath, 'utf8');
-    const golden = readGolden(raw, filePath, sharedData, kind);
-    return { golden, metadata: project(golden, filePath, sharedData) };
+    const reusables = await loadReusables();
+    const { record, code } = readGolden(raw, filePath, sharedData, {
+      kind,
+      reusables,
+    });
+    return {
+      golden: record,
+      metadata: project(record, filePath, sharedData),
+      page: { source: inlineReusables(raw, reusables), code },
+    };
   };
 }

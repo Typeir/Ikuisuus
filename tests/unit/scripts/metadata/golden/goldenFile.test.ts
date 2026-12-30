@@ -30,6 +30,10 @@ describe('goldenReader', () => {
     await expect(read(file, SHARED_DATA)).resolves.toMatchObject({
       golden: { slug: 'bolt', kind: 'spell' },
       metadata: 'BOLT',
+      page: {
+        source: '# Bolt\n\n<Spell level="1">\n\n</Spell>\n',
+        code: expect.stringContaining('Bolt'),
+      },
     });
   });
 

@@ -63,7 +63,6 @@ export {
 } from './taggingUtils';
 export type { TagExtractionOptions } from './taggingUtils';
 export {
-  blankFrontmatter,
   clean,
   filePathToSlug,
   plain,

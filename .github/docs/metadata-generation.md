@@ -107,19 +107,33 @@ The metadata system extracts structured data from human-readable MDX content fil
 
 ### Overview
 
-One pipeline. The page chain that compiles a page for the site also compiles it for the generators. A collector at the end of that chain reads the syntax tree into a golden record, and one projection per kind turns the golden record into the metadata record. This happens in `pre-init`, before `next build`.
+One compile. The metadata step compiles each file once. That one run gives the golden record, the metadata record and the code of the page. The site loads the code and runs it. This happens in `pre-init`, before `next build`.
 
 ```
 .mdx
-  → createPageChain()            the plugin list of the page
-      ├── site: compileStatic / compileDynamic → page
-      └── generators: collectGolden, before remarkKeyword
-            → GoldenRecord        → .meta/…/{file}.golden.json
-              → projection        → .meta/…/{file}.metadata.json
+  → compilePage()                 the one compiler, on createPageChain()
+      ├── collectGolden           reads the tree, before remarkKeyword
+      │     → GoldenRecord        → .meta/…/{file}.golden.json
+      │       → projection        → .meta/…/{file}.metadata.json
+      └── page code               → .meta/{locale}/_pages/{hash of the source}.js
+                                     → compileStatic() runs it
 ```
+
+| Case | Who compiles |
+| ---- | ------------ |
+| Production page with a stored compile | The metadata step |
+| Page of a kind without a generator, labs page, source that changed after the build | `compileStatic`, with the same `compilePage()` |
+| Development and tests | `compileStatic`, so an edited plugin shows |
+
+The code depends on the source and the locale only. What other files or the metadata decide is bound when the page runs, in [`bindComponents.ts`](../../src/modules/library/infrastructure/compile/bindComponents.ts): the target of a `<Keyword>` and the key of an `<Aspects>` row.
+
+After a plugin change, run `npm run generate-metadata` before `next build`; `pre-init` does. The hash covers the source, not the plugins.
 
 | Part | Where |
 | ---- | ----- |
+| Compiler | [`compilePage.ts`](../../src/modules/library/infrastructure/compile/compilePage.ts) |
+| Stored pages | [`pageStore.ts`](../../src/modules/library/infrastructure/compile/pageStore.ts) |
+| Reusable regions | [`remarkReusable.ts`](../../src/lib/md/remarkReusable.ts). The collector sees the tag, the page gets the region |
 | Plugin list | [`pageChain.ts`](../../src/modules/library/infrastructure/compile/pageChain.ts). A plugin added here reaches the page and the metadata |
 | Collector | [`golden/collector.ts`](../../scripts/metadata/golden/collector.ts). Reads only, never changes the tree |
 | Golden record | [`golden/types.ts`](../../scripts/metadata/golden/types.ts) |
@@ -775,7 +789,7 @@ Aspects render inside library pages as pill rows placed by the compile pipeline,
 | Extract | generators (`features`, `boons`, …) | shard `name`, optional `heading` (rendered text when it differs, e.g. deed cost suffixes), `tags` |
 | Index | `loadArticleMetadata` → `aspectIndexOf` | `sections[]` keyed `anchorSlug(toPlainMeasure(heading ?? name))`, both bare and `record/anchor`; `records[]` = stat block title anchors |
 | Section | `rehypeSectionize` | `<section data-anchor>` / `<article data-anchor>`, bare slug on `node.data.slug` |
-| Place | `rehypeAspects` | `<Aspects section=key />` after headings, after entry labels, after Collapsible summaries; record-first key resolution (`record/slug`, then `slug`) |
+| Place | `rehypeAspects` | `<Aspects section=slug trail=… />` after each page title. `aspectKeyOf` finds the key when the page runs: `record/slug`, then `slug` |
 | Render | `Aspects` + `ArticleMetadataContext` | `aspectsFor(key)` |
 
 Records: a level-1 heading or a quoted heading (statlet) whose slug is in `records` starts a record scope that holds for following siblings; a quote's records end with the quote. Authored `aspects:` / `denyAspects:` frontmatter targets a feature via `{ anchor: [aspects] }` entries; bare `group:value` entries target the sheet.

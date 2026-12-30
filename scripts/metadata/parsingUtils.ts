@@ -12,7 +12,8 @@ import { stripJsxTags } from '@/lib/md/stripJsxTags';
 import { GameData } from './gameData';
 import { CHARGES, HEADING, LIST, PROPERTIES } from './parsingPatterns';
 import type { SharedData } from './sharedData';
-import { blankFrontmatter, clean, plain, stripMarkdown } from './textUtils';
+import { blankFrontmatter } from '@/lib/md/blankFrontmatter';
+import { clean, plain, stripMarkdown } from './textUtils';
 
 /**
  * Extracts the title from the first H1 heading.

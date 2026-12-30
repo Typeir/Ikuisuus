@@ -10,7 +10,8 @@
 import { compileGolden } from '../golden/compileGolden';
 import { kindOfFile } from '../golden/corpus';
 import type { SharedData } from '../sharedData';
-import { blankFrontmatter, readLines } from '../textUtils';
+import { blankFrontmatter } from '@/lib/md/blankFrontmatter';
+import { readLines } from '../textUtils';
 import { checkBlocks } from './blockChecks';
 import { checkShortcodes } from './shortcodeChecks';
 import type { CheckTerms, Finding } from './types';

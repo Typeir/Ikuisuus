@@ -112,7 +112,8 @@ describe('resolveReusableSource', () => {
       const missing: string[] = [];
       for (const file of compilers) {
         const raw = await fs.readFile(file, 'utf8');
-        if (!raw.includes('resolveReusableSource')) {
+        const delegates = raw.includes('return compileStatic(');
+        if (!delegates && !raw.includes('resolveReusableSource')) {
           missing.push(path.relative(process.cwd(), file));
         }
       }

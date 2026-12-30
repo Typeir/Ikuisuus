@@ -13,9 +13,12 @@
  * @requires @/modules/library/infrastructure/compile/rehypeSectionize - Upstream plugin
  */
 
+import {
+  aspectKeyOf,
+  type AspectIndex,
+} from '@/modules/library/infrastructure/compile/aspectKey';
 import rehypeAspects, {
   ASPECTS_COMPONENT_NAME,
-  type RehypeAspectsOptions,
 } from '@/modules/library/infrastructure/compile/rehypeAspects';
 import rehypeSectionize from '@/modules/library/infrastructure/compile/rehypeSectionize';
 import type { Root } from 'hast';
@@ -32,17 +35,43 @@ type Node = {
 };
 
 /**
+ * Places the marks, then keeps those the index gives a key, as a page does.
+ *
+ * @param {Root} tree - Sectionized tree
+ * @param {AspectIndex} index - Aspect index
+ * @returns {Root} The tree
+ */
+function place(tree: Root, index: AspectIndex): Root {
+  rehypeAspects()(tree, tree as never, () => {});
+  const settle = (node: Node): void => {
+    node.children = node.children?.filter((child) => {
+      if (child.name !== ASPECTS_COMPONENT_NAME) {
+        settle(child);
+        return true;
+      }
+      const [section, trail] = ['section', 'trail'].map((name) =>
+        child.attributes?.find((attribute) => attribute.name === name),
+      );
+      const key = aspectKeyOf(section?.value ?? '', trail?.value ?? '', index);
+      if (key && section) section.value = key;
+      return key !== null;
+    });
+  };
+  settle(tree as unknown as Node);
+  return tree;
+}
+
+/**
  * Sectionizes then places rows; returns the tree.
  *
  * @param {string} html - Input HTML fragment
- * @param {RehypeAspectsOptions} opts - Plugin options
+ * @param {AspectIndex} opts - Plugin options
  * @returns {Root} Transformed tree
  */
-function run(html: string, opts: RehypeAspectsOptions): Root {
+function run(html: string, opts: AspectIndex): Root {
   const tree = fromHtml(html, { fragment: true });
   rehypeSectionize()(tree, tree as never, () => {});
-  rehypeAspects(opts)(tree, tree as never, () => {});
-  return tree;
+  return place(tree, opts);
 }
 
 /**
@@ -183,11 +212,7 @@ describe('rehypeAspects', () => {
     };
     (tree.children as unknown[]).push(collapsible);
     rehypeSectionize()(tree, tree as never, () => {});
-    rehypeAspects({ keys: ['edaphite/mind'], records: ['edaphite'] })(
-      tree,
-      tree as never,
-      () => {},
-    );
+    place(tree, { keys: ['edaphite/mind'], records: ['edaphite'] });
     expect(placed(tree as unknown as Node)).toEqual([]);
   });
 });

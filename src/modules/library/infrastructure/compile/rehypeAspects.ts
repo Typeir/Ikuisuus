@@ -1,6 +1,6 @@
 /**
  * @fileoverview Rehype plugin inserting the Aspects row a record wears.
- * @description Only the title of a record carries a row.
+ * @description Marks every page title; the page decides with `aspectKeyOf` whether the title is a record.
  *
  * @module modules/library/infrastructure/compile/rehypeAspects
  * @version 1.0.0
@@ -21,27 +21,19 @@ import type { Parent } from './sectionizeArticles';
 export const ASPECTS_COMPONENT_NAME = 'Aspects';
 
 /**
- * Options accepted by the plugin.
- *
- * @property {string[]} [keys] - Section keys that carry aspects (`slug` or `record/slug`)
- * @property {string[]} [records] - Anchors of the document's stat block titles, file order
- */
-export interface RehypeAspectsOptions {
-  keys?: string[];
-  records?: string[];
-}
-
-/**
  * Builds the `<Aspects section="…" />` flow element.
  *
  * @param {string} section - Metadata key resolved at render time
  * @returns {RootContent} An MDX JSX flow element node
  */
-function aspectsNode(section: string): RootContent {
+function aspectsNode(section: string, trail: readonly string[]): RootContent {
   return {
     type: 'mdxJsxFlowElement',
     name: ASPECTS_COMPONENT_NAME,
-    attributes: [{ type: 'mdxJsxAttribute', name: 'section', value: section }],
+    attributes: [
+      { type: 'mdxJsxAttribute', name: 'section', value: section },
+      { type: 'mdxJsxAttribute', name: 'trail', value: trail.join(' ') },
+    ],
     children: [],
   } as unknown as RootContent;
 }
@@ -59,78 +51,45 @@ function slugOf(node: Element): string | undefined {
 /**
  * Plugin factory.
  *
- * @param {RehypeAspectsOptions} [options] - Plugin options
  * @returns {(tree: Root) => void} Transformer
  */
-const rehypeAspects: Plugin<[RehypeAspectsOptions?], Root> = (options) => {
-  const keys = new Set(options?.keys ?? []);
-  const records = new Set(options?.records ?? []);
-  const firstRecord = options?.records?.[0];
-
-  const keyOf = (slug: string, record: string | undefined): string | null => {
-    if (record && keys.has(`${record}/${slug}`)) return `${record}/${slug}`;
-    return keys.has(slug) ? slug : null;
-  };
-
+const rehypeAspects: Plugin<[], Root> = () => {
   /**
-   * Tags elements with the record they belong to; a heading sets it for later
-   * siblings and a blockquote only inside itself.
+   * Marks each page title with the titles before it; a title counts for later
+   * siblings and a quoted heading only inside its quote.
    */
   const walk = (
     node: Parent,
-    initialRecord: string | undefined,
+    initialTrail: readonly string[],
     inQuote: boolean,
   ): void => {
-    let record = initialRecord;
-    for (let i = 0; i < node.children.length; i++) {
-      const c = node.children[i];
+    let trail = initialTrail;
+    for (const c of node.children) {
       const type = c.type as unknown as string;
-
       if (type === 'mdxJsxFlowElement') {
-        walk(c as unknown as Parent, record, inQuote);
+        walk(c as unknown as Parent, trail, inQuote);
         continue;
       }
-
       if (c.type !== 'element') continue;
 
       if (c.tagName === 'section') {
         const slug = slugOf(c);
         const heading = c.children[0];
-        const level =
-          heading?.type === 'element' && /^h[1-6]$/.test(heading.tagName)
-            ? Number(heading.tagName[1])
-            : 0;
-        let key: string | null = null;
-        if (slug && records.has(slug) && (level === 1 || inQuote)) {
-          record = slug;
-          key = keys.has(slug) ? slug : null;
-        } else if (slug) {
-          key = keyOf(slug, record);
+        const isTitle = heading?.type === 'element' && heading.tagName === 'h1';
+        if (slug && isTitle) {
+          c.children.splice(1, 0, aspectsNode(slug, trail) as ElementContent);
         }
-        if (key && level === 1) {
-          c.children.splice(1, 0, aspectsNode(key) as ElementContent);
-        }
-        walk(c as unknown as Parent, record, inQuote);
-        continue;
+        if (slug && (isTitle || inQuote)) trail = [...trail, slug];
       }
-
-      if (c.tagName === 'article') {
-        walk(c as unknown as Parent, record, inQuote);
-        continue;
-      }
-
       walk(
         c as unknown as Parent,
-        record,
+        trail,
         inQuote || c.tagName === 'blockquote',
       );
     }
   };
 
-  return (tree: Root) => {
-    if (keys.size === 0) return;
-    walk(tree as unknown as Parent, firstRecord, false);
-  };
+  return (tree: Root) => walk(tree as unknown as Parent, [], false);
 };
 
 export default rehypeAspects;

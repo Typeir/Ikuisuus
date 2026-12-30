@@ -85,28 +85,12 @@ function attributeNode(name: string, value: string): MdxJsxAttributeNode {
 }
 
 /**
- * Normalised lookup key for a reference, matching what the extractor emits.
- *
- * @param {KeywordReference} reference - Parsed reference parts
- * @returns {string} `namespace;value`, or the bare value
- */
-function keyOf(reference: KeywordReference): string {
-  return reference.namespace
-    ? `${reference.namespace};${reference.value}`
-    : reference.value;
-}
-
-/**
  * Builds an MDAST mdxJsxTextElement node for the `<Keyword>` component.
  *
  * @param {KeywordReference} reference - Parsed reference parts
- * @param {KeywordResolutions} [resolutions] - Targets, keyed by normalised reference
  * @returns {MdxJsxTextElementNode} An MDAST JSX element node
  */
-function keywordNode(
-  reference: KeywordReference,
-  resolutions?: KeywordResolutions,
-): MdxJsxTextElementNode {
+function keywordNode(reference: KeywordReference): MdxJsxTextElementNode {
   const attributes = [
     attributeNode('term', reference.value),
     attributeNode('display', reference.display),
@@ -114,16 +98,6 @@ function keywordNode(
 
   if (reference.namespace) {
     attributes.push(attributeNode('namespace', reference.namespace));
-  }
-
-  const resolved = resolutions?.[keyOf(reference)];
-
-  if (resolved) {
-    attributes.push(
-      attributeNode('href', resolved.href),
-      attributeNode('templateId', resolved.templateId),
-      attributeNode('heading', resolved.heading),
-    );
   }
 
   return {
@@ -141,13 +115,11 @@ function keywordNode(
  * @param {TextNode} node - The text node to process
  * @param {number | null} index - The node's index in its parent
  * @param {Parent | null} parent - The node's parent
- * @param {KeywordResolutions} [resolutions] - Targets, keyed by normalised reference
  */
 function processTextNode(
   node: TextNode,
   index: number | null,
   parent: Parent | null,
-  resolutions?: KeywordResolutions,
 ): void {
   if (!parent || typeof index !== 'number') {
     return;
@@ -177,7 +149,7 @@ function processTextNode(
 
     const reference = parseKeywordReference(m[1]);
     if (reference) {
-      replacementNodes.push(keywordNode(reference, resolutions));
+      replacementNodes.push(keywordNode(reference));
     } else {
       replacementNodes.push(textNode(m[0]));
     }
@@ -194,48 +166,15 @@ function processTextNode(
 }
 
 /**
- * Where one reference points, once something has resolved it.
- *
- * @interface KeywordResolution
- * @property {string} href - Locale-relative route and anchor of the defining heading
- * @property {string} templateId - Id of the shard carrying that section's prose
- * @property {string} heading - Heading text, used as the card title
- */
-export interface KeywordResolution {
-  href: string;
-  templateId: string;
-  heading: string;
-}
-
-/** Resolutions keyed by normalised reference, `namespace;value` or a bare value. */
-export type KeywordResolutions = Record<string, KeywordResolution>;
-
-/**
- * Options accepted by the plugin.
- *
- * @interface RemarkKeywordOptions
- * @property {KeywordResolutions} [resolutions] - Targets for the references this document writes
- */
-export interface RemarkKeywordOptions {
-  resolutions?: KeywordResolutions;
-}
-
-/**
  * Remark plugin factory that transforms `[# kw:... #]` keyword expressions in
  * text nodes into `<Keyword>` MDX JSX elements.
  *
- * @param {RemarkKeywordOptions} [options] - Plugin options
- * @returns {Plugin<[RemarkKeywordOptions?], Root>} A unified plugin that transforms the MDAST
+ * @returns {Plugin<[], Root>} A unified plugin that transforms the MDAST
  */
-const remarkKeyword: Plugin<[RemarkKeywordOptions?], Root> = (options) => {
+const remarkKeyword: Plugin<[], Root> = () => {
   return (tree: Root) => {
     visit(tree, 'text', (node, idx, parent) => {
-      processTextNode(
-        node as TextNode,
-        idx ?? null,
-        parent as Parent | null,
-        options?.resolutions,
-      );
+      processTextNode(node as TextNode, idx ?? null, parent as Parent | null);
     });
   };
 };

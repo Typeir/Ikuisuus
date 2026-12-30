@@ -142,7 +142,7 @@ URL:    /library/monsters/albedo-the-bleak-bloom
 - `src/content/en/character-creation/vocations/main.mdx`
 - `src/content/en/character-creation/specializations/*.mdx`
 
-**Output**: `.metadata.json` and `.golden.json` files under `.meta/{locale}/`. The stage stops the build when a file does not compile or has an unknown slot
+**Output**: `.metadata.json` and `.golden.json` files under `.meta/{locale}/`, and the compiled pages in `.meta/{locale}/_pages/`. The stage stops the build when a file does not compile or has an unknown slot
 
 **Process**:
 

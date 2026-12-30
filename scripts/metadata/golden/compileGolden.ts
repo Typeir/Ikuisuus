@@ -7,11 +7,11 @@
  * @since 2026-12-30
  */
 
-import { createPageChain } from '@/modules/library/infrastructure/compile/pageChain';
-import { compileSync } from '@mdx-js/mdx';
+import type { ReusableEntry } from '@/lib/content/reusable/reusableRegistry';
+import { compilePage } from '@/modules/library/infrastructure/compile/compilePage';
 import matter from 'gray-matter';
 import type { SharedData } from '../sharedData';
-import { blankFrontmatter, filePathToSlug } from '../textUtils';
+import { filePathToSlug } from '../textUtils';
 import { collectGolden, type CollectedPage } from './collector';
 import { findBlocks } from './findBlocks';
 import type { GoldenProblem, GoldenRecord } from './types';
@@ -22,10 +22,12 @@ import { grammarVocabulary } from './vocabulary';
  *
  * @property {GoldenRecord} record - The record
  * @property {GoldenProblem[]} problems - Faults; a file with one is wrong
+ * @property {string} code - Compiled page
  */
 export interface GoldenResult {
   record: GoldenRecord;
   problems: GoldenProblem[];
+  code: string;
 }
 
 /**
@@ -78,35 +80,37 @@ function problemOf(error: unknown): GoldenProblem {
 /**
  * Compiles a source and collects its page.
  *
- * @param {string} body - Source with blank frontmatter lines
+ * @param {string} source - File contents
  * @param {SharedData} sharedData - Shared data
  * @param {'mdx' | 'md'} format - Syntax of the source
- * @returns {CollectedPage} Page
+ * @param {Map<string, ReusableEntry>} [reusables] - Reusable files by tag name
+ * @returns {CollectedPage & { code: string }} What the collector read, and the code
  */
 function collect(
-  body: string,
+  source: string,
   sharedData: SharedData,
   format: 'mdx' | 'md',
-): CollectedPage {
+  reusables?: Map<string, ReusableEntry>,
+): CollectedPage & { code: string } {
   let page: CollectedPage = { blocks: [], problems: [] };
-  compileSync(body, {
+  const code = compilePage({
+    source,
+    locale: 'en',
     format,
-    ...createPageChain({
-      locale: 'en',
-      readers: [
-        [
-          collectGolden,
-          {
-            vocabulary: grammarVocabulary(sharedData),
-            onPage: (read: CollectedPage) => {
-              page = read;
-            },
+    reusables,
+    readers: [
+      [
+        collectGolden,
+        {
+          vocabulary: grammarVocabulary(sharedData),
+          onPage: (read: CollectedPage) => {
+            page = read;
           },
-        ],
+        },
       ],
-    }),
+    ],
   });
-  return page;
+  return { ...page, code };
 }
 
 /**
@@ -114,10 +118,12 @@ function collect(
  *
  * @property {string} kind - Content kind, also the name of the host component
  * @property {boolean} [lenient] - Whether a source that does not compile is read as plain markdown
+ * @property {Map<string, ReusableEntry>} [reusables] - Reusable files by tag name; the page shows their regions
  */
 export interface GoldenOptions {
   kind: string;
   lenient?: boolean;
+  reusables?: Map<string, ReusableEntry>;
 }
 
 /**
@@ -134,16 +140,15 @@ export function compileGolden(
   raw: string,
   filePath: string,
   sharedData: SharedData,
-  { kind, lenient = false }: GoldenOptions,
+  { kind, lenient = false, reusables }: GoldenOptions,
 ): GoldenResult {
-  const body = blankFrontmatter(raw);
-  let page: CollectedPage;
+  let page: ReturnType<typeof collect>;
   try {
-    page = collect(body, sharedData, 'mdx');
+    page = collect(raw, sharedData, 'mdx', reusables);
   } catch (error) {
     const problem = problemOf(error);
     if (!lenient) throw new GoldenError(filePath, [problem]);
-    page = collect(body, sharedData, 'md');
+    page = collect(raw, sharedData, 'md');
     page.problems.push(problem);
   }
   const hostName = kind.charAt(0).toUpperCase() + kind.slice(1);
@@ -160,6 +165,7 @@ export function compileGolden(
       blocks: page.blocks,
     },
     problems: page.problems,
+    code: page.code,
   };
 }
 
@@ -169,19 +175,19 @@ export function compileGolden(
  * @param {string} raw - File contents
  * @param {string} filePath - Path of the file
  * @param {SharedData} sharedData - Shared data
- * @param {string} kind - Content kind
- * @returns {GoldenRecord} The record
+ * @param {GoldenOptions} options - Kind and reusable files
+ * @returns {GoldenResult} Record and compiled page
  * @throws {GoldenError} When the source does not compile or has an unknown slot
  */
 export function readGolden(
   raw: string,
   filePath: string,
   sharedData: SharedData,
-  kind: string,
-): GoldenRecord {
-  const { record, problems } = compileGolden(raw, filePath, sharedData, {
-    kind,
-  });
-  if (problems.length > 0) throw new GoldenError(filePath, problems);
-  return record;
+  options: GoldenOptions,
+): GoldenResult {
+  const result = compileGolden(raw, filePath, sharedData, options);
+  if (result.problems.length > 0) {
+    throw new GoldenError(filePath, result.problems);
+  }
+  return result;
 }
