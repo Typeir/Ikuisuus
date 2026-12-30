@@ -11,13 +11,15 @@
 import matter from 'gray-matter';
 import { parseHeirloomSource } from './generateHeirloomMetadata';
 import { parseMonsterSource } from './generateMonsterMetadata';
-import { parseSpellSource } from './generateSpellMetadata';
-import { parseTrinketSource } from './generateTrinketMetadata';
-import { parseMaterialSource } from './generateMaterialMetadata';
-import { parseTitle } from './parsingUtils';
+import { projectMaterial } from './generateMaterialMetadata';
+import { projectSpell } from './generateSpellMetadata';
+import { projectTrinket } from './generateTrinketMetadata';
+import { compileGolden } from './golden/compileGolden';
+import type { Projection } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
+import { pageTitle, proseView, sourceOfRecord } from './golden/views';
 import type { SharedData } from './sharedData';
 import { applyAuthoredAspects, extractAllTags } from './taggingUtils';
-import { filePathToSlug, readLines } from './textUtils';
 
 /**
  * Content kinds the dispatcher recognizes.
@@ -119,7 +121,45 @@ export function kindOfSource(raw: string, filePath = ''): SourceContentKind {
 }
 
 /**
+ * Projects a page of no known kind to its title and tags.
+ *
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared game data
+ * @returns {object} Slug, title and tags
+ */
+function projectGeneric(
+  golden: GoldenRecord,
+  filePath: string,
+  sharedData: SharedData,
+): object {
+  const { slug, blocks, frontmatter } = golden;
+  return {
+    slug,
+    title: pageTitle(blocks),
+    tags: applyAuthoredAspects(
+      extractAllTags(proseView(blocks), filePath, sharedData, {
+        source: sourceOfRecord(golden),
+      }),
+      frontmatter,
+    ),
+  };
+}
+
+/** Projection of each kind. */
+const PROJECTIONS: Readonly<
+  Record<Exclude<SourceContentKind, 'monster' | 'heirloom'>, Projection<object>>
+> = {
+  spell: projectSpell,
+  trinket: projectTrinket,
+  material: projectMaterial,
+  generic: projectGeneric,
+};
+
+/**
  * Parses metadata records from raw MDX source.
+ *
+ * @description A source that does not compile is read as plain markdown
  *
  * @param {string} raw - Complete file text including frontmatter
  * @param {string} filePath - Path the source belongs to; '' for unsaved buffers
@@ -142,31 +182,14 @@ export function parseMetadataFromSource(
         kind,
         records: [parseHeirloomSource(raw, filePath, sharedData)],
       };
-    case 'spell':
-      return { kind, records: [parseSpellSource(raw, filePath, sharedData)] };
-    case 'trinket': {
-      const record = parseTrinketSource(raw, filePath, sharedData);
-      return { kind, records: record ? [record] : [] };
-    }
-    case 'material': {
-      const record = parseMaterialSource(raw, filePath, sharedData);
-      return { kind, records: record ? [record] : [] };
-    }
     default: {
-      const { data: frontmatter, content } = matter(raw);
-      const lines = readLines(content);
+      const { record } = compileGolden(raw, filePath, sharedData, {
+        kind,
+        lenient: true,
+      });
       return {
         kind,
-        records: [
-          {
-            slug: filePathToSlug(filePath),
-            title: parseTitle(lines),
-            tags: applyAuthoredAspects(
-              extractAllTags(raw, filePath, sharedData),
-              frontmatter,
-            ),
-          },
-        ],
+        records: [PROJECTIONS[kind](record, filePath, sharedData)],
       };
     }
   }

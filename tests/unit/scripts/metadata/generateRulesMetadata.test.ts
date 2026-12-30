@@ -4,7 +4,11 @@
  * @module tests/unit/scripts/metadata/generateRulesMetadata.test
  */
 import { describe, expect, it } from 'vitest';
-import { deriveRulesLink } from '../../../../scripts/metadata/generateRulesMetadata';
+import {
+  deriveRulesLink,
+  projectRule,
+} from '../../../../scripts/metadata/generateRulesMetadata';
+import { golden } from './golden/goldenFixture';
 
 describe('deriveRulesLink', () => {
   it('links a rule under rules/ to its nested path', () => {
@@ -59,5 +63,36 @@ describe('deriveRulesLink', () => {
     expect(deriveRulesLink('/tmp/loose.rule.mdx', 'loose')).toBe(
       '/library/rules/loose',
     );
+  });
+});
+
+describe('projectRule', () => {
+  it('reads the title and the intro, and takes the tags from the folders', () => {
+    expect(
+      projectRule(
+        golden('# Cover\n\nCover **protects** you.\n\n## Half\n\nMore.\n', 'rule'),
+        'src/content/en/rules/steel-and-strife/cover.rule.mdx',
+      ),
+    ).toMatchObject({
+      slug: 'cover',
+      title: 'Cover',
+      description: 'Cover protects you.',
+      tags: ['steel and strife'],
+      category: 'steel and strife',
+    });
+  });
+
+  it('names a hub after its folder and prefers the frontmatter', () => {
+    expect(
+      projectRule(
+        golden('---\ndescription: The hub.\ntags: [travel]\n---\n\nProse.\n', 'rule'),
+        'src/content/en/rules/the-long-road/main.mdx',
+      ),
+    ).toMatchObject({
+      slug: 'the-long-road',
+      title: 'The Long Road',
+      description: 'The hub.',
+      tags: ['travel'],
+    });
   });
 });

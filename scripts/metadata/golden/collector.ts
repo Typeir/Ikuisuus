@@ -146,6 +146,9 @@ class PageReader {
       depth: node.depth ?? 1,
       text: own.markdown,
       ...(aside ? { aside } : {}),
+      ...((node.position?.end.line ?? line) > line
+        ? { underlined: true as const }
+        : {}),
     };
 
     const { block } = frame;

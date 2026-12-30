@@ -14,6 +14,7 @@ import * as generatorModule from '@scripts/metadata/generateWorldMetadata';
 import { existsSync, promises as fs } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
+import { SHARED_DATA } from './golden/goldenFixture';
 
 describe('generateWorldMetadata', () => {
   describe('exports', () => {
@@ -26,15 +27,13 @@ describe('generateWorldMetadata', () => {
   });
 
   describe('parseWorldFile — minimal record', () => {
-    it('should return null for a non-existent file', async () => {
-      const result = await generatorModule.parseWorldFile(
-        path.resolve(
-          process.cwd(),
-          'src/content/en/world/does-not-exist.lore.mdx',
+    it('should refuse a file that is not there', async () => {
+      await expect(
+        generatorModule.parseWorldFile(
+          path.resolve('src/content/en/world/does-not-exist.lore.mdx'),
+          SHARED_DATA,
         ),
-        null as never,
-      );
-      expect(result).toBeNull();
+      ).rejects.toThrow('ENOENT');
     });
 
     it('should produce a minimal record for a file without frontmatter', async () => {
@@ -44,7 +43,7 @@ describe('generateWorldMetadata', () => {
       );
       const result = await generatorModule.parseWorldFile(
         filePath,
-        null as never,
+        SHARED_DATA,
       );
 
       expect(result).not.toBeNull();

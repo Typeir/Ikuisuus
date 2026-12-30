@@ -6,20 +6,14 @@
  * @since 2026-12-29
  */
 
-import { loadSharedData } from '@scripts/metadata';
 import {
   formsOf,
-  parseMaterialSource,
+  projectMaterial,
 } from '@scripts/metadata/generateMaterialMetadata';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { golden, SHARED_DATA } from './golden/goldenFixture';
 
-let sharedData: Awaited<ReturnType<typeof loadSharedData>>;
-
-beforeAll(async () => {
-  sharedData = await loadSharedData();
-});
-
-const PATH = 'src/content/en/items/materials/test-material.material.mdx';
+const PATH = 'src/content/en/items/materials/test.material.mdx';
 
 const PAGE = `---
 source: Ikuisuus
@@ -52,7 +46,7 @@ Another paragraph.
  * @returns {Record<string, unknown>} Metadata row
  */
 const parse = (raw: string): Record<string, unknown> =>
-  parseMaterialSource(raw, PATH, sharedData) as Record<string, unknown>;
+  projectMaterial(golden(raw, 'material'), PATH, SHARED_DATA);
 
 describe('formsOf', () => {
   it('keeps the form aspects without their prefix', () => {
@@ -63,12 +57,12 @@ describe('formsOf', () => {
   });
 });
 
-describe('parseMaterialSource', () => {
+describe('projectMaterial', () => {
   it('reads the identity of the page', () => {
     const row = parse(PAGE);
-    expect(row.slug).toBe('test-material');
+    expect(row.slug).toBe('test');
     expect(row.title).toBe('Test Material');
-    expect(row.link).toBe('/library/items/materials/test-material');
+    expect(row.link).toBe('/library/items/materials/test');
   });
 
   it('reads the forms from the aspects and the slots from the element', () => {

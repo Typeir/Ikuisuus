@@ -144,6 +144,17 @@ describe('parseMetadataFromSource', () => {
     expect(record.tags).toContain('damage:fire');
   });
 
+  it('should read a draft that does not compile as plain markdown', () => {
+    const raw =
+      '---\ncontentType: spells\n---\n\n# Draft\n\n<Spell level="1"\n\nThe target takes [% 1d8 fire %].\n';
+    const { kind, records } = parseMetadataFromSource(raw, '', sharedData);
+    expect(kind).toBe('spell');
+    expect(records[0]).toMatchObject({
+      title: 'Draft',
+      tags: expect.arrayContaining(['damage:fire']),
+    });
+  });
+
   it('should fall back to generic tags for unknown kinds', () => {
     const raw = [
       '---',

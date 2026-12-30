@@ -71,12 +71,14 @@ export interface GoldenProse {
  * @property {number} depth - Level, 1 to 6
  * @property {string} text - Heading as markdown with canonical shortcodes
  * @property {string} [aside] - Text of the element written beside the heading
+ * @property {true} [underlined] - Set when a rule on the next line makes the text a heading
  */
 export interface GoldenHeading {
   line: number;
   depth: number;
   text: string;
   aside?: string;
+  underlined?: true;
 }
 
 /**

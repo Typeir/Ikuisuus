@@ -8,37 +8,31 @@
  * @since 2026-12-29
  */
 
-import { createLogger } from '@/lib/logging/logger';
-import { promises as fs } from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
-import { findTag, readHostTag, textAttr, type HostTag } from './slotForms';
 import {
   applyAuthoredAspects,
-  blankFrontmatter,
   extractAllTags,
-  filePathToSlug,
-  findContentImage,
   normalizeWeight,
-  parseTitle,
   plain,
   runGenerator,
-  runWithCli,
   type SharedData,
   type StorageAdapter,
 } from '.';
-
-const log = createLogger({ component: 'MaterialMetadataGenerator' });
+import { findComponents } from './golden/findBlocks';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
+import {
+  findImage,
+  pageTitle,
+  proseView,
+  sourceOfRecord,
+} from './golden/views';
+import { SLUG } from './parsingPatterns';
 
 /**
  * Aspect prefix that names a form.
  */
 const FORM_PREFIX = 'form:';
-
-/**
- * Lines that end the description.
- */
-const BLOCK_START = /^(?:#|<|>|\||\*\*\w)/;
 
 /**
  * Reads the forms a material has from its aspects.
@@ -53,106 +47,58 @@ export function formsOf(tags: string[]): string[] {
 }
 
 /**
- * Reads the first paragraph inside the `<Material>` element.
+ * Reads the first paragraph of the material.
  *
- * @param {string[]} lines - Body lines
- * @param {HostTag | null} tag - The opening tag
+ * @param {GoldenRecord} golden - Golden record
  * @returns {string | undefined} Description text
  */
-function describe(lines: string[], tag: HostTag | null): string | undefined {
-  const out: string[] = [];
-  for (let i = tag ? tag.end + 1 : 0; i < lines.length; i += 1) {
-    const line = lines[i].trim();
-    if (!line) {
-      if (out.length) break;
-      continue;
-    }
-    if (BLOCK_START.test(line)) {
-      if (out.length) break;
-      continue;
-    }
-    out.push(plain(line));
-  }
-  return out.length ? out.join('\n') : undefined;
+function describe({ blocks }: GoldenRecord): string | undefined {
+  const [host] = findComponents(blocks, 'Material');
+  const text = host?.prose.find((prose) => !/^[|>#]/.test(prose.text))?.text;
+  return text?.split('\n').map(plain).join('\n') || undefined;
 }
 
 /**
- * Reads one slot of the element as plain text.
+ * Projects a golden record to a material record.
  *
- * @param {HostTag | null} tag - The opening tag
- * @param {string} name - Slot name
- * @returns {string | undefined} Slot text
- */
-function slot(tag: HostTag | null, name: string): string | undefined {
-  const value = tag ? textAttr(tag, name) : undefined;
-  return value === undefined || value.trim() === '' ? undefined : value.trim();
-}
-
-/**
- * Parses material metadata from raw MDX source.
- *
- * @param {string} raw - File text with its frontmatter
- * @param {string} filePath - Path the source belongs to
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
  * @param {SharedData} sharedData - Shared game data
- * @returns {object | null} Metadata row, or null on a parse error
+ * @returns {Record<string, unknown>} Material metadata, without the slots the page does not write
  */
-export function parseMaterialSource(
-  raw: string,
+export function projectMaterial(
+  golden: GoldenRecord,
   filePath: string,
   sharedData: SharedData,
-): object | null {
-  try {
-    const lines = blankFrontmatter(raw).split('\n');
-    const at = findTag(lines, 'Material');
-    const tag = at < 0 ? null : readHostTag(lines, at);
-    const slug = filePathToSlug(filePath);
-    const tags = applyAuthoredAspects(
-      extractAllTags(raw, filePath, sharedData, { contentType: 'generic' }),
-      matter(raw).data,
-    );
-    const burden = slot(tag, 'burden');
-    const quality = slot(tag, 'quality');
-    const metadata: Record<string, unknown> = {
-      slug,
-      title: parseTitle(lines.map((line) => line.trim())),
-      file: path.relative(process.cwd(), filePath).replace(/\\/g, '/'),
-      link: `/library/items/materials/${slug}`,
-      forms: formsOf(tags),
-      quality: quality ? plain(quality).toLowerCase() : undefined,
-      availability: slot(tag, 'availability'),
-      price: slot(tag, 'price'),
-      ...(burden ? normalizeWeight(plain(burden)) : {}),
-      description: describe(lines, tag),
-      image: findContentImage(lines.map((line) => line.trim())) ?? undefined,
-      tags,
-    };
-    return Object.fromEntries(
-      Object.entries(metadata).filter(([, value]) => value !== undefined),
-    );
-  } catch (error) {
-    log.warning('Error parsing material file', {
-      file: filePath,
-      error: (error as Error).message,
-    });
-    return null;
-  }
-}
-
-/**
- * Parses one material MDX file.
- *
- * @param {string} filePath - Path to the file
- * @param {SharedData} sharedData - Shared game data
- * @returns {Promise<object | null>} Metadata row, or null on a parse error
- */
-async function parseMaterialFile(
-  filePath: string,
-  sharedData: SharedData,
-): Promise<object | null> {
-  return parseMaterialSource(
-    await fs.readFile(filePath, 'utf-8'),
-    filePath,
-    sharedData,
+): Record<string, unknown> {
+  const { slug, frontmatter, slots, blocks } = golden;
+  const slot = (name: string): string | undefined =>
+    slots[name]?.text || undefined;
+  const tags = applyAuthoredAspects(
+    extractAllTags(proseView(blocks), filePath, sharedData, {
+      contentType: 'generic',
+      source: sourceOfRecord(golden),
+    }),
+    frontmatter,
+  );
+  const burden = slot('burden');
+  const quality = slot('quality');
+  const metadata: Record<string, unknown> = {
+    slug,
+    title: pageTitle(blocks),
+    file: path.relative(process.cwd(), filePath).replace(SLUG.pathBackslash, '/'),
+    link: `/library/items/materials/${slug}`,
+    forms: formsOf(tags),
+    quality: quality ? plain(quality).toLowerCase() : undefined,
+    availability: slot('availability'),
+    price: slot('price'),
+    ...(burden ? normalizeWeight(plain(burden)) : {}),
+    description: describe(golden),
+    image: findImage(blocks),
+    tags,
+  };
+  return Object.fromEntries(
+    Object.entries(metadata).filter(([, value]) => value !== undefined),
   );
 }
 
@@ -165,36 +111,22 @@ async function parseMaterialFile(
  * @param {StorageAdapter} [options.storage] - Database storage
  * @returns {Promise<void>}
  */
-async function main(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
   } = {},
 ): Promise<void> {
   await runGenerator({
     name: 'Material Metadata Generator',
     contentType: 'materials',
     filePattern: options.filePattern || /\.material\.mdx$/,
-    parseFile: parseMaterialFile,
-    processResult: (result) =>
-      result === null
-        ? { metadata: null, count: 0 }
-        : { metadata: result, count: 1 },
+    parseFile: goldenReader('material', projectMaterial),
     contentDir: options.contentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     metadataVersion: '1.0.0',
   });
 }
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  runWithCli(main).catch((error) => {
-    log.error('Fatal error during material metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { main, parseMaterialFile };

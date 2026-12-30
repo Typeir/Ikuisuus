@@ -13,6 +13,7 @@ import {
   pageTitle,
   proseView,
   sourceOfRecord,
+  sourceLines,
 } from '@scripts/metadata/golden/views';
 import { describe, expect, it } from 'vitest';
 import { golden } from './goldenFixture';
@@ -59,5 +60,12 @@ describe('page facts', () => {
     expect(pageTitle(PAGE.blocks)).toBe('Bolt');
     expect(findImage(PAGE.blocks)).toBe('/a.png');
     expect(sourceOfRecord(PAGE)).toBe('Test');
+  });
+});
+
+describe('underlined heading', () => {
+  it('stands in the lines as the author wrote it', () => {
+    const { blocks } = golden('# Death\n\nLife fades.\n---\n\nMore.\n');
+    expect(sourceLines(blocks).slice(2, 4)).toEqual(['Life fades.', '---']);
   });
 });

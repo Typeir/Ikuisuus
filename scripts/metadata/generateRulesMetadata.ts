@@ -10,24 +10,19 @@
  */
 
 import { stripContentSuffix } from '@/lib/constants/content';
-import { createLogger } from '@/lib/logging/logger';
-import { promises as fs } from 'fs';
-import matter from 'gray-matter';
 import path from 'path';
 import {
   filePathToSlug,
   getMetaSubdir,
   parseDescription,
   parseFirstProseParagraph,
-  parseTitle,
   runGenerator,
-  runWithCli,
-  type SharedData,
   type StorageAdapter,
 } from '.';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
+import { pageTitle, sourceLines } from './golden/views';
 import { SLUG } from './parsingPatterns';
-
-const log = createLogger({ component: 'RulesMetadataGenerator' });
 
 /** Content subdirectory path segments relative to the project root for `en`. */
 const RULES_DIR_SEGMENTS = ['src', 'content', 'en', 'rules'];
@@ -53,7 +48,7 @@ function isSectionHub(filePath: string): boolean {
  * deriveRulesLink('/repo/src/content/en/items/tools/alchemy.tool.mdx', 'alchemy');
  * // '/library/items/tools/alchemy'
  */
-function deriveRulesLink(filePath: string, slug: string): string {
+export function deriveRulesLink(filePath: string, slug: string): string {
   const segments = filePath.replace(/\\/g, '/').split('/').filter(Boolean);
   const contentIdx = segments.lastIndexOf('content');
   const rulesIdx = segments.lastIndexOf('rules');
@@ -104,72 +99,42 @@ function deriveRulesFolderTags(filePath: string): string[] {
 }
 
 /**
- * Parses a single rules MDX file into a metadata record.
+ * Projects a golden record to a rules record.
  *
- * @param {string} filePath - Absolute path to the rules file
- * @param {SharedData} _sharedData - Shared game data (unused for rules)
- * @returns {Promise<object | null>} Metadata record, or null on parse error
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @returns {Record<string, unknown>} Rules metadata
  */
-async function parseRulesFile(
+export function projectRule(
+  { frontmatter, blocks }: GoldenRecord,
   filePath: string,
-  _sharedData: SharedData,
-): Promise<object | null> {
-  try {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const { data: frontmatter, content } = matter(raw);
-    const lines = content.split('\n');
+): Record<string, unknown> {
+  const lines = sourceLines(blocks);
+  const slug = isSectionHub(filePath)
+    ? path.basename(path.dirname(filePath))
+    : filePathToSlug(filePath);
+  const slugTitle = slug
+    .replace(SLUG.hyphensUnderscores, ' ')
+    .replace(SLUG.titleCase, (letter) => letter.toUpperCase());
+  const description =
+    frontmatter.description ||
+    parseDescription(lines.join('\n')) ||
+    parseFirstProseParagraph(lines);
+  const folderTags = deriveRulesFolderTags(filePath);
+  const declared = frontmatter.tags;
+  const tags =
+    Array.isArray(declared) && declared.length > 0 ? declared : folderTags;
 
-    const slug = isSectionHub(filePath)
-      ? path.basename(path.dirname(filePath))
-      : filePathToSlug(filePath);
-    const title =
-      (frontmatter.title as string | undefined) || parseTitle(lines);
-    const relativePath = path
-      .relative(process.cwd(), filePath)
-      .replace(SLUG.pathBackslash, '/');
-    const link = deriveRulesLink(filePath, slug);
-
-    const metadata: Record<string, unknown> = {
-      slug,
-      title:
-        title ||
-        slug
-          .replace(SLUG.hyphensUnderscores, ' ')
-          .replace(SLUG.titleCase, (c) => c.toUpperCase()),
-      file: relativePath,
-      link,
-      indexVersion: 1,
-    };
-
-    const description =
-      (frontmatter.description as string | undefined) ||
-      parseDescription(content) ||
-      parseFirstProseParagraph(lines);
-    if (description) {
-      metadata.description = description;
-    }
-
-    const frontmatterTags = frontmatter.tags as string[] | undefined;
-    const folderTags = deriveRulesFolderTags(filePath);
-    const tags =
-      Array.isArray(frontmatterTags) && frontmatterTags.length > 0
-        ? frontmatterTags
-        : folderTags;
-    if (tags.length > 0) {
-      metadata.tags = tags;
-    }
-    if (folderTags.length > 0) {
-      metadata.category = folderTags[0];
-    }
-
-    return metadata;
-  } catch (error) {
-    log.warning('Error parsing rules file', {
-      file: filePath,
-      error: (error as Error).message,
-    });
-    return null;
-  }
+  return {
+    slug,
+    title: frontmatter.title || pageTitle(blocks) || slugTitle,
+    file: path.relative(process.cwd(), filePath).replace(SLUG.pathBackslash, '/'),
+    link: deriveRulesLink(filePath, slug),
+    indexVersion: 1,
+    ...(description ? { description } : {}),
+    ...(tags.length > 0 ? { tags } : {}),
+    ...(folderTags.length > 0 ? { category: folderTags[0] } : {}),
+  };
 }
 
 /**
@@ -209,11 +174,12 @@ function resolveRulesOutputPath(
  * @param {string} [options.locale] - Locale code (defaults to 'en')
  * @returns {Promise<void>}
  */
-async function main(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
     locale?: string;
   } = {},
 ): Promise<void> {
@@ -226,31 +192,13 @@ async function main(
     name: 'Rules Metadata Generator',
     contentType: 'rules',
     filePattern: options.filePattern || /\.mdx$/,
-    parseFile: parseRulesFile,
-    processResult: (result) => {
-      if (result === null) return { metadata: null, count: 0 };
-      return { metadata: result, count: 1 };
-    },
+    parseFile: goldenReader('rule', projectRule),
     contentDir: defaultContentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     locale,
     recursive: true,
     resolveOutputPath: resolveRulesOutputPath,
     metadataVersion: '1.0.1',
   });
 }
-
-if (
-  import.meta.url === `file://${process.argv[1]}` ||
-  import.meta.url === new URL(`file://${process.argv[1]}`).href
-) {
-  runWithCli(main).catch((error) => {
-    log.error('Fatal error during rules metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { deriveRulesLink, main, parseRulesFile };

@@ -113,8 +113,11 @@ export function sourceLines(blocks: readonly GoldenBlock[]): string[] {
   };
   const visit = (block: GoldenBlock): void => {
     if (block.heading) {
-      const { line, depth, text } = block.heading;
-      put(line, `${'#'.repeat(depth)} ${text}`);
+      const { line, depth, text, underlined } = block.heading;
+      put(
+        line,
+        underlined ? `${text}\n---` : `${'#'.repeat(depth)} ${text}`,
+      );
     }
     for (const prose of block.prose) put(prose.line, prose.text);
     block.blocks.forEach(visit);

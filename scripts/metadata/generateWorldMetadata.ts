@@ -8,24 +8,19 @@
  * @since 2026-07-22
  */
 
-import { createLogger } from '@/lib/logging/logger';
 import { getContentFolder } from '@/lib/utils/getContentFolder';
-import { promises as fs } from 'fs';
-import matter from 'gray-matter';
 import path from 'path';
 import {
-  filePathToSlug,
   parseDescription,
   parseFirstProseParagraph,
-  parseTitle,
   runGenerator,
-  runWithCli,
   type SharedData,
   type StorageAdapter,
 } from '.';
+import { goldenReader } from './golden/goldenFile';
+import type { GoldenRecord } from './golden/types';
+import { pageTitle, sourceLines } from './golden/views';
 import { SLUG } from './parsingPatterns';
-
-const log = createLogger({ component: 'WorldMetadataGenerator' });
 
 /**
  * Frontmatter field name → metadata key mapping.
@@ -87,75 +82,74 @@ function deriveWorldFolderTags(filePath: string): string[] {
 }
 
 /**
- * Parses a world/lore MDX file into a metadata record.
+ * Reads the fields the frontmatter declares, under their metadata names.
  *
- * @param {string} filePath - Absolute path to the lore file
- * @param {SharedData} _sharedData - Shared game data (unused for world lore)
- * @returns {Promise<object | null>} Metadata record, or null on parse error
+ * @param {Record<string, unknown>} frontmatter - Frontmatter
+ * @returns {Record<string, unknown>} Fields, the title left out
  */
-async function parseWorldFile(
+function declaredFields(
+  frontmatter: Record<string, unknown>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(frontmatter)
+      .map(([key, value]) => [FRONTMATTER_FIELD_MAP[key] || key, value])
+      .filter(
+        ([key, value]) =>
+          key !== 'title' && value !== undefined && value !== null,
+      ),
+  );
+}
+
+/**
+ * Projects a golden record to a lore record.
+ *
+ * @description A page without tags or a category takes them from its folder
+ *
+ * @param {GoldenRecord} golden - Golden record
+ * @param {string} filePath - Path of the file
+ * @returns {Record<string, unknown>} Lore metadata
+ */
+export function projectWorld(
+  { slug, frontmatter, blocks }: GoldenRecord,
   filePath: string,
-  _sharedData: SharedData,
-): Promise<object | null> {
-  try {
-    const raw = await fs.readFile(filePath, 'utf-8');
-    const { data: frontmatter, content } = matter(raw);
-    const lines = content.split('\n');
-    const slug = filePathToSlug(filePath);
-    const title =
-      (frontmatter.title as string | undefined) || parseTitle(lines);
-    const relativePath = path
-      .relative(process.cwd(), filePath)
-      .replace(SLUG.pathBackslash, '/');
-    const link = deriveWorldLink(filePath, slug);
+): Record<string, unknown> {
+  const lines = sourceLines(blocks);
+  const description =
+    parseDescription(lines.join('\n')) ?? parseFirstProseParagraph(lines);
+  const folderTags = deriveWorldFolderTags(filePath);
+  const metadata: Record<string, unknown> = {
+    slug,
+    title: frontmatter.title || pageTitle(blocks) || slug,
+    file: path.relative(process.cwd(), filePath).replace(SLUG.pathBackslash, '/'),
+    link: deriveWorldLink(filePath, slug),
+    indexVersion: 1,
+    ...(description ? { description } : {}),
+    ...declaredFields(frontmatter),
+  };
+  const { tags } = metadata;
+  if (folderTags.length === 0) return metadata;
+  return {
+    ...metadata,
+    tags: Array.isArray(tags) && tags.length > 0 ? tags : folderTags,
+    category: metadata.category ?? folderTags[0],
+  };
+}
 
-    const metadata: Record<string, unknown> = {
-      slug,
-      title: title || slug,
-      file: relativePath,
-      link,
-      indexVersion: 1,
-    };
+/** Reads the golden record of a lore page and its projection. */
+const readWorld = goldenReader('lore', projectWorld);
 
-    const description =
-      parseDescription(content) ?? parseFirstProseParagraph(lines);
-    if (description) {
-      metadata.description = description;
-    }
-
-    if (frontmatter && typeof frontmatter === 'object') {
-      for (const [key, value] of Object.entries(
-        frontmatter as Record<string, unknown>,
-      )) {
-        const mappedKey = FRONTMATTER_FIELD_MAP[key] || key;
-        if (mappedKey === 'title') continue;
-        if (value !== undefined && value !== null) {
-          metadata[mappedKey] = value;
-        }
-      }
-    }
-
-    /* Most lore files carry no frontmatter tags; derive them from the
-       world/ subfolder path so MetaTrail and tag facets are never empty. */
-    const folderTags = deriveWorldFolderTags(filePath);
-    if (
-      folderTags.length > 0 &&
-      (!Array.isArray(metadata.tags) || metadata.tags.length === 0)
-    ) {
-      metadata.tags = folderTags;
-    }
-    if (metadata.category === undefined && folderTags.length > 0) {
-      metadata.category = folderTags[0];
-    }
-
-    return metadata;
-  } catch (error) {
-    log.warning('Error parsing world file', {
-      file: filePath,
-      error: (error as Error).message,
-    });
-    return null;
-  }
+/**
+ * Reads one lore file.
+ *
+ * @param {string} filePath - Path of the file
+ * @param {SharedData} sharedData - Shared game data
+ * @returns {Promise<Record<string, unknown>>} Lore metadata
+ */
+export async function parseWorldFile(
+  filePath: string,
+  sharedData: SharedData,
+): Promise<Record<string, unknown>> {
+  return (await readWorld(filePath, sharedData)).metadata;
 }
 
 /**
@@ -168,11 +162,12 @@ async function parseWorldFile(
  * @param {string} [options.locale] - Locale code (defaults to 'en')
  * @returns {Promise<void>}
  */
-async function main(
+export async function main(
   options: {
     contentDir?: string;
     filePattern?: RegExp;
     storage?: StorageAdapter;
+    fileFilter?: string;
     locale?: string;
   } = {},
 ): Promise<void> {
@@ -185,31 +180,12 @@ async function main(
     name: 'World / Lore Metadata Generator',
     contentType: 'world',
     filePattern: options.filePattern || /\.lore\.mdx$/,
-    parseFile: parseWorldFile,
-    processResult: (result) => {
-      if (result === null) return { metadata: null, count: 0 };
-      return { metadata: result, count: 1 };
-    },
+    parseFile: readWorld,
     contentDir: defaultContentDir,
     storage: options.storage,
+    fileFilter: options.fileFilter,
     locale,
     recursive: true,
     metadataVersion: '1.0.0',
   });
 }
-
-if (
-  import.meta.url === `file://${process.argv[1]}` ||
-  import.meta.url === new URL(`file://${process.argv[1]}`).href
-) {
-  runWithCli(main).catch((error) => {
-    log.error('Fatal error during world metadata generation', {
-      error: (error as Error).message,
-      stack: (error as Error).stack,
-    });
-    process.exit(1);
-  });
-}
-
-export { main, parseWorldFile };
-
