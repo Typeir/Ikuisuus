@@ -1,7 +1,5 @@
 /**
- * @fileoverview Slot card T6
- * @description Asserts parseHeirloomV2 deep-equals the golden shape for the
- * fixture (attribute spelling), reads the element spelling
+ * @fileoverview Reads whole heirloom pages through the golden record.
  *
  * @module tests/unit/scripts/metadata/heirloomV2Extractor.test
  * @version 0.3.0
@@ -9,14 +7,14 @@
  * @since 2026-09-03
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { readFileSync } from 'fs';
 import path from 'path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import {
-  parseHeirloomSource,
-  parseHeirloomV2,
-} from '@scripts/metadata/generateHeirloomMetadata';
-import { loadSharedData } from '@scripts/metadata';
+import { projectHeirloom } from '@scripts/metadata/generateHeirloomMetadata';
+import { compileGolden } from '@scripts/metadata/golden/compileGolden';
+import type { GoldenRecord } from '@scripts/metadata/golden/types';
+import { readCard } from '@scripts/metadata/heirloom/card';
+import { loadSharedData, type SharedData } from '@scripts/metadata/sharedData';
 
 /**
  * Fixture directory.
@@ -29,14 +27,9 @@ const FIXTURES = path.resolve(process.cwd(), 'tests/fixtures/slots');
 const FIXTURE = path.join(FIXTURES, 'alfanjon.mdx');
 
 /**
- * Report directory for the before/after capture.
- */
-const REPORT_DIR = path.resolve(process.cwd(), '.ignore/reports/contentv2');
-
-/**
  * Shared game data, loaded once.
  */
-let sharedData: unknown;
+let sharedData: SharedData;
 
 beforeAll(async () => {
   sharedData = await loadSharedData();
@@ -53,7 +46,42 @@ function golden(): object {
   ) as object;
 }
 
-describe('parseHeirloomSource with a built base', () => {
+/**
+ * Golden record of a page.
+ *
+ * @param {string} source - MDX source
+ * @returns {GoldenRecord} Record
+ */
+function compiled(source: string): GoldenRecord {
+  return compileGolden(source, FIXTURE, sharedData, { kind: 'heirloom' }).record;
+}
+
+/**
+ * Projects a page.
+ *
+ * @param {string} source - MDX source
+ * @returns {Record<string, unknown>} Heirloom metadata
+ */
+function read(source: string): Record<string, unknown> {
+  return projectHeirloom(compiled(source), FIXTURE, sharedData);
+}
+
+/**
+ * Card of a page in the shape of the golden file.
+ *
+ * @param {string} source - MDX source
+ * @returns {object} Header, mastery and features
+ */
+function card(source: string): object {
+  const { header, mastery, entries } = readCard(compiled(source));
+  return {
+    ...header,
+    ...(mastery.length > 0 ? { mastery } : {}),
+    features: entries,
+  };
+}
+
+describe('projectHeirloom with a built base', () => {
   it('reads pattern, chassis, finish, art, attributes and catalyst', () => {
     const source = [
       '---',
@@ -78,11 +106,7 @@ describe('parseHeirloomSource with a built base', () => {
       '',
       '</Heirloom>',
     ].join('\n');
-    const meta = parseHeirloomSource(
-      source,
-      'src/content/en/items/heirlooms/probe.heirloom.mdx',
-      sharedData as Parameters<typeof parseHeirloomSource>[2],
-    ) as Record<string, unknown>;
+    const meta = read(source);
     expect(meta.itemType).toBe('weapon');
     expect(meta.weaponType).toBe('rifle');
     expect(meta.chassis).toBe('hammered');
@@ -97,9 +121,9 @@ describe('parseHeirloomSource with a built base', () => {
   });
 });
 
-describe('parseHeirloomV2', () => {
+describe('readCard and projectHeirloom', () => {
   it('extracts the golden shape from the attribute spelling', () => {
-    expect(parseHeirloomV2(readFileSync(FIXTURE, 'utf8'))).toEqual(golden());
+    expect(card(readFileSync(FIXTURE, 'utf8'))).toEqual(golden());
   });
 
   it('reads header and feature slots in the element spelling', () => {
@@ -124,7 +148,7 @@ describe('parseHeirloomV2', () => {
       '</Heirloom>',
       '',
     ].join('\n');
-    expect(parseHeirloomV2(source)).toEqual({
+    expect(card(source)).toEqual({
       rarity: 'very rare',
       attunement: 'required',
       mastery: ['slow', 'quick'],
@@ -141,17 +165,12 @@ describe('parseHeirloomV2', () => {
   });
 
   it('returns an empty shape when no Heirloom element is present', () => {
-    expect(parseHeirloomV2('# Plain article\n\nProse only.\n')).toEqual({
-      rarity: '',
-      features: [],
-    });
+    expect(card('# Plain article\n\nProse only.\n')).toEqual({ features: [] });
   });
 
   it('reads subtype and weapon properties from the base slot', () => {
-    const parsed = parseHeirloomSource(
+    const parsed = read(
       readFileSync(FIXTURE, 'utf8'),
-      FIXTURE,
-      sharedData as never,
     ) as {
       weaponType?: string;
       weaponProperties?: string[];
@@ -166,10 +185,8 @@ describe('parseHeirloomV2', () => {
   });
 
   it('takes the subtype from the parenthetical of a base category', () => {
-    const parsed = parseHeirloomSource(
+    const parsed = read(
       '# Robe\n\n<Heirloom rarity="rare" base="Clothing (Robes, Unarmored)">\n\nProse.\n\n</Heirloom>\n',
-      FIXTURE,
-      sharedData as never,
     ) as { itemType?: string; weaponType?: string };
 
     expect(parsed.itemType).toBe('clothing');
@@ -177,10 +194,8 @@ describe('parseHeirloomV2', () => {
   });
 
   it('reads the subtype of a comma-spelled base', () => {
-    const parsed = parseHeirloomSource(
+    const parsed = read(
       '# Helm\n\n<Heirloom rarity="rare" base="Armor, Helmet">\n\nProse.\n\n</Heirloom>\n',
-      FIXTURE,
-      sharedData as never,
     ) as { itemType?: string; weaponType?: string };
 
     expect(parsed.itemType).toBe('armor');
@@ -188,10 +203,8 @@ describe('parseHeirloomV2', () => {
   });
 
   it('keeps a qualified property out of the unique tags', () => {
-    const parsed = parseHeirloomSource(
+    const parsed = read(
       '# Rifle\n\n<Heirloom rarity="rare" base="Rifle (Unwieldy, Ranged 60/120, Reach ([= 6 stride =]), Special)">\n\nProse.\n\n</Heirloom>\n',
-      FIXTURE,
-      sharedData as never,
     ) as { weaponProperties?: string[]; tags: string[] };
 
     expect(parsed.weaponProperties).toEqual([
@@ -203,15 +216,13 @@ describe('parseHeirloomV2', () => {
     expect(parsed.tags.filter((tag) => tag.startsWith('unique:'))).toEqual([]);
   });
 
-  it('captures the current parser before/after for the report', () => {
-    const source = readFileSync(FIXTURE, 'utf8');
-    const before = parseHeirloomSource(source, FIXTURE, sharedData as never);
-    const after = parseHeirloomV2(source);
-    mkdirSync(REPORT_DIR, { recursive: true });
-    writeFileSync(
-      path.join(REPORT_DIR, 't6-before-after.json'),
-      JSON.stringify({ before, after }, null, 2),
-    );
-    expect(before).toBeTruthy();
+  it('gives every entry an anchor and the record its weight', () => {
+    const parsed = read(readFileSync(FIXTURE, 'utf8')) as {
+      weight?: string;
+      features: Array<{ anchor?: string }>;
+    };
+
+    expect(parsed.weight).toBe('2 burden');
+    expect(parsed.features.every(({ anchor }) => Boolean(anchor))).toBe(true);
   });
 });

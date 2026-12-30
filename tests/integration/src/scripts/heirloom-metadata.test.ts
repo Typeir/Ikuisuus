@@ -233,7 +233,7 @@ describe('Heirloom Metadata Generator', () => {
       // Charges may not be extracted if not in standard format
       // This test documents current behavior
       if (result.charges) {
-        expect(result.charges.max).toBeGreaterThan(0);
+        expect(result.charges.initial).toBe('10');
       } else {
         // Parser may not detect charges in passive ability format
         expect(result.charges).toBeUndefined();

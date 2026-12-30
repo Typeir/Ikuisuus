@@ -22,7 +22,7 @@ import {
   type SharedData,
   type StorageAdapter,
 } from '.';
-import { readGolden } from './golden/compileGolden';
+import { } from './golden/compileGolden';
 import { findBlocks, findComponents } from './golden/findBlocks';
 import { goldenReader } from './golden/goldenFile';
 import type { GoldenBlock, GoldenRecord } from './golden/types';
@@ -168,26 +168,6 @@ export function projectTrinket(
     ...(description ? { description } : {}),
     ...(image ? { image } : {}),
   };
-}
-
-/**
- * Parses trinket metadata from raw MDX source.
- *
- * @param {string} raw - MDX source
- * @param {string} filePath - Path of the file
- * @param {SharedData} sharedData - Shared data
- * @returns {object} Trinket metadata
- */
-export function parseTrinketSource(
-  raw: string,
-  filePath: string,
-  sharedData: SharedData,
-): object {
-  return projectTrinket(
-    readGolden(raw, filePath, sharedData, 'trinket'),
-    filePath,
-    sharedData,
-  );
 }
 
 /**

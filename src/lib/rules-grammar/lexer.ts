@@ -25,6 +25,9 @@ const SEPARATORS = new Set([':', ';', '–', '—']);
 /** Words that join the damage types of one damage. */
 const TYPE_JOINT = new Set([',', 'or', 'and']);
 
+/** Dice in plain text. */
+const PLAIN_DICE = /^\d+d\d+$/;
+
 /** Form of a verb that opens a participle phrase. */
 const PARTICIPLE = /^(?!\w*thing$|during$)[a-z]{3,}(?:ing|ed)$/;
 
@@ -112,6 +115,22 @@ function damagePhrase(
   return found.length > 0 && pieces[index]?.word === 'damage'
     ? { length: index - at + 1, types: found }
     : null;
+}
+
+/**
+ * Tells whether plain dice such as `20 (4d8 + 3)` stand directly before a piece.
+ *
+ * @param {Piece[]} pieces - Pieces of the sentence
+ * @param {number} at - Piece
+ * @returns {boolean} Whether they do
+ */
+function followsDice(pieces: Piece[], at: number): boolean {
+  let index = at - 1;
+  if (pieces[index]?.word === ')') {
+    while (index > 0 && pieces[index].word !== '(') index -= 1;
+    index += 1;
+  }
+  return PLAIN_DICE.test(pieces[index]?.word ?? '');
 }
 
 /**
@@ -232,6 +251,10 @@ export function lexSentence(
         damage: { types: phrase.types },
       });
       at += phrase.length - 1;
+      continue;
+    }
+    if (types.has(word) && followsDice(pieces, at)) {
+      push(T.Damage, piece, piece, { damage: { types: [word] } });
       continue;
     }
     if (vocabulary.stats[word]) {

@@ -113,7 +113,7 @@ const REGISTRY: Record<string, ScriptEntry> = {
     description: 'Generate monster feature metadata',
     runner: 'tsx',
     path: 'scripts/metadata/runMetadata.ts',
-    defaultArgs: ['features'],
+    defaultArgs: ['generate', '--monsters'],
   },
 };
 

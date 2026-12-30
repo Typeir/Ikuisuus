@@ -82,7 +82,7 @@ function diceOf(attributes: Record<string, string | true>): {
   if (typeof damageType === 'string') value.damageType = damageType;
   const inner = [
     [value.dice, ...(value.specials ?? [])].join(';'),
-    value.modifier?.replace(/^([+-])/, '$1 '),
+    value.modifier,
     value.damageType,
   ];
   return { dice: value, source: `[% ${inner.filter(Boolean).join(' ')} %]` };

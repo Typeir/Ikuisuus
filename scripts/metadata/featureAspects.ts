@@ -14,7 +14,7 @@ import { extractDerivedAspects, extractStrataTags } from './aspectExtractors';
 import { FEET_PER_STRIDE, RANGE_BANDS } from './aspectPatterns';
 import { GameData } from './gameData';
 import type { GoldenBlock } from './golden/types';
-import { proseView } from './golden/views';
+import { proseView, type ProseView } from './golden/views';
 import type { SharedData } from './sharedData';
 import {
   extractAbilitySaveTags,
@@ -85,44 +85,43 @@ function rangeAspect(feature: MonsterFeature, body: string): string[] {
 }
 
 /**
- * Recovers a feature's own text from the 0-based source line range on its shard.
+ * Derives the aspects a stretch of text states.
  *
- * @param {MonsterFeature} feature - Feature carrying a source range
- * @param {string[]} lines - Lines of the stat block file
- * @returns {string} The feature's text, empty when the range is missing
+ * @param {ProseView} view - The text
+ * @param {SharedData} sharedData - Shared game data
+ * @returns {string[] | null} Aspects, null when there is no text
  */
-function featureBody(feature: MonsterFeature, lines: string[]): string {
-  if (!feature.source) return '';
-  const start = Math.max(0, feature.source.start);
-  const end = Math.min(lines.length, feature.source.end);
-  return end > start ? stripCitations(lines.slice(start, end).join('\n')) : '';
+function textAspects(view: ProseView, sharedData: SharedData): string[] | null {
+  const body = stripCitations(view.text);
+  const unread = stripCitations(view.loose);
+  if (!body.trim()) return null;
+  return [
+    ...view.stated,
+    ...extractDamageTags(unread, sharedData),
+    ...extractConditionTags(unread, sharedData),
+    ...extractAbilitySaveTags(unread, sharedData),
+    ...extractMovementTags(body, sharedData),
+    ...extractMonsterMechanicTags(body),
+    ...extractDerivedAspects(body, sharedData),
+  ];
 }
 
 /**
  * Derives the aspect list for one monster feature.
  *
  * @param {MonsterFeature} feature - The feature to tag
- * @param {string[]} lines - Lines of the stat block file
+ * @param {ProseView} view - Its text
  * @param {SharedData} sharedData - Shared game data
  * @returns {string[]} Sorted, deduplicated aspects for this feature alone
  */
 export function extractFeatureAspects(
   feature: MonsterFeature,
-  lines: string[],
+  view: ProseView,
   sharedData: SharedData,
 ): string[] {
-  const body = featureBody(feature, lines);
-  if (!body.trim()) return [];
-
-  const aspects = [
-    ...extractDamageTags(body, sharedData),
-    ...extractConditionTags(body, sharedData),
-    ...extractAbilitySaveTags(body, sharedData),
-    ...extractMovementTags(body, sharedData),
-    ...extractMonsterMechanicTags(body),
-    ...extractDerivedAspects(body, sharedData),
-    ...rangeAspect(feature, body),
-  ];
+  const stated = textAspects(view, sharedData);
+  if (!stated) return [];
+  const aspects = [...stated, ...rangeAspect(feature, stripCitations(view.text))];
 
   const tempo = feature.trigger && TRIGGER_TEMPO[feature.trigger];
   if (tempo && !aspects.some((aspect) => aspect.startsWith('tempo:'))) {
@@ -279,46 +278,15 @@ export function tagRangedFeatures(
   for (const feature of features) {
     if (!feature.startLine || !feature.endLine) continue;
 
-    const view = proseView(blocks, {
-      from: feature.startLine,
-      to: feature.endLine,
-    });
-    const body = stripCitations(view.text);
-    const unread = stripCitations(view.loose);
-    if (!body.trim()) continue;
-
-    const aspects = [
-      ...view.stated,
-      ...extractDamageTags(unread, sharedData),
-      ...extractConditionTags(unread, sharedData),
-      ...extractAbilitySaveTags(unread, sharedData),
-      ...extractMovementTags(body, sharedData),
-      ...extractMonsterMechanicTags(body),
-      ...extractDerivedAspects(body, sharedData),
-    ];
+    const aspects = textAspects(
+      proseView(blocks, { from: feature.startLine, to: feature.endLine }),
+      sharedData,
+    );
+    if (!aspects) continue;
 
     aspects.push(...extractStrataTags(aspects, sharedData));
 
     const unique = Array.from(new Set(aspects)).sort();
     if (unique.length) feature.tags = unique;
-  }
-}
-
-/**
- * Tags every feature on a stat block in place.
- *
- * @param {MonsterFeature[]} features - Features belonging to one stat block
- * @param {string[]} lines - Lines of the stat block file
- * @param {SharedData} sharedData - Shared game data
- * @returns {void}
- */
-export function tagFeatures(
-  features: MonsterFeature[],
-  lines: string[],
-  sharedData: SharedData,
-): void {
-  for (const feature of features) {
-    const aspects = extractFeatureAspects(feature, lines, sharedData);
-    if (aspects.length) feature.tags = aspects;
   }
 }

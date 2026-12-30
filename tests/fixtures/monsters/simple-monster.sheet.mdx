@@ -1,42 +1,57 @@
 # Golden Pig
 
-_Large Aberration, Neutral_
-
-| **Defence** | **Deflect** | **Dodge** | **Hit Points** | **Speed** |
-| --- | --- | --- | --- | --- |
-| 16 (natural armor) | 6 | 0 | 170 (16d8 + 98) | 25 ft. |
-
-| **STR** | **DEX** | **CON** | **WIS** | **CHA** |
-| --- | --- | --- | --- | --- |
-| 16 (+3) | 12 (+1) | 20 (+5) | 10 (+0) | 22 (+6) |
-
-- **Saving Throws**: Dex +5, Con +9, Cha +10
-- **Skills**: Insight +6, Persuasion +10, Deception +10
-- **Damage Immunities**: Psychic
-- **Condition Immunities**: Charmed, Poisoned
-- **Senses**: Darkvision 60 ft., passive Descry 12
-- **Languages**: Understands the languages of its nurturer but cannot speak.
-- **Lethality**: 11 (7,200 XP)
-- **Tier Bonus**: +4
-
----
+<Monster
+  size="Large"
+  type="Aberration"
+  alignment="Neutral"
+  defence="16 (natural armor)"
+  deflect="6"
+  dodge="0"
+  hitPoints="170 ([% 16d8 +98 %])"
+  speed="[= 5 stride =]"
+  str="16"
+  dex="12"
+  con="20"
+  wis="10"
+  cha="22"
+  saves="DEX +5, CON +9, CHA +10"
+  skills="Insight +6, Persuasion +10, Deception +10"
+  immunities="Psychic"
+  conditionImmunities="Charmed, Poisoned"
+  senses="Darkvision [= 12 stride =], passive Descry 12"
+  languages="Understands the languages of its nurturer but cannot speak."
+  lethality="11"
+  xp="7,200"
+  tierBonus="+4">
 
 ## Traits
 
+<Trait>
+
 #### Aura of Mockery
 
-The golden pig emanates an aura of mockery in a 10-foot radius.
+The golden pig emanates an aura of mockery in a [= 2 stride;ADJ =] radius.
 
-#### Legendary Resistance (2/Day)
-
-If the pig fails a saving throw, it can choose to succeed instead.
-
----
+</Trait>
 
 ## Actions
 
+<Action>
+
 #### Multiattack
 
-The Pig makes two attacks with its **Beak** or casts two cantrips.
+The Pig makes two Beak attacks.
 
-- **Beak.** _Melee Weapon Attack:_ +7 to hit, reach 5 ft., one target. _Hit:_ 10 (2d6 + 3) piercing damage plus 7 (2d6) psychic damage.
+</Action>
+
+## Attacks
+
+<Attack accuracy="+7" reach="[= 1 stride =]">
+
+#### Beak
+
+On a hit, 10 ([% 2d6 +3 piercing %]) plus 7 ([% 2d6 psychic %]).
+
+</Attack>
+
+</Monster>

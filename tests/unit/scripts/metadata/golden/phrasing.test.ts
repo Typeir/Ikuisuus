@@ -42,7 +42,7 @@ describe('writePhrase', () => {
         { type: 'text', value: ' ' },
         element('Unit', { value: '1', denominator: '2', unit: 'stride' }),
       ]).markdown,
-    ).toBe('[% 2d6 + 3 fire %] [= 1/2 stride =]');
+    ).toBe('[% 2d6 +3 fire %] [= 1/2 stride =]');
   });
 
   it('marks a cited entity and drops it from the source text', () => {

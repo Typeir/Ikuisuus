@@ -11,7 +11,8 @@
  * @requires vitest Testing framework
  */
 
-import { parseMonsterSource } from '@scripts/metadata/generateMonsterMetadata';
+import { projectMonster } from '@scripts/metadata/generateMonsterMetadata';
+import { compileGolden } from '@scripts/metadata/golden/compileGolden';
 import { loadSharedData } from '@scripts/metadata/sharedData';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -23,190 +24,20 @@ beforeAll(async () => {
 
 const PATH = 'src/content/en/monsters/hive.sheet.mdx';
 
+/**
+ * Projects a sheet.
+ *
+ * @param {string} source - MDX source
+ * @param {string} filePath - Path of the file
+ * @param {typeof sharedData} data - Shared game data
+ * @returns {object[]} Records
+ */
+function read(source: string, filePath: string, data: typeof sharedData): object[] {
+  const { record } = compileGolden(source, filePath, data, { kind: 'monster' });
+  return projectMonster(record, filePath, data);
+}
+
 const SHEET = `---
-source: Ikuisuus
-contentType: monsters
----
-
-# Hive Mother
-_Large Aberration, Neutral Evil_
-
-| **Defence** | **Hit Points** | **Speed** |
-| --------------- | -------------- | --------- |
-| 16 (natural) | 120 ([% 16d10 +32 %]) | [= 6 stride =] |
-
-| STR | DEX | CON | WIS | CHA |
-| --- | --- | --- | --- | --- |
-| 18 (+4) | 12 (+1) | 14 (+2) | 12 (+1) | 8 (-1) |
-
-- **Senses**: darkvision [= 12 stride =]
-- **Lethality**: 8 (3,900 XP)
-
----
-
-## Traits
-
-#### Brood Link
-The mother knows the location of every drone.
-
----
-
-## Actions
-
-#### Bite
-_Melee Weapon Attack:_ +8 to hit, reach [= 1 stride =], one target.
-_Hit:_ 12 ([% 2d8 +4 piercing %]).
-
----
-
-## Brood
-
-> ### **Drone**
->
-> _Small Aberration_
->
-> | **Defence** | **Hit Points** | **Speed** |
-> | --------------- | -------------- | --------- |
-> | 13 | 20 ([% 4d6 +6 %]) | [= 8 stride =], fly [= 8 stride =] |
->
-> | STR | DEX | CON | WIS | CHA |
-> | --- | --- | --- | --- | --- |
-> | 8 (-1) | 16 (+3) | 12 (+1) | 10 (+0) | 4 (-3) |
->
-> - **Resistances**: Poison
-> - **Senses**: Blindsight [= 6 stride =]
->
-> - **Actions — Sting.** _Melee Weapon Attack:_ +5 to hit; **5 ([% 1d4 +3 poison %])**.
-> - **Deathburst.** When reduced to 0 HP, creatures within [= 1 stride =] take [% 1d6 chemical %].
-
----
-
-> #### Wax Comb
->
-> | **Defence** | **Hit Points** | **Damage Threshold** |
-> | --------------- | -------------- | -------------------- |
-> | 12              | 60             | 10                   |
->
-> - **Size**: Large object
-> - **Immunities**: **Poison**, **Psychic**
-> - **Sticky**: A creature that touches the comb is restrained until it succeeds on a DC 14 Strength save.
-
----
-
-## Major Actions
-
-#### Swarm Call
-Every drone within [= 12 stride =] moves up to its speed.
-
-## Minor Actions
-
-#### Skitter
-The mother moves [= 2 stride =] without provoking.
-
-## Legendary Deed: Act
-
-#### **Overrun** (Costs 1 Deed)
-The mother moves up to her speed through creatures.
-`;
-
-describe('parseMonsterSource — statlets', () => {
-  it('should keep features written after a statlet on the sheet creature, not the statlet', () => {
-    const [mother, drone] = parseMonsterSource(SHEET, PATH, sharedData) as Array<{
-      title: string;
-      features: Array<{ name: string; heading?: string }>;
-    }>;
-    expect(mother.features.map((f) => f.name)).toEqual(
-      expect.arrayContaining(['Brood Link', 'Bite', 'Swarm Call', 'Skitter', 'Overrun']),
-    );
-    expect(drone.features.map((f) => f.name)).toEqual(['Sting', 'Deathburst']);
-  });
-
-  it('should carry the rendered heading when it differs from the feature name', () => {
-    const [mother] = parseMonsterSource(SHEET, PATH, sharedData) as Array<{
-      features: Array<{ name: string; heading?: string }>;
-    }>;
-    const deed = mother.features.find((f) => f.name === 'Overrun')!;
-    expect(deed.heading).toBe('Overrun (Costs 1 Deed)');
-    expect(mother.features.find((f) => f.name === 'Bite')!.heading).toBeUndefined();
-  });
-
-  it('should emit the creature, the quoted drone, and the object as three records', () => {
-    const records = parseMonsterSource(SHEET, PATH, sharedData) as Array<
-      Record<string, unknown>
-    >;
-    expect(records.map((r) => r.subSlug)).toEqual([
-      'hive-mother',
-      'drone',
-      'hive-wax-comb',
-    ]);
-    expect(records[2].kind).toBe('object');
-    expect(records[2].link).toBe('/library/monsters/hive#wax-comb');
-    expect(records[2].damageThreshold).toBe(10);
-    expect((records[2].defence as { value: number }).value).toBe(12);
-    expect(records[2].tags).toContain('meta:content:object');
-  });
-
-  it('should give the quoted drone its own tagged features with the group prefix stripped', () => {
-    const [, drone] = parseMonsterSource(SHEET, PATH, sharedData) as Array<{
-      features: Array<{ name: string; trigger?: string; tags?: string[] }>;
-    }>;
-    const names = drone.features.map((f) => f.name);
-    expect(names).toEqual(['Sting', 'Deathburst']);
-    expect(drone.features[0].tags).toContain('damage:poison');
-    expect(drone.features[1].tags).toContain('damage:chemical');
-    expect(drone.features[1].tags).toContain('range:close');
-  });
-
-  it('should give the object its colon-labelled trait and no stat lines as features', () => {
-    const [, , comb] = parseMonsterSource(SHEET, PATH, sharedData) as Array<{
-      features: Array<{ name: string }>;
-    }>;
-    expect(comb.features.map((f) => f.name)).toEqual(['Sticky']);
-  });
-
-  it('should keep the parent creature features to its own blocks', () => {
-    const [mother] = parseMonsterSource(SHEET, PATH, sharedData) as Array<{
-      features: Array<{ name: string }>;
-    }>;
-    expect(mother.features.map((f) => f.name)).toEqual(['Brood Link', 'Bite', 'Swarm Call', 'Skitter', 'Overrun']);
-  });
-
-  it('should roll every sub-record tag up into the parent, and not the reverse', () => {
-    const [mother, drone, comb] = parseMonsterSource(
-      SHEET,
-      PATH,
-      sharedData,
-    ) as Array<{ tags: string[] }>;
-    const parent = new Set(mother.tags);
-    for (const t of [...drone.tags, ...comb.tags]) {
-      if (/^(meta|rarity):/.test(t)) continue;
-      expect(parent.has(t)).toBe(true);
-    }
-    expect(mother.tags).toContain('size:small');
-    expect(drone.tags).not.toContain('size:large');
-  });
-
-  it('should not roll meta or rarity tags up into the parent', () => {
-    const [mother] = parseMonsterSource(SHEET, PATH, sharedData) as Array<{
-      tags: string[];
-    }>;
-    expect(mother.tags).not.toContain('meta:content:object');
-    expect(mother.tags.filter((t) => t.startsWith('rarity:'))).toEqual([
-      'rarity:rare',
-    ]);
-  });
-
-  it('should strip working fields from the emitted records', () => {
-    for (const r of parseMonsterSource(SHEET, PATH, sharedData) as Array<
-      Record<string, unknown>
-    >) {
-      expect(r).not.toHaveProperty('blockStart');
-      expect(r).not.toHaveProperty('isObject');
-    }
-  });
-});
-
-const SLOT_SHEET = `---
 source: Ikuisuus
 contentType: monsters
 ---
@@ -229,6 +60,7 @@ contentType: monsters
   con="14"
   wis="12"
   cha="8"
+  senses="darkvision [= 12 stride =]"
   lethality="8"
   xp="3,900">
 
@@ -301,6 +133,14 @@ A creature that touches the comb is restrained until it succeeds on a DC 14 Stre
 
 ## Actions
 
+<Attack accuracy="+8" reach="[= 1 stride =]">
+
+#### Bite
+
+On a hit, 12 ([% 2d8 +4 piercing %]).
+
+</Attack>
+
 <Action>
 
 #### Swarm Call
@@ -309,12 +149,125 @@ Every drone within [= 12 stride =] moves up to its speed.
 
 </Action>
 
+## Minor Actions
+
+<Action>
+
+#### Skitter
+
+The mother moves [= 2 stride =] without provoking.
+
+</Action>
+
+## Deeds
+
+### Act
+
+- **Overrun (Costs 1 Deed).** The mother moves up to her speed through creatures.
+
 </Monster>
 `;
 
-describe('parseMonsterSource — slot-form statlets', () => {
+describe('projectMonster — statlets', () => {
+  it('should keep features written after a statlet on the sheet creature, not the statlet', () => {
+    const [mother, drone] = read(SHEET, PATH, sharedData) as Array<{
+      title: string;
+      features: Array<{ name: string; heading?: string }>;
+    }>;
+    expect(mother.features.map((f) => f.name)).toEqual(
+      expect.arrayContaining(['Brood Link', 'Bite', 'Swarm Call', 'Skitter', 'Overrun']),
+    );
+    expect(drone.features.map((f) => f.name)).toEqual(['Sting', 'Deathburst']);
+  });
+
+  it('should carry the rendered heading when it differs from the feature name', () => {
+    const [mother] = read(SHEET, PATH, sharedData) as Array<{
+      features: Array<{ name: string; heading?: string }>;
+    }>;
+    const deed = mother.features.find((f) => f.name === 'Overrun')!;
+    expect(deed.heading).toBe('Overrun (Costs 1 Deed)');
+    expect(mother.features.find((f) => f.name === 'Bite')!.heading).toBeUndefined();
+  });
+
+  it('should emit the creature, the quoted drone, and the object as three records', () => {
+    const records = read(SHEET, PATH, sharedData) as Array<
+      Record<string, unknown>
+    >;
+    expect(records.map((r) => r.subSlug)).toEqual([
+      'hive-mother',
+      'drone',
+      'hive-wax-comb',
+    ]);
+    expect(records[2].kind).toBe('object');
+    expect(records[2].link).toBe('/library/monsters/hive#wax-comb');
+    expect(records[2].damageThreshold).toBe(10);
+    expect((records[2].defence as { value: number }).value).toBe(12);
+    expect(records[2].tags).toContain('meta:content:object');
+  });
+
+  it('should give the quoted drone its own tagged features with the group prefix stripped', () => {
+    const [, drone] = read(SHEET, PATH, sharedData) as Array<{
+      features: Array<{ name: string; trigger?: string; tags?: string[] }>;
+    }>;
+    const names = drone.features.map((f) => f.name);
+    expect(names).toEqual(['Sting', 'Deathburst']);
+    expect(drone.features[0].tags).toContain('damage:poison');
+    expect(drone.features[1].tags).toContain('damage:chemical');
+    expect(drone.features[1].tags).toContain('range:close');
+  });
+
+  it('should give the object its colon-labelled trait and no stat lines as features', () => {
+    const [, , comb] = read(SHEET, PATH, sharedData) as Array<{
+      features: Array<{ name: string }>;
+    }>;
+    expect(comb.features.map((f) => f.name)).toEqual(['Sticky']);
+  });
+
+  it('should keep the parent creature features to its own blocks', () => {
+    const [mother] = read(SHEET, PATH, sharedData) as Array<{
+      features: Array<{ name: string }>;
+    }>;
+    expect(mother.features.map((f) => f.name)).toEqual(['Brood Link', 'Bite', 'Swarm Call', 'Skitter', 'Overrun']);
+  });
+
+  it('should roll every sub-record tag up into the parent, and not the reverse', () => {
+    const [mother, drone, comb] = read(
+      SHEET,
+      PATH,
+      sharedData,
+    ) as Array<{ tags: string[] }>;
+    const parent = new Set(mother.tags);
+    for (const t of [...drone.tags, ...comb.tags]) {
+      if (/^(meta|rarity):/.test(t)) continue;
+      expect(parent.has(t)).toBe(true);
+    }
+    expect(mother.tags).toContain('size:small');
+    expect(drone.tags).not.toContain('size:large');
+  });
+
+  it('should not roll meta or rarity tags up into the parent', () => {
+    const [mother] = read(SHEET, PATH, sharedData) as Array<{
+      tags: string[];
+    }>;
+    expect(mother.tags).not.toContain('meta:content:object');
+    expect(mother.tags.filter((t) => t.startsWith('rarity:'))).toEqual([
+      'rarity:rare',
+    ]);
+  });
+
+  it('should strip working fields from the emitted records', () => {
+    for (const r of read(SHEET, PATH, sharedData) as Array<
+      Record<string, unknown>
+    >) {
+      expect(r).not.toHaveProperty('blockStart');
+      expect(r).not.toHaveProperty('isObject');
+    }
+  });
+});
+
+describe('projectMonster — slot-form statlets', () => {
   const records = () =>
-    parseMonsterSource(SLOT_SHEET, PATH, sharedData) as Array<Record<string, unknown>>;
+    read(SHEET, PATH, sharedData) as Array<Record<string, unknown>>;
 
   it('should emit the sheet creature, the creature statlet and the object statlet', () => {
     const [mother, drone, comb] = records();
@@ -339,6 +292,6 @@ describe('parseMonsterSource — slot-form statlets', () => {
     const [mother, drone, comb] = records() as Array<{ features: Array<{ name: string }> }>;
     expect(drone.features.map((f) => f.name)).toEqual(['Sting', 'Deathburst']);
     expect(comb.features.map((f) => f.name)).toEqual(['Sticky']);
-    expect(mother.features.map((f) => f.name)).toEqual(['Brood Link', 'Swarm Call']);
+    expect(mother.features.map((f) => f.name)).toEqual(['Brood Link', 'Bite', 'Swarm Call', 'Skitter', 'Overrun']);
   });
 });

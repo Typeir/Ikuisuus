@@ -22,7 +22,7 @@ import {
   type StorageAdapter,
 } from '.';
 import { extractDerivedAspects, extractStrataTags } from './aspectExtractors';
-import { readGolden } from './golden/compileGolden';
+import { } from './golden/compileGolden';
 import { goldenReader } from './golden/goldenFile';
 import type { GoldenRecord } from './golden/types';
 import {
@@ -160,26 +160,6 @@ export async function parseSpellFile(
   sharedData: SharedData,
 ): Promise<Record<string, unknown>> {
   return (await readSpell(filePath, sharedData)).metadata;
-}
-
-/**
- * Parses spell metadata from raw MDX source.
- *
- * @param {string} raw - MDX source
- * @param {string} filePath - Path of the file
- * @param {SharedData} sharedData - Shared game data
- * @returns {Record<string, unknown>} Spell metadata
- */
-export function parseSpellSource(
-  raw: string,
-  filePath: string,
-  sharedData: SharedData,
-): Record<string, unknown> {
-  return projectSpell(
-    readGolden(raw, filePath, sharedData, 'spell'),
-    filePath,
-    sharedData,
-  );
 }
 
 /**

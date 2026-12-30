@@ -50,6 +50,13 @@ describe('lexSentence', () => {
     expect(damage.damage).toEqual({ types: ['fire', 'frost'] });
   });
 
+  it('reads a type after plain dice as damage', () => {
+    const damages = lex('20 (4d8 + 3) dark and 4d8 frost damage').flatMap(
+      ({ damage }) => damage?.types ?? [],
+    );
+    expect(damages).toEqual(['dark', 'frost']);
+  });
+
   it('reads a type word alone as a word', () => {
     expect(types('a fire burns')).toEqual(['Determiner', 'Word', 'Word', 'Stop']);
   });

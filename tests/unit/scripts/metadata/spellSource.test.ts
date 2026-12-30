@@ -10,7 +10,8 @@
  * @requires vitest Testing framework
  */
 
-import { parseSpellSource } from '@scripts/metadata/generateSpellMetadata';
+import { projectSpell } from '@scripts/metadata/generateSpellMetadata';
+import { compileGolden } from '@scripts/metadata/golden/compileGolden';
 import {
   readSpellSource,
   type SpellSource,
@@ -76,13 +77,24 @@ ${BODY}`;
 const PATH = 'src/content/en/spells/cone-of-cold.spell.mdx';
 
 /**
+ * Metadata of a spell file.
+ *
+ * @param {string} source - Spell source
+ * @returns {Record<string, unknown>} Metadata
+ */
+function project(source: string): Record<string, unknown> {
+  const { record } = compileGolden(source, PATH, SHARED_DATA, { kind: 'spell' });
+  return { ...projectSpell(record, PATH, SHARED_DATA) };
+}
+
+/**
  * Tags of a spell file.
  *
  * @param {string} source - Spell source
  * @returns {unknown} Tags
  */
 const tagsOf = (source: string): unknown =>
-  parseSpellSource(source, PATH, SHARED_DATA).tags;
+  project(source).tags;
 
 describe('readSpellSource', () => {
   it('should read the level and the rarity above common', () => {
@@ -169,12 +181,9 @@ describe('readSpellSource', () => {
   });
 });
 
-describe('parseSpellSource', () => {
+describe('projectSpell', () => {
   it('should build the metadata from the element and not from its prose form', () => {
-    const metadata = parseSpellSource(FILE, PATH, SHARED_DATA) as Record<
-      string,
-      unknown
-    >;
+    const metadata = project(FILE);
     expect(metadata).toMatchObject({
       slug: 'cone-of-cold',
       title: 'Cone of Cold',
@@ -186,7 +195,7 @@ describe('parseSpellSource', () => {
   });
 
   it('should tag the ritual flag, the area of a named part and its condition', () => {
-    const { tags } = parseSpellSource(FILE, PATH, SHARED_DATA) as {
+    const { tags } = project(FILE) as {
       tags: string[];
     };
     expect(tags).toEqual(

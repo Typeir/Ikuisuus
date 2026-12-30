@@ -20,7 +20,7 @@ import {
 } from '.';
 import { extractFeatureGrants } from './extraction/grantsExtractor';
 import { blockFeatures, bulletFeatures } from './golden/features';
-import { readGolden } from './golden/compileGolden';
+import { } from './golden/compileGolden';
 import { goldenReader } from './golden/goldenFile';
 import type { GoldenRecord, GoldenSlot } from './golden/types';
 import {
@@ -176,26 +176,6 @@ export function projectFeat(
     ...(grants.length > 0 ? { grants } : {}),
     ...(repeatable ? { repeatable: true } : {}),
   };
-}
-
-/**
- * Parses feat metadata from raw MDX source.
- *
- * @param {string} raw - MDX source
- * @param {string} filePath - Path of the file
- * @param {SharedData} sharedData - Shared data
- * @returns {object} Feat metadata
- */
-export function parseFeatSource(
-  raw: string,
-  filePath: string,
-  sharedData: SharedData,
-): object {
-  return projectFeat(
-    readGolden(raw, filePath, sharedData, 'feat'),
-    filePath,
-    sharedData,
-  );
 }
 
 /**

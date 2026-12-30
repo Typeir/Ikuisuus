@@ -12,7 +12,6 @@ import { runBundled } from '../build/runBundled';
 /** Script each command name runs. */
 const SCRIPTS: Readonly<Record<string, string>> = {
   generate: 'scripts/metadata/generateMetadata.ts',
-  features: 'scripts/metadata/generateFeatureMetadata.ts',
   coverage: 'scripts/metadata/golden/coverageCommand.ts',
   consistency: 'scripts/metadata/golden/consistencyCommand.ts',
 };

@@ -60,22 +60,19 @@ describe('getRegisteredHandlers', () => {
 });
 
 describe('destructible_component handler', () => {
-  const body = `Yskeia has 4 Primeval Platings that can be destroyed.
-
-> #### Primeval Plating
->
-> | **Defence** | **Hit Points** | **Damage Threshold** |
-> | --------------- | -------------- | -------------------- |
-> | 30              | 100            | 25                   |
->
-> - **Resistances**: All damage except **Force**
-> - **Immunities**: **Poison**, **Psychic**, **Necrotic**, **Radiant**`;
+  const body = 'Yskeia has 4 Primeval Platings that can be destroyed.';
+  const slots = {
+    defence: { text: '30' },
+    hitPoints: { text: '100' },
+    damageThreshold: { text: '25' },
+    resistances: { text: 'All damage except **Force**' },
+    immunities: { text: '**Poison**, **Psychic**, **Necrotic**, **Radiant**' },
+  };
+  const attrs = { customHandler: 'destructible_component' };
 
   it('should extract component Defence, HP, and damage threshold', () => {
     const feat = makeFeat();
-    applyMetaHandler(feat, body, 'destructible_component', {
-      customHandler: 'destructible_component',
-    });
+    applyMetaHandler(feat, body, 'destructible_component', attrs, slots);
     expect(feat.meta?.componentDefence).toBe('30');
     expect(feat.meta?.componentHP).toBe('100');
     expect(feat.meta?.damageThreshold).toBe('25');
@@ -83,17 +80,13 @@ describe('destructible_component handler', () => {
 
   it('should extract component count', () => {
     const feat = makeFeat();
-    applyMetaHandler(feat, body, 'destructible_component', {
-      customHandler: 'destructible_component',
-    });
+    applyMetaHandler(feat, body, 'destructible_component', attrs, slots);
     expect(feat.meta?.componentCount).toBe('4');
   });
 
   it('should extract resistances and immunities', () => {
     const feat = makeFeat();
-    applyMetaHandler(feat, body, 'destructible_component', {
-      customHandler: 'destructible_component',
-    });
+    applyMetaHandler(feat, body, 'destructible_component', attrs, slots);
     expect(feat.meta?.componentResistances).toBe('All damage except **Force**');
     expect(feat.meta?.componentImmunities).toBe(
       '**Poison**, **Psychic**, **Necrotic**, **Radiant**',
@@ -151,13 +144,7 @@ describe('auto_hit handler', () => {
 describe('summon handler', () => {
   const body = `As a Major Action, Yskeia deploys up to four **Warlings** into empty spaces within 30 ft. of her.
 
-> #### Warling
->
-> | **Defence** | **Hit Points** | **Speed**          |
-> | --------------- | -------------- | ------------------ |
-> | 18              | 50             | 40 ft., fly 60 ft. |
->
-> **Tethered**: When Yskeia is incapacitated, all active Warlings immediately fall inert.`;
+**Tethered**: When Yskeia is incapacitated, all active Warlings immediately fall inert.`;
 
   it('should extract summon count and name', () => {
     const feat = makeFeat();
@@ -168,7 +155,14 @@ describe('summon handler', () => {
 
   it('should NOT extract AC/HP (resolved from linked actor sheet)', () => {
     const feat = makeFeat();
-    applyMetaHandler(feat, body, 'summon', { customHandler: 'summon' });
+    applyMetaHandler(
+      feat,
+      body,
+      'summon',
+      { customHandler: 'summon' },
+      { defence: { text: '18' }, speed: { text: '[= 8 stride =]' } },
+    );
+    expect(feat.meta?.summonSpeed).toBe('[= 8 stride =]');
     expect(feat.meta?.summonAC).toBeUndefined();
     expect(feat.meta?.summonHP).toBeUndefined();
   });

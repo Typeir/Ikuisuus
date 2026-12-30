@@ -5,23 +5,27 @@ contentType: heirlooms
 
 # Twin Oath
 
-_Very rare (requires attunement)_  
-_Longsword +1 (Versatile, Magical, Mastery: Emberfall) and Greatshield (AC +3)_  
-_Can be used as a spellcasting focus when attuned_
+<Heirloom
+  rarity="very rare"
+  attunement="required"
+  base="Longsword (Versatile, Magical) and Greatshield (Defence +3)"
+  enchantment="+1 accuracy and damage"
+  damage="[% 1d8 slashing %]"
+  versatile="[% 1d10 %]"
+  mastery="Emberfall"
+  focus="spellcasting, while attuned"
+  burden="[= 2 burden =]">
 
 A paired blade and shield, sworn to each other before the forge cooled.
 
----
+<Feature>
 
-## Weapon Properties
+#### Emberfall
 
-- **Type**: Longsword (Martial, Versatile, Magical)
-- **Damage**: [% 1d8 slashing %] ([% 1d10 %])
-- **Weight**: [= 2 burden =]
+<Cost>1 Major Action</Cost>
 
----
+You may unleash a burst of fire from the blade.
 
-## Weapon Mastery
+</Feature>
 
-- **Emberfall** _(1/Repose)_:  
-  As a Major Action, you may unleash a burst of fire from the blade.
+</Heirloom>

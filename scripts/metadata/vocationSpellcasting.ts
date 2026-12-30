@@ -11,7 +11,7 @@
 
 import { promises as fs } from 'fs';
 import path from 'path';
-import { abilityName } from './extraction/featurePatterns';
+import { abilityName } from './abilities';
 import { CASTING, TABLE } from './vocationPatterns';
 
 /**

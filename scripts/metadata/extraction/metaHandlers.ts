@@ -9,6 +9,7 @@
  */
 
 import type { MonsterFeature } from '@/lib/types/feature';
+import { slotText, type Slots } from '../monster/statSlots';
 
 /**
  * Signature for a meta handler function.
@@ -17,84 +18,44 @@ import type { MonsterFeature } from '@/lib/types/feature';
  * @param {MonsterFeature} feat - Feature to enrich
  * @param {string} body - Raw body text of the feature
  * @param {Record<string, string>} attrs - Additional attributes from the Meta tag
+ * @param {Slots} slots - Slots of the stat block inside the feature
  */
 type MetaHandler = (
   feat: MonsterFeature,
   body: string,
   attrs: Record<string, string>,
+  slots: Slots,
 ) => void;
 
-/**
- * Parses a blockquote stat table with Defence/HP/DT columns.
- *
- * @param {string} body - Raw body text containing a markdown table
- * @returns {{ ac?: string; hp?: string; dt?: string }} Extracted stats, `ac` being the Defence
- */
-function parseStatTableRow(body: string): {
-  ac?: string;
-  hp?: string;
-  dt?: string;
-} {
-  const lines = body.split('\n');
-  let headerIdx = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (/\*\*Defence\*\*/.test(lines[i]) && /\|/.test(lines[i])) {
-      headerIdx = i;
-      break;
-    }
-  }
-  if (headerIdx === -1) return {};
-
-  for (let i = headerIdx + 1; i < lines.length; i++) {
-    const stripped = lines[i].replace(/^>\s*/, '');
-    if (/^[\s|:-]+$/.test(stripped)) continue;
-    const cells = stripped
-      .split('|')
-      .map((c) => c.trim())
-      .filter(Boolean);
-    if (cells.length === 0) continue;
-    const numericCells = cells.filter((c) => /^\d+$/.test(c));
-    if (numericCells.length >= 2) {
-      return {
-        ac: numericCells[0],
-        hp: numericCells[1],
-        dt: numericCells[2],
-      };
-    }
-  }
-  return {};
-}
+/** Meta keys of a component by the slot that fills them. */
+const COMPONENT_KEYS: Readonly<Record<string, string>> = {
+  componentDefence: 'defence',
+  componentHP: 'hitPoints',
+  damageThreshold: 'damageThreshold',
+  componentResistances: 'resistances',
+  componentImmunities: 'immunities',
+};
 
 /**
- * Extracts destructible sub-object stats (AC, HP, damage threshold,
- * resistances, immunities, count) from blockquote stat tables.
+ * Copies the stats of a destructible part, and how many of it there are.
  *
  * @param {MonsterFeature} feat - Feature to enrich
  * @param {string} body - Raw body text
  * @param {Record<string, string>} attrs - Meta tag attributes
+ * @param {Slots} slots - Slots of the part
  */
 function handleDestructibleComponent(
   feat: MonsterFeature,
   body: string,
   attrs: Record<string, string>,
+  slots: Slots,
 ): void {
-  const tableRow = parseStatTableRow(body);
-  if (tableRow.ac) feat.meta = { ...feat.meta, componentDefence: tableRow.ac };
-  if (tableRow.hp) feat.meta = { ...feat.meta, componentHP: tableRow.hp };
-  if (tableRow.dt) feat.meta = { ...feat.meta, damageThreshold: tableRow.dt };
-
+  for (const [key, slot] of Object.entries(COMPONENT_KEYS)) {
+    const value = slotText(slots, slot);
+    if (value) feat.meta = { ...feat.meta, [key]: value };
+  }
   const countMatch = body.match(/has\s+(\d+)\s/i);
   if (countMatch) feat.meta = { ...feat.meta, componentCount: countMatch[1] };
-
-  const resMatch = body.match(/\*\*Resistances?\*\*:\s*(.+)/i);
-  if (resMatch) {
-    feat.meta = { ...feat.meta, componentResistances: resMatch[1].trim() };
-  }
-
-  const immMatch = body.match(/\*\*Immunities?\*\*:\s*(.+)/i);
-  if (immMatch) {
-    feat.meta = { ...feat.meta, componentImmunities: immMatch[1].trim() };
-  }
 
   applyPassthroughAttrs(feat, attrs);
 }
@@ -168,11 +129,13 @@ function handleAutoHit(
  * @param {MonsterFeature} feat - Feature to enrich
  * @param {string} body - Raw body text
  * @param {Record<string, string>} attrs - Meta tag attributes
+ * @param {Slots} slots - Slots of the summoned creature
  */
 function handleSummon(
   feat: MonsterFeature,
   body: string,
   attrs: Record<string, string>,
+  slots: Slots,
 ): void {
   const countMatch = body.match(/deploys?\s+up\s+to\s+(\w+)\s+\*?\*?(\w+)/i);
   if (countMatch) {
@@ -186,13 +149,8 @@ function handleSummon(
   const rangeMatch = body.match(/within\s+(\d+\s*ft\.?)/i);
   if (rangeMatch) feat.meta = { ...feat.meta, summonRange: rangeMatch[1] };
 
-  const speedMatch = body.match(/\*\*Speed\*\*\s*\|\s*(.+?)\s*\|/);
-  if (speedMatch) {
-    feat.meta = {
-      ...feat.meta,
-      summonSpeed: speedMatch[1].replace(/^>\s*/, '').trim(),
-    };
-  }
+  const speed = slotText(slots, 'speed');
+  if (speed) feat.meta = { ...feat.meta, summonSpeed: speed };
 
   const tetheredMatch = body.match(/\*\*Tethered\*\*/i);
   if (tetheredMatch) feat.meta = { ...feat.meta, summonTethered: 'true' };
@@ -380,6 +338,7 @@ const HANDLER_REGISTRY: Record<string, MetaHandler> = {
  * @param {string} body - Raw body text of the feature
  * @param {string} handlerName - Handler name from the Meta tag
  * @param {Record<string, string>} attrs - Additional Meta tag attributes
+ * @param {Slots} [slots] - Slots of the stat block inside the feature
  * @returns {boolean} True if a handler was found and executed
  */
 export function applyMetaHandler(
@@ -387,6 +346,7 @@ export function applyMetaHandler(
   body: string,
   handlerName: string,
   attrs: Record<string, string>,
+  slots: Slots = {},
 ): boolean {
   const handler = HANDLER_REGISTRY[handlerName];
   if (!handler) {
@@ -395,7 +355,7 @@ export function applyMetaHandler(
     return false;
   }
 
-  handler(feat, body, attrs);
+  handler(feat, body, attrs, slots);
   return true;
 }
 

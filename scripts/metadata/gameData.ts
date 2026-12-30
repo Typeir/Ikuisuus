@@ -122,13 +122,13 @@ export class ItemData {
   }
 
   /**
-   * Detects item type from text using pattern matching.
+   * Detects the item type the header values name, by the bare word or by a known type.
    *
-   * @param {string[]} lines - File lines to analyze
+   * @param {string[]} values - Header values, most telling first
    * @param {SharedData} data - Shared data object
    * @returns {string | undefined} Detected item type or undefined
    */
-  static detectItemType(lines: string[], data: SharedData): string | undefined {
+  static detectItemType(values: string[], data: SharedData): string | undefined {
     const itemTypes = this.getItemTypes(data);
     const weaponTypes = this.getWeaponTypes(data);
     const armorTypes = this.getArmorTypes(data);
@@ -158,60 +158,21 @@ export class ItemData {
           )
         : /\bclothing\b/i;
 
-    /* Header italics live before the first HR; leading JSX pushes them past
-       any fixed line offset. */
-    const cutoffIndex = lines.findIndex((l) => TEXT.horizontalRule.test(l));
-    const headerLines =
-      cutoffIndex === -1 ? lines.slice(0, 40) : lines.slice(0, cutoffIndex);
-
-    const italicLines = headerLines
-      .filter((l) => /^_.*_$/.test(l.trim()))
-      .map((l) => l.replace(/^_/, '').replace(/_$/, '').trim().toLowerCase());
-
-    for (const italicLine of italicLines) {
-      if (/\bweapon\b/i.test(italicLine)) return 'weapon';
-      if (/\barmor\b/i.test(italicLine)) return 'armor';
-      if (/\bclothing\b/i.test(italicLine)) return 'clothing';
+    for (const value of values) {
+      if (/\bweapon\b/i.test(value)) return 'weapon';
+      if (/\barmor\b/i.test(value)) return 'armor';
+      if (/\bclothing\b/i.test(value)) return 'clothing';
 
       for (const itemType of itemTypes) {
         const escapedType = itemType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (new RegExp(`\\b${escapedType}\\b`, 'i').test(italicLine)) {
+        if (new RegExp(`\\b${escapedType}\\b`, 'i').test(value)) {
           return itemType;
         }
       }
 
-      /* A base names its kind through the vocabulary as often as through the
-         bare word: `Gauntlet` and `Half Plate` are armor and `Mantle` is
-         clothing, and consulting only the weapon list left every such heirloom
-         with no type at all. */
-      if (weaponPattern.test(italicLine)) return 'weapon';
-      if (armorPattern.test(italicLine)) return 'armor';
-      if (clothingPattern.test(italicLine)) return 'clothing';
-    }
-
-    const typePropertyLine = lines.find((l) =>
-      /^-?\s*\*\*Type\*\*\s*:/i.test(l),
-    );
-    if (typePropertyLine) {
-      const typeValue = typePropertyLine
-        .replace(/^-?\s*\*\*Type\*\*\s*:/i, '')
-        .trim()
-        .toLowerCase();
-
-      for (const itemType of itemTypes) {
-        const escapedType = itemType.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (new RegExp(`\\b${escapedType}\\b`, 'i').test(typeValue)) {
-          return itemType;
-        }
-      }
-
-      if (weaponPattern.test(typeValue)) return 'weapon';
-      if (armorPattern.test(typeValue)) return 'armor';
-      if (clothingPattern.test(typeValue)) return 'clothing';
-
-      const customType = typeValue.split(/[,(]/)[0].trim().toLowerCase();
-
-      if (customType) return customType;
+      if (weaponPattern.test(value)) return 'weapon';
+      if (armorPattern.test(value)) return 'armor';
+      if (clothingPattern.test(value)) return 'clothing';
     }
 
     return undefined;

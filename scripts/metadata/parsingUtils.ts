@@ -136,65 +136,6 @@ export function calculateReadingTime(raw: string, locale = 'en'): string {
   return profile.min(Math.round(totalSeconds / 60));
 }
 
-/** Opening of an image-bearing JSX tag, with src on the same line. */
-const IMAGE_TAG_WITH_SRC =
-  /<(?:BlendedImage|Image)\b[^>]*?src\s*=\s*['"]([^'"]+)['"]/;
-
-/** Opening of an image-bearing JSX tag (src may follow on a later line). */
-const IMAGE_TAG_OPEN = /<(?:BlendedImage|Image)\b/;
-
-/** Opening of any capitalized JSX tag — ends an image tag's attribute scan. */
-const ANY_JSX_TAG_OPEN = /<[A-Z]/;
-
-/** A src attribute line inside a multi-line JSX element. */
-const SRC_ATTR_LINE = /^\s*src\s*=\s*['"]([^'"]+)['"]/;
-
-/**
- * Finds the last content image in a line range.
- *
- * @param {string[]} lines - File lines
- * @param {number} [start=0] - First line index to scan (inclusive)
- * @param {number} [end=lines.length] - Line index to stop before (exclusive)
- * @returns {string | undefined} The last matching image src, or undefined
- */
-export function findContentImage(
-  lines: string[],
-  start = 0,
-  end = lines.length,
-): string | undefined {
-  let lastImage: string | undefined;
-  let inImageTag = false;
-
-  for (let i = start; i < Math.min(end, lines.length); i++) {
-    const line = lines[i];
-
-    const singleMatch = line.match(IMAGE_TAG_WITH_SRC);
-    if (singleMatch) {
-      lastImage = singleMatch[1];
-      inImageTag = false;
-      continue;
-    }
-    if (IMAGE_TAG_OPEN.test(line)) {
-      inImageTag = !line.includes('/>');
-      continue;
-    }
-    if (ANY_JSX_TAG_OPEN.test(line)) {
-      inImageTag = false;
-      continue;
-    }
-    if (inImageTag) {
-      const srcMatch = line.match(SRC_ATTR_LINE);
-      if (srcMatch) {
-        lastImage = srcMatch[1];
-        inImageTag = false;
-      }
-      if (line.includes('/>')) inImageTag = false;
-    }
-  }
-
-  return lastImage;
-}
-
 /**
  * Returns the first run of consecutive prose lines anywhere in the body.
  *

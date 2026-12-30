@@ -26,7 +26,6 @@ export {
 export type { GeneratorConfig, StorageAdapter } from './generatorUtils';
 export {
   calculateReadingTime,
-  findContentImage,
   findTitleIndex,
   normalizeWeight,
   parseCharges,

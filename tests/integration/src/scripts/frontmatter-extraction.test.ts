@@ -10,14 +10,16 @@
  * @since 2026-08-15
  *
  * @requires vitest Testing framework
- * @requires @scripts/metadata/generateTrinketMetadata Trinket metadata generator
+ * @requires @scripts/metadata/sourceParser Source parser
  *
  * @example
  * // Run these tests
  * npm run test:file tests/integration/src/scripts/frontmatter-extraction.test.ts
  */
 
-import { parseTrinketSource } from '@scripts/metadata/generateTrinketMetadata';
+import { compileGolden } from '@scripts/metadata/golden/compileGolden';
+import { pageTitle } from '@scripts/metadata/golden/views';
+import { parseMetadataFromSource } from '@scripts/metadata/sourceParser';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -25,7 +27,6 @@ import {
   blankFrontmatter,
   loadSharedData,
   parseDescription,
-  parseTitle,
 } from '../../../../scripts/metadata';
 
 /**
@@ -93,7 +94,10 @@ describe('Frontmatter isolation', () => {
 
   describe('shared parsers on raw file content', () => {
     it('reads the title from below the frontmatter', () => {
-      expect(parseTitle(SAMPLE.split('\n'))).toBe('Signal Whistle');
+      const { record } = compileGolden(SAMPLE, TRINKET_FIXTURE, sharedData, {
+        kind: 'trinket',
+      });
+      expect(pageTitle(record.blocks)).toBe('Signal Whistle');
     });
 
     it('describes the prose rather than the YAML fields', () => {
@@ -105,32 +109,32 @@ describe('Frontmatter isolation', () => {
 
   describe('trinket generator', () => {
     it('extracts the item type from below the title', async () => {
-      const result = parseTrinketSource(
+      const result = parseMetadataFromSource(
         readFileSync(TRINKET_FIXTURE, 'utf8'),
         TRINKET_FIXTURE,
         sharedData,
-      ) as Record<string, unknown>;
+      ).records[0] as Record<string, unknown>;
 
       expect(result.itemType).toBe('Adventuring Gear');
     });
 
     it('extracts prose as the description', async () => {
-      const result = parseTrinketSource(
+      const result = parseMetadataFromSource(
         readFileSync(TRINKET_FIXTURE, 'utf8'),
         TRINKET_FIXTURE,
         sharedData,
-      ) as Record<string, unknown>;
+      ).records[0] as Record<string, unknown>;
 
       expect(result.description).toContain('carved bone whistle');
       expect(String(result.description)).not.toContain('contentType');
     });
 
     it('leaks no frontmatter field into any value', async () => {
-      const result = parseTrinketSource(
+      const result = parseMetadataFromSource(
         readFileSync(TRINKET_FIXTURE, 'utf8'),
         TRINKET_FIXTURE,
         sharedData,
-      ) as Record<string, unknown>;
+      ).records[0] as Record<string, unknown>;
 
       expect(JSON.stringify(result)).not.toContain('source: Ikuisuus');
     });

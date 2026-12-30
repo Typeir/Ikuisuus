@@ -2,74 +2,63 @@
 
 _Hiisi of False Life and Eternal Growth_
 
-_Gargantuan Aberration, Lawful Evil_
+<Monster
+  size="Gargantuan"
+  type="Aberration"
+  alignment="Lawful Evil"
+  defence="20 (natural)"
+  deflect="10"
+  dodge="0"
+  hitPoints="780 ([% 60d10 +420 %])"
+  speed="[= 8 stride =], climb [= 6 stride =], **swim [= 24 stride =]**"
+  str="24"
+  dex="14"
+  con="24"
+  wis="26"
+  cha="28"
+  saves="CON +14, CHA +16"
+  resistances="Chemical, Dark, Psychic"
+  immunities="Poison"
+  conditionImmunities="Terrified, Paralyzed, Poisoned, Prone, Banishment"
+  lethality="23"
+  xp="32,000"
+  tierBonus="+7">
 
-| **Defence** | **Deflect** | **Dodge** | **Hit Points** | **Speed** |
-| --- | --- | --- | --- | --- |
-| 20 (natural) | 10 | 0 | 780 (60d10 + 420) | 40 ft., climb 30 ft., **swim 120 ft.** |
+## Actions
 
-| STR     | DEX     | CON     | WIS     | WIS     | CHA     |
-| ------- | ------- | ------- | ------- | ------- | ------- |
-| 24 (+7) | 14 (+2) | 24 (+7) | 20 (+5) | 26 (+8) | 28 (+9) |
-
-- **Saving Throws**: Con +14, Cha +16
-- **Skills**: Descry +15, Insight +15, Athletics +14
-- **Damage Resistances**: Chemical, Dark, Psychic 
-- **Damage Immunities**: Poison
-- **Condition Immunities**: Terrified, Paralyzed, Poisoned, Prone, Banishment
-- **Senses**: Truesight 120 ft., Tremorsense 120 ft., passive Descry 25
-- **Languages**: Empyrean; telepathy 300 ft.
-- **Lethality**: 23 (32,000 XP)
-- **Tier Bonus**: +7
-
----
-
-## Traits
-
-#### Legendary Resistance (3/Day)
-
-If Albedo fails a saving throw, she can choose to succeed instead.
-
----
-
-## Major Actions
+<Action>
 
 #### Multiattack
 
 Albedo makes **two** attacks.
 
----
+</Action>
 
-## Spawn Statlets
+## Spawn
 
-> These creatures are part of Albedo.
+<Statlet
+  kind="creature"
+  size="Small"
+  type="Aberration"
+  defence="15 (natural)"
+  hitPoints="40 ([% 5d8 +15 %])"
+  speed="[= 8 stride =], climb [= 4 stride =]"
+  resistances="Chemical, Dark; Nonmagical Bludgeoning, Piercing, and Slashing">
 
-> ### **Petal**
->
-> _Small Aberration_
->
-> | **Defence** | **Deflect** | **Dodge** | **Hit Points** | **Speed** |
-> | --- | --- | --- | --- | --- |
-> | 15 (natural) | 5 | 0 | 40 (5d8 + 15) | 40 ft., climb 20 ft. |
->
-> | **STR** | **DEX** | **CON** | **WIS** | **CHA** |
-> | --- | --- | --- | --- | --- |
-> | 16 (+3) | 16 (+3) | 16 (+3) | 10 (+0) | 5 (−3) |
->
-> - **Resistances**: Chemical, Dark; Nonmagical Bludgeoning, Piercing, and Slashing
-> - **Senses**: Blindsight 30 ft.
+#### Petal
 
-> ### **Bloom (Swarm)**
->
-> _Medium Aberration_
->
-> | **Defence** | **Deflect** | **Dodge** | **Hit Points** | **Speed** |
-> | --- | --- | --- | --- | --- |
-> | 16 (natural) | 6 | 0 | 120 (15d8 + 45) | 40 ft., climb 20 ft. |
->
-> | **STR** | **DEX** | **CON** | **WIS** | **CHA** |
-> | --- | --- | --- | --- | --- |
-> | 16 (+3) | 16 (+3) | 16 (+3) | 10 (+0) | 5 (−3) |
->
-> - **Resistances**: Chemical, Dark
-> - **Senses**: Blindsight 30 ft.
+</Statlet>
+
+<Statlet
+  kind="creature"
+  size="Medium"
+  type="Aberration"
+  defence="16 (natural)"
+  hitPoints="120 ([% 15d8 +45 %])"
+  speed="[= 8 stride =], climb [= 4 stride =]">
+
+#### Bloom (Swarm)
+
+</Statlet>
+
+</Monster>

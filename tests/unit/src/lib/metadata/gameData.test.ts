@@ -133,28 +133,23 @@ describe('ItemData', () => {
   });
 
   describe('detectItemType', () => {
-    it('should detect weapon from italic line', () => {
-      const lines = ['# Flamekeeper', '_Weapon (longsword), rare_', '---'];
+    it('should detect weapon from its category', () => {
+      const lines = ['Weapon (longsword)'];
       expect(ItemData.detectItemType(lines, MOCK_SHARED_DATA)).toBe('weapon');
     });
 
-    it('should detect armor from italic line', () => {
-      const lines = ['# Shield of Faith', '_Armor (shield), uncommon_', '---'];
+    it('should detect armor from its category', () => {
+      const lines = ['Armor (shield)'];
       expect(ItemData.detectItemType(lines, MOCK_SHARED_DATA)).toBe('armor');
     });
 
-    it('should detect from Type property', () => {
-      const lines = [
-        '# Magic Wand',
-        '',
-        '- **Type**: Wand',
-        '- **Rarity**: uncommon',
-      ];
+    it('should detect a named item type', () => {
+      const lines = ['Wand'];
       expect(ItemData.detectItemType(lines, MOCK_SHARED_DATA)).toBe('wand');
     });
 
     it('should return undefined when no type detected', () => {
-      const lines = ['# Unknown Item', '', 'Some description text.'];
+      const lines = ['Unknown Item', 'Some description text.'];
       expect(ItemData.detectItemType(lines, MOCK_SHARED_DATA)).toBeUndefined();
     });
   });

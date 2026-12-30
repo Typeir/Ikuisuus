@@ -9,8 +9,8 @@
  */
 
 import matter from 'gray-matter';
-import { parseHeirloomSource } from './generateHeirloomMetadata';
-import { parseMonsterSource } from './generateMonsterMetadata';
+import { projectHeirloom } from './generateHeirloomMetadata';
+import { projectMonster } from './generateMonsterMetadata';
 import { projectMaterial } from './generateMaterialMetadata';
 import { projectSpell } from './generateSpellMetadata';
 import { projectTrinket } from './generateTrinketMetadata';
@@ -148,8 +148,10 @@ function projectGeneric(
 
 /** Projection of each kind. */
 const PROJECTIONS: Readonly<
-  Record<Exclude<SourceContentKind, 'monster' | 'heirloom'>, Projection<object>>
+  Record<SourceContentKind, Projection<object | object[]>>
 > = {
+  monster: projectMonster,
+  heirloom: projectHeirloom,
   spell: projectSpell,
   trinket: projectTrinket,
   material: projectMaterial,
@@ -174,23 +176,12 @@ export function parseMetadataFromSource(
   const kind = kindOfSource(raw, filePath);
   if (!filePath) filePath = FALLBACK_PATHS[kind];
 
-  switch (kind) {
-    case 'monster':
-      return { kind, records: parseMonsterSource(raw, filePath, sharedData) };
-    case 'heirloom':
-      return {
-        kind,
-        records: [parseHeirloomSource(raw, filePath, sharedData)],
-      };
-    default: {
-      const { record } = compileGolden(raw, filePath, sharedData, {
-        kind,
-        lenient: true,
-      });
-      return {
-        kind,
-        records: [PROJECTIONS[kind](record, filePath, sharedData)],
-      };
-    }
-  }
+  const { record } = compileGolden(raw, filePath, sharedData, {
+    kind,
+    lenient: true,
+  });
+  return {
+    kind,
+    records: [PROJECTIONS[kind](record, filePath, sharedData)].flat(),
+  };
 }

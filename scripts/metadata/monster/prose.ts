@@ -1,84 +1,99 @@
 /**
- * @fileoverview Monster-Specific Token Recognizers
- * @description Pure-function token recognizers for monster stat block parsing.
+ * @fileoverview Reads monster prose the rules grammar does not cover.
  *
- * @version 1.1.0
+ * @module scripts/metadata/monster/prose
+ * @version 1.0.0
  * @author Typeir
- * @since 2026-04-13
- * @module scripts/metadata/extraction/monsterTokens
+ * @since 2026-12-30
  */
 
 import type {
-  AttackToken,
   AutoFailToken,
   ChargeRechargeToken,
+  DCToken,
   DeclareResolveToken,
-  DeedCostToken,
   HitToken,
   MultiattackToken,
   PhaseToken,
+  RangeToken,
+  SaveToken,
 } from '@/lib/types/feature';
+import { abilityKey } from '../abilities';
 import { plain } from '../textUtils';
 import {
   DAMAGE_TYPES,
   DISTANCE,
   MONSTER,
   SAVES,
+  SHAPES,
   WORD_NUMBERS,
-} from './featurePatterns';
+} from './patterns';
 
 /**
- * Recognizes a monster attack line like
- * "_Melee Weapon Attack:_ +7 to hit
+ * Recognizes a DC expression like "DC 16", "DC 10 + Prof + CHA mod".
  *
  * @param {string} text - Input text
- * @returns {AttackToken | null} Parsed attack token or null
+ * @returns {DCToken | null} Parsed DC token or null
  */
-export function recognizeAttackLine(text: string): AttackToken | null {
-  const legacy = text.match(MONSTER.attackLine);
-  const slot = legacy ? null : text.match(MONSTER.accuracySlot);
-  if (!legacy && !slot) return null;
+export function recognizeDC(text: string): DCToken | null {
+  const formulaMatch = text.match(SAVES.dcFormula);
+  if (formulaMatch) {
+    return { formula: formulaMatch[1].trim() };
+  }
+  const flatMatch = text.match(SAVES.dcFlat);
+  if (flatMatch) {
+    return { flat: parseInt(flatMatch[1], 10) };
+  }
+  return null;
+}
 
-  const reachSlot = text.match(MONSTER.reachSlot);
-  const rangeSlot = text.match(MONSTER.rangeSlot);
-  const named = text.match(MONSTER.namedAttack);
+/**
+ * Recognizes a saving throw like "Wisdom saving throw" or "DEX save".
+ *
+ * @param {string} text - Input text
+ * @returns {SaveToken | null} Parsed save token or null
+ */
+export function recognizeSave(text: string): SaveToken | null {
+  const scanner = new RegExp(SAVES.savingThrow.source, 'gi');
 
-  /* An accuracy alone is a caster's, not an attack's: a spellcasting block
-     states what it hits with and never how far it reaches, so without a reach,
-     a range, or the words that name an attack there is no attack here. */
-  if (slot && !reachSlot && !rangeSlot && !named) {
-    return null;
+  for (
+    let match = scanner.exec(text);
+    match !== null;
+    match = scanner.exec(text)
+  ) {
+    if (SAVES.notImposed.test(text.slice(0, match.index))) continue;
+
+    const named = match.slice(1).find((group) => group !== undefined);
+    if (!named) continue;
+
+    const ability = abilityKey(named);
+    if (!ability) continue;
+
+    const dc = recognizeDC(text);
+    return { ability, dc: dc ?? {} };
   }
 
-  /* A block that reaches is melee and one that ranges is ranged; a block with
-     neither takes the kind its words name. */
-  const type = legacy
-    ? legacy[2].toLowerCase() === 'spell'
-      ? ('spell' as const)
-      : legacy[1].toLowerCase() === 'melee'
-        ? ('melee' as const)
-        : ('ranged' as const)
-    : rangeSlot && !reachSlot
-      ? ('ranged' as const)
-      : !reachSlot && named?.[1].toLowerCase() === 'ranged'
-        ? ('ranged' as const)
-        : ('melee' as const);
+  return null;
+}
 
-  const bonus = parseInt(legacy ? legacy[3] : slot![1], 10);
-  const result: AttackToken = { type, bonus, targets: '' };
-
-  const reach = reachSlot ?? text.match(DISTANCE.reach);
-  if (reach) result.reach = parseInt(reach[1], 10);
-
-  const range = rangeSlot ?? text.match(DISTANCE.range);
-  if (range) {
-    result.range = { normal: parseInt(range[1], 10) };
-    if (range[2]) result.range.long = parseInt(range[2], 10);
-  }
-
-  const targetsMatch = text.match(MONSTER.targets);
-  if (targetsMatch) {
-    result.targets = targetsMatch[0].toLowerCase();
+/**
+ * Recognizes a range or area expression like "30-foot cone" or "60 ft radius".
+ *
+ * @param {string} text - Input text
+ * @returns {RangeToken | null} Parsed range token or null
+ */
+export function recognizeRange(text: string): RangeToken | null {
+  const match = text.match(DISTANCE.feet);
+  if (!match) return null;
+  const result: RangeToken = { distance: Number(match[1]) };
+  const afterDist = text.slice(match.index! + match[0].length).toLowerCase();
+  const beforeDist = text.slice(0, match.index!).toLowerCase();
+  const combined = `${beforeDist} ${afterDist}`;
+  for (const shape of SHAPES) {
+    if (combined.includes(shape)) {
+      result.shape = shape;
+      break;
+    }
   }
   return result;
 }
@@ -97,8 +112,6 @@ export function recognizeHitLine(text: string): HitToken | null {
   if (!match || !match[2]) return null;
   const result: HitToken = { dice: match[2].trim() };
   if (match[1]) result.average = parseInt(match[1], 10);
-  /* Whichever place the type was written in, and only if it names one:
-     the word after the bracket is as often "and" as it is a damage. */
   for (const said of [match[3], match[4]]) {
     const typeLower = said?.toLowerCase();
     if (typeLower && DAMAGE_TYPES.has(typeLower)) {
@@ -140,18 +153,6 @@ export function recognizeMultiattack(text: string): MultiattackToken | null {
     mode,
     condition: conditionMatch ? conditionMatch[1].trim() : undefined,
   };
-}
-
-/**
- * Recognizes a legendary deed cost like "(Costs 2 Deeds)".
- *
- * @param {string} text - Input text
- * @returns {DeedCostToken | null} Parsed deed cost token or null
- */
-export function recognizeDeedCost(text: string): DeedCostToken | null {
-  const match = text.match(MONSTER.deedCost);
-  if (!match) return null;
-  return { cost: parseInt(match[1], 10) };
 }
 
 /**

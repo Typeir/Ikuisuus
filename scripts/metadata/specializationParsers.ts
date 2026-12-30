@@ -9,7 +9,7 @@
  * @since 2026-09-07
  */
 
-import { abilityName } from './extraction/featurePatterns';
+import { abilityName } from './abilities';
 import { LIST, TEXT, UTILITY } from './parsingPatterns';
 import { CASTING, TABLE } from './vocationPatterns';
 
