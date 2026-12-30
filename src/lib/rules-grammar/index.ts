@@ -12,6 +12,7 @@ import { parseTokens } from './parser';
 import { splitSentences } from './sentences';
 import type { GrammarVocabulary, ProseUnit, ReadSentence } from './types';
 
+export { sentenceShape } from './shape';
 export type * from './types';
 
 /**

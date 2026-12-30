@@ -51,6 +51,9 @@ export class GoldenError extends Error {
   }
 }
 
+/** Position a compiler message names, such as `(3:1-3:8)`. */
+const NAMED_POSITION = /\((\d+):\d+/;
+
 /**
  * Reads the line out of a compiler error.
  *
@@ -64,9 +67,11 @@ function problemOf(error: unknown): GoldenProblem {
     reason?: string;
     message?: string;
   };
+  const text = reason ?? message ?? String(error);
+  const named = Number(text.match(NAMED_POSITION)?.[1]) || undefined;
   return {
-    line: line ?? place?.line ?? place?.start?.line ?? 1,
-    message: reason ?? message ?? String(error),
+    line: line ?? place?.line ?? place?.start?.line ?? named ?? 1,
+    message: text,
   };
 }
 

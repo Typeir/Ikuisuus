@@ -33,6 +33,8 @@
     "fetch-content": "npx tsx --tsconfig tsconfig.scripts.json scripts/build/fetchContent.ts",
     "build:deploy": "npm run fetch-content && npm run db:migrate && npm run pre-init && next build",
     "generate-metadata": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/runMetadata.ts generate",
+    "metadata:coverage": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/runMetadata.ts coverage",
+    "metadata:consistency": "npx tsx --tsconfig tsconfig.scripts.json scripts/metadata/runMetadata.ts consistency",
     "generate-spell-lists": "npx tsx scripts/dev/generateSpellLists.ts",
     "fix-metadata": "npm run clean-metadata && npm run generate-metadata && npm run generate-spell-lists",
     "fix-metadata:db": "npm run fix-metadata && npm run db:seed",
