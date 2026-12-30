@@ -33,7 +33,7 @@ export const CATALOGUE: CraftCatalogue = {
       name: 'Binding',
       chassis: 'Hafted, Hilted',
       finish: 'Edged',
-      masteries: 'Slow, Harry',
+      masteries: 'Hamper, Harry',
       blow: 'Disarming',
       attributes: 'Bind, Finesse, Reach',
     },

@@ -418,12 +418,12 @@ describe('Heirloom Metadata Generator', () => {
       const result = await parseHeirloomFile(filePath, sharedData);
 
       expect(result.mastery).toContain('push');
-      expect(result.mastery).toContain('slow');
+      expect(result.mastery).toContain('hamper');
       expect(
         result.mastery?.every((m: string) => !m.includes('see weapon mastery')),
       ).toBe(true);
       expect(result.tags).toContain('property:push');
-      expect(result.tags).toContain('property:slow');
+      expect(result.tags).toContain('property:hamper');
     });
 
     /**

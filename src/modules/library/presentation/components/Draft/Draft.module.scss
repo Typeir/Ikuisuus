@@ -3,8 +3,15 @@
  */
 
 .draft {
-  outline: var(--border-width-xs) dashed var(--color-accent);
+  color: var(--color-error-strong);
+  font-family: Consolas, var(--font-mono), monospace;
+  outline: var(--border-width-xs) dashed currentcolor;
   outline-offset: 0.15rem;
+
+  :is(p, li, td, th, strong, em, h2, h3, h4, h5, h6) {
+    color: inherit;
+    font-family: inherit;
+  }
 
   &:has(> :is(p, ul, ol, div, table, blockquote, h2, h3, h4, h5, h6)) {
     display: block;
